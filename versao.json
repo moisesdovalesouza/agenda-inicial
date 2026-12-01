@@ -1,7 +1,9 @@
 {
- "version": "1.26.3",
- "date": "2026-11-26",
+ "version": "1.26.4",
+ "date": "2026-12-01",
  "notes": [
+  "Clicar no nome de um arquivo abre direto no programa do computador (Word, Excel, Acrobat). Na primeira vez, aparece uma janela para ativar com um clique: baixar o ativador, abrir e pronto. Se preferir, dá para abrir no leitor da agenda e marcar para ser sempre assim",
+  "Configurações › Pasta de dados: escolha se o clique no arquivo abre no programa ou no leitor da agenda, e baixe o ativador quando quiser",
   "Formatação no computador: ao selecionar um trecho, aparece uma barrinha acima da seleção com negrito, itálico, tachado e marca-texto. Ctrl+B e Ctrl+I continuam valendo",
   "As dicas de uso do registro rápido e das listas ficam num ⓘ ao lado do botão Adicionar (passe o mouse ou toque)",
   "O novo registro no fim da lista mostra as mesmas opções do registro rápido: tarefa, evento, nota, prioridade e horário",

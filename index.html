@@ -574,6 +574,8 @@ html.cel .fimlinha{grid-template-columns:minmax(0,1fr) auto}html.cel .fimlinha .
 .bolhafmt .mk{padding:1px 4px;background:rgba(242,197,0,.55);color:#1f1f1f;border-radius:1px}
 html[data-theme="dark"] .bolhafmt{background:#f4f1ea}html[data-theme="dark"] .bolhafmt button{color:#1f1f1f}html[data-theme="dark"] .bolhafmt button:hover{background:rgba(0,0,0,.08)}
 @media (prefers-color-scheme:dark){html[data-theme="auto"] .bolhafmt{background:#f4f1ea}html[data-theme="auto"] .bolhafmt button{color:#1f1f1f}html[data-theme="auto"] .bolhafmt button:hover{background:rgba(0,0,0,.08)}}
+
+ol.passos{padding-left:20px;line-height:1.6}ol.passos li{margin-bottom:10px}ol.passos .btn{vertical-align:middle}
 /* ---------- Leitor com marcações (do Termo Inicial: VisualizadorPdf / BarraMarcar) ---------- */
 .marca-cor-amarelo{--cor-marcacao:#f2c500}.marca-cor-verde{--cor-marcacao:#3fae5f}.marca-cor-azul{--cor-marcacao:#3f8fe0}.marca-cor-rosa{--cor-marcacao:#e0609a}.marca-cor-laranja{--cor-marcacao:#ef8a2c}
 .pdfv{height:100%;overflow:auto;background:var(--bg2);padding:var(--s4) var(--s3) 96px}
@@ -863,7 +865,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.26.3';    // versão do programa
+const APP_RELEASE = '1.26.4';    // versão do programa
 const LS_KEY = 'agendaInicial.v1';
 /* Cada ambiente de trabalho (empresa) tem a sua própria agenda: no navegador, na pasta e na nuvem. '' = agenda pessoal. */
 const AMB_KEY = 'agendaInicial.ambiente';
@@ -1223,10 +1225,12 @@ function officeBtn(p, cls = 'btn icon ghost'){
 /* Abrir no computador: atalho "agendainicial://" registrado no Windows uma única vez
    pelo arquivo sistema\Ativar abrir arquivos.cmd, que a própria agenda grava na pasta.
    O script só abre documentos que estejam dentro de Agenda Inicial\arquivos. */
-const OPENER_V = 3;
+const OPENER_V = 4;
 const OPENER_PS1 = String.raw`param([string]$u)
 # Agenda Inicial - abre, mostra na pasta, copia ou envia por e-mail um arquivo da pasta da agenda.
-$base = Split-Path -Parent $PSScriptRoot
+$base = '__BASE__'
+if (-not $base -or -not (Test-Path -LiteralPath $base)) { $base = Split-Path -Parent $PSScriptRoot }
+if (-not (Test-Path -LiteralPath (Join-Path $base 'arquivos'))) { $base = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Agenda Inicial' }
 $acao = 'abrir'
 if ($u -match '^agendainicial:(//)?(abrir|pasta|copiar|email)/') { $acao = $Matches[2] }
 $rel = $u -replace '^agendainicial:(//)?((abrir|pasta|copiar|email)/)?', ''
@@ -1265,7 +1269,7 @@ const OPENER_OFF = ['@echo off', 'reg delete "HKCU\\Software\\Classes\\agendaini
 async function ensureOpenerFiles(){
   if (FS.state !== 'granted' || S.settings.openerFiles === OPENER_V) return;
   try {
-    await writeRel('sistema/abrir.ps1', new Blob([OPENER_PS1]));
+    await writeRel('sistema/abrir.ps1', new Blob([OPENER_PS1.replace('__BASE__', '')]));
     await writeRel('sistema/Ativar abrir arquivos.cmd', new Blob([OPENER_ON]));
     await writeRel('sistema/Desativar abrir arquivos.cmd', new Blob([OPENER_OFF]));
     S.settings.openerFiles = OPENER_V; save(false);
@@ -1282,7 +1286,7 @@ function localAction(act, p){
   ensureOpenerFiles();
   modal(`<h3>Usar os arquivos direto no computador</h3>
     <p>Para abrir no Word e no Excel, mostrar na pasta, copiar e enviar por e-mail sem baixar, falta uma ativação feita uma única vez neste computador:</p>
-    <ol><li>Abra a pasta <b>Documentos › ${esc(FOLDER_NAME)} › sistema</b>.</li><li>Dê dois cliques em <b>Ativar abrir arquivos</b>.</li><li>Volte aqui e clique em <b>Já ativei</b>. Se o Chrome perguntar, marque <b>Sempre permitir</b>.</li></ol>
+    <ol class="passos"><li><button class="btn" data-act="ativ-baixar">${I.dl}Baixar o ativador</button></li><li>Abra o arquivo baixado (se o Chrome avisar, <b>Manter</b>).</li><li>Clique em <b>Já ativei</b>. Se o Chrome perguntar, marque <b>Sempre permitir</b>.</li></ol>
     <div class="tools"><button class="btn" data-act="m-close">Cancelar</button>${act === 'abrir' ? `<button class="btn" data-act="m-win" data-p="${esc(p)}">${I.open}Abrir em janela</button>` : ''}<button class="btn primary" data-act="m-on" data-u="${esc(uri)}" data-k="${act}">Já ativei, continuar</button></div>`);
 }
 function officeOpen(p){ localAction('abrir', p); }
@@ -2182,7 +2186,7 @@ function linkTags(f){
 }
 function fileTable(files, compact){
   const linhas = files.map(f => `<tr data-fid="${f.id}">
-      <td><div class="fname"><span class="ext">${esc(extOf(f.name))}</span><a href="#" data-act="f-view" title="Visualizar · ${esc(f.path)}">${esc(tituloDe(f))}</a><button class="btn icon ghost tt-ed" data-act="f-titulo" title="Mudar o título (a agenda aprende)">${I.pen}</button></div>${f.title ? `<div class="fsub">${esc(f.name)}${f.tituloFonte === 'aprendido' ? ' · título aprendido' : f.tituloFonte === 'regra' ? ' · título sugerido' : ''}</div>` : ''}</td>
+      <td><div class="fname"><span class="ext">${esc(extOf(f.name))}</span><a href="#" data-act="f-abrir" title="Abrir · ${esc(f.path)}">${esc(tituloDe(f))}</a><button class="btn icon ghost tt-ed" data-act="f-titulo" title="Mudar o título (a agenda aprende)">${I.pen}</button></div>${f.title ? `<div class="fsub">${esc(f.name)}${f.tituloFonte === 'aprendido' ? ' · título aprendido' : f.tituloFonte === 'regra' ? ' · título sugerido' : ''}</div>` : ''}</td>
       <td>${linkTags(f)}</td>
       ${compact ? '' : `<td class="num c-date">${f.link ? `<a href="#" data-act="f-goday" data-d="${f.link}">${shortDate(f.link)}</a>` : '—'}</td>`}
       <td class="num c-size">${fmtSize(f.size || 0)}</td>
@@ -2330,8 +2334,9 @@ VIEWS.config = () => {
         <dt>Conteúdo</dt><dd><span class="muted">dados/agenda.json · dados/backups/ (cópia diária) · arquivos/ (anexos)</span></dd>
         <dt>Navegador</dt><dd>${fsSupported ? 'Compatível' : IS_MOBILE ? 'Celular: os dados ficam neste aparelho' + (CLOUD.user ? ' e na nuvem' : '') + '; os anexos, no computador.' : '<span style="color:var(--danger)">Este navegador não grava no computador. Use Chrome ou Edge.</span>'}</dd>
       </dl>
-      <dl class="kv" style="margin-top:var(--s2)"><dt>Abrir no computador</dt><dd>${S.settings.openerOn ? '<span class="dot ok"></span>Ativado · <a href="#" data-act="opener-off">mostrar de novo as instruções</a>' : '<span class="dot"></span>Ainda não ativado: a agenda explica na primeira vez que você clicar em "Abrir no Word"'}</dd></dl>
-      <p class="hint">Os anexos abrem no programa do computador direto da pasta, sem baixar. A ativação fica em <i>sistema › Ativar abrir arquivos</i>; para desfazer, use <i>Desativar abrir arquivos</i> na mesma pasta.</p>
+      <dl class="kv" style="margin-top:var(--s2)"><dt>Abrir no computador</dt><dd>${S.settings.openerOn ? '<span class="dot ok"></span>Ativado · <a href="#" data-act="opener-off">desativar</a>' : '<span class="dot"></span>Ainda não ativado · <a href="#" data-act="ativ-baixar">baixar o ativador</a>'}</dd>
+      <dt>Ao clicar no arquivo</dt><dd><div class="seg">${[['app','Abrir no programa'],['leitor','Abrir no leitor da agenda']].map(([k,t]) => `<button class="${(S.settings.abrirCom||'app')===k?'on':''}" data-act="set-abrircom" data-k="${k}">${t}</button>`).join("")}</div></dd></dl>
+      <p class="hint">Com o ativador, o clique no nome do arquivo abre direto no Word, Excel ou Acrobat, sem baixar. Basta rodar o ativador uma vez neste computador.</p>
       <div style="display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap">
         ${fsSupported ? `<button class="btn" data-act="fs-connect">${I.folder}${FS.root ? 'Trocar pasta' : 'Autorizar pasta Documentos'}</button>` : ''}
         ${fsSupported ? `<button class="btn" data-act="import-old" title="Traz os registros e anexos da pasta Agenda Cagece">Trazer dados da agenda anterior</button>` : ''}
@@ -3390,6 +3395,53 @@ document.addEventListener('keyup', ev => { if (ev.shiftKey || ev.key === 'Shift'
 document.addEventListener('focusout', () => setTimeout(bolhaFmt, 80));
 document.addEventListener('scroll', () => { const b = $('#bolhafmt'); if (b && !b.hidden) bolhaFmt(); }, true);
 
+/* Ativador baixável: um único arquivo .cmd que instala o abridor em %LOCALAPPDATA%\AgendaInicial e registra
+   o atalho agendainicial:// para este usuário do Windows. Não depende de achar a pasta "sistema". */
+function ativadorCmd(){
+  const base = (S.settings.winPath || '').trim().replace(/'/g, "''");
+  const ps1 = OPENER_PS1.replace('__BASE__', base);
+  const b64 = btoa(unescape(encodeURIComponent(ps1)));
+  const inst = [
+    "$d = Join-Path $env:LOCALAPPDATA 'AgendaInicial'; New-Item -ItemType Directory -Force -Path $d | Out-Null",
+    "$ps = Join-Path $d 'abrir.ps1'",
+    `[IO.File]::WriteAllText($ps, [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}')), (New-Object Text.UTF8Encoding $true))`,
+    "$k = 'HKCU:\\Software\\Classes\\agendainicial'",
+    "New-Item -Path ($k + '\\shell\\open\\command') -Force | Out-Null",
+    "Set-ItemProperty -Path $k -Name '(default)' -Value 'URL:Agenda Inicial'",
+    "Set-ItemProperty -Path $k -Name 'URL Protocol' -Value ''",
+    "Set-ItemProperty -Path ($k + '\\shell\\open\\command') -Name '(default)' -Value ('powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"' + $ps + '\" \"%1\"')"
+  ].join('\n');
+  let bin = ''; for (const ch of inst){ const c = ch.charCodeAt(0); bin += String.fromCharCode(c & 255, c >> 8); }
+  const enc = btoa(bin);
+  return ['@echo off', 'title Agenda Inicial - abrir arquivos no computador',
+    `powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${enc}`,
+    'if errorlevel 1 (echo Nao foi possivel ativar neste computador. & pause & exit /b 1)',
+    'echo.', 'echo Pronto! A Agenda Inicial ja abre os arquivos direto no Word, Excel, Acrobat e demais programas.',
+    'echo Pode fechar esta janela e voltar para a agenda.', 'timeout /t 6 >nul'].join('\r\n') + '\r\n';
+}
+function baixarAtivador(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ativadorCmd()], { type: 'application/octet-stream' }));
+  a.download = 'Ativar abrir arquivos - Agenda Inicial.cmd'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+/* Clicar num arquivo: abre no programa do computador; sem a ativação, pergunta numa janela. */
+function abrirArquivo(f, lista){
+  const leitor = () => { const l = lista && lista.length ? lista : [f]; openViewer(l, Math.max(0, l.findIndex(x => x.id === f.id))); };
+  if (!f) return;
+  if (f.kind === 'caderno') return nbOpen(f.id);
+  if (!temLocal()){ if (nuvemAbrir(f)) return; return leitor(); }
+  if (CEL || S.settings.abrirCom === 'leitor') return leitor();
+  if (S.settings.openerOn){ location.href = localUri(f.path); return; }
+  ui.abrirPend = { id: f.id, ids: (lista || []).map(x => x.id) };
+  modal(`<h3>Abrir os arquivos direto no computador</h3>
+    <p>Para que um clique no arquivo abra no Word, Excel, Acrobat ou no programa de costume, ative uma única vez neste computador:</p>
+    <ol class="passos"><li><button class="btn primary" data-act="ativ-baixar">${I.dl}Baixar o ativador</button></li>
+      <li>Abra o arquivo baixado. Se o Chrome avisar, escolha <b>Manter</b>; se o Windows perguntar, <b>Executar</b>.</li>
+      <li><button class="btn" data-act="ativ-pronto">Já ativei, abrir o arquivo</button> — se o Chrome perguntar, marque <b>Sempre permitir</b>.</li></ol>
+    <div class="tools"><label class="chk small"><input type="checkbox" id="ativ-sempre"> Sempre abrir no leitor da agenda</label><span style="flex:1"></span><button class="btn" data-act="ativ-leitor">${I.eye}Abrir no leitor da agenda</button></div>`);
+}
+
 /* ---------------- Tags (#) ----------------
    #palavra no texto (registro, caderno, lista) ou como classificação (registro, caderno, lista, documento).
    "# Título" (com espaço) continua sendo título no caderno, e "##" continua mencionando arquivo. */
@@ -3540,7 +3592,7 @@ async function ponte(op, extra){
   return j.dados;
 }
 const netError = e => e && (e.name === 'TypeError' || /fetch|network|Load failed|conex/i.test(e.message || ''));
-const DEVICE_SETTINGS = ['openerOn', 'openerFiles', 'winPath', 'basePath', 'notesSeen'];
+const DEVICE_SETTINGS = ['openerOn', 'openerFiles', 'winPath', 'basePath', 'notesSeen', 'abrirCom'];
 const DEVICE_FIELDS = new Set(['fileTime', 'renamedFrom']);
 const CLOUD = { sb: null, user: null, via: 'direto', state: 'off', last: 0, error: '', timer: null, busy: false, again: false };
 function lerSync(a = AMB_ATUAL){ let x = {}; try { x = JSON.parse(localStorage.getItem(syncKey(a))) || {}; } catch(e){} x.sent = x.sent || {}; x.pulled = x.pulled || '1970-01-01T00:00:00Z'; if (a && !x.user){ try { const p = JSON.parse(localStorage.getItem(syncKey(''))) || {}; if (p.user) x.user = p.user; } catch(e){} } return x; }
@@ -4617,6 +4669,16 @@ const ACT = {
   'v-local': () => $('#vpick').click(),
   'v-close': () => { if (V.only) window.close(); else closeViewer(); },
   'o-open': a => officeOpen(a.dataset.p),
+  'f-abrir': (a, ev) => {
+    ev && ev.preventDefault();
+    const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid);
+    const tb = a.closest('tbody'); const lista = tb ? $$('tr[data-fid]', tb).map(r => S.files.find(x => x.id === r.dataset.fid)).filter(Boolean) : [f];
+    abrirArquivo(f, lista);
+  },
+  'ativ-baixar': () => { ensureOpenerFiles(); baixarAtivador(); toast('Ativador baixado. Abra o arquivo na barra de downloads do Chrome.', 7000); },
+  'ativ-pronto': () => { S.settings.openerOn = true; save(false); closeModal(); const p = ui.abrirPend && S.files.find(x => x.id === ui.abrirPend.id); if (p) location.href = localUri(p.path); },
+  'ativ-leitor': () => { const sempre = $('#ativ-sempre') && $('#ativ-sempre').checked; if (sempre){ S.settings.abrirCom = 'leitor'; save(false); } closeModal(); const p = ui.abrirPend; if (!p) return; const f = S.files.find(x => x.id === p.id); const l = p.ids.map(id => S.files.find(x => x.id === id)).filter(Boolean); openViewer(l.length ? l : [f], Math.max(0, (l.length ? l : [f]).findIndex(x => x.id === f.id))); },
+  'set-abrircom': a => { S.settings.abrirCom = a.dataset.k; save(); },
   'nb-new': async () => { const f = await nbCreate(); if (f){ nbOpen(f.id); setTimeout(() => { const t = $('#nb-title'); if (t){ t.focus(); t.select(); } }, 300); } },
   'nb-open': a => nbOpen(a.dataset.id),
   'nb-cmd': a => { const c = a.dataset.cmd; if (c === 'link') return nbLink(); if (c === 'table') return nbInsertTable(); if (c === 'clear'){ nbExec('removeFormat'); nbBlock('p'); return; } nbExec(c); },
