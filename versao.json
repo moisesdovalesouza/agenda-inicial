@@ -1,9 +1,10 @@
 {
- "version": "1.27.0",
+ "version": "1.27.1",
  "date": "2026-12-01",
  "notes": [
+  "Dois tipos novos, só para itens dentro de um registro: Caixa de seleção e Item numerado. São itens de lista, com valor de nota: a caixa marca só a caixa (o texto não é riscado e não conta como tarefa) e o número é só rótulo. Escolha nos botões de tipo do subitem ou no ⋯ do item",
+  "Numeração por sequência: 1. 2. 3., A. B. C., I. II. III. ou 1.1 1.2 1.3 (no ⋯ do item, em Numeração). Dentro de um item numerado, a contagem continua (3. → 3.1). Enter depois de uma caixa ou de um número abre outro do mesmo tipo",
   "Até 5 níveis de itens dentro de um registro. No celular, cada nível recua menos, para caber na tela",
-  "Itens dentro de um registro podem virar caixas de seleção ou lista numerada (1., a), i.): no ⋯ do registro de cima, em \"Itens dentro deste\". Vale para o grupo todo; o registro principal continua com o seu símbolo",
   "Enter no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo. Tab (ou Alt →) põe dentro do de cima; Shift+Tab (ou Alt ←) volta. Enter num registro vazio volta um nível; registro novo deixado em branco some sozinho",
   "Configurações › Aparência › Espaço entre registros: Arejado deixa uma linha em branco entre um registro principal e outro (vale só neste aparelho)",
   "Celular: o contador de subtarefas (ex.: 2/5) fica na mesma linha do registro",

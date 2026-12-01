@@ -143,7 +143,9 @@ label.chk input{accent-color:var(--accent)}
 .entries{list-style:none;margin:0 0 0 -28px;padding:0;position:relative}
 html.arejado .entries > .entry:not(.child) ~ .entry:not(.child){margin-top:24px}
 html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
-.entry .bul .num{font-size:12px;line-height:24px;font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:0;white-space:nowrap}
+.entry .bul .num{font-size:12px;line-height:24px;font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:0;white-space:nowrap;justify-self:end;padding-right:5px}
+.entry.lista .bul{overflow:visible}.entry.numerado .bul{cursor:default}.entry .bul svg text{font-family:var(--sans,inherit)}.entry.lista.marcado .bul{color:var(--muted)}
+.entry .meta .tag .cx{width:10px;height:10px;vertical-align:-1px}
 .entry.done .bul .num,.entry.cancelled .bul .num,.entry.migrated .bul .num,.entry.scheduled .bul .num{color:var(--faint)}
 .entry .bul .cx{width:12px;height:12px}
 .entries .empty{padding-left:28px}
@@ -447,6 +449,7 @@ html.cel .mmenu .install .btn{height:44px}
 /* registros: ações por folha */
 html.cel .entry{min-height:40px;padding-top:6px;padding-bottom:6px;grid-template-columns:28px 24px minmax(0,1fr) auto auto}
 html.cel .entry .meta{grid-column:4;grid-row:1}
+html.cel .entry .bul .num{font-size:11px;padding-right:3px}
 html.cel .entry .acts{visibility:hidden;pointer-events:none}
 html.cel .emob{display:grid;place-items:center;align-self:start;width:36px;height:28px;margin-right:-8px;border:0;background:none;color:var(--faint);grid-column:5;grid-row:1}
 html.cel .emob svg{width:18px;height:18px}
@@ -873,7 +876,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.27.0';    // versão do programa
+const APP_RELEASE = '1.27.1';    // versão do programa
 const LS_KEY = 'agendaInicial.v1';
 /* Cada ambiente de trabalho (empresa) tem a sua própria agenda: no navegador, na pasta e na nuvem. '' = agenda pessoal. */
 const AMB_KEY = 'agendaInicial.ambiente';
@@ -1012,6 +1015,7 @@ function migrate(s){
   for (const l of s.lists) for (const it of l.items) if (it.level === undefined) it.level = 0;
   for (const f of s.files || []){ if (!Array.isArray(f.entries)) f.entries = f.entry ? [f.entry] : []; delete f.entry; }
   if (!Array.isArray(s.settings.extraHolidays)) s.settings.extraHolidays = [];
+  for (const p of s.entries || []) if (p.marc){ const ks = s.entries.filter(x => x.parent === p.id); ks.forEach((k, i) => { k.type = p.marc === 'caixa' ? 'caixa' : 'numerado'; k.status = 'open'; if (!i && k.type === 'numerado') k.numEst = ({ alfa: 'A', rom: 'I', dec: '1.1' })[p.marc] || '1'; }); delete p.marc; }
   return s;
 }
 let saveTimer = null;
@@ -1529,14 +1533,18 @@ const BSVG = {
   eventDone: '<circle cx="8" cy="8" r="3.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/>',
   note: '<path d="M4.8 8h6.4"/>',
   migrated: '<path d="M4.4 8h7.2M8.8 5.2L11.6 8l-2.8 2.8"/>',
-  scheduled: '<path d="M11.6 8H4.4M7.2 5.2L4.4 8l2.8 2.8"/>'
+  scheduled: '<path d="M11.6 8H4.4M7.2 5.2L4.4 8l2.8 2.8"/>',
+  caixa: '<rect x="3.4" y="3.4" width="9.2" height="9.2" rx="1" stroke-width="1.3"/>',
+  caixaOk: '<rect x="3.4" y="3.4" width="9.2" height="9.2" rx="1" stroke-width="1.3"/><path d="M5.6 8.1l1.7 1.7 3.2-3.6" stroke-width="1.3"/>',
+  numerado: '<text x="8" y="11.2" font-size="10" font-weight="600" font-family="inherit" text-anchor="middle" fill="currentColor" stroke="none">1.</text>'
 };
 function bulletSvg(e){
-  const k = e.status === 'done' ? (e.type === 'event' ? 'eventDone' : e.type === 'note' ? 'note' : 'done') : e.status === 'migrated' ? 'migrated' : e.status === 'scheduled' ? 'scheduled' : (BSVG[e.type] ? e.type : 'task');
+  const k = e.type === 'caixa' ? (e.check ? 'caixaOk' : 'caixa') : e.type === 'numerado' ? 'numerado' : e.status === 'done' ? (e.type === 'event' ? 'eventDone' : e.type === 'note' ? 'note' : 'done') : e.status === 'migrated' ? 'migrated' : e.status === 'scheduled' ? 'scheduled' : (BSVG[e.type] ? e.type : 'task');
   return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BSVG[k]}</svg>`;
 }
 const PRIO_SVG = '<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 .8v6.4M1.2 2.4l5.6 3.2M6.8 2.4L1.2 5.6"/></svg>';
-const NOME_TIPO = { task: 'Tarefa', event: 'Evento', note: 'Nota' };
+const NOME_TIPO = { task: 'Tarefa', event: 'Evento', note: 'Nota', caixa: 'Caixa de seleção', numerado: 'Item numerado' };
+const TIPOS_LISTA = ['caixa', 'numerado'];   // só em subregistros; têm valor de nota
 function bulletOf(e){
   if (e.status === 'done') return e.type === 'event' ? '◉' : '×';
   if (e.status === 'migrated') return '>';
@@ -1604,10 +1612,10 @@ function progressOf(e){
 }
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
-  if (!e.collapsed) kids(e.id).forEach((k, i) => { h += renderTree(k, { marc: e.marc, n: i + 1 }, depth + 1); });
+  if (!e.collapsed) for (const k of kids(e.id)) h += renderTree(k, {}, depth + 1);
   if (ui.subFor === e.id){
-    const t = ui.subType || 'task', nm = { task: 'Subtarefa', event: 'Evento', note: 'Nota' }[t];
-    h += `<li class="subadd" style="--d:${depth + 1}"><span class="typebtns">${[['task','Subtarefa'],['event','Evento (não conta para concluir a tarefa)'],['note','Nota (não conta para concluir a tarefa)']].map(([k, tt]) => `<button data-act="sub-type" data-t="${k}" class="${t === k ? 'on' : ''}" title="${tt}">${bulletSvg({ type: k, status: 'open' })}</button>`).join('')}<button data-act="sub-prio" class="${ui.subPrio ? 'on' : ''}" title="Prioridade">${PRIO_SVG}</button></span><input class="inp" id="subtext" data-parent="${e.id}" placeholder="${nm} (nível ${depth + 1}) · Enter adiciona · Esc encerra${t === 'event' ? ' · ex.: 14h Reunião' : ''}" autocomplete="off"></li>`;
+    const t = ui.subType || 'task', nm = { task: 'Subtarefa', event: 'Evento', note: 'Nota', caixa: 'Item com caixa', numerado: 'Item numerado' }[t];
+    h += `<li class="subadd" style="--d:${depth + 1}"><span class="typebtns">${[['task','Subtarefa'],['event','Evento (não conta para concluir a tarefa)'],['note','Nota (não conta para concluir a tarefa)'],['caixa','Caixa de seleção (item de lista)'],['numerado','Item numerado (item de lista)']].map(([k, tt]) => `<button data-act="sub-type" data-t="${k}" class="${t === k ? 'on' : ''}" title="${tt}">${bulletSvg({ type: k, status: 'open' })}</button>`).join('')}<button data-act="sub-prio" class="${ui.subPrio ? 'on' : ''}" title="Prioridade">${PRIO_SVG}</button></span><input class="inp" id="subtext" data-parent="${e.id}" placeholder="${nm} (nível ${depth + 1}) · Enter adiciona · Esc encerra${t === 'event' ? ' · ex.: 14h Reunião' : ''}" autocomplete="off"></li>`;
   }
   return h;
 }
@@ -1631,7 +1639,7 @@ function migrateTo(e, date, asSchedule){
   const map = { [e.id]: copy.id };
   for (const k of subtree(e)){
     if (k.status !== 'open' || !map[k.parent]) continue;
-    const c = addEntry({ type: k.type, text: k.text, date, parent: map[k.parent], prio: k.prio, from: k.id });
+    const c = addEntry({ type: k.type, text: k.text, date, parent: map[k.parent], prio: k.prio, from: k.id }); if (k.check) c.check = true; if (k.numEst) c.numEst = k.numEst;
     map[k.id] = c.id; moveFiles(k.id, c.id, date); k.status = asSchedule ? 'scheduled' : 'migrated'; k.to = date;
   }
   moveFiles(e.id, copy.id, date);
@@ -1652,6 +1660,7 @@ function moverEntrada(e, paiId, indice, quieto){
   grupo.splice(Math.max(0, Math.min(indice, grupo.length)), 0, e);
   if (pai && pai.collapsed) pai.collapsed = false;
   e.parent = pai ? pai.id : '';
+  if (!pai && TIPOS_LISTA.includes(e.type)) e.type = 'note';
   if (date !== e.date) for (const x of [e, ...subtree(e)]){ x.date = date; x.month = date.slice(0, 7); }
   grupo.forEach((x, i) => { x.ord = i; });
   save(); return true;
@@ -1673,7 +1682,8 @@ function indentEntry(e, dir){
 }
 function mudarTipo(e, t){
   if (!NOME_TIPO[t] || e.type === t) return;
-  e.type = t;
+  if (TIPOS_LISTA.includes(t) && !e.parent) return toast('Caixa de seleção e item numerado são só para itens dentro de um registro.');
+  e.type = t; if (TIPOS_LISTA.includes(t)) e.status = 'open';
   if (t === 'note' && e.status === 'done') e.status = 'open';
   save(); if (e.gId) gPush(e, true);
 }
@@ -1683,14 +1693,14 @@ function menuEntrada(btn, e){
   const ic = t => bulletSvg({ type: t, status: 'open' });
   const d = depthOf(e), g = irmaosDe(e), i = g.indexOf(e);
   const it = (act, icon, t, kb, extra = '', on = false, off = false) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}${off ? ' style="opacity:.4;pointer-events:none"' : ''}><span class="ic">${icon}</span><span>${t}</span><span class="kb">${kb || ''}</span></div>`;
-  el.innerHTML = `<div class="h">Tipo</div>` + ['task','event','note'].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
+  el.innerHTML = `<div class="h">Tipo</div>` + ['task','event','note', ...(e.parent ? TIPOS_LISTA : [])].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
     + `<div class="sep"></div><div class="h">Posição e nível</div>`
     + it('e-cima', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7"/></svg>', 'Mover para cima', 'Alt ↑', '', false, i <= 0)
     + it('e-baixo', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>', 'Mover para baixo', 'Alt ↓', '', false, i >= g.length - 1)
     + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab · Alt →', '', false, i <= 0 || d >= MAXSUB)
     + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab · Alt ←', '', false, !d)
     + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`
-    + (d < MAXSUB ? `<div class="sep"></div><div class="h">Itens dentro deste</div>` + [['', 'Símbolos', bulletSvg({ type: 'task', status: 'open' })], ['caixa', 'Caixas de seleção', CAIXA_SVG(false)], ['num', 'Lista numerada', '<span style="font-size:11px;font-variant-numeric:tabular-nums">1.</span>']].map(([k, t, ic]) => it('e-marc', ic, t, '', `data-m="${k}"`, (e.marc || '') === k)).join('') : '');
+    + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '');
   const r = btn.getBoundingClientRect(), h = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -1758,19 +1768,27 @@ document.addEventListener('pointerup', fimArraste);
 document.addEventListener('pointercancel', fimArraste);
 window.addEventListener('blur', () => fimArraste({ type: 'pointercancel' }));
 
-/* Marcadores dos itens de dentro: escolhidos no registro de cima (e.marc), valem para o grupo todo. */
-const ROMANO = n => { let r = '', x = n; for (const [v, k] of [[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']]) while (x >= v){ r += k; x -= v; } return r; };
-const ALFA = n => { let r = ''; while (n > 0){ n--; r = String.fromCharCode(97 + n % 26) + r; n = Math.floor(n / 26); } return r; };
-function rotuloNum(n, depth){ const k = (Math.max(1, depth) - 1) % 3; return k === 0 ? n + '.' : k === 1 ? ALFA(n) + ')' : ROMANO(n) + '.'; }
-const CAIXA_SVG = feito => `<svg class="cx" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x=".9" y=".9" width="10.2" height="10.2" rx="1"/>${feito ? '<path d="M3.2 6.2l1.9 1.9 3.8-4.2"/>' : ''}</svg>`;
-function marcador(e, opt, depth){
-  if (depth && opt.marc === 'num') return `<span class="num">${rotuloNum(opt.n || 1, depth)}</span>`;
-  if (depth && opt.marc === 'caixa' && e.type === 'task' && (e.status === 'open' || e.status === 'done')) return CAIXA_SVG(e.status === 'done');
-  return bulletSvg(e);
+/* Itens de lista (tipos só de subregistro, com valor de nota): caixa de seleção (e.check) e item numerado.
+   A numeração conta os itens numerados seguidos no mesmo nível; o estilo é o do primeiro da sequência. */
+const ROMANO = n => { let r = '', x = n; for (const [v, k] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]) while (x >= v){ r += k; x -= v; } return r; };
+const ALFA = n => { let r = ''; while (n > 0){ n--; r = String.fromCharCode(65 + n % 26) + r; n = Math.floor(n / 26); } return r; };
+const EST_NUM = [['1', '1.  2.  3.'], ['A', 'A.  B.  C.'], ['I', 'I.  II.  III.'], ['1.1', '1.1  1.2  1.3']];
+function sequenciaNum(e){ const g = irmaosDe(e), i = g.indexOf(e); let a = i, b = i; while (a > 0 && g[a-1].type === 'numerado') a--; while (b < g.length - 1 && g[b+1].type === 'numerado') b++; return { run: g.slice(a, b + 1), n: i - a + 1 }; }
+/* Estilo da sequência: o escolhido; sem escolha, dentro de um item numerado segue o estilo de cima (3. → 3.1), senão 1. 2. 3. */
+function estiloNum(x){ if (x.numEst) return x.numEst; const p = x.parent ? byId(x.parent) : null; return p && p.type === 'numerado' ? (estiloNum(sequenciaNum(p).run[0]) === '1' ? '1.1' : estiloNum(sequenciaNum(p).run[0])) : '1'; }
+function rotuloNum(e){
+  if (!e || e.type !== 'numerado') return '';
+  const { run, n } = sequenciaNum(e), est = estiloNum(run[0]);
+  if (est === 'A') return ALFA(n) + '.'; if (est === 'I') return ROMANO(n) + '.';
+  if (est === '1.1'){ const p = e.parent ? byId(e.parent) : null, sup = p && p.type === 'numerado' ? rotuloNum(p).replace(/\.$/, '') : ''; return sup ? sup + '.' + n : n + '.'; }
+  return n + '.';
 }
+const CAIXA_SVG = feito => `<svg class="cx" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x=".9" y=".9" width="10.2" height="10.2" rx="1"/>${feito ? '<path d="M3.2 6.2l1.9 1.9 3.8-4.2"/>' : ''}</svg>`;
+const marcador = e => e.type === 'numerado' ? `<span class="num">${rotuloNum(e)}</span>` : bulletSvg(e);
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
-  const cls = ['entry', e.type, e.status, depth ? 'child' : ''].join(' ');
+  const lista = TIPOS_LISTA.includes(e.type);
+  const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
   const acts = [];
   if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
   if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
@@ -1786,15 +1804,16 @@ function entryRow(e, opt = {}){
   const meta = [];
   const pr = progressOf(e);
   if (pr) meta.push(`<span class="tag ${pr.done === pr.total ? '' : 'acc'}" title="Subtarefas concluídas">${pr.done}/${pr.total}</span>`);
+  { const ks = kids(e.id).filter(x => x.type === 'caixa'); if (ks.length){ const m = ks.filter(x => x.check).length; meta.push(`<span class="tag" title="Itens marcados na lista">${CAIXA_SVG(m === ks.length)} ${m}/${ks.length}</span>`); } }
   if (opt.showDate && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
   if ((e.status === 'migrated' || e.status === 'scheduled') && e.to) meta.push(`<span>→ ${shortDate(e.to)}</span>`);
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
-  const dica = (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
+  const dica = lista ? (e.type === 'caixa' ? 'Item de lista: clique para marcar ou desmarcar' : 'Item de lista numerada') + ' · arraste para mudar de posição' : (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
   return `<li class="${cls}" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" title="${e.collapsed ? 'Expandir' : 'Recolher'} itens dentro" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig" data-act="e-prio" title="${e.prio ? 'Prioridade (clique para tirar)' : 'Marcar como prioridade'}">${e.prio ? PRIO_SVG : ''}</span>
-    <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e, opt, depth)}</span>
+    <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
     <span class="txt" data-act="e-edit">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}<span class="t">${comTags(fmtTexto(esc(e.text)))}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
@@ -4860,7 +4879,7 @@ const ACT = {
   'import': () => $('#importpick').click(),
 
   /* entradas */
-  'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
+  'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
   'e-done': a => { const e = byId(a.closest('.entry').dataset.id); completeEntry(e); save(); },
   'e-reopen': a => { const e = byId(a.closest('.entry').dataset.id); e.status = 'open'; save(); },
   'm-novo': () => {
@@ -4964,7 +4983,7 @@ const ACT = {
   },
   'amb-sair': async () => { const a = ambAtual(); if (!confirm(`Sair de ${a.nome}? Para voltar, alguém precisa convidar você de novo.`)) return; if (await ambAcao('remover', { ambiente: a.id, usuario: AMB.eu.id }, 'Você saiu do ambiente.')) trocarAmbiente(''); },
   'e-mais': (a, ev) => { ev.stopPropagation(); const e = byId(a.closest('.entry').dataset.id); if (!e) return; if ($('#fmenu') && $('#fmenu').dataset.eid === e.id){ closeMenu(); return; } menuEntrada(a, e); },
-  'e-marc': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (!e) return; if (a.dataset.m) e.marc = a.dataset.m; else delete e.marc; e.collapsed = false; save(); },
+  'e-numest': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (!e) return; sequenciaNum(e).run.forEach(x => { x.numEst = a.dataset.k; }); save(); },
   'e-tipo': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) mudarTipo(e, a.dataset.t); },
   'e-cima': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) moverVertical(e, -1); },
   'e-baixo': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) moverVertical(e, 1); },
