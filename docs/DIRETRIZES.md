@@ -91,6 +91,44 @@ Valem para o app inteiro.
 - Se a tela for redesenhada no meio (por exemplo, pela sincronização), o redesenho espera o fim do arraste.
 - Soltar fora da janela ou perder o foco cancela, e o registro fica onde estava.
 
+### Quando (data e horário)
+- **Um botão só no quadro de ações (relógio).** Ele reúne data, início, "+ término" e "+ outra data de término"; os dois últimos ficam escondidos até serem pedidos. No celular, abre numa folha.
+- **Mudar a data:**
+  - tarefa: agenda (o original fica marcado como agendado e a cópia vai para o dia novo);
+  - evento: só muda de dia.
+- **"Criar evento no calendário"** transforma o registro em evento. Clicar no horário de um registro também abre o Quando.
+
+### Eventos
+- **Cada evento tem uma página.** Ela se abre pelo botão do quadro de ações, pelo Calendário ou por uma citação, e traz:
+  - título;
+  - quando (data, início, término e data de término);
+  - lugar;
+  - link da reunião virtual, com o botão Entrar;
+  - convidados (e-mails);
+  - descrição, com formatação, @ e #tag;
+  - registros vinculados;
+  - anexos;
+  - "Marcar como realizado" e "Excluir".
+- **Tudo se salva enquanto se digita, sem redesenhar a página,** para o cursor seguir de um campo a outro.
+- **Registro vinculado:**
+  - o que cita o evento (@), no texto ou na descrição;
+  - o que foi vinculado pelo ⋯ do registro ("Vincular a evento…") ou por "Vincular registro" na página do evento;
+  - os itens de dentro do evento.
+- **Na lista do dia:** o evento mostra "Entrar na reunião", o lugar e o número de convidados. Um registro vinculado mostra o chip do evento.
+- **Calendário:** os eventos ficam em destaque, com faixa e horário, e clicar abre a página. Os eventos de vários dias continuam (→) nos dias seguintes, também na página do dia. As tarefas e notas aparecem discretas, com o botão "Só eventos" para escondê-las.
+- **Google Agenda:** o envio que já existia continua. Lugar, link e convidados só irão para o Google se o Moisés pedir, porque exige atualizar o código da ponte no Apps Script.
+
+### Citações (@)
+- **Um @ só para tudo.** Abre um menu com seções (Eventos, Arquivos e Cadernos; Pessoas na etapa 3) que filtra enquanto se digita.
+  - "@evento", "@arquivo" ou "@caderno" antes do nome filtra uma seção.
+  - Os eventos de hoje e os próximos vêm primeiro; os arquivos, pelos mais recentes.
+- **Escolhido o item, o @ e o que foi digitado somem.** No lugar entra uma peça única com o símbolo do tipo e o nome atual: clicar abre o item, e o Backspace apaga a peça inteira.
+- **Como é guardada:**
+  - no texto: `@[Nome](tipo:id)`;
+  - nos cadernos em Markdown: `[Nome](agenda:tipo/id)`;
+  - as menções antigas de arquivo (`../arquivos/...`) continuam valendo.
+- **O # é só para tags.** O "##" colado no nome ainda abre o menu, sem ser anunciado (costume antigo dos cadernos). O "## " com espaço continua sendo subtítulo nos cadernos.
+
 ## 5. Arquivos
 
 - **Clicar no nome abre o arquivo direto no programa do computador** (protocolo `agendainicial://`).

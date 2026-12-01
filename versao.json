@@ -1,7 +1,11 @@
 {
- "version": "1.28.1",
+ "version": "1.29.0",
  "date": "2026-12-01",
  "notes": [
+  "Botão Quando (relógio) no quadro de ações: data, horário, término e data de término num lugar só. Dali também se cria o evento no calendário",
+  "Página do evento: lugar, link da reunião com o botão Entrar, convidados, descrição, registros vinculados e anexos. Abre pelo quadro de ações, pelo Calendário ou por uma citação",
+  "Calendário: eventos em destaque (os de vários dias continuam nos dias seguintes), com o botão Só eventos",
+  "Citações com @: digite @ e o nome para citar um evento, um arquivo ou um caderno, nos registros, nas descrições e nos cadernos. Citar um evento vincula o registro a ele. O # fica só para tags",
   "Abrir e fechar os itens de dentro de um registro agora responde na hora e num movimento só: os itens crescem ou encolhem e o que está abaixo acompanha",
   "Transições em todo o app: troca de página e de dia (o dia seguinte entra pela direita, o anterior pela esquerda), janelas, folhas do celular, avisos, leitor e realces de botões e menus. Quem pede menos movimento no sistema não vê animação",
   "Para editar um registro: duplo clique no texto, ou o lápis no quadro de ações. No celular, toque e segure. Um clique no texto agora abre ou fecha os itens de dentro",

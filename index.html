@@ -139,6 +139,54 @@ label.chk input{accent-color:var(--accent)}
 .hint{font-size:12px;line-height:18px;color:var(--faint);margin:var(--s2) 0 0}
 
 /* ---------- Entries (bullet journal) ---------- */
+.ref{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:0 5px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);color:var(--text);text-decoration:none;font-size:.92em;line-height:1.4;vertical-align:baseline;white-space:nowrap;cursor:pointer}
+.ref span{overflow:hidden;text-overflow:ellipsis}
+.ref svg{width:11px;height:11px;flex:none;color:var(--muted)}
+.ref.ref-ev svg{color:var(--accent)}
+.ref:hover{border-color:var(--accent)}
+.ref.ausente{color:var(--faint);text-decoration:line-through}
+#menc.mpop{min-width:320px;max-width:440px;max-height:340px}
+#menc.mpop .it{grid-template-columns:20px minmax(0,1fr) auto;gap:8px}
+.menc .it .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menc .it .kb{font:11px var(--mono);color:var(--faint);white-space:nowrap}
+.menc .it .ic svg{width:14px;height:14px}
+.menc .none{padding:8px 10px;font-size:12px;color:var(--muted);max-width:300px}
+.quando .qdo,.fquando .qdo{display:grid;gap:8px;padding:4px 8px 8px;min-width:280px}
+.qdo label:not(.chk){display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.qdo label[hidden]{display:none}
+.qdo .qd-mais{display:flex;gap:16px;font-size:12px}.qdo .qd-mais:empty{display:none}
+.qdo .tools{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.evpage .evtit{display:block;width:100%;border:0;border-bottom:1px solid transparent;background:transparent;font:600 30px/1.25 var(--serif);color:var(--text);padding:0 0 4px;margin:4px 0 24px;outline:0}
+.evpage .evtit:focus{border-bottom-color:var(--border)}
+.evgrid{display:grid;grid-template-columns:136px minmax(0,1fr);gap:12px 16px;align-items:start;margin-bottom:32px}
+.evgrid .evl{font-size:13px;color:var(--muted);line-height:var(--row)}
+.evgrid > .inp{width:100%}
+.evq,.evlink,.evconv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:var(--row)}
+.evlink .inp{flex:1;min-width:200px}.evconv .inp{flex:1;min-width:180px}
+.evconv .tag{display:inline-flex;align-items:center;gap:2px}
+.evconv .tag button{border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 4px;font-size:14px;line-height:1}
+.evdesc{min-height:120px;border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;line-height:24px;outline:0;white-space:pre-wrap;word-break:break-word}
+.evdesc:focus{border-color:var(--accent)}
+.evdesc:empty::before{content:attr(data-ph);color:var(--faint)}
+.evpage .sec-h{margin-top:16px}
+.evpage .evvazio{margin:8px 0 16px}
+.evpage .evanexos{margin:8px 0 16px}
+.evacoes{display:flex;gap:8px;margin-top:32px;padding-top:16px;border-top:1px solid var(--border)}
+.fchip.entrar{border-color:var(--accent);color:var(--accent-strong)}
+.evlink a.btn{text-decoration:none}
+.fchip.local{color:var(--muted)}
+.entry.cont{cursor:pointer}.entry.cont .bul{color:var(--accent)}
+.vinclista{display:flex;flex-direction:column;max-height:50vh;overflow:auto;margin:8px 0}
+.pick.vinc{grid-template-columns:20px 18px minmax(0,1fr) auto}
+.pick.vinc .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .it.ev{background:var(--accent-bg);border-left:2px solid var(--accent);padding:0 4px 0 3px;border-radius:2px;cursor:pointer;color:var(--text)}
+.cal .it.ev:hover{border-left-color:var(--accent-strong)}
+.cal .it.ev.cont{opacity:.7}
+.cal .it.ev.done{background:transparent}
+.cal .it.tf{color:var(--muted)}
+html.cel .evgrid{grid-template-columns:1fr;gap:4px}
+html.cel .evgrid .evl{line-height:20px;margin-top:12px}
+html.cel .evpage .evtit{font-size:24px;margin-bottom:12px}
 :root{--pas:24px;--dur:180ms;--ease:cubic-bezier(.2,0,0,1)} html.cel{--pas:12px}
 @keyframes entra{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes aparece{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
@@ -695,7 +743,7 @@ select.inp.mini{height:24px;font-size:12px;max-width:220px}
 .nb-doc{min-height:50vh;outline:none;font-size:16px;line-height:1.7;color:var(--text);padding:var(--s2) 0 var(--s6)}
 .nb-doc:empty::before,.nb-doc>p:only-child:has(>br:only-child)::before{content:attr(data-ph);color:var(--faint);position:absolute;pointer-events:none}
 .nb-doc{position:relative}
-.nb-doc>p:only-child:has(>br:only-child)::before{content:'Comece a escrever… Use # para título, - para lista e ## para mencionar um arquivo.'}
+.nb-doc>p:only-child:has(>br:only-child)::before{content:'Comece a escrever… Use # para título, - para lista e @ para citar arquivos, cadernos e eventos.'}
 .nb-doc>*:first-child{margin-top:0}
 .nb-doc h1{font-family:var(--serif);font-size:30px;line-height:1.25;font-weight:600;margin:32px 0 8px;letter-spacing:-.01em}
 .nb-doc h2{font-family:var(--serif);font-size:24px;line-height:1.3;font-weight:600;margin:28px 0 6px}
@@ -835,6 +883,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .cal .cell .hol{display:none}
   .cal .it{font-size:0;line-height:0;width:6px;height:6px;padding:0;border-radius:50%;background:var(--muted);flex:none}
   .cal .it .b{display:none}
+  .cal .it.ev{background:var(--accent);border:0;padding:0}
   .cal .it.ev{background:var(--text)}
   .cal .it.g{background:var(--accent-strong)}
   .cal .it.done{background:var(--faint)}
@@ -887,7 +936,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.28.1';    // versão do programa
+const APP_RELEASE = '1.29.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1787,6 +1836,7 @@ function menuEntrada(btn, e){
     + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab · Alt →', '', false, i <= 0 || d >= MAXSUB)
     + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab · Alt ←', '', false, !d)
     + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`
+    + (e.type !== 'event' ? `<div class="sep"></div>` + it('e-vinc-ev', I.link, 'Vincular a evento…', '') : '')
     + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '');
   const r = btn.getBoundingClientRect(), h = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
@@ -1872,6 +1922,18 @@ function rotuloNum(e){
 }
 const CAIXA_SVG = feito => `<svg class="cx" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x=".9" y=".9" width="10.2" height="10.2" rx="1"/>${feito ? '<path d="M3.2 6.2l1.9 1.9 3.8-4.2"/>' : ''}</svg>`;
 const marcador = e => e.type === 'numerado' ? `<span class="num">${rotuloNum(e)}</span>` : bulletSvg(e);
+const linkOk = u => /^https?:\/\/\S+$/i.test(u || '');
+/* Chips do registro: link da reunião, lugar e convidados (eventos) e eventos vinculados. */
+function chipsEvento(e){
+  let h = '';
+  if (e.type === 'event'){
+    if (linkOk(e.link)) h += `<a class="fchip entrar" href="${esc(e.link)}" target="_blank" rel="noopener" title="${esc(e.link)}">${I.open}<span>Entrar na reunião</span></a>`;
+    if (e.local) h += `<span class="fchip local" title="Lugar"><span>${esc(e.local)}</span></span>`;
+    if ((e.convidados || []).length) h += `<span class="fchip" title="${esc(e.convidados.join(', '))}">${I.user}<span>${e.convidados.length}</span></span>`;
+  }
+  for (const id of e.eventos || []){ const v = byId(id); if (v) h += `<a class="fchip" href="#" data-act="ev-abrir" data-id="${id}" title="Evento vinculado">${bulletSvg({ type: 'event', status: 'open' })}<span>${esc(semFmt(v.text))}</span></a>`; }
+  return h;
+}
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
@@ -1880,8 +1942,9 @@ function entryRow(e, opt = {}){
   if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
   if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
   if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) acts.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask]);
-  if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate], ['sched','Agendar para outra data',I.sched]);
-  if ((!depth || e.type === 'event') && e.status === 'open') acts.push(['time','Definir horário',I.clock]);
+  if (e.type === 'event') acts.push(['evento', 'Abrir a página do evento', I.open]);
+  if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate]);
+  if ((!depth || e.type === 'event') && e.status === 'open') acts.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock]);
   if (e.status === 'open' && e.date) acts.push(['attach','Anexar arquivo a esta tarefa',I.clip]);
   acts.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star], ['tag','Classificar com tag',I.hash]);
   if (e.date) acts.push(['mais','Tipo, posição e nível',I.dots]);
@@ -1901,9 +1964,9 @@ function entryRow(e, opt = {}){
   return `<li class="${cls}" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" title="${e.collapsed ? 'Expandir' : 'Recolher'} itens dentro" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig"${e.prio ? ' title="Prioridade (tire pelo quadro de ações do registro)"' : ''}>${e.prio ? PRIO_SVG : ''}</span>
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
-    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}<span class="t">${comTags(fmtTexto(esc(e.text)))}</span></span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}${e.dataFim ? ' → ' + shortDate(e.dataFim) : ''}</span>` : ''}<span class="t">${fmtRico(e.text)}</span></span>
     <span class="meta">${meta.join('')}</span>
-    ${(fs => fs.length || (e.tags || []).length ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
+    ${(fs => fs.length || (e.tags || []).length || chipsEvento(e) ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${chipsEvento(e)}${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
     <span class="acts">${acts.map(([a,t,ic]) => `<button data-act="e-${a}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
   </li>`;
 }
@@ -2083,7 +2146,7 @@ VIEWS.hoje = () => {
 
     <div class="sec">
       <div class="sec-h"><h2>Registro do dia</h2><div class="tools">${(ps => ps.length ? `<button class="btn icon ghost" data-act="fold-all" title="${ps.some(x => !x.collapsed) ? 'Recolher todos os itens dentro' : 'Expandir tudo'}">${ps.some(x => !x.collapsed) ? I.foldall : I.unfoldall}</button>` : '')(S.entries.filter(x => x.date === d && kids(x.id).length))}${gOn() ? `<button class="btn ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}Atualizar</button>` : ''}</div></div>
-      <ul class="entries">${list.map(e => renderTree(e)).join('')}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
+      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${list.map(e => renderTree(e)).join('')}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
       ${!list.length && !gl.length ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
 
@@ -2104,6 +2167,29 @@ VIEWS.hoje = () => {
 };
 
 function calStart(mk){ const d = parse(mk + '-01'); d.setDate(1 - d.getDay()); return ymd(d); }
+VIEWS.evento = () => {
+  const e = byId(ui.evento);
+  if (!e) return topbar('Evento') + `<div class="page"><p class="muted">Este evento não está mais na agenda.</p><button class="btn" data-act="ev-voltar">${I.left}Voltar</button></div>`;
+  const vinc = vinculados(e.id), conv = e.convidados || [], ks = kids(e.id), fs = filesOf(e.id);
+  return topbar('Evento', `<button class="btn ghost" data-act="ev-voltar">${I.left}Voltar</button>`) + `
+  <div class="page evpage">
+    <div class="kicker">Evento${e.status === 'done' ? ' · realizado' : e.status === 'cancelled' ? ' · cancelado' : ''}</div>
+    <input class="evtit" id="ev-tit" value="${esc(e.text)}" placeholder="Título do evento" autocomplete="off">
+    <div class="evgrid">
+      <span class="evl">Quando</span>
+      <div class="evq"><input type="date" class="inp" id="ev-data" value="${e.date || ''}"><input type="time" class="inp" id="ev-ini" value="${e.time || ''}"><span class="muted">até</span><input type="time" class="inp" id="ev-fim" value="${e.end || ''}" ${e.time ? '' : 'disabled title="Informe o início"'}>${e.dataFim || ui.evDfim ? `<input type="date" class="inp" id="ev-dfim" value="${e.dataFim || ''}" title="Data de término">` : '<a href="#" class="small" data-act="ev-dfim">+ outra data de término</a>'}</div>
+      <span class="evl">Lugar</span><input class="inp" id="ev-local" value="${esc(e.local || '')}" placeholder="Sala, endereço ou on-line" autocomplete="off">
+      <span class="evl">Reunião virtual</span><div class="evlink"><input class="inp" id="ev-link" type="url" value="${esc(e.link || '')}" placeholder="Link do Meet, Teams ou Zoom" autocomplete="off">${linkOk(e.link) ? `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">${I.open}Entrar</a>` : ''}</div>
+      <span class="evl">Convidados</span><div class="evconv">${conv.map((c, i) => `<span class="tag">${esc(c)}<button data-act="ev-conv-x" data-i="${i}" title="Tirar" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}<input class="inp" id="ev-conv" placeholder="E-mail e Enter" autocomplete="off" inputmode="email"></div>
+      <span class="evl">Descrição</span><div class="evdesc" id="ev-desc" contenteditable="true" data-menc="1" data-excluir="${e.id}" data-ph="Pauta e observações. Use @ para citar eventos, arquivos e cadernos, e #tag para classificar.">${edicaoHtml(e.desc || '')}</div>
+    </div>
+    <div class="sec-h"><h2>Registros vinculados</h2><div class="tools"><button class="btn ghost" data-act="ev-vinc">${I.link}Vincular registro</button></div></div>
+    ${ks.length || vinc.length ? `<ul class="entries">${ks.map(k => renderTree(k, {}, 1)).join('')}${vinc.map(r => entryRow(r, { showDate: true })).join('')}</ul>` : '<p class="muted small evvazio">Nenhum registro vinculado. Cite este evento com @ num registro, use “Vincular registro” ou o ⋯ de um registro.</p>'}
+    <div class="sec-h"><h2>Anexos</h2><div class="tools"><button class="btn ghost" data-act="ev-anexar">${I.clip}Anexar</button></div></div>
+    ${fs.length ? `<div class="fchips evanexos">${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="Visualizar ${esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</div>` : '<p class="muted small evvazio">Nenhum anexo.</p>'}
+    <div class="evacoes"><button class="btn" data-act="ev-feito">${e.status === 'done' ? 'Reabrir' : 'Marcar como realizado'}</button><button class="btn danger" data-act="ev-del">${I.trash}Excluir evento</button></div>
+  </div>`;
+};
 VIEWS.cal = () => {
   const mk = ui.month, start = calStart(mk), t = today();
   const cells = [];
@@ -2114,7 +2200,10 @@ VIEWS.cal = () => {
     const gs = gEvents(s); const hol = holidayName(s);
     const items = [];
     if (s === firstBusinessDay(s.slice(0,7))) items.push(`<div class="it ponto">${S.ponto.done[s.slice(0,7)] ? '✓ ' : ''}Ponto</div>`);
-    for (const e of es) items.push(`<div class="it ${e.type === 'event' ? 'ev' : ''} ${e.status === 'done' || e.status === 'cancelled' ? 'done' : ''}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(e.text)}${(p => p ? ` <span class="faint">${p.done}/${p.total}</span>` : '')(progressOf(e))}</div>`);
+    const fe = e => e.status === 'done' || e.status === 'cancelled' ? ' done' : '';
+    for (const e of continuando(s)) items.push(`<div class="it ev cont" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))} · até ${shortDate(e.dataFim)}"><span class="b">→</span>${esc(semFmt(e.text))}</div>`);
+    for (const e of es.filter(x => x.type === 'event').sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))) items.push(`<div class="it ev${e.dataFim ? ' multi' : ''}${fe(e)}" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))}${e.local ? ' · ' + esc(e.local) : ''}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}</div>`);
+    if (!S.settings.calSoEventos) for (const e of es.filter(x => x.type !== 'event')) items.push(`<div class="it tf${fe(e)}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}${(p => p ? ` <span class="faint">${p.done}/${p.total}</span>` : '')(progressOf(e))}</div>`);
     for (const g of gs) items.push(`<div class="it ev g"><span class="b">○</span>${g.start ? g.start + ' ' : ''}${esc(g.title)}</div>`);
     const max = 4, more = items.length - max;
     cells.push(`<div class="cell ${out ? 'out' : ''} ${s === t ? 'today' : ''} ${(w === 0 || w === 6) && !out ? 'wkend' : ''}" data-act="cal-day" data-d="${s}">
@@ -2126,12 +2215,13 @@ VIEWS.cal = () => {
       <button class="btn icon ghost" data-act="m-prev" title="Mês anterior">${I.left}</button>
       <button class="btn ghost" data-act="m-today">Hoje</button>
       <button class="btn icon ghost" data-act="m-next" title="Próximo mês">${I.right}</button>
+      <button class="btn ghost${S.settings.calSoEventos ? ' on' : ''}" data-act="cal-soev" title="Mostrar só os eventos" aria-pressed="${!!S.settings.calSoEventos}">Só eventos</button>
       <button class="btn ghost" data-act="pdf-month" title="Exportar a agenda do mês em PDF">${I.pdf}PDF</button>
       ${gOn() ? `<button class="btn icon ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}</button>` : ''}`) + `
   <div class="page wide">
     <div class="kicker">Calendário mensal</div>
     <h1 class="title">${monthName(mk)}</h1>
-    <p class="sub">1º dia útil: ${longDate(firstBusinessDay(mk))} · clique em um dia para abrir a página dele</p>
+    <p class="sub">1º dia útil: ${longDate(firstBusinessDay(mk))} · clique em um dia para abrir a página dele, ou num evento para abrir o evento</p>
     <div class="cal">${WDS.map(w => `<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
     <div class="legend">${[[{ type: 'task', status: 'open' }, 'tarefa'], [{ type: 'task', status: 'done' }, 'concluída'], [{ type: 'event', status: 'open' }, 'evento'], [{ type: 'note', status: 'open' }, 'nota'], [{ type: 'task', status: 'migrated' }, 'migrada'], [{ type: 'task', status: 'scheduled' }, 'agendada']].map(([e, t]) => `<span><b>${bulletSvg(e)}</b>${t}</span>`).join('')}<span><b class="lp">${PRIO_SVG}</b>prioridade</span><span style="color:var(--accent-strong)"><b style="color:inherit">${bulletSvg({ type: 'event', status: 'open' })}</b>Google Agenda</span></div>
   </div>`;
@@ -2291,7 +2381,7 @@ function rpFoot(){
 }
 function rpEntry(e, d = 0){
   const p = progressOf(e);
-  let h = `<li class="${e.status}" style="--d:${d}"><span class="b">${bulletOf(e)}</span><span class="x">${e.prio ? '<b>*</b> ' : ''}${e.time ? `<span class="t">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}${esc(e.text)}</span><span class="m">${(e.status === 'migrated' || e.status === 'scheduled') && e.to ? '→ ' + shortDate(e.to) : ''}${p ? ` ${p.done}/${p.total}` : ''}</span></li>`;
+  let h = `<li class="${e.status}" style="--d:${d}"><span class="b">${bulletOf(e)}</span><span class="x">${e.prio ? '<b>*</b> ' : ''}${e.time ? `<span class="t">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}${esc(semFmt(e.text))}</span><span class="m">${(e.status === 'migrated' || e.status === 'scheduled') && e.to ? '→ ' + shortDate(e.to) : ''}${p ? ` ${p.done}/${p.total}` : ''}</span></li>`;
   const fs = filesOf(e.id);
   if (fs.length) h += `<li style="--d:${d}"><span class="b"></span><span class="x" style="font-size:8.5pt;color:#555">Anexos: ${fs.map(f => esc(f.name)).join(' · ')}</span><span class="m"></span></li>`;
   for (const k of kids(e.id)) h += rpEntry(k, d + 1);
@@ -2347,7 +2437,7 @@ function exportList(l){
 }
 
 function linkTags(f){
-  const tags = (f.entries || []).map(id => byId(id)).filter(Boolean).map(e => `<span class="ftag" data-act="fl-go" data-e="${e.id}" title="${esc(e.text)} · ${e.date ? brDate(e.date) : ''}"><span class="b">${bulletOf(e)}</span><span class="tx">${esc(e.text)}</span><button data-act="fl-del" data-e="${e.id}" title="Desvincular">${I.x}</button></span>`);
+  const tags = (f.entries || []).map(id => byId(id)).filter(Boolean).map(e => `<span class="ftag" data-act="fl-go" data-e="${e.id}" title="${esc(semFmt(e.text))} · ${e.date ? brDate(e.date) : ''}"><span class="b">${bulletOf(e)}</span><span class="tx">${esc(semFmt(e.text))}</span><button data-act="fl-del" data-e="${e.id}" title="Desvincular">${I.x}</button></span>`);
   if (!tags.length && f.link) tags.push(`<span class="ftag day" title="Anexo do dia">${I.today ? '' : ''}dia ${shortDate(f.link)}</span>`);
   const tk = f.kind === 'caderno' ? 'caderno' : 'arquivo';
   for (const id of f.cadernos || []){ const nb = nbById(id); if (nb) tags.push(`<span class="ftag" data-act="nb-open" data-id="${nb.id}" title="Caderno"><span class="b">${I.notebook}</span><span class="tx">${esc(nb.title)}</span></span>`); }
@@ -2371,7 +2461,7 @@ function linkPicker(fid, date){
   if (!ui.pick || ui.pickFor !== fid){ ui.pick = new Set(f.entries || []); ui.pickFor = fid; }
   date = date || f.link || today();
   const rows = [];
-  (function walk(list, d){ for (const e of list){ if (!['migrated','scheduled'].includes(e.status)) rows.push(`<label class="pick" style="--d:${d}"><input type="checkbox" data-pick="${e.id}" ${ui.pick.has(e.id) ? 'checked' : ''}><span class="b">${bulletOf(e)}</span><span>${e.time ? `<span class="time">${e.time}</span> ` : ''}${esc(e.text)}</span></label>`); walk(kids(e.id), d + 1); } })(entriesOn(date), 0);
+  (function walk(list, d){ for (const e of list){ if (!['migrated','scheduled'].includes(e.status)) rows.push(`<label class="pick" style="--d:${d}"><input type="checkbox" data-pick="${e.id}" ${ui.pick.has(e.id) ? 'checked' : ''}><span class="b">${bulletOf(e)}</span><span>${e.time ? `<span class="time">${e.time}</span> ` : ''}${esc(semFmt(e.text))}</span></label>`); walk(kids(e.id), d + 1); } })(entriesOn(date), 0);
   modal(`<h3>Vincular a registros</h3>
     <p>${esc(f.name)}</p>
     <div class="pickhead">Registros de <input class="inp" type="date" id="pk-date" data-fid="${fid}" value="${date}"><span>${ui.pick.size} selecionado(s)</span></div>
@@ -2827,7 +2917,7 @@ async function fichaDoc(f){
       <dt>Alterado na agenda</dt><dd>${dt(f.updatedAt || f.addedAt)}</dd>
       <dt>Onde está</dt><dd>Documentos › Agenda Inicial › ${esc(f.path.split('/').join(' › '))}${f.nuvem ? ` · <a href="#" data-act="f-nuvem">abrir no ${NUV_NOME[f.nuvem.prov]}</a>` : ''}</dd>
       <dt>Tags</dt><dd><div class="tagline" data-tk="${tk}" data-tid="${f.id}">${tagLine(tk, f.id, f)}${tagsTexto(textoDe(tk, f)).filter(t => !(f.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div></dd>
-      <dt>Registros</dt><dd>${registros.length ? `<div class="refs">${registros.map(e => `<a href="#" data-act="fl-go" data-e="${e.id}">${bulletOf(e)} ${esc(e.text)} <span class="muted small">· ${e.date ? shortDate(e.date) : ''}</span></a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
+      <dt>Registros</dt><dd>${registros.length ? `<div class="refs">${registros.map(e => `<a href="#" data-act="fl-go" data-e="${e.id}">${bulletOf(e)} ${esc(semFmt(e.text))} <span class="muted small">· ${e.date ? shortDate(e.date) : ''}</span></a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
       <dt>Cadernos</dt><dd>${cadernos.length ? `<div class="refs">${cadernos.map(x => `<a href="#" data-act="nb-open" data-id="${x.id}">${esc(x.title)}</a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
       <dt>Listas</dt><dd>${listas.length ? `<div class="refs">${listas.map(l => `<a href="#" data-act="go-list" data-id="${l.id}">${esc(l.title || 'Sem título')}</a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
       <dt>Marcações</dt><dd>${ms.length ? `<div class="mlist">${ms.map(m => `<a href="#" data-act="mk-ir" data-p="${m.pagina}"><span class="marca-cor-${m.cor}"><span class="amostra" style="display:inline-block;width:10px;height:10px;background:var(--cor-marcacao)"></span></span><span class="muted small">p. ${m.pagina}</span><span>${esc(NOME_TIPO_MARCA[m.tipo])}${m.texto ? ': ' + esc(m.texto.slice(0, 90)) : ''}${m.comentario ? ` <i class="muted">— ${esc(m.comentario.slice(0, 80))}</i>` : ''}</span></a>`).join('')}</div>` : '<span class="muted">Nenhuma. Abra o documento e selecione um trecho.</span>'}</dd>
@@ -3231,7 +3321,35 @@ function fmtTexto(h){            // h já vem escapado
     .replace(/(^|[^\w*])\*(?=[^\s*])([^*]*?[^\s*])\*(?![\w*])/g, '$1<i>$2</i>')
     .replace(/(^|[\s(>])_(?=\S)([^_]*?\S)_(?=$|[\s).,;:!?<])/g, '$1<i>$2</i>');
 }
-const semFmt = t => String(t || '').replace(/==(\S[^=]*?)==/g, '$1').replace(/\*\*(\S.*?)\*\*/g, '$1').replace(/~~(\S.*?)~~/g, '$1').replace(/(^|[^\w*])\*(\S[^*]*?)\*(?![\w*])/g, '$1$2');
+/* Citações (@): guardadas no texto como @[Nome](tipo:id) — tipo ev (evento), arq (arquivo), cad (caderno), pes (pessoa).
+   Na tela viram uma peça única com o símbolo do tipo e o nome atual do item. */
+const REF_RE = /@\[([^\]\n]{1,120})\]\((ev|arq|cad|pes):([\w-]{1,60})\)/g;
+const semRef = t => String(t || '').replace(REF_RE, '$1');
+function refInfo(tipo, id, nome){
+  if (tipo === 'ev'){ const e = byId(id); return e ? { nome: semFmt(e.text), ic: bulletSvg({ type: 'event', status: 'open' }), ok: true, dica: 'Evento' + (e.date ? ' · ' + shortDate(e.date) : '') + (e.time ? ' ' + e.time : '') } : { nome, ok: false }; }
+  if (tipo === 'arq' || tipo === 'cad'){ const f = S.files.find(x => x.id === id); return f ? { nome: f.kind === 'caderno' ? f.title : (tituloDe(f) || f.name), ic: f.kind === 'caderno' ? I.notebook : I.clip, ok: true, dica: f.kind === 'caderno' ? 'Caderno' : f.name } : { nome, ok: false }; }
+  return { nome, ic: I.user, ok: true, dica: 'Pessoa' };
+}
+function refHtml(tipo, id, nome){
+  const r = refInfo(tipo, id, nome);
+  return `<a class="ref ref-${tipo}${r.ok ? '' : ' ausente'}" href="#" data-act="ref-abrir" data-ref="${tipo}:${id}" data-nome="${esc(r.nome)}" contenteditable="false" title="${esc(r.ok ? r.dica : 'Não está mais na agenda')}">${r.ic || ''}<span>${esc(r.nome)}</span></a>`;
+}
+/* Texto do registro na tela: formatação, tags e citações. */
+function fmtRico(text){
+  const refs = []; const t = String(text || '').replace(REF_RE, (m, n, tp, id) => { refs.push([tp, id, n]); return '\u0001' + (refs.length - 1) + '\u0002'; });
+  return comTags(fmtTexto(esc(t))).replace(/\u0001(\d+)\u0002/g, (m, i) => refHtml(...refs[+i]));
+}
+/* Texto em edição: marcas de formatação visíveis; citações continuam como peça única. */
+function edicaoHtml(text){
+  const refs = []; const t = String(text || '').replace(REF_RE, (m, n, tp, id) => { refs.push([tp, id, n]); return '\u0001' + (refs.length - 1) + '\u0002'; });
+  return esc(t).replace(/\u0001(\d+)\u0002/g, (m, i) => refHtml(...refs[+i]));
+}
+function lerEdicao(el){
+  let s = '';
+  (function w(n){ for (const c of n.childNodes){ if (c.nodeType === 3) s += c.textContent; else if (c.dataset && c.dataset.ref){ const [tp, id] = c.dataset.ref.split(':'); s += `@[${(c.dataset.nome || c.textContent).replace(/[\]\n]/g, ' ')}](${tp}:${id})`; } else if (c.nodeName === 'BR') s += ' '; else w(c); } })(el);
+  return s.replace(/ /g, ' ');
+}
+const semFmt = t => semRef(t).replace(/==(\S[^=]*?)==/g, '$1').replace(/\*\*(\S.*?)\*\*/g, '$1').replace(/~~(\S.*?)~~/g, '$1').replace(/(^|[^\w*])\*(\S[^*]*?)\*(?![\w*])/g, '$1$2');
 const MARCAS = { b: '**', i: '*', s: '~~', h: '==' };
 function marcarSelecao(el, mk){
   if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'){
@@ -3350,7 +3468,7 @@ const TUT_PASSOS = [
     <p class="muted">No registro rápido, os botões à esquerda escolhem o tipo (${bulletSvg({ type: 'task', status: 'open' })} tarefa, ${bulletSvg({ type: 'event', status: 'open' })} evento, ${bulletSvg({ type: 'note', status: 'open' })} nota) e a prioridade. Começar a linha com o horário já o registra:</p>
     <div class="tatalhos">
       <div><span class="kbd">14h</span> horário</div>
-      <div><span class="kbd">#tag</span> classifica</div><div><span class="kbd">Ctrl+B</span> <b>negrito</b></div><div><span class="kbd">Ctrl+I</span> <i>itálico</i></div>
+      <div><span class="kbd">#tag</span> classifica</div><div><span class="kbd">@</span> cita evento, arquivo ou caderno</div><div><span class="kbd">Ctrl+B</span> <b>negrito</b></div><div><span class="kbd">Ctrl+I</span> <i>itálico</i></div>
     </div>
     <p class="muted">Depois de registrado, <b>duplo clique</b> no texto edita (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro.</p>
     <p class="muted">Para formatar, selecione um trecho: aparece uma barrinha com <b>negrito</b>, <i>itálico</i>, <s>tachado</s> e <mark>marca-texto</mark>.</p>
@@ -3399,7 +3517,7 @@ VIEWS.todas = () => {
   const ags = agendasLocais(), t = today(), filtro = ui.todasFiltro || 'todas';
   const vis = ags.filter(g => g.dados && (filtro === 'todas' || filtro === (g.id || 'pessoal')));
   const rot = g => `<span class="tag agrot ${g.id ? '' : 'pes'}">${esc(g.nome)}</span>`;
-  const linha = (g, e) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-eid="${e.id}" data-d="${e.date || ''}"><span class="tb">${bulletSvg(e)}</span><span class="tt">${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(e.text)))}</span>${rot(g)}</div>`;
+  const linha = (g, e) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-eid="${e.id}" data-d="${e.date || ''}"><span class="tb">${bulletSvg(e)}</span><span class="tt">${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}</span>${rot(g)}</div>`;
   const ent = f => vis.flatMap(g => g.dados.entries.filter(e => !e.parent && f(e)).map(e => ({ g, e })));
   const hoje = ent(e => e.date === t).sort((a, b) => cmpLegado(a.e, b.e));
   const pend = ent(e => e.date && e.date < t && e.date >= addDays(t, -30) && e.type === 'task' && e.status === 'open').sort((a, b) => b.e.date.localeCompare(a.e.date));
@@ -4441,6 +4559,8 @@ async function mdToHtml(md, readonly){
     let h = a.getAttribute('href') || '';
     try { h = decodeURIComponent(h); } catch(e){}
     h = h.replace(/^<|>$/g, '');
+    const rf = h.match(/^agenda:(ev|arq|cad|pes)\/([\w-]+)$/);
+    if (rf){ const t = document.createElement('template'); t.innerHTML = refHtml(rf[1], rf[2], a.textContent); a.replaceWith(t.content.firstElementChild); return; }
     const m = h.match(/^(?:\.\.\/)?((?:arquivos|cadernos)\/.+)$/);
     if (m){ const span = document.createElement('a'); span.className = 'mention' + (m[1].startsWith('cadernos/') ? ' nb' : ''); span.dataset.path = m[1]; span.dataset.name = a.textContent; span.textContent = a.textContent; span.setAttribute('contenteditable', 'false'); span.href = '#'; a.replaceWith(span); }
     else { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
@@ -4452,6 +4572,7 @@ function turndown(){
   if (_td) return _td;
   _td = new window.TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*', strongDelimiter: '**', hr: '---' });
   _td.use(window.turndownPluginGfm.gfm);
+  _td.addRule('ref', { filter: n => n.nodeName === 'A' && !!n.dataset.ref, replacement: (c, n) => { const [tp, id] = n.dataset.ref.split(':'); return `[${(n.dataset.nome || n.textContent).replace(/[\[\]]/g, '')}](agenda:${tp}/${id})`; } });
   _td.addRule('mention', { filter: n => n.nodeName === 'A' && n.classList.contains('mention'), replacement: (c, n) => `[${(n.dataset.name || n.textContent).replace(/[\[\]]/g, '')}](../${encPath(n.dataset.path)})` });
   _td.addRule('underline', { filter: ['u', 'ins'], replacement: c => c.trim() ? `<u>${c}</u>` : c });
   _td.addRule('strike2', { filter: ['s', 'strike', 'del'], replacement: c => c.trim() ? `~~${c}~~` : c });
@@ -4614,6 +4735,111 @@ document.addEventListener('drop', ev => {
   const r = document.caretRangeFromPoint ? document.caretRangeFromPoint(ev.clientX, ev.clientY) : null;
   nbAnexar(ev.dataTransfer.files, r);
 });
+/* Menu @ único: Eventos, Arquivos e Cadernos (Pessoas entra na etapa 3).
+   "##" abre o mesmo menu, sem ser anunciado (costume antigo dos cadernos). */
+const MENC = { el: null, host: null, node: null, start: 0, end: 0, itens: [], i: 0 };
+const normTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const NOMES_SEC = { ev: 'Eventos', arq: 'Arquivos', cad: 'Cadernos', pes: 'Pessoas' };
+function fontesMencao(q, excluir){
+  let tipo = null; const m = q.match(/^(eventos?|arquivos?|cadernos?)(?:\s+(.*))?$/i); if (m){ tipo = m[1][0].toLowerCase(); q = m[2] || ''; }
+  const Q = normTxt(q.trim()), hj = today(), ch = e => (e.date || '') + (e.time || '99');
+  const ev = tipo && tipo !== 'e' ? [] : S.entries.filter(e => e.type === 'event' && e.id !== excluir && !['migrated', 'scheduled'].includes(e.status) && (!Q || normTxt(semFmt(e.text)).includes(Q)))
+    .sort((a, b) => { const fa = (a.date || '') >= hj, fb = (b.date || '') >= hj; if (fa !== fb) return fa ? -1 : 1; return fa ? ch(a).localeCompare(ch(b)) : ch(b).localeCompare(ch(a)); }).slice(0, 6)
+    .map(e => ({ tipo: 'ev', id: e.id, nome: semFmt(e.text), det: (e.date ? shortDate(e.date) : '') + (e.time ? ' ' + e.time : ''), ic: bulletSvg({ type: 'event', status: 'open' }) }));
+  const fs = k => S.files.filter(f => (k === 'cad' ? f.kind === 'caderno' : f.kind !== 'caderno') && f.id !== excluir && (!Q || normTxt(k === 'cad' ? f.title : f.name + ' ' + (tituloDe(f) || '')).includes(Q))).sort((a, b) => (b.updatedAt || b.addedAt || 0) - (a.updatedAt || a.addedAt || 0));
+  const arq = tipo && tipo !== 'a' ? [] : fs('arq').slice(0, 6).map(f => ({ tipo: 'arq', id: f.id, nome: tituloDe(f) || f.name, det: extOf(f.name), ic: I.clip, path: f.path, fname: f.name }));
+  const cad = tipo && tipo !== 'c' ? [] : fs('cad').slice(0, 4).map(f => ({ tipo: 'cad', id: f.id, nome: f.title, det: 'caderno', ic: I.notebook, path: f.path }));
+  return [...ev, ...arq, ...cad];
+}
+function mencCheck(host){
+  const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return mencFechar();
+  const node = sel.anchorNode; if (!node || node.nodeType !== 3 || !host.contains(node)) return mencFechar();
+  const before = node.textContent.slice(0, sel.anchorOffset);
+  const m = before.match(/(?:^|[\s( ])(@|##)([^\s@#][^@#\n]{0,40})?$/);
+  if (!m) return mencFechar();
+  const q = m[2] || '', itens = fontesMencao(q, host.id === 'nbdoc' ? ui.nbId : (host.dataset.excluir || ''));
+  if (!itens.length && q.trim().split(/\s+/).length > 3) return mencFechar();
+  const tok = m[1] + q;
+  Object.assign(MENC, { i: MENC.host === host ? Math.min(MENC.i, Math.max(0, itens.length - 1)) : 0, host, node, end: sel.anchorOffset, start: sel.anchorOffset - tok.length, itens });
+  mencDesenhar();
+}
+function mencDesenhar(){
+  let el = MENC.el; if (!el){ el = MENC.el = document.createElement('div'); el.id = 'menc'; el.className = 'mpop menu menc'; document.body.appendChild(el); }
+  let h = '', ult = '';
+  MENC.itens.forEach((x, i) => { if (x.tipo !== ult){ h += `<div class="h">${NOMES_SEC[x.tipo]}</div>`; ult = x.tipo; } h += `<div class="it${i === MENC.i ? ' on' : ''}" data-mi="${i}"><span class="ic">${x.ic}</span><span class="nm">${esc(x.nome)}</span><span class="kb">${esc(x.det || '')}</span></div>`; });
+  el.innerHTML = h || '<div class="none">Nada com esse nome. Para filtrar, escreva “@evento”, “@arquivo” ou “@caderno” antes do nome.</div>';
+  const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end);
+  const rc = r.getClientRects()[0] || MENC.host.getBoundingClientRect(), hh = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(rc.left, innerWidth - el.offsetWidth - 8)) + 'px';
+  el.style.top = (rc.bottom + 6 + hh > innerHeight ? Math.max(8, rc.top - hh - 6) : rc.bottom + 6) + 'px';
+  const on = el.querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function mencFechar(){ if (MENC.el){ MENC.el.remove(); MENC.el = null; } MENC.host = null; }
+function mencEscolher(i){
+  const x = MENC.itens[i], host = MENC.host; if (!x || !host) return;
+  const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end); r.deleteContents();
+  let peca;
+  if (host.id === 'nbdoc' && x.tipo !== 'ev'){ peca = document.createElement('a'); peca.className = 'mention' + (x.tipo === 'cad' ? ' nb' : ''); peca.href = '#'; peca.contentEditable = 'false'; peca.dataset.path = x.path; peca.dataset.name = x.tipo === 'cad' ? x.nome : x.fname; peca.textContent = peca.dataset.name; }
+  else { const t = document.createElement('template'); t.innerHTML = refHtml(x.tipo, x.id, x.nome); peca = t.content.firstElementChild; }
+  const sp = document.createTextNode(' '); r.insertNode(sp); r.insertNode(peca);
+  const c = document.createRange(); c.setStartAfter(sp); c.collapse(true); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(c);
+  mencFechar(); host.focus();
+  host.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.addEventListener('keydown', ev => {
+  if (!MENC.el) return;
+  const k = ev.key, n = MENC.itens.length;
+  if ((k === 'ArrowDown' || k === 'ArrowUp') && n){ ev.preventDefault(); ev.stopImmediatePropagation(); MENC.i = (MENC.i + (k === 'ArrowDown' ? 1 : -1) + n) % n; mencDesenhar(); }
+  else if ((k === 'Enter' || k === 'Tab') && n){ ev.preventDefault(); ev.stopImmediatePropagation(); mencEscolher(MENC.i); }
+  else if (k === 'Escape'){ ev.preventDefault(); ev.stopImmediatePropagation(); mencFechar(); }
+}, true);
+document.addEventListener('mousedown', ev => {
+  const it = ev.target.closest && ev.target.closest('#menc .it');
+  if (it){ ev.preventDefault(); ev.stopPropagation(); mencEscolher(+it.dataset.mi); return; }
+  if (MENC.el && !(ev.target.closest && ev.target.closest('#menc'))) mencFechar();
+}, true);
+document.addEventListener('input', ev => { const h = ev.target.closest && ev.target.closest('[data-menc], #nbdoc'); if (h && h.isContentEditable) mencCheck(h); }, true);
+/* Página do evento: tudo se salva enquanto se digita; data e horários ao confirmar. */
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'vinc-q'){ const l = $('.vinclista'); if (l) l.innerHTML = vincLista(ui.vincEv, t.value); return; }
+  if (t.id === 'vincev-q'){ const l = $('.vinclista'); if (l) l.innerHTML = evVincLista(ui.vincReg, t.value); return; }
+  if (!t.closest || !t.closest('.evpage')) return;
+  const e = byId(ui.evento); if (!e) return;
+  if (t.id === 'ev-tit') e.text = t.value; else if (t.id === 'ev-local') e.local = t.value; else if (t.id === 'ev-link') e.link = t.value.trim(); else if (t.id === 'ev-desc') e.desc = lerEdicao(t).trim(); else return;
+  clearTimeout(ui.evT); ui.evT = setTimeout(() => save(false), 400);
+});
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!t.closest || !t.closest('.evpage')) return;
+  const e = byId(ui.evento); if (!e) return;
+  if (t.id === 'ev-data'){ if (!t.value) return; moverData(e, t.value); }
+  else if (t.id === 'ev-ini'){ e.time = t.value; if (!t.value) e.end = ''; }
+  else if (t.id === 'ev-fim') e.end = e.time ? t.value : '';
+  else if (t.id === 'ev-dfim'){ if (t.value && t.value > e.date) e.dataFim = t.value; else { delete e.dataFim; if (t.value) toast('A data de término precisa ser depois do início.'); } }
+  else if (t.id === 'ev-tit'){ if (!t.value.trim()) e.text = t.value = 'Evento sem título'; }
+  else if (t.id !== 'ev-link' && t.id !== 'ev-local') return;
+  // salva sem redesenhar a página, para o cursor seguir para o próximo campo
+  save(false); if (e.gId && t.id !== 'ev-link') gPush(e, true);
+  const fim = $('#ev-fim'); if (fim){ fim.disabled = !e.time; if (!e.time) fim.value = ''; }
+  if (t.id === 'ev-link'){ const box = t.closest('.evlink'), b = box.querySelector('a.btn'); if (b) b.remove(); if (linkOk(e.link)) box.insertAdjacentHTML('beforeend', `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">${I.open}Entrar</a>`); }
+  if (t.id === 'ev-data' && $('#ev-dfim') && e.dataFim === undefined) $('#ev-dfim').value = '';
+});
+document.addEventListener('keydown', ev => {
+  const t = ev.target;
+  if (t.closest && t.closest('.qdo') && ev.key === 'Enter' && t.tagName === 'INPUT'){ ev.preventDefault(); quandoAplicar(); return; }
+  if (t.id === 'ev-conv' && (ev.key === 'Enter' || ev.key === ',' || ev.key === ';')){
+    ev.preventDefault(); const e = byId(ui.evento); if (!e) return;
+    const novos = t.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean), ruins = novos.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+    if (ruins.length) return toast('E-mail não reconhecido: ' + ruins.join(', '));
+    e.convidados = [...new Set([...(e.convidados || []), ...novos.map(x => x.toLowerCase())])]; save();
+    setTimeout(() => { const i = $('#ev-conv'); if (i) i.focus(); }, 30);
+  }
+  if (t.id === 'ev-tit' && ev.key === 'Enter'){ ev.preventDefault(); t.blur(); }
+});
+function abrirRef(tp, id){
+  if (tp === 'ev'){ if (byId(id)) return abrirEvento(id); return toast('Esse evento não está mais na agenda.'); }
+  if (tp === 'arq' || tp === 'cad'){ const f = S.files.find(x => x.id === id); if (!f) return toast('Esse item não está mais na agenda.'); if (f.kind === 'caderno'){ if (ui.view === 'caderno') nbSave(); closeViewer(); return nbOpen(f.id); } return abrirArquivo(f); }
+}
 function openMention(path){
   const f = S.files.find(x => x.path === path);
   if (!f) return toast('Esse arquivo não está mais na agenda.');
@@ -4664,7 +4890,7 @@ function attachPicker(entryId, q){
       (i, tot, semPasta) => { if (semPasta) sem = true; if (st) st.textContent = `${n} encontrado${n === 1 ? '' : 's'}${i < tot ? ` · procurando no conteúdo (${i} de ${tot})…` : sem ? ' · o conteúdo só é pesquisado com a pasta conectada' : ''}`; if (i === tot && !n) lst.innerHTML = '<div class="empty" style="padding:var(--s2) var(--s3)">Nada encontrado.</div>'; });
     return;
   }
-  modal(`<h3>Anexar ao registro</h3><p>${esc(e.text)}</p>
+  modal(`<h3>Anexar ao registro</h3><p>${esc(semFmt(e.text))}</p>
     <div style="display:flex;gap:var(--s2);margin:0 0 var(--s3)"><button class="btn" data-act="att-upload" data-e="${e.id}">${I.clip}Enviar do computador</button><button class="btn" data-act="att-newnb" data-e="${e.id}">${I.notebook}Novo caderno</button></div>
     <input class="inp" id="att-q" type="search" data-e="${e.id}" placeholder="Pesquisar nome, informações e conteúdo" style="width:100%;margin:0 0 var(--s1)" autocomplete="off"><div class="fbusca-st" id="att-st"></div>
     <div class="picklist" id="att-list">${rows || '<div class="empty" style="padding:var(--s2) var(--s3)">Nenhum arquivo ou caderno na agenda ainda.</div>'}</div>
@@ -4705,9 +4931,9 @@ VIEWS.caderno = () => {
       <span class="sep"></span>
       <button class="btn icon ghost" data-act="nb-anexar" title="Anexar arquivo ao caderno e mencioná-lo aqui (ou arraste o arquivo para o texto)">${I.clip}</button>
       <span class="grow"></span>
-      <span class="muted small" title="Tags e menções">Digite <span class="kbd">#</span> para tag e <span class="kbd">##</span> para mencionar</span>
+      <span class="muted small" title="Tags e menções">Digite <span class="kbd">#</span> para tag e <span class="kbd">@</span> para citar</span>
     </div>
-    <div class="nb-doc" id="nbdoc" contenteditable="true" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e ## para mencionar um arquivo."></div>
+    <div class="nb-doc" id="nbdoc" contenteditable="true" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e @ para citar arquivos, cadernos e eventos."></div>
   </div>`;
 };
 function officeBtnNb(f){ return `<button class="btn icon ghost" data-act="o-open" data-p="${esc(f.path)}" title="Abrir no Bloco de Notas (programa padrão para .md)">${I.notepad}</button>${fileActs(f.path)}`; }
@@ -4719,10 +4945,76 @@ function pickDate(cb, initial, ev){
   dp.onchange = () => { if (dp.value) cb(dp.value); dp.onchange = null; };
   try { dp.showPicker(); } catch(e){ const v = prompt('Data (AAAA-MM-DD):', initial || today()); if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) cb(v); }
 }
+/* Quando: data, início, término e data de término num lugar só; daqui também se cria o evento no calendário. */
+function moverData(e, d){ if (!d || d === e.date) return; e.date = d; e.month = d.slice(0, 7); for (const x of subtree(e)){ x.date = d; x.month = e.month; } for (const x of [e, ...subtree(e)]) moveFiles(x.id, x.id, d); if (e.dataFim && e.dataFim <= d) delete e.dataFim; }
+function quandoAbrir(e, btn){
+  closeMenu(); fecharFolha();
+  const sub = !!e.parent, html = `<div class="h">Quando</div><div class="qdo">
+    ${sub ? '' : `<label><span>Data</span><input type="date" id="qd-data" class="inp" value="${e.date || today()}"></label>`}
+    <label><span>Início</span><input type="time" id="qd-ini" class="inp" value="${e.time || ''}"></label>
+    <label id="qd-l-fim" ${e.end ? '' : 'hidden'}><span>Término</span><input type="time" id="qd-fim" class="inp" value="${e.end || ''}"></label>
+    <label id="qd-l-dfim" ${e.dataFim ? '' : 'hidden'}><span>Data de término</span><input type="date" id="qd-dfim" class="inp" value="${e.dataFim || ''}"></label>
+    <div class="qd-mais">${e.end ? '' : '<a href="#" data-act="qd-mais" data-k="fim">+ término</a>'}${e.dataFim || sub ? '' : '<a href="#" data-act="qd-mais" data-k="dfim">+ outra data de término</a>'}</div>
+    ${e.type !== 'event' && !sub ? '<label class="chk"><input type="checkbox" id="qd-ev"><span>Criar evento no calendário</span></label>' : ''}
+    <div class="tools"><button class="btn" data-act="qd-limpar">Sem horário</button><button class="btn primary" data-act="qd-ok">Aplicar</button></div></div>`;
+  ui.quandoId = e.id;
+  if (CEL) folha(html, 'fquando');
+  else {
+    const el = document.createElement('div'); el.id = 'fmenu'; el.className = 'mpop menu quando'; el.dataset.eid = e.id; el.innerHTML = html; document.body.appendChild(el);
+    const r = (btn || document.body).getBoundingClientRect(), h = el.offsetHeight;
+    el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
+    el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  }
+  setTimeout(() => { const f = $('#qd-ini'); if (f && !CEL) f.focus(); }, 30);
+}
+function quandoAplicar(){
+  const e = byId(ui.quandoId); if (!e) return;
+  const v = id => { const x = $('#' + id); return x && !x.closest('[hidden]') ? x.value : ''; };
+  const data = v('qd-data'), ini = v('qd-ini'), fim = v('qd-fim'), dfim = v('qd-dfim'), criar = !!($('#qd-ev') && $('#qd-ev').checked);
+  if (fim && !ini) return toast('Informe o início antes do término.');
+  closeMenu(); fecharFolha();
+  let alvo = e; const msg = [];
+  if (data && data !== e.date && !e.parent){
+    if (!e.date || e.type === 'event' || criar){ moverData(e, data); msg.push('Movido para ' + brDate(data) + '.'); }
+    else { alvo = migrateTo(e, data, true); msg.push('Agendado para ' + brDate(data) + '.'); }
+  }
+  alvo.time = ini; alvo.end = ini && fim ? fim : '';
+  if (dfim && dfim > alvo.date) alvo.dataFim = dfim; else delete alvo.dataFim;
+  if (criar && alvo.type !== 'event'){ alvo.type = 'event'; if (alvo.status === 'done') alvo.status = 'open'; msg.push('Evento criado no calendário.'); }
+  save(); if (alvo.gId) gPush(alvo, true); if (msg.length) toast(msg.join(' '));
+}
+/* Página do evento */
+function abrirEvento(id){
+  if (!byId(id)) return;
+  if (ui.view !== 'evento') ui.evVolta = { view: ui.view, date: ui.date };
+  ui.evento = id; ui.evDfim = false; mencFechar(); closeMenu(); fecharFolha(); closeModal();
+  go('evento');
+}
+function vinculados(id){
+  const e = byId(id), sub = new Set([id, ...(e ? subtree(e).map(x => x.id) : [])]), tok = `(ev:${id})`;
+  return S.entries.filter(r => !sub.has(r.id) && ((r.eventos || []).includes(id) || (r.text || '').includes(tok) || (r.desc || '').includes(tok)))
+    .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
+}
+function vincLista(evId, q){
+  const e = byId(evId); if (!e) return '';
+  const Q = normTxt(q || ''), sub = new Set([e.id, ...subtree(e).map(x => x.id)]), tok = `(ev:${evId})`, d0 = parse(e.date || today()).getTime();
+  const lista = S.entries.filter(r => !sub.has(r.id) && r.date && !['migrated', 'scheduled'].includes(r.status) && (!Q || normTxt(semFmt(r.text)).includes(Q)))
+    .sort((a, b) => Math.abs(parse(a.date).getTime() - d0) - Math.abs(parse(b.date).getTime() - d0)).slice(0, 40);
+  return lista.length ? lista.map(r => { const cit = (r.text || '').includes(tok); return `<label class="pick vinc"><input type="checkbox" data-act="ev-vinc-tog" data-ev="${evId}" data-id="${r.id}" ${cit || (r.eventos || []).includes(evId) ? 'checked' : ''} ${cit ? 'disabled' : ''}><span class="b">${bulletSvg(r)}</span><span class="tx">${esc(semFmt(r.text))}${cit ? ' <span class="muted small">(citado no texto)</span>' : ''}</span><span class="muted small">${shortDate(r.date)}</span></label>`; }).join('') : '<p class="muted small">Nenhum registro encontrado.</p>';
+}
+function vincModal(evId){ ui.vincEv = evId; const e = byId(evId); modal(`<h3>Vincular registros</h3><p class="muted small">Ao evento <b>${esc(semFmt(e.text))}</b>. Os mais próximos da data do evento vêm primeiro.</p><input class="inp" id="vinc-q" placeholder="Procurar registro" autocomplete="off" style="width:100%"><div class="vinclista">${vincLista(evId, '')}</div><div class="tools"><button class="btn primary" data-act="m-close">Concluir</button></div>`); setTimeout(() => { const i = $('#vinc-q'); if (i && !CEL) i.focus(); }, 30); }
+function evVincLista(rId, q){
+  const r = byId(rId), Q = normTxt(q || ''), hj = today(), ch = e => (e.date || '') + (e.time || '99');
+  const evs = S.entries.filter(e => e.type === 'event' && e.id !== rId && !['migrated', 'scheduled'].includes(e.status) && (!Q || normTxt(semFmt(e.text)).includes(Q)))
+    .sort((a, b) => { const fa = (a.date || '') >= hj, fb = (b.date || '') >= hj; if (fa !== fb) return fa ? -1 : 1; return fa ? ch(a).localeCompare(ch(b)) : ch(b).localeCompare(ch(a)); }).slice(0, 40);
+  return evs.length ? evs.map(e => `<label class="pick vinc"><input type="checkbox" data-act="ev-vinc-tog" data-ev="${e.id}" data-id="${rId}" ${(r.eventos || []).includes(e.id) ? 'checked' : ''}><span class="b">${bulletSvg(e)}</span><span class="tx">${esc(semFmt(e.text))}</span><span class="muted small">${e.date ? shortDate(e.date) : ''}${e.time ? ' ' + e.time : ''}</span></label>`).join('') : '<p class="muted small">Nenhum evento encontrado. Crie um pelo botão Quando de um registro.</p>';
+}
+function evVincModal(rId){ ui.vincReg = rId; const r = byId(rId); modal(`<h3>Vincular a evento</h3><p class="muted small">${esc(semFmt(r.text))}</p><input class="inp" id="vincev-q" placeholder="Procurar evento" autocomplete="off" style="width:100%"><div class="vinclista">${evVincLista(rId, '')}</div><div class="tools"><button class="btn primary" data-act="m-close">Concluir</button></div>`); }
+const continuando = d => S.entries.filter(e => e.type === 'event' && e.dataFim && e.date && e.date < d && e.dataFim >= d && !['migrated', 'scheduled', 'cancelled'].includes(e.status));
 function nextBusiness(s){ let d = addDays(s, 1); while (!isBusiness(d)) d = addDays(d, 1); return d; }
 
 /* ---------------- Ações ---------------- */
-const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Para editar, dê <b>duplo clique</b> no texto ou use o lápis no quadro de ações (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro. A prioridade se marca no quadro de ações e leva o registro para o topo. Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
+const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Para editar, dê <b>duplo clique</b> no texto ou use o lápis no quadro de ações (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro. A prioridade se marca no quadro de ações e leva o registro para o topo. Para citar um evento, um arquivo ou um caderno, digite <span class="kbd">@</span> e o nome. O relógio no quadro de ações define data, horário e término, e cria o evento no calendário. Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
 const dicaBtn = html => `<span class="dica"><button type="button" class="btn icon ghost" data-act="dica" aria-label="Dicas de uso">${I.info}</button><span class="dicapop" role="tooltip">${html}</span></span>`;
 function qlogHtml(){ return `    <div>
       <div class="qlog">
@@ -4766,7 +5058,7 @@ const ACT = {
   'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); S.settings.tutorialFeito = Date.now(); save(false); closeModal(); $('#modalbox').classList.remove('largo'); render(false); },
   'tut-rever': () => tutorial(0),
   'tut-foto': async () => { await fotoTrocar(); const espera = setInterval(() => { if (S.profile.foto && $('.tfoto')){ $('.tfoto').innerHTML = `<img src="${S.profile.foto}" alt="">`; clearInterval(espera); } }, 300); setTimeout(() => clearInterval(espera), 60000); },
-  'tut-teste': () => { const v = ($('#tu-teste').value || '').trim(); if (!v) return; const q = parseQuick(v); const e = addEntry({ type: q.time ? 'event' : 'task', text: q.text, date: today(), time: q.time || '', prio: false }); save(false); $('#tu-teste').value = ''; $('#tu-ok').innerHTML = `Pronto: ${bulletSvg(e)} ${e.time ? e.time + ' ' : ''}${fmtTexto(esc(e.text))} — está na página de hoje.`; },
+  'tut-teste': () => { const v = ($('#tu-teste').value || '').trim(); if (!v) return; const q = parseQuick(v); const e = addEntry({ type: q.time ? 'event' : 'task', text: q.text, date: today(), time: q.time || '', prio: false }); save(false); $('#tu-teste').value = ''; $('#tu-ok').innerHTML = `Pronto: ${bulletSvg(e)} ${e.time ? e.time + ' ' : ''}${fmtTexto(esc(semFmt(e.text)))} — está na página de hoje.`; },
   'todas-filtro': a => { ui.todasFiltro = a.dataset.k; render(false); },
   'todas-abrir': async a => {
     const amb = a.dataset.amb || '';
@@ -5033,7 +5325,7 @@ const ACT = {
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
     const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
-    folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(e.text)}</div>
+    folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
       <div class="flista">${acts.join('')}</div>`, 'facoes');
   },
   'sino': (a, ev) => { ev.stopPropagation(); if (CEL){ go('avisos'); if (CLOUD.user){ notifPuxar(); ambPuxar(); } return; } NT.aberto ? sinoFechar() : sinoAbrir(); },
@@ -5129,25 +5421,43 @@ const ACT = {
     if (!kids(e.id).length) return;
     dobrar(e); ui.ultDobra = { id: e.id, t: Date.now() };   // se vier o duplo clique, ele desfaz isto
   },
+  'e-quando': (a, ev) => { const li = a.closest('.entry'), e = li && byId(li.dataset.id); if (!e) return; if ($('#fmenu.quando') && $('#fmenu').dataset.eid === e.id) return closeMenu(); quandoAbrir(e, a.closest('button') || a); },
+  'e-time': a => ACT['e-quando'](a),
+  'qd-mais': a => { const k = a.dataset.k, l = $('#qd-l-' + k); if (l){ l.hidden = false; const i = l.querySelector('input'); if (k === 'dfim' && !i.value){ const d = $('#qd-data'); i.value = addDays((d && d.value) || today(), 1); } i.focus(); } a.remove(); },
+  'qd-ok': () => quandoAplicar(),
+  'qd-limpar': () => { const e = byId(ui.quandoId); closeMenu(); fecharFolha(); if (!e) return; e.time = ''; e.end = ''; delete e.dataFim; save(); if (e.gId) gPush(e, true); },
+  'e-evento': a => abrirEvento(a.closest('.entry').dataset.id),
+  'ev-abrir': a => abrirEvento(a.dataset.id),
+  'ref-abrir': (a, ev) => { if (a.closest('.t[contenteditable="true"]')) return; const [tp, id] = a.dataset.ref.split(':'); abrirRef(tp, id); },
+  'ev-voltar': () => { const b = ui.evVolta || { view: 'hoje' }; if (b.date) ui.date = b.date; ui.keepDate = true; go(b.view === 'evento' ? 'hoje' : b.view); },
+  'ev-dfim': () => { ui.evDfim = true; render(false); const i = $('#ev-dfim'); if (i){ const e = byId(ui.evento); if (!i.value && e) i.value = addDays(e.date || today(), 1); i.focus(); } },
+  'ev-conv-x': a => { const e = byId(ui.evento); if (!e) return; e.convidados = (e.convidados || []).filter((x, i) => i !== +a.dataset.i); save(); },
+  'ev-vinc': () => vincModal(ui.evento),
+  'e-vinc-ev': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) evVincModal(e.id); },
+  'ev-vinc-tog': a => { const r = byId(a.dataset.id), evId = a.dataset.ev; if (!r) return; const l = new Set(r.eventos || []); if (a.checked) l.add(evId); else l.delete(evId); if (l.size) r.eventos = [...l]; else delete r.eventos; save(); },
+  'ev-anexar': () => attachPicker(ui.evento),
+  'ev-feito': () => { const e = byId(ui.evento); if (!e) return; e.status = e.status === 'done' ? 'open' : 'done'; save(); },
+  'ev-del': () => { const e = byId(ui.evento); if (!e) return; if (!confirm(`Excluir o evento "${semFmt(e.text)}"?`)) return; if (deleteEntry(e)){ save(false); ACT['ev-voltar'](); } },
+  'cal-soev': () => { S.settings.calSoEventos = !S.settings.calSoEventos; save(); },
   'e-edit': (a, ev) => {
     if (DRAG.suprimir) return;
-    if (ev.target.closest('[data-act="e-time"]')) return ACT['e-time'](a);
+    if (ev.target.closest('[data-act="e-time"]')) return ACT['e-quando'](a);
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     const t = $('.t', li); if (t.isContentEditable) return;
     a = $('.txt', li);
-    t.textContent = e.text; t.contentEditable = 'true'; a.setAttribute('contenteditable', 'false'); li.classList.add('editando'); t.focus();
+    t.innerHTML = edicaoHtml(e.text); t.contentEditable = 'true'; t.dataset.menc = '1'; a.setAttribute('contenteditable', 'false'); li.classList.add('editando'); t.focus();
     const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
     /* Registro que ficou sem texto (criado pelo Enter e abandonado) some sozinho. */
-    const vazio = () => !e.text && !t.textContent.trim() && !kids(e.id).length && !filesOf(e.id).length;
-    const fin = keep => { t.contentEditable = 'false'; const v = t.textContent.trim();
+    const vazio = () => !e.text && !lerEdicao(t).trim() && !kids(e.id).length && !filesOf(e.id).length;
+    const fin = keep => { t.contentEditable = 'false'; const v = lerEdicao(t).trim();
       if (vazio()){ S.entries = S.entries.filter(x => x !== e); save(); return; }
       if (keep && v && v !== e.text){ e.text = v; save(); if (e.gId) gPush(e, true); } else render(false); };
     const noFim = () => { const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return false; const r = document.createRange(); r.selectNodeContents(t); r.setStart(sel.focusNode, sel.focusOffset); return !r.toString().length; };
-    const nivel = dir => { t.onblur = null; const v = t.textContent.trim(); if (v) e.text = v; if (!indentEntry(e, dir)) fin(true); else refocar(e.id); };
+    const nivel = dir => { t.onblur = null; const v = lerEdicao(t).trim(); if (v) e.text = v; if (!indentEntry(e, dir)) fin(true); else refocar(e.id); };
     t.onkeydown = k => {
       if (k.key === 'Enter' && !k.shiftKey){
         k.preventDefault(); t.onblur = null;
-        const v = t.textContent.trim();
+        const v = lerEdicao(t).trim();
         if (!v && !e.text){ if (e.parent) return nivel(-1); return fin(false); }   // Enter num registro vazio: sobe um nível; no primeiro nível, encerra
         if (!noFim() || !e.date) return fin(true);
         if (v !== e.text){ e.text = v; if (e.gId) gPush(e, true); }
@@ -5158,9 +5468,9 @@ const ACT = {
       if (k.key === 'Escape'){ t.onblur = null; fin(false); }
       if (k.key === 'Tab'){ k.preventDefault(); nivel(k.shiftKey ? -1 : 1); }
       if (k.altKey && (k.key === 'ArrowRight' || k.key === 'ArrowLeft')){ k.preventDefault(); nivel(k.key === 'ArrowRight' ? 1 : -1); }
-      if (k.altKey && (k.key === 'ArrowUp' || k.key === 'ArrowDown')){ k.preventDefault(); t.onblur = null; const v = t.textContent.trim(); if (v) e.text = v; if (!moverVertical(e, k.key === 'ArrowUp' ? -1 : 1)) fin(true); else refocar(e.id); }
+      if (k.altKey && (k.key === 'ArrowUp' || k.key === 'ArrowDown')){ k.preventDefault(); t.onblur = null; const v = lerEdicao(t).trim(); if (v) e.text = v; if (!moverVertical(e, k.key === 'ArrowUp' ? -1 : 1)) fin(true); else refocar(e.id); }
     };
-    t.onblur = () => { if (!ui.rendering) fin(true); };
+    t.onblur = () => { if (!ui.rendering && !MENC.el) fin(true); };
   }
 };
 document.addEventListener('mousedown', ev => {
@@ -5168,14 +5478,14 @@ document.addEventListener('mousedown', ev => {
   if (sh){ ev.preventDefault(); const p = $('#fmenu').dataset.p, k = sh.dataset.sh; closeMenu(); if (k === 'win') shareWindows(p); else localAction(k, p); return; }
   if (NT.aberto && !ev.target.closest('#npop') && !ev.target.closest('.sino')) sinoFechar();
   if (!ev.target.closest('.dica')) $$('.dica.on').forEach(x => x.classList.remove('on'));
-  if ($('#fmenu') && !ev.target.closest('#fmenu') && !ev.target.closest('[data-act="f-share"]') && !ev.target.closest('[data-act="e-mais"]') && !ev.target.closest('[data-act="amb-menu"]')) closeMenu();
+  if ($('#fmenu') && !ev.target.closest('#fmenu') && !ev.target.closest('[data-act="f-share"]') && !ev.target.closest('[data-act="e-mais"]') && !ev.target.closest('[data-act="e-quando"]') && !ev.target.closest('[data-act="amb-menu"]')) closeMenu();
   if (ev.target.closest('#nbbar .btn')) ev.preventDefault();
   const it = ev.target.closest('#mpop .it'); if (it){ ev.preventDefault(); nbPopPick(+it.dataset.mi); }
 });
 document.addEventListener('selectionchange', () => { if (ui.view === 'caderno' && document.activeElement && document.activeElement.id === 'nbdoc'){ nbToolbarState(); } });
 document.addEventListener('click', ev => {
   if (DRAG.suprimir){ DRAG.suprimir = false; ev.preventDefault(); return; }
-  const men = ev.target.closest('.mention'); if (men){ ev.preventDefault(); openMention(men.dataset.path); return; }
+  const men = ev.target.closest('.mention'); if (men){ ev.preventDefault(); if (men.dataset.ref){ const [tp, id] = men.dataset.ref.split(':'); abrirRef(tp, id); } else openMention(men.dataset.path); return; }
   if (ev.target.id === 'viewer'){ closeViewer(); return; }
   if (ev.target.id === 'modal'){ closeModal(); ui.pick = null; return; }
   if (document.body.classList.contains('side-open') && !ev.target.closest('.mob-menu') && (!ev.target.closest('#side') || ev.target.closest('#side [data-act]'))) document.body.classList.remove('side-open');
@@ -5244,7 +5554,7 @@ document.addEventListener('keydown', ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
-  if (t.id === 'nbdoc'){ nbChanged(); nbMentionCheck(); return; }
+  if (t.id === 'nbdoc'){ nbChanged(); return; }
   if (t.id === 'att-q'){ clearTimeout(ui.attT); ui.attT = setTimeout(() => attachPicker(t.dataset.e, t.value), 200); return; }
   if (t.id === 'daynotes'){ autosize(t); (S.days[ui.date] = S.days[ui.date] || {}).notes = t.value; if (!t.value) delete S.days[ui.date]; save(false); }
   if (t.id === 'lnotes'){ autosize(t); S.lists.find(x => x.id === ui.listId).notes = t.value; save(false); }
@@ -5268,7 +5578,7 @@ document.addEventListener('focusout', ev => {
     const l = curList(); if (!l) return; const idx = l.items.findIndex(x => x.id === t.closest('.check').dataset.iid); const it = l.items[idx]; if (!it) return;
     const v = t.textContent.trim();
     if (!v && listRange(l.items, idx) === idx + 1){ l.items.splice(idx, 1); normLevels(l.items); setTimeout(() => save(), 0); }
-    else { if (v !== it.text){ it.text = v; save(false); } t.dataset.cru = v; t.innerHTML = fmtTexto(esc(v)); }
+    else { if (v !== it.text){ it.text = v; save(false); } t.dataset.cru = v; t.innerHTML = fmtRico(v); }
   }
 });
 document.addEventListener('change', async ev => {
