@@ -1,7 +1,12 @@
 {
- "version": "1.26.5",
+ "version": "1.27.0",
  "date": "2026-12-01",
  "notes": [
+  "Até 5 níveis de itens dentro de um registro. No celular, cada nível recua menos, para caber na tela",
+  "Itens dentro de um registro podem virar caixas de seleção ou lista numerada (1., a), i.): no ⋯ do registro de cima, em \"Itens dentro deste\". Vale para o grupo todo; o registro principal continua com o seu símbolo",
+  "Enter no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo. Tab (ou Alt →) põe dentro do de cima; Shift+Tab (ou Alt ←) volta. Enter num registro vazio volta um nível; registro novo deixado em branco some sozinho",
+  "Configurações › Aparência › Espaço entre registros: Arejado deixa uma linha em branco entre um registro principal e outro (vale só neste aparelho)",
+  "Celular: o contador de subtarefas (ex.: 2/5) fica na mesma linha do registro",
   "Correção ao mover um registro arrastando pelo símbolo: às vezes a barra que mostra o destino sumia e o registro ia parar no fim da lista. Agora a barra aparece sempre e, se o arraste for interrompido, o registro fica onde estava",
   "Clicar no nome de um arquivo abre direto no programa do computador (Word, Excel, Acrobat). Na primeira vez, aparece uma janela para ativar com um clique: baixar o ativador, abrir e pronto. Se preferir, dá para abrir no leitor da agenda e marcar para ser sempre assim",
   "Configurações › Pasta de dados: escolha se o clique no arquivo abre no programa ou no leitor da agenda, e baixe o ativador quando quiser",

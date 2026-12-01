@@ -139,12 +139,18 @@ label.chk input{accent-color:var(--accent)}
 .hint{font-size:12px;line-height:18px;color:var(--faint);margin:var(--s2) 0 0}
 
 /* ---------- Entries (bullet journal) ---------- */
+:root{--pas:24px} html.cel{--pas:12px}
 .entries{list-style:none;margin:0 0 0 -28px;padding:0;position:relative}
+html.arejado .entries > .entry:not(.child) ~ .entry:not(.child){margin-top:24px}
+html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
+.entry .bul .num{font-size:12px;line-height:24px;font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:0;white-space:nowrap}
+.entry.done .bul .num,.entry.cancelled .bul .num,.entry.migrated .bul .num,.entry.scheduled .bul .num{color:var(--faint)}
+.entry .bul .cx{width:12px;height:12px}
 .entries .empty{padding-left:28px}
 /* Grade dos registros: módulo de 24 px. Colunas: prioridade (12) · seta de recolher (16) · símbolo (24) · texto · contadores.
    Cada nível recua 24 px = largura da coluna do símbolo, então o símbolo do filho fica sob o início do texto do pai.
    A guia de cada nível desce do centro do símbolo do pai (24k + 16); a seta do filho fica sobre ela, com fundo próprio. */
-.entry{--ind:calc(var(--d,0) * 24px);display:grid;grid-template-columns:28px 24px minmax(0,1fr) auto;column-gap:0;row-gap:2px;align-items:start;min-height:28px;padding:2px 0 2px var(--ind);border-radius:2px;position:relative}
+.entry{--ind:calc(var(--d,0) * var(--pas));display:grid;grid-template-columns:28px 24px minmax(0,1fr) auto;column-gap:0;row-gap:2px;align-items:start;min-height:28px;padding:2px 0 2px var(--ind);border-radius:2px;position:relative}
 .entry:hover{background:var(--hover)}
 .entry .sig{height:24px;display:flex;align-items:center;justify-content:flex-start;padding-left:1px;color:var(--accent);cursor:pointer}
 .entry .sig svg{width:8px;height:8px}
@@ -261,8 +267,8 @@ ol.steps{margin:0;padding-left:20px;line-height:1.8;font-size:13px}
 pre.code{font-family:var(--mono);font-size:11.5px;line-height:1.5;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:var(--s2) var(--s3);max-height:220px;overflow:auto;white-space:pre}
 
 /* ---------- Lists (collections) ---------- */
-.check{display:grid;grid-template-columns:22px 1fr auto auto;gap:var(--s1);align-items:start;padding:3px 0 3px calc(var(--d,0) * 24px);border-radius:var(--r);position:relative}
-.check[style*="--d:1"]::before,.check[style*="--d:2"]::before,.check[style*="--d:3"]::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--d) * 24px - 12px);border-left:1px solid var(--border)}
+.check{display:grid;grid-template-columns:22px 1fr auto auto;gap:var(--s1);align-items:start;padding:3px 0 3px calc(var(--d,0) * var(--pas));border-radius:var(--r);position:relative}
+.check[style*="--d:1"]::before,.check[style*="--d:2"]::before,.check[style*="--d:3"]::before,.check[style*="--d:4"]::before,.check[style*="--d:5"]::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--d) * var(--pas) - 12px);border-left:1px solid var(--border)}
 .check .meta{line-height:24px}
 .check .ops{display:flex;opacity:0}
 .check:hover .ops,.check:focus-within .ops{opacity:1}
@@ -439,9 +445,10 @@ html.cel .mmenu a[data-v="hoje"],html.cel .mmenu a[data-v="cal"]{display:none}
 html.cel .mmenu .install{margin:16px 0}
 html.cel .mmenu .install .btn{height:44px}
 /* registros: ações por folha */
-html.cel .entry{min-height:40px;padding-top:6px;padding-bottom:6px}
+html.cel .entry{min-height:40px;padding-top:6px;padding-bottom:6px;grid-template-columns:28px 24px minmax(0,1fr) auto auto}
+html.cel .entry .meta{grid-column:4;grid-row:1}
 html.cel .entry .acts{visibility:hidden;pointer-events:none}
-html.cel .emob{display:grid;place-items:center;align-self:start;width:36px;height:28px;margin-right:-8px;border:0;background:none;color:var(--faint);grid-column:4;grid-row:1}
+html.cel .emob{display:grid;place-items:center;align-self:start;width:36px;height:28px;margin-right:-8px;border:0;background:none;color:var(--faint);grid-column:5;grid-row:1}
 html.cel .emob svg{width:18px;height:18px}
 /* folha */
 .folha-fundo{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,0);transition:background .2s}
@@ -703,23 +710,24 @@ select.inp.mini{height:24px;font-size:12px;max-width:220px}
 .mpop .none{padding:8px;color:var(--faint);font-size:13px}
 .foot-note{margin-top:var(--s6);padding-top:var(--s2);border-top:1px solid var(--border);font-size:11px;color:var(--faint)}
 /* ---------- Subtarefas ---------- */
-.tog{position:absolute;top:6px;left:calc(var(--d,0) * 24px + 10px);width:12px;height:16px;padding:0;border:0;border-radius:2px;background:var(--bg);color:var(--muted);cursor:pointer;display:grid;place-items:center;z-index:1}
+.tog{position:absolute;top:6px;left:calc(var(--d,0) * var(--pas) + 10px);width:12px;height:16px;padding:0;border:0;border-radius:2px;background:var(--bg);color:var(--muted);cursor:pointer;display:grid;place-items:center;z-index:1}
 .tog svg{width:10px;height:10px;transition:transform .12s ease}
 .tog.open svg{transform:rotate(90deg)}
 .tog.open{color:var(--faint)}
 .entry:hover > .tog,.tog:hover{color:var(--text)}
 .entry:hover > .tog{background:var(--hover)}
 .fcell .entry > .tog{background:transparent}
-.check .tog{top:3px;left:calc(var(--d,0) * 24px - 20px);width:18px;height:18px;background:transparent}
+.check .tog{top:3px;left:calc(var(--d,0) * var(--pas) - 20px);width:18px;height:18px;background:transparent}
 .check .tog svg{width:12px;height:12px}
 .tag.fold{cursor:pointer}
 .mpop .it .ic{display:grid;place-items:center;color:var(--muted)}
 .mpop .it .ic svg{width:15px;height:15px}
 .mpop.menu{width:auto;min-width:260px}
+.mpop.emenu{max-height:min(620px,calc(100vh - 16px))}
 .mpop.menu .it{grid-template-columns:20px 1fr}
 .mpop .it small{display:block;color:var(--faint);font-size:11px;line-height:14px}
-.entry.child::before,.subadd::before{content:"";position:absolute;top:0;bottom:0;left:40px;width:calc(var(--d) * 24px - 23px);background:linear-gradient(90deg,var(--border) 0 1px,transparent 1px) 0 0/24px 100% repeat-x;pointer-events:none}
-.subadd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2);align-items:center;min-height:28px;padding:2px 0 2px calc(var(--d,1) * 24px + 28px);position:relative}
+.entry.child::before,.subadd::before{content:"";position:absolute;top:0;bottom:0;left:40px;width:calc(var(--d) * var(--pas) - var(--pas) + 1px);background:linear-gradient(90deg,var(--border) 0 1px,transparent 1px) 0 0/var(--pas) 100% repeat-x;pointer-events:none}
+.subadd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s2);align-items:center;min-height:28px;padding:2px 0 2px calc(var(--d,1) * var(--pas) + 28px);position:relative}
 /* Arrastar pelo símbolo */
 body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
 .entry.arrastado{opacity:.45}
@@ -865,7 +873,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.26.5';    // versão do programa
+const APP_RELEASE = '1.27.0';    // versão do programa
 const LS_KEY = 'agendaInicial.v1';
 /* Cada ambiente de trabalho (empresa) tem a sua própria agenda: no navegador, na pasta e na nuvem. '' = agenda pessoal. */
 const AMB_KEY = 'agendaInicial.ambiente';
@@ -1576,7 +1584,11 @@ function sortEntries(list){
 const entriesOn = s => sortEntries(S.entries.filter(e => e.date === s && !e.parent));
 
 /* Subtarefas: até MAXSUB níveis abaixo da tarefa principal */
-const MAXSUB = 3;
+const MAXSUB = 5;
+const PAS = () => document.documentElement.classList.contains('cel') ? 12 : 24;
+const ESPACO_KEY = 'agendaInicial.espaco';
+function aplicarEspaco(){ let v = ''; try { v = localStorage.getItem(ESPACO_KEY) || ''; } catch(e){} document.documentElement.classList.toggle('arejado', v === 'arejado'); }
+aplicarEspaco();
 const filesOf = id => S.files.filter(f => (f.entries || []).includes(id));
 /* Arquivos da agenda: o que foi enviado. Cadernos criados pela agenda ficam só em Cadernos. */
 const arquivos = () => S.files.filter(f => f.kind !== 'caderno');
@@ -1592,7 +1604,7 @@ function progressOf(e){
 }
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
-  if (!e.collapsed) for (const k of kids(e.id)) h += renderTree(k, {}, depth + 1);
+  if (!e.collapsed) kids(e.id).forEach((k, i) => { h += renderTree(k, { marc: e.marc, n: i + 1 }, depth + 1); });
   if (ui.subFor === e.id){
     const t = ui.subType || 'task', nm = { task: 'Subtarefa', event: 'Evento', note: 'Nota' }[t];
     h += `<li class="subadd" style="--d:${depth + 1}"><span class="typebtns">${[['task','Subtarefa'],['event','Evento (não conta para concluir a tarefa)'],['note','Nota (não conta para concluir a tarefa)']].map(([k, tt]) => `<button data-act="sub-type" data-t="${k}" class="${t === k ? 'on' : ''}" title="${tt}">${bulletSvg({ type: k, status: 'open' })}</button>`).join('')}<button data-act="sub-prio" class="${ui.subPrio ? 'on' : ''}" title="Prioridade">${PRIO_SVG}</button></span><input class="inp" id="subtext" data-parent="${e.id}" placeholder="${nm} (nível ${depth + 1}) · Enter adiciona · Esc encerra${t === 'event' ? ' · ex.: 14h Reunião' : ''}" autocomplete="off"></li>`;
@@ -1675,9 +1687,10 @@ function menuEntrada(btn, e){
     + `<div class="sep"></div><div class="h">Posição e nível</div>`
     + it('e-cima', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7"/></svg>', 'Mover para cima', 'Alt ↑', '', false, i <= 0)
     + it('e-baixo', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>', 'Mover para baixo', 'Alt ↓', '', false, i >= g.length - 1)
-    + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab', '', false, i <= 0 || d >= MAXSUB)
-    + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab', '', false, !d)
-    + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`;
+    + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab · Alt →', '', false, i <= 0 || d >= MAXSUB)
+    + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab · Alt ←', '', false, !d)
+    + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`
+    + (d < MAXSUB ? `<div class="sep"></div><div class="h">Itens dentro deste</div>` + [['', 'Símbolos', bulletSvg({ type: 'task', status: 'open' })], ['caixa', 'Caixas de seleção', CAIXA_SVG(false)], ['num', 'Lista numerada', '<span style="font-size:11px;font-variant-numeric:tabular-nums">1.</span>']].map(([k, t, ic]) => it('e-marc', ic, t, '', `data-m="${k}"`, (e.marc || '') === k)).join('') : '');
   const r = btn.getBoundingClientRect(), h = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -1718,7 +1731,7 @@ document.addEventListener('pointermove', ev => {
   if (alvo.onde === 'antes'){ pai = t.parent; idx = irmaosDe(t).filter(x => x !== DRAG.e).indexOf(t); prof = depthOf(t); }
   else {
     const visiveis = kids(t.id).filter(x => x !== DRAG.e).length && !t.collapsed;
-    const dentro = visiveis || ev.clientX > rq.left + (depthOf(t) + 1) * 24 + 28 + 24;
+    const dentro = visiveis || ev.clientX > rq.left + (depthOf(t) + 1) * PAS() + 28 + 24;
     if (dentro){ pai = t.id; idx = 0; prof = depthOf(t) + 1; }
     else { pai = t.parent; idx = irmaosDe(t).filter(x => x !== DRAG.e).indexOf(t) + 1; prof = depthOf(t); }
   }
@@ -1726,7 +1739,7 @@ document.addEventListener('pointermove', ev => {
   const ok = t.date === DRAG.e.date && !(p && (p === DRAG.e || subtree(DRAG.e).includes(p))) && prof + heightOf(DRAG.e) <= MAXSUB;
   DRAG.alvo = ok ? { pai, idx } : null;
   const y = (alvo.onde === 'antes' ? rq.top : rq.bottom) - lr.top - 1;
-  Object.assign(DRAG.linha.style, { display: '', top: y + 'px', left: (prof * 24 + 28 + 4) + 'px', right: '0px' });
+  Object.assign(DRAG.linha.style, { display: '', top: y + 'px', left: (prof * PAS() + 28 + 4) + 'px', right: '0px' });
   DRAG.linha.classList.toggle('nao', !ok);
 });
 function fimArraste(ev){
@@ -1745,6 +1758,16 @@ document.addEventListener('pointerup', fimArraste);
 document.addEventListener('pointercancel', fimArraste);
 window.addEventListener('blur', () => fimArraste({ type: 'pointercancel' }));
 
+/* Marcadores dos itens de dentro: escolhidos no registro de cima (e.marc), valem para o grupo todo. */
+const ROMANO = n => { let r = '', x = n; for (const [v, k] of [[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']]) while (x >= v){ r += k; x -= v; } return r; };
+const ALFA = n => { let r = ''; while (n > 0){ n--; r = String.fromCharCode(97 + n % 26) + r; n = Math.floor(n / 26); } return r; };
+function rotuloNum(n, depth){ const k = (Math.max(1, depth) - 1) % 3; return k === 0 ? n + '.' : k === 1 ? ALFA(n) + ')' : ROMANO(n) + '.'; }
+const CAIXA_SVG = feito => `<svg class="cx" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x=".9" y=".9" width="10.2" height="10.2" rx="1"/>${feito ? '<path d="M3.2 6.2l1.9 1.9 3.8-4.2"/>' : ''}</svg>`;
+function marcador(e, opt, depth){
+  if (depth && opt.marc === 'num') return `<span class="num">${rotuloNum(opt.n || 1, depth)}</span>`;
+  if (depth && opt.marc === 'caixa' && e.type === 'task' && (e.status === 'open' || e.status === 'done')) return CAIXA_SVG(e.status === 'done');
+  return bulletSvg(e);
+}
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const cls = ['entry', e.type, e.status, depth ? 'child' : ''].join(' ');
@@ -1771,7 +1794,7 @@ function entryRow(e, opt = {}){
   const dica = (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
   return `<li class="${cls}" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" title="${e.collapsed ? 'Expandir' : 'Recolher'} itens dentro" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig" data-act="e-prio" title="${e.prio ? 'Prioridade (clique para tirar)' : 'Marcar como prioridade'}">${e.prio ? PRIO_SVG : ''}</span>
-    <span class="bul" data-act="e-bullet" title="${dica}">${bulletSvg(e)}</span>
+    <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e, opt, depth)}</span>
     <span class="txt" data-act="e-edit">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}<span class="t">${comTags(fmtTexto(esc(e.text)))}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
@@ -2377,6 +2400,8 @@ VIEWS.config = () => {
         <div><button class="btn" data-act="tut-rever">Rever o tutorial de boas-vindas</button></div>
         <span class="muted">Tamanho do texto</span>
         <div><div class="seg">${[[0.9, 'Menor'], [1, 'Padrão'], [1.1, 'Grande'], [1.2, 'Maior'], [1.35, 'Bem maior']].map(([z, t]) => `<button data-act="set-fonte" data-z="${z}" class="${(+localStorage.getItem(FONTE_KEY) || 1) === z ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hint">Vale só neste aparelho. No computador, também dá para usar Ctrl + e Ctrl − do navegador.</div></div>
+        <span class="muted">Espaço entre registros</span>
+        <div><div class="seg">${[['', 'Compacto'], ['arejado', 'Arejado']].map(([k, t]) => `<button data-act="set-espaco" data-k="${k}" class="${(localStorage.getItem(ESPACO_KEY) || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hint">Arejado deixa uma linha em branco entre um registro principal e outro; os itens de dentro continuam juntos. Vale só neste aparelho.</div></div>
         <span class="muted">Registros concluídos</span>
         <div><label class="chk"><input type="checkbox" data-act="set-concfim" ${S.settings.concluidosFim ? 'checked' : ''}><span>Levar para o fim da lista os concluídos, cancelados, migrados e agendados</span></label></div>
         <span class="muted">Layout</span>
@@ -3192,7 +3217,7 @@ const TUT_PASSOS = [
     <p class="hint" id="tu-ok"></p>`,
   () => `<div class="kicker">Passo 4 de 5</div><h2>Organizar</h2>
     <ul class="tdicas">
-      <li><b>Itens dentro de itens.</b> Com o texto aberto, <span class="kbd">Tab</span> põe a linha dentro da de cima; <span class="kbd">Shift+Tab</span> volta. Até 3 níveis.</li>
+      <li><b>Itens dentro de itens.</b> Com o texto aberto, <span class="kbd">Tab</span> põe a linha dentro da de cima; <span class="kbd">Shift+Tab</span> volta (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>). <span class="kbd">Enter</span> no fim abre outro registro logo abaixo. Até 5 níveis.</li>
       <li><b>Ordem.</b> Arraste pelo símbolo, ou use <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span>. O botão ${I.dots} muda o tipo, a posição e o nível.</li>
       <li><b>Não deu hoje?</b> Migre para o próximo dia útil ou agende para uma data — o símbolo vira → ou ←.</li>
       <li><b>Anexos e cadernos.</b> Arquivos ficam na pasta Agenda Inicial (e no OneDrive); cadernos são páginas livres para textos maiores.</li>
@@ -4555,7 +4580,7 @@ function pickDate(cb, initial, ev){
 function nextBusiness(s){ let d = addDays(s, 1); while (!isBusiness(d)) d = addDays(d, 1); return d; }
 
 /* ---------------- Ações ---------------- */
-const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> ao editar o texto (até ${MAXSUB} níveis).`;
+const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
 const dicaBtn = html => `<span class="dica"><button type="button" class="btn icon ghost" data-act="dica" aria-label="Dicas de uso">${I.info}</button><span class="dicapop" role="tooltip">${html}</span></span>`;
 function qlogHtml(){ return `    <div>
       <div class="qlog">
@@ -4609,6 +4634,7 @@ const ACT = {
     ui.date = a.dataset.d || today(); ui.keepDate = true; go('hoje');
     const id = a.dataset.eid; setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1600); } }, 80);
   },
+  'set-espaco': a => { try { localStorage.setItem(ESPACO_KEY, a.dataset.k); } catch(e){} aplicarEspaco(); render(false); },
   'set-fonte': a => { try { localStorage.setItem(FONTE_KEY, a.dataset.z); } catch(e){} aplicarFonte(); render(false); },
   'set-concfim': a => { S.settings.concluidosFim = a.checked; save(); },
   'dica': (a, ev) => { ev.stopPropagation(); const d = a.closest('.dica'); const on = !d.classList.contains('on'); $$('.dica.on').forEach(x => x.classList.remove('on')); d.classList.toggle('on', on);
@@ -4938,6 +4964,7 @@ const ACT = {
   },
   'amb-sair': async () => { const a = ambAtual(); if (!confirm(`Sair de ${a.nome}? Para voltar, alguém precisa convidar você de novo.`)) return; if (await ambAcao('remover', { ambiente: a.id, usuario: AMB.eu.id }, 'Você saiu do ambiente.')) trocarAmbiente(''); },
   'e-mais': (a, ev) => { ev.stopPropagation(); const e = byId(a.closest('.entry').dataset.id); if (!e) return; if ($('#fmenu') && $('#fmenu').dataset.eid === e.id){ closeMenu(); return; } menuEntrada(a, e); },
+  'e-marc': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (!e) return; if (a.dataset.m) e.marc = a.dataset.m; else delete e.marc; e.collapsed = false; save(); },
   'e-tipo': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) mudarTipo(e, a.dataset.t); },
   'e-cima': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) moverVertical(e, -1); },
   'e-baixo': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) moverVertical(e, 1); },
@@ -4958,11 +4985,27 @@ const ACT = {
     const t = $('.t', li); if (t.isContentEditable) return;
     t.textContent = e.text; t.contentEditable = 'true'; a.setAttribute('contenteditable', 'false'); t.focus();
     const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    const fin = keep => { t.contentEditable = 'false'; const v = t.textContent.trim(); if (keep && v && v !== e.text){ e.text = v; save(); if (e.gId) gPush(e, true); } else render(false); };
+    /* Registro que ficou sem texto (criado pelo Enter e abandonado) some sozinho. */
+    const vazio = () => !e.text && !t.textContent.trim() && !kids(e.id).length && !filesOf(e.id).length;
+    const fin = keep => { t.contentEditable = 'false'; const v = t.textContent.trim();
+      if (vazio()){ S.entries = S.entries.filter(x => x !== e); save(); return; }
+      if (keep && v && v !== e.text){ e.text = v; save(); if (e.gId) gPush(e, true); } else render(false); };
+    const noFim = () => { const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return false; const r = document.createRange(); r.selectNodeContents(t); r.setStart(sel.focusNode, sel.focusOffset); return !r.toString().length; };
+    const nivel = dir => { t.onblur = null; const v = t.textContent.trim(); if (v) e.text = v; if (!indentEntry(e, dir)) fin(true); else refocar(e.id); };
     t.onkeydown = k => {
-      if (k.key === 'Enter'){ k.preventDefault(); t.onblur = null; fin(true); }
+      if (k.key === 'Enter' && !k.shiftKey){
+        k.preventDefault(); t.onblur = null;
+        const v = t.textContent.trim();
+        if (!v && !e.text){ if (e.parent) return nivel(-1); return fin(false); }   // Enter num registro vazio: sobe um nível; no primeiro nível, encerra
+        if (!noFim() || !e.date) return fin(true);
+        if (v !== e.text){ e.text = v; if (e.gId) gPush(e, true); }
+        const n = addEntry({ type: e.type, text: '', date: e.date, parent: e.parent || '' });
+        moverEntrada(n, e.parent || '', irmaosDe(e).filter(x => x !== n).indexOf(e) + 1, true);
+        return refocar(n.id);
+      }
       if (k.key === 'Escape'){ t.onblur = null; fin(false); }
-      if (k.key === 'Tab'){ k.preventDefault(); t.onblur = null; const v = t.textContent.trim(); if (v) e.text = v; if (!indentEntry(e, k.shiftKey ? -1 : 1)) fin(true); else refocar(e.id); }
+      if (k.key === 'Tab'){ k.preventDefault(); nivel(k.shiftKey ? -1 : 1); }
+      if (k.altKey && (k.key === 'ArrowRight' || k.key === 'ArrowLeft')){ k.preventDefault(); nivel(k.key === 'ArrowRight' ? 1 : -1); }
       if (k.altKey && (k.key === 'ArrowUp' || k.key === 'ArrowDown')){ k.preventDefault(); t.onblur = null; const v = t.textContent.trim(); if (v) e.text = v; if (!moverVertical(e, k.key === 'ArrowUp' ? -1 : 1)) fin(true); else refocar(e.id); }
     };
     t.onblur = () => { if (!ui.rendering) fin(true); };
