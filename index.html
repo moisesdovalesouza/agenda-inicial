@@ -139,7 +139,16 @@ label.chk input{accent-color:var(--accent)}
 .hint{font-size:12px;line-height:18px;color:var(--faint);margin:var(--s2) 0 0}
 
 /* ---------- Entries (bullet journal) ---------- */
-:root{--pas:24px} html.cel{--pas:12px}
+:root{--pas:24px;--dur:180ms;--ease:cubic-bezier(.2,0,0,1)} html.cel{--pas:12px}
+@keyframes entra{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes aparece{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+.entry.entra{animation:entra var(--dur) var(--ease)}
+.entry.sai{opacity:0;transform:translateY(-3px);transition:opacity 120ms var(--ease),transform 120ms var(--ease)}
+.mpop,#npop{animation:aparece 140ms var(--ease)}
+.entry > .txt{cursor:default}.entry:has(> .tog) > .txt{cursor:pointer}.entry.editando > .txt{cursor:text}
+.entry.segurando{background:var(--hover);transition:background 160ms var(--ease)}
+@media (hover:none){.entry > .txt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.entry.editando > .txt{-webkit-user-select:text;user-select:text}}
+@media (prefers-reduced-motion:reduce){.entry.entra,.mpop,#npop{animation:none}.entry.sai{transition:none}}
 .entries{list-style:none;margin:0 0 0 -28px;padding:0;position:relative}
 html.arejado .entries > .entry:not(.child) ~ .entry:not(.child){margin-top:24px}
 html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
@@ -876,7 +885,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.27.1';    // versão do programa
+const APP_RELEASE = '1.28.0';    // versão do programa
 const LS_KEY = 'agendaInicial.v1';
 /* Cada ambiente de trabalho (empresa) tem a sua própria agenda: no navegador, na pasta e na nuvem. '' = agenda pessoal. */
 const AMB_KEY = 'agendaInicial.ambiente';
@@ -1585,9 +1594,11 @@ const cmpOrdem = (a, b) => (a.ord ?? 1e9) - (b.ord ?? 1e9);
 const grupoUnico = list => new Set(list.map(x => (x.parent || '') + '|' + (x.parent ? '' : x.date))).size === 1;
 const fechado = e => ['done', 'cancelled', 'migrated', 'scheduled'].includes(e.status) ? 1 : 0;
 const cmpFim = (a, b) => S.settings.concluidosFim ? fechado(a) - fechado(b) : 0;
+/* Prioritários no topo do seu grupo (padrão ligado; os concluídos seguem a regra acima). */
+const cmpPrio = (a, b) => S.settings.prioTopo === false ? 0 : (b.prio ? 1 : 0) - (a.prio ? 1 : 0);
 function sortEntries(list){
   const ord = list.some(x => x.ord != null) && grupoUnico(list);
-  return list.slice().sort((a, b) => cmpFim(a, b) || (ord ? cmpOrdem(a, b) : 0) || cmpLegado(a, b));
+  return list.slice().sort((a, b) => cmpFim(a, b) || cmpPrio(a, b) || (ord ? cmpOrdem(a, b) : 0) || cmpLegado(a, b));
 }
 const entriesOn = s => sortEntries(S.entries.filter(e => e.date === s && !e.parent));
 
@@ -1602,7 +1613,7 @@ const filesOf = id => S.files.filter(f => (f.entries || []).includes(id));
 const arquivos = () => S.files.filter(f => f.kind !== 'caderno');
 function moveFiles(fromId, toId, date){ for (const f of filesOf(fromId)){ f.entries = f.entries.map(x => x === fromId ? toId : x); if (date) f.link = date; } }
 const dayFiles = d => S.files.filter(f => f.kind !== 'caderno').filter(f => f.link === d || (f.entries || []).some(id => { const e = byId(id); return e && e.date === d; }));
-const kids = id => { const l = S.entries.filter(e => e.parent === id); const ord = l.some(x => x.ord != null); return l.sort((a, b) => cmpFim(a, b) || (ord ? cmpOrdem(a, b) : 0) || a.createdAt - b.createdAt); };
+const kids = id => { const l = S.entries.filter(e => e.parent === id); const ord = l.some(x => x.ord != null); return l.sort((a, b) => cmpFim(a, b) || cmpPrio(a, b) || (ord ? cmpOrdem(a, b) : 0) || a.createdAt - b.createdAt); };
 function depthOf(e){ let d = 0, p = e; while (p && p.parent){ p = byId(p.parent); d++; } return d; }
 function subtree(e){ const out = []; (function w(x){ for (const k of kids(x.id)){ out.push(k); w(k); } })(e); return out; }
 function heightOf(e){ let h = 0; for (const k of kids(e.id)) h = Math.max(h, 1 + heightOf(k)); return h; }
@@ -1648,6 +1659,40 @@ function migrateTo(e, date, asSchedule){
   return copy;
 }
 function refocar(id){ setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ const tx = $('.txt', li); if (tx) ACT['e-edit'](tx, { target: tx }); } }, 30); }
+/* Abrir/fechar os itens de dentro, com transição ao fechar. */
+function dobrar(e){
+  if (!kids(e.id).length) return;
+  if (!e.collapsed && !semMovimento()){
+    const ids = new Set(subtree(e).map(x => x.id)), rows = $$('#main .entry[data-id]').filter(x => ids.has(x.dataset.id));
+    rows.forEach(x => x.classList.add('sai'));
+    setTimeout(() => { e.collapsed = true; save(); }, 120);
+    return;
+  }
+  e.collapsed = !e.collapsed; save();
+}
+/* Tocar e segurar (telas de toque) abre a edição; o foco é dado ao soltar, para o teclado do celular abrir. */
+const SEGURA = { t: null, tx: null, x: 0, y: 0, armado: false, suprimir: false };
+document.addEventListener('pointerdown', ev => {
+  if (ev.pointerType === 'mouse') return;
+  const tx = ev.target.closest('#main .entry[data-id] > .txt'); if (!tx || $('.t', tx).isContentEditable) return;
+  clearTimeout(SEGURA.t); Object.assign(SEGURA, { tx, x: ev.clientX, y: ev.clientY, armado: false });
+  SEGURA.t = setTimeout(() => { SEGURA.armado = true; tx.closest('.entry').classList.add('segurando'); try { navigator.vibrate && navigator.vibrate(8); } catch(_){} }, 450);
+});
+document.addEventListener('pointermove', ev => { if (SEGURA.tx && !SEGURA.armado && Math.hypot(ev.clientX - SEGURA.x, ev.clientY - SEGURA.y) > 8){ clearTimeout(SEGURA.t); SEGURA.tx = null; } });
+document.addEventListener('pointercancel', () => { clearTimeout(SEGURA.t); if (SEGURA.tx) SEGURA.tx.closest('.entry').classList.remove('segurando'); SEGURA.tx = null; SEGURA.armado = false; });
+document.addEventListener('pointerup', ev => {
+  clearTimeout(SEGURA.t); const tx = SEGURA.tx; SEGURA.tx = null;
+  if (!tx || !SEGURA.armado) return;
+  SEGURA.armado = false; SEGURA.suprimir = true; setTimeout(() => { SEGURA.suprimir = false; }, 400);
+  tx.closest('.entry').classList.remove('segurando'); ev.preventDefault();
+  ACT['e-edit'](tx, { target: tx });
+});
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('#main .entry[data-id] > .txt') && !ev.target.closest('[contenteditable="true"]')) ev.preventDefault(); });
+document.addEventListener('dblclick', ev => {
+  const tx = ev.target.closest && ev.target.closest('#main .entry[data-id] > .txt'); if (!tx || $('.t', tx).isContentEditable || ev.target.closest('[data-act="e-time"]')) return;
+  clearTimeout(ui.dobraT); ev.preventDefault(); try { getSelection().removeAllRanges(); } catch(_){}
+  ACT['e-edit'](tx, ev);
+});
 const irmaosDe = e => e.parent ? kids(e.parent) : entriesOn(e.date);
 /* Move o registro (com tudo o que está dentro) para baixo de "pai" (ou para o dia), na posição "indice" entre os irmãos. */
 function moverEntrada(e, paiId, indice, quieto){
@@ -1789,14 +1834,14 @@ function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
-  const acts = [];
+  const acts = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen]];
   if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
   if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
   if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) acts.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask]);
   if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate], ['sched','Agendar para outra data',I.sched]);
   if ((!depth || e.type === 'event') && e.status === 'open') acts.push(['time','Definir horário',I.clock]);
   if (e.status === 'open' && e.date) acts.push(['attach','Anexar arquivo a esta tarefa',I.clip]);
-  acts.push(['prio','Prioridade',I.star], ['tag','Classificar com tag',I.hash]);
+  acts.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star], ['tag','Classificar com tag',I.hash]);
   if (e.date) acts.push(['mais','Tipo, posição e nível',I.dots]);
   if (!depth && e.type !== 'note' && gOn() && e.date && !e.gId && e.status === 'open') acts.push(['gpush',`Enviar ao Google Agenda (${S.google.calName || 'Cagece'})`,I.g]);
   if (e.status === 'open' || e.status === 'cancelled') acts.push(['cancel', e.status === 'cancelled' ? 'Restaurar' : 'Cancelar (irrelevante)', I.strike]);
@@ -1812,9 +1857,9 @@ function entryRow(e, opt = {}){
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
   const dica = lista ? (e.type === 'caixa' ? 'Item de lista: clique para marcar ou desmarcar' : 'Item de lista numerada') + ' · arraste para mudar de posição' : (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
   return `<li class="${cls}" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" title="${e.collapsed ? 'Expandir' : 'Recolher'} itens dentro" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
-    <span class="sig" data-act="e-prio" title="${e.prio ? 'Prioridade (clique para tirar)' : 'Marcar como prioridade'}">${e.prio ? PRIO_SVG : ''}</span>
+    <span class="sig"${e.prio ? ' title="Prioridade (tire pelo quadro de ações do registro)"' : ''}>${e.prio ? PRIO_SVG : ''}</span>
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
-    <span class="txt" data-act="e-edit">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}<span class="t">${comTags(fmtTexto(esc(e.text)))}</span></span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}</span>` : ''}<span class="t">${comTags(fmtTexto(esc(e.text)))}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
     <span class="acts">${acts.map(([a,t,ic]) => `<button data-act="e-${a}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
@@ -1902,6 +1947,7 @@ function render(withG = true){
   applyTheme(); renderSide();
   const v = VIEWS[ui.view] || VIEWS.hoje;
   const main = $('#main'); const st = main.scrollTop;
+  const antes = flipAntes();
   ui.rendering = true;
   main.innerHTML = v() + `<div class="page" style="padding-top:0"><div class="foot-note">Agenda Inicial · ferramenta de uso pessoal${S.profile.name ? ' de ' + esc(S.profile.name) : ''}. Seus dados ficam ${FS.state === 'granted' ? 'na pasta ' + esc(FOLDER_NAME) + ', no seu computador' : (FS.state === 'unsupported' ? 'neste aparelho' : 'neste navegador até você autorizar a pasta ' + esc(FOLDER_NAME))}${CLOUD.user ? ' e na sua conta na nuvem' : '; nada é enviado para a internet'}.</div></div>`;
   ui.rendering = false;
@@ -1912,7 +1958,33 @@ function render(withG = true){
   if (ui.subFor && $('#subtext') && ui.focusSub){ ui.focusSub = false; $('#subtext').focus(); }
   $$('textarea.autosize', main).forEach(autosize);
   if (ui.view === 'caderno') nbMount();
+  flipDepois(antes);
   if (withG) loadGForView();
+}
+/* Transições (diretriz: curtas, discretas, só para mostrar o que mudou de lugar; nada de quique ou exagero).
+   Linhas que mudam de posição deslizam até o lugar novo; linhas novas surgem com um leve esmaecer. */
+const semMovimento = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+function flipAntes(){
+  if (semMovimento()) return null;
+  const chave = ui.view + '|' + (ui.date || '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
+  const rows = $$('#main .entry[data-id]'); if (!rows.length || rows.length > 300) return { chave, pos: null };
+  const pos = new Map(); rows.forEach(r => pos.set(r.dataset.id, r.getBoundingClientRect().top));
+  return { chave, pos };
+}
+function flipDepois(a){
+  if (!a || !a.pos) return;
+  const chave = ui.view + '|' + (ui.date || '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
+  if (chave !== a.chave) return;
+  const mover = [];
+  for (const r of $$('#main .entry[data-id]')){
+    const y0 = a.pos.get(r.dataset.id);
+    if (y0 == null){ r.classList.add('entra'); r.addEventListener('animationend', () => r.classList.remove('entra'), { once: true }); continue; }
+    const dy = y0 - r.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1){ r.style.transform = `translateY(${dy}px)`; r.style.transition = 'none'; mover.push(r); }
+  }
+  if (!mover.length) return;
+  void document.body.offsetHeight;
+  for (const r of mover){ r.style.transition = 'transform var(--dur) var(--ease)'; r.style.transform = ''; r.addEventListener('transitionend', () => { r.style.transition = ''; }, { once: true }); }
 }
 function loadGForView(){
   if (!gOn()) return;
@@ -2421,6 +2493,8 @@ VIEWS.config = () => {
         <div><div class="seg">${[[0.9, 'Menor'], [1, 'Padrão'], [1.1, 'Grande'], [1.2, 'Maior'], [1.35, 'Bem maior']].map(([z, t]) => `<button data-act="set-fonte" data-z="${z}" class="${(+localStorage.getItem(FONTE_KEY) || 1) === z ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hint">Vale só neste aparelho. No computador, também dá para usar Ctrl + e Ctrl − do navegador.</div></div>
         <span class="muted">Espaço entre registros</span>
         <div><div class="seg">${[['', 'Compacto'], ['arejado', 'Arejado']].map(([k, t]) => `<button data-act="set-espaco" data-k="${k}" class="${(localStorage.getItem(ESPACO_KEY) || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hint">Arejado deixa uma linha em branco entre um registro principal e outro; os itens de dentro continuam juntos. Vale só neste aparelho.</div></div>
+        <span class="muted">Prioridades</span>
+        <div><label class="chk"><input type="checkbox" data-act="set-priotopo" ${S.settings.prioTopo !== false ? 'checked' : ''}><span>Levar os registros com prioridade para o topo do seu grupo</span></label></div>
         <span class="muted">Registros concluídos</span>
         <div><label class="chk"><input type="checkbox" data-act="set-concfim" ${S.settings.concluidosFim ? 'checked' : ''}><span>Levar para o fim da lista os concluídos, cancelados, migrados e agendados</span></label></div>
         <span class="muted">Layout</span>
@@ -3230,6 +3304,7 @@ const TUT_PASSOS = [
       <div><span class="kbd">14h</span> horário</div>
       <div><span class="kbd">#tag</span> classifica</div><div><span class="kbd">Ctrl+B</span> <b>negrito</b></div><div><span class="kbd">Ctrl+I</span> <i>itálico</i></div>
     </div>
+    <p class="muted">Depois de registrado, <b>duplo clique</b> no texto edita (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro.</p>
     <p class="muted">Para formatar, selecione um trecho: aparece uma barrinha com <b>negrito</b>, <i>itálico</i>, <s>tachado</s> e <mark>marca-texto</mark>.</p>
     <p>Experimente agora — vai para a página de hoje:</p>
     <div class="qlog" style="grid-template-columns:1fr auto"><input class="txt" id="tu-teste" placeholder="Ex.: 14h Reunião com a equipe" autocomplete="off"><button class="btn primary" data-act="tut-teste">Registrar</button></div>
@@ -4599,7 +4674,7 @@ function pickDate(cb, initial, ev){
 function nextBusiness(s){ let d = addDays(s, 1); while (!isBusiness(d)) d = addDays(d, 1); return d; }
 
 /* ---------------- Ações ---------------- */
-const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
+const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Para editar, dê <b>duplo clique</b> no texto ou use o lápis no quadro de ações (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro. A prioridade se marca no quadro de ações e leva o registro para o topo. Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
 const dicaBtn = html => `<span class="dica"><button type="button" class="btn icon ghost" data-act="dica" aria-label="Dicas de uso">${I.info}</button><span class="dicapop" role="tooltip">${html}</span></span>`;
 function qlogHtml(){ return `    <div>
       <div class="qlog">
@@ -4655,6 +4730,7 @@ const ACT = {
   },
   'set-espaco': a => { try { localStorage.setItem(ESPACO_KEY, a.dataset.k); } catch(e){} aplicarEspaco(); render(false); },
   'set-fonte': a => { try { localStorage.setItem(FONTE_KEY, a.dataset.z); } catch(e){} aplicarFonte(); render(false); },
+  'set-priotopo': a => { S.settings.prioTopo = a.checked; save(); },
   'set-concfim': a => { S.settings.concluidosFim = a.checked; save(); },
   'dica': (a, ev) => { ev.stopPropagation(); const d = a.closest('.dica'); const on = !d.classList.contains('on'); $$('.dica.on').forEach(x => x.classList.remove('on')); d.classList.toggle('on', on);
     if (on && CEL){ const p = d.querySelector('.dicapop'), r = a.getBoundingClientRect(); Object.assign(p.style, { position: 'fixed', left: '16px', right: '16px', width: 'auto', top: Math.min(r.bottom + 6, innerHeight - 280) + 'px' }); } },
@@ -4742,7 +4818,7 @@ const ACT = {
   'att-upload': a => { closeModal(); const e = byId(a.dataset.e); const p = $('#fpick'); p.dataset.link = e.date || ''; p.dataset.entry = e.id; p.click(); },
   'att-newnb': async a => { const e = byId(a.dataset.e); closeModal(); const f = await nbCreate(e.text, e.id); if (f){ save(false); nbOpen(f.id); } },
   'att-save': a => { const id = a.dataset.e, e = byId(id); for (const f of S.files){ const has = (f.entries || []).includes(id), want = ui.att.has(f.id); if (want && !has){ f.entries = [...(f.entries || []), id]; if (!f.link && e.date) f.link = e.date; } if (!want && has) f.entries = f.entries.filter(x => x !== id); } ui.att = null; closeModal(); save(); toast('Anexos atualizados.'); },
-  'e-fold': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; e.collapsed = !e.collapsed; save(); },
+  'e-fold': a => { const e = byId(a.closest('.entry').dataset.id); if (e) dobrar(e); },
   'fold-all': () => { const ps = S.entries.filter(x => x.date === ui.date && kids(x.id).length); const close = ps.some(x => !x.collapsed); ps.forEach(x => x.collapsed = close); save(); },
   'li-fold': a => { const it = curList().items.find(x => x.id === a.closest('.check').dataset.iid); it.collapsed = !it.collapsed; save(); },
   'f-folder': a => localAction('pasta', a.dataset.p),
@@ -4898,7 +4974,7 @@ const ACT = {
     const alvo = a.dataset.alvo, id = a.dataset.id; fecharFolha();
     if (id){
       const li = $(`#main .entry[data-id="${id}"]`); if (!li) return;
-      const b = alvo === 'e-bullet' ? li.querySelector('.bul') : alvo === 'e-edit' ? li.querySelector('[data-act="e-edit"]') : li.querySelector(`.acts [data-act="${alvo}"]`);
+      const b = alvo === 'e-bullet' ? li.querySelector('.bul') : li.querySelector(`.acts [data-act="${alvo}"]`);
       if (b) setTimeout(() => b.dispatchEvent(new MouseEvent('click', { bubbles: true })), 30);
       return;
     }
@@ -4910,7 +4986,7 @@ const ACT = {
     const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
     const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
     folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(e.text)}</div>
-      <div class="flista">${it('e-edit', I.pen, 'Editar o texto')}${acts.join('')}</div>`, 'facoes');
+      <div class="flista">${acts.join('')}</div>`, 'facoes');
   },
   'sino': (a, ev) => { ev.stopPropagation(); if (CEL){ go('avisos'); if (CLOUD.user){ notifPuxar(); ambPuxar(); } return; } NT.aberto ? sinoFechar() : sinoAbrir(); },
   'nt-todas': () => { marcarLidas([...avisosDoDia().filter(x => x.conta).map(x => x.id), ...NT.itens.filter(n => !n.lida).map(n => 'srv:' + n.id)]); notifRpc('lidas').then(notifAplicar).catch(() => {}); },
@@ -4997,12 +5073,21 @@ const ACT = {
   'e-time': a => { const e = byId(a.closest('.entry').dataset.id); const v = prompt('Horário (ex.: 14:30 ou 14:30-15:30). Deixe vazio para remover.', e.time ? e.time + (e.end ? '-' + e.end : '') : ''); if (v === null) return; const m = v.trim().match(/^(\d{1,2})[:h]?(\d{2})?\s*(?:[-–a]\s*(\d{1,2})[:h]?(\d{2})?)?$/); if (!v.trim()){ e.time = ''; e.end = ''; } else if (m){ e.time = `${pad(+m[1])}:${pad(+(m[2] || 0))}`; e.end = m[3] ? `${pad(+m[3])}:${pad(+(m[4] || 0))}` : ''; } else return toast('Horário não reconhecido.'); save(); if (e.gId) gPush(e, true); },
   'e-gpush': a => { const e = byId(a.closest('.entry').dataset.id); gPush(e); },
   'e-del': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (deleteEntry(e)) save(); },
+  'e-txt': (a, ev) => {
+    if (DRAG.suprimir || SEGURA.suprimir) return;
+    if (ev.target.closest('[data-act="e-time"]')) return;
+    const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e || $('.t', li).isContentEditable) return;
+    if (ev.detail > 1){ clearTimeout(ui.dobraT); return; }
+    if (!kids(e.id).length) return;
+    clearTimeout(ui.dobraT); ui.dobraT = setTimeout(() => dobrar(e), ev.pointerType === 'touch' || CEL ? 0 : 230);   // espera um possível duplo clique
+  },
   'e-edit': (a, ev) => {
     if (DRAG.suprimir) return;
     if (ev.target.closest('[data-act="e-time"]')) return ACT['e-time'](a);
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     const t = $('.t', li); if (t.isContentEditable) return;
-    t.textContent = e.text; t.contentEditable = 'true'; a.setAttribute('contenteditable', 'false'); t.focus();
+    a = $('.txt', li);
+    t.textContent = e.text; t.contentEditable = 'true'; a.setAttribute('contenteditable', 'false'); li.classList.add('editando'); t.focus();
     const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
     /* Registro que ficou sem texto (criado pelo Enter e abandonado) some sozinho. */
     const vazio = () => !e.text && !t.textContent.trim() && !kids(e.id).length && !filesOf(e.id).length;

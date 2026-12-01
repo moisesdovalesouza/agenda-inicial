@@ -1,7 +1,10 @@
 {
- "version": "1.27.1",
+ "version": "1.28.0",
  "date": "2026-12-01",
  "notes": [
+  "Para editar um registro: duplo clique no texto, ou o lápis no quadro de ações. No celular, toque e segure. Um clique no texto agora abre ou fecha os itens de dentro",
+  "Prioridade: marque ou tire pela estrela no quadro de ações; o asterisco ao lado do registro só indica. Os prioritários vão para o topo do seu grupo (dá para desligar em Configurações › Aparência)",
+  "Transições discretas: os registros deslizam até o lugar novo quando mudam de posição, os novos surgem suavemente e os itens de dentro esmaecem ao recolher. Quem pede menos movimento no sistema não vê animação",
   "Dois tipos novos, só para itens dentro de um registro: Caixa de seleção e Item numerado. São itens de lista, com valor de nota: a caixa marca só a caixa (o texto não é riscado e não conta como tarefa) e o número é só rótulo. Escolha nos botões de tipo do subitem ou no ⋯ do item",
   "Numeração por sequência: 1. 2. 3., A. B. C., I. II. III. ou 1.1 1.2 1.3 (no ⋯ do item, em Numeração). Dentro de um item numerado, a contagem continua (3. → 3.1). Enter depois de uma caixa ou de um número abre outro do mesmo tipo",
   "Até 5 níveis de itens dentro de um registro. No celular, cada nível recua menos, para caber na tela",

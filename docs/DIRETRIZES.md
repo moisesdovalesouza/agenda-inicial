@@ -1,0 +1,105 @@
+# Agenda Inicial — diretrizes
+
+Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para toda mudança na agenda. Quem altera o app lê isto antes. Quando uma decisão nova for tomada, ela é registrada aqui.
+
+## 1. Princípios
+
+- **Praticidade acima de completude.** Se uma função precisa de guia de uso para funcionar, ela falhou. O app ensina pelo próprio desenho: dicas curtas num ⓘ, títulos nos botões e um tutorial de boas-vindas.
+- **O Pacote Inicial é um só.** Agenda, Termo, Pesquisa, Página Inicial e msagem usam a mesma conta Google (Supabase do Termo Inicial), o mesmo perfil e as mesmas conexões. O visual segue o do Termo Inicial.
+- **Os dados são da pessoa.** A pasta Documentos/Agenda Inicial guarda `dados/` e `arquivos/`, que nunca vão para o repositório. Nenhum dado pessoal entra no código publicado. Senhas e chaves secretas são sempre digitadas pela própria pessoa; o app lê só a chave pública.
+- **O automático só preenche o vazio.** Trocar o que a pessoa escolheu é sempre com ela.
+
+## 2. Visual
+
+- **Sóbrio, como se seguisse uma norma técnica:**
+  - alinhamento em grade de 24 px;
+  - distâncias, margens e tamanhos de fonte uniformes;
+  - hierarquia clara de títulos;
+  - cantos pouco arredondados (2 px);
+  - sem cores fortes.
+- **Cores:** amarelo sóbrio (destaque), preto e cinzas. Modo claro e escuro sempre, mais o automático.
+- **Dois layouts, não um só que se adapta** (inspiração: Notion):
+  - **computador:** barra lateral;
+  - **celular:** abas embaixo (Hoje, Calendário, +, Avisos, Menu), folhas que sobem de baixo e ⋯ em cada registro.
+  - A detecção é automática (telefone = celular; tablet = computador), com escolha manual em Configurações › Aparência › Layout. A classe `html.cel` separa os dois.
+- **Recuo dos níveis:** `--pas` vale 24 px no computador e 12 px no celular. As linhas-guia verticais ligam cada item ao de cima.
+- **Preferências por aparelho:** tamanho do texto (zoom), layout e espaço entre registros (Compacto ou Arejado; o Arejado põe uma linha de 24 px entre registros principais, com os itens de dentro juntos).
+
+## 3. Transições
+
+- **Curtas e discretas.** Servem só para mostrar o que mudou de lugar. Nada de quique, elástico, escala exagerada ou atraso decorativo.
+- **Tempos:**
+  - `--dur: 180ms` com `--ease: cubic-bezier(.2,0,0,1)` (desacelera ao chegar);
+  - menus e avisos: 140 ms;
+  - saída de itens: 120 ms.
+- **O que se move:**
+  - registros que mudam de posição (prioridade, mover, arrastar, concluir indo para o fim) deslizam até o lugar novo (técnica FLIP em `render()`);
+  - registros novos surgem com um leve esmaecer (3 px);
+  - ao recolher, os itens de dentro esmaecem antes de sumir;
+  - menus surgem com esmaecer de 2 px.
+- **Sem transição:** troca de página ou de dia, listas com mais de 300 linhas e quando o sistema pede menos movimento (`prefers-reduced-motion`).
+
+## 4. Registros
+
+### Tipos
+- **Principais:** Tarefa (•), Evento (○) e Nota (–).
+- **Só em subregistros, com valor de nota** (itens de lista: não contam como tarefa e não são riscados):
+  - **Caixa de seleção:** um clique marca ou desmarca só a caixa. O registro de cima mostra o total marcado (☐ 2/5).
+  - **Item numerado:** o número é só rótulo e clicar nele não faz nada. A numeração conta os itens numerados seguidos no mesmo nível. O estilo (1. 2. 3., A. B. C., I. II. III. ou 1.1 1.2 1.3) é escolhido no ⋯ e vale para a sequência toda. Dentro de um item numerado, a contagem continua (3. → 3.1).
+  - Se um desses itens subir para o primeiro nível, vira Nota.
+- **O tipo e a prioridade se escolhem só por botão.** Nada se converte pelo texto digitado (o "o " que virava evento foi retirado). A exceção é o horário no começo da linha ("14h"), que continua valendo.
+
+### Níveis
+- Até 5 níveis abaixo do registro principal.
+- **Tab** ou **Alt →** põem o registro dentro do de cima; **Shift+Tab** ou **Alt ←** voltam.
+- **Alt ↑ / Alt ↓** movem o registro.
+- **Ctrl ← / Ctrl →** foram evitados de propósito: no texto, pulam de palavra em palavra.
+
+### Edição
+- **Um clique** no texto abre ou fecha os itens de dentro (se houver). Não edita.
+- **Para editar:**
+  - **duplo clique** no texto;
+  - ou o lápis no quadro de ações do registro;
+  - no toque: **tocar e segurar** (450 ms). O foco é dado ao soltar, para o teclado do celular abrir.
+- **Enter:**
+  - no fim do texto, abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo;
+  - no meio do texto, só salva;
+  - num registro vazio, volta um nível; no primeiro nível, encerra.
+- Registro novo deixado em branco some sozinho.
+- **Formatação:** `**negrito**`, `*itálico*`, `~~tachado~~`, `==marca-texto==`.
+  - No computador: barrinha flutuante ao selecionar, além de Ctrl+B e Ctrl+I.
+  - No celular: barra acima do teclado.
+  - O Google Agenda recebe o texto sem as marcas.
+
+### Prioridade
+- Marca-se e tira-se **só pelo quadro de ações** (☆). O asterisco ao lado do registro apenas indica.
+- Registros prioritários vão para o **topo do seu grupo** (opção em Configurações › Aparência, ligada por padrão). Quando a opção "concluídos no fim" está ligada, os concluídos vão para o fim antes de valer a prioridade.
+
+### Mover
+- **Arrastar pelo símbolo.** A barra-guia mostra o destino; em cinza, o destino não é permitido.
+- Se a tela for redesenhada no meio (por exemplo, pela sincronização), o redesenho espera o fim do arraste.
+- Soltar fora da janela ou perder o foco cancela, e o registro fica onde estava.
+
+## 5. Arquivos
+
+- **Clicar no nome abre o arquivo direto no programa do computador** (protocolo `agendainicial://`).
+  - Sem ativação, aparece uma janela com o ativador baixável (`.cmd`, sem administrador), "Já ativei" e "Abrir no leitor da agenda" (com "sempre").
+  - A escolha "programa ou leitor" fica em Configurações. No celular, abre sempre o leitor.
+- **Pesquisa:** primeiro no nome, depois nas informações e, em segundo plano, no conteúdo. Os achados entram no fim, sem reordenar.
+- Cadernos criados pela agenda não aparecem como arquivos.
+
+## 6. Como trabalhar
+
+- **Antes de cada etapa grande,** explicar de forma esquematizada e esperar a aprovação. Para ajustes pedidos diretamente, fazer.
+- **Testar antes de publicar** ("teste antes, teste antes"):
+  - Playwright, com `localStorage agendaInicial.conta = 'teste'` (pula a entrada e o tutorial);
+  - telas mexidas em 1440 px e em 390 px (iPhone), no claro e no escuro, sem erros no console;
+  - rodar os testes antigos.
+- **Publicar:**
+  - subir `APP_RELEASE` em index.html, o `CACHE` em sw.js e `versao.json` (notas em linguagem simples, as novas no início);
+  - fazer commit e push na main (GitHub Pages);
+  - conferir se o versao.json publicado mostra a versão nova.
+- **Banco:**
+  - migração em `supabase/`, testada no PGlite com as do Termo Inicial;
+  - nunca aplicar sozinho: o Moisés aplica.
+- **Registro das decisões:** novas regras vêm para este arquivo. O andamento e o plano ficam em `claude/agenda-inicial-planejamento.md`, no projeto do claude.ai.
