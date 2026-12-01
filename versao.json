@@ -1,7 +1,9 @@
 {
- "version": "1.28.0",
+ "version": "1.28.1",
  "date": "2026-12-01",
  "notes": [
+  "Abrir e fechar os itens de dentro de um registro agora responde na hora e num movimento só: os itens crescem ou encolhem e o que está abaixo acompanha",
+  "Transições em todo o app: troca de página e de dia (o dia seguinte entra pela direita, o anterior pela esquerda), janelas, folhas do celular, avisos, leitor e realces de botões e menus. Quem pede menos movimento no sistema não vê animação",
   "Para editar um registro: duplo clique no texto, ou o lápis no quadro de ações. No celular, toque e segure. Um clique no texto agora abre ou fecha os itens de dentro",
   "Prioridade: marque ou tire pela estrela no quadro de ações; o asterisco ao lado do registro só indica. Os prioritários vão para o topo do seu grupo (dá para desligar em Configurações › Aparência)",
   "Transições discretas: os registros deslizam até o lugar novo quando mudam de posição, os novos surgem suavemente e os itens de dentro esmaecem ao recolher. Quem pede menos movimento no sistema não vê animação",

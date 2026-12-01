@@ -27,17 +27,28 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
 
 ## 3. Transições
 
-- **Curtas e discretas.** Servem só para mostrar o que mudou de lugar. Nada de quique, elástico, escala exagerada ou atraso decorativo.
-- **Tempos:**
-  - `--dur: 180ms` com `--ease: cubic-bezier(.2,0,0,1)` (desacelera ao chegar);
-  - menus e avisos: 140 ms;
-  - saída de itens: 120 ms.
+Valem para o app inteiro.
+
+- **Curtas e discretas.** Servem só para mostrar o que mudou: de onde veio, para onde foi. Nada de quique, elástico, escala exagerada ou atraso decorativo.
+- **Resposta imediata.** A transição começa no mesmo instante do clique; nada espera para "ver se vem outro clique". Mexer só no que mudou: abrir e fechar itens altera só as linhas daquele registro, sem redesenhar a página.
+- **Tempos e curva** (constante `EASE` no código e `--ease` no CSS: `cubic-bezier(.2,0,0,1)`, que desacelera ao chegar):
+  - **180–200 ms:** movimento de registros, troca de página, abrir e fechar itens;
+  - **220 ms:** folhas do celular e janelas;
+  - **120–140 ms:** realces (passar o mouse, botões, abas), menus, sininho e saídas.
 - **O que se move:**
-  - registros que mudam de posição (prioridade, mover, arrastar, concluir indo para o fim) deslizam até o lugar novo (técnica FLIP em `render()`);
-  - registros novos surgem com um leve esmaecer (3 px);
-  - ao recolher, os itens de dentro esmaecem antes de sumir;
-  - menus surgem com esmaecer de 2 px.
-- **Sem transição:** troca de página ou de dia, listas com mais de 300 linhas e quando o sistema pede menos movimento (`prefers-reduced-motion`).
+  - **Registros:** os que mudam de posição (prioridade, mover, arrastar, concluir indo para o fim) deslizam até o lugar novo (técnica FLIP em `render()`); os novos surgem com um leve esmaecer de 3 px.
+  - **Abrir e fechar itens:** os itens de dentro crescem ou encolhem com altura e opacidade, e o que está abaixo acompanha num movimento só.
+  - **Páginas:**
+    - trocar de página: o conteúdo surge subindo 4 px;
+    - ir ao dia ou mês seguinte: o conteúdo entra 12 px pela direita; ao anterior, pela esquerda.
+  - **Janelas:** o fundo esmaece e a caixa sobe 6 px (24 px no celular); ao fechar, esmaecem.
+  - **Folhas do celular:** sobem e descem de baixo.
+  - **Menus e sininho:** surgem com esmaecer de 2 px.
+  - **Avisos (toast):** sobem 6 px.
+  - **Leitor:** esmaece ao abrir.
+  - **Botões, links, abas e itens de menu:** cor e fundo mudam com suavidade.
+- **Use só transform e opacity** (e altura, apenas nas linhas que abrem e fecham). Nunca anime cores do tema inteiro nem a troca entre claro e escuro.
+- **Sem transição:** listas com mais de 300 linhas (o deslizar) e quando o sistema pede menos movimento (`prefers-reduced-motion`, que desliga tudo).
 
 ## 4. Registros
 
@@ -56,7 +67,7 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
 - **Ctrl ← / Ctrl →** foram evitados de propósito: no texto, pulam de palavra em palavra.
 
 ### Edição
-- **Um clique** no texto abre ou fecha os itens de dentro (se houver). Não edita.
+- **Um clique** no texto abre ou fecha os itens de dentro (se houver), na hora. Não edita. Se o clique fizer parte de um duplo clique, o abrir/fechar é desfeito sem animação e entra a edição.
 - **Para editar:**
   - **duplo clique** no texto;
   - ou o lápis no quadro de ações do registro;
