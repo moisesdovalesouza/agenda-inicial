@@ -865,7 +865,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.26.4';    // versão do programa
+const APP_RELEASE = '1.26.5';    // versão do programa
 const LS_KEY = 'agendaInicial.v1';
 /* Cada ambiente de trabalho (empresa) tem a sua própria agenda: no navegador, na pasta e na nuvem. '' = agenda pessoal. */
 const AMB_KEY = 'agendaInicial.ambiente';
@@ -1692,6 +1692,7 @@ document.addEventListener('pointerdown', ev => {
 });
 document.addEventListener('pointermove', ev => {
   if (!DRAG.e) return;
+  if (DRAG.ativo && ev.pointerType === 'mouse' && ev.buttons === 0) return fimArraste({ type: 'pointercancel' });
   if (!DRAG.ativo){
     if (Math.hypot(ev.clientX - DRAG.ini.x, ev.clientY - DRAG.ini.y) < 6) return;
     DRAG.ativo = true; document.body.classList.add('arrastando');
@@ -1700,6 +1701,8 @@ document.addEventListener('pointermove', ev => {
     try { getSelection().removeAllRanges(); } catch(_){}
   }
   ev.preventDefault();
+  if (!DRAG.li.isConnected){ const n = document.querySelector(`.entry[data-id="${DRAG.e.id}"]`); if (!n) return; DRAG.li = n; }
+  if (!DRAG.linha.isConnected || DRAG.linha.parentElement !== DRAG.li.parentElement) DRAG.li.parentElement.appendChild(DRAG.linha);
   const lista = DRAG.li.parentElement, lr = lista.getBoundingClientRect();
   const rows = $$(':scope > .entry[data-id]', lista).filter(x => !x.classList.contains('arrastado'));
   let alvo = null;
@@ -1726,18 +1729,21 @@ document.addEventListener('pointermove', ev => {
   Object.assign(DRAG.linha.style, { display: '', top: y + 'px', left: (prof * 24 + 28 + 4) + 'px', right: '0px' });
   DRAG.linha.classList.toggle('nao', !ok);
 });
-function fimArraste(){
+function fimArraste(ev){
   if (!DRAG.e) return;
-  const { e, ativo, alvo } = DRAG;
+  const { e, ativo } = DRAG, alvo = ev && ev.type === 'pointercancel' ? null : DRAG.alvo;
+  const pend = DRAG.pendR, pendG = DRAG.pend; DRAG.pendR = DRAG.pend = false; DRAG.ativo = false;
   if (DRAG.linha) DRAG.linha.remove();
   document.body.classList.remove('arrastando'); $$('.arrastado').forEach(x => x.classList.remove('arrastado'));
   DRAG.e = null; DRAG.linha = null;
   if (!ativo) return;
   DRAG.suprimir = true; setTimeout(() => { DRAG.suprimir = false; }, 50);
   if (alvo) moverEntrada(e, alvo.pai, alvo.idx);
+  else if (pend) render(pendG);
 }
 document.addEventListener('pointerup', fimArraste);
 document.addEventListener('pointercancel', fimArraste);
+window.addEventListener('blur', () => fimArraste({ type: 'pointercancel' }));
 
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
@@ -1850,6 +1856,7 @@ function renderSideDesk(){
 }
 function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="btn ghost icon mob-menu" data-act="side-toggle" title="Menu" aria-label="Abrir o menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="crumbs" style="flex:1"><span class="cr-pre">Agenda / </span><b>${crumb}</b></div><div class="tools">${tools}${sinoBtn()}</div></div>`; }
 function render(withG = true){
+  if (DRAG.ativo){ DRAG.pend = DRAG.pend || withG ? true : false; DRAG.pendR = true; return; }
   applyTheme(); renderSide();
   const v = VIEWS[ui.view] || VIEWS.hoje;
   const main = $('#main'); const st = main.scrollTop;
