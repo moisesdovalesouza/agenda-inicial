@@ -1005,20 +1005,40 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
 
 <script>
 
+const assistentesIa = { conta: null, acesso: false, solicitado: false };
 function secaoAssistentesIa() {
-  const endpoint = document.querySelector('meta[name="pacote-inicial-mcp-piloto"]')?.content;
-  if (!endpoint) return "";
+  const endpoint = document.querySelector('meta[name="pacote-inicial-ia-consentimento"]')?.content;
+  if (!endpoint || AMB_ATUAL || !CLOUD.user?.id || CLOUD.via !== 'direto') return "";
   let url;
   try { url = new URL(endpoint); } catch { return ""; }
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return "";
-  return `<section class="sec" id="assistentes-ia">
-  <div class="sec-h"><h2>Assistentes de IA</h2></div>
-  <p>Compartilhe somente os registros sincronizados na sua conta da Agenda Inicial.</p>
-  <label for="assistentes-endereco">Endereço do conector</label>  <input id="assistentes-endereco" class="inp" readonly value="${esc(url.href)}">
-  <p><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server" target="_blank" rel="noopener noreferrer">Conectar ao ChatGPT</a>
-     · <a href="https://support.claude.com/pt/articles/11175166-comece-com-conectores-personalizados-usando-mcp-remoto" target="_blank" rel="noopener noreferrer">Conectar ao Claude</a></p>
-  <p class="hint">Adicione o conector no serviço escolhido, cole o endereço e entre com sua conta. Arquivos só neste computador não são compartilhados.</p>
-</section>`;
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+      url.pathname !== "/conexoes/autorizar" || /(?:homolog|preview|localhost)/i.test(url.hostname)) return "";
+  const conta = CLOUD.user.id;
+  if (assistentesIa.conta !== conta) Object.assign(assistentesIa, { conta, acesso: false, solicitado: false });
+  if (!assistentesIa.solicitado && CLOUD.sb) {
+    assistentesIa.solicitado = true;
+    setTimeout(async () => {
+      if (CLOUD.user?.id !== conta || assistentesIa.conta !== conta) return;
+      try {
+        const r = await CLOUD.sb.rpc('inicial_ia_elegibilidade', { produto: 'agenda' });
+        if (CLOUD.user?.id !== conta || assistentesIa.conta !== conta) return;
+        assistentesIa.acesso = !r.error && r.data === true;
+        if (assistentesIa.acesso && ui.view === 'config') renderBg();
+      } catch { /* seção permanece oculta */ }
+    }, 0);
+  }
+  if (!assistentesIa.acesso) return "";
+  const autorizar = assistente => {
+    const destino = new URL(url.href);
+    destino.searchParams.set("produto", "agenda");
+    destino.searchParams.set("assistente", assistente);
+    return esc(destino.href);
+  };
+  return '<section class="sec" id="assistentes-ia"><div class="sec-h"><h2>Assistentes de IA</h2></div>'
+    + '<p>Piloto privado: consulta apenas o total de registros da sua Agenda pessoal já sincronizados.</p>'
+    + '<p>Não lê textos, ambientes compartilhados ou arquivos, nem altera registros.</p>'
+    + '<p><a href="' + autorizar("chatgpt") + '">Revisar conexão com ChatGPT</a> · '
+    + '<a href="' + autorizar("claude") + '">Revisar conexão com Claude</a></p></section>';
 }
 "use strict";
 /* =====================================================================
@@ -4112,6 +4132,7 @@ async function cloudClient(){
     const u = session && session.user ? session.user : null;
     const changed = (u && u.id) !== (CLOUD.user && CLOUD.user.id);
     CLOUD.user = u;
+    if (changed) Object.assign(assistentesIa, { conta: null, acesso: false, solicitado: false });
     if (u){ marcarConta(u); fecharPortao(); }
     if (u && changed){
       if (SYNC.user && SYNC.user !== u.id){ SYNC = { sent: {}, pulled: '1970-01-01T00:00:00Z' }; AMB.lista = []; }
