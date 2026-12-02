@@ -320,6 +320,27 @@ table.t .acts .btn.icon{width:26px;height:26px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
 .form{display:grid;grid-template-columns:184px 1fr;gap:var(--s2) var(--s4);align-items:center}
 .form .full{grid-column:1/-1}
+.cxw .cxlista{border-top:1px solid var(--border)}
+.cx{display:grid;grid-template-columns:24px 1fr auto;align-items:center;column-gap:var(--s2);min-height:48px;padding:4px 0;border-bottom:1px solid var(--border)}
+.cx>.dot{margin:0;justify-self:center}
+.cxn{min-width:0}
+.cxn b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.cxn small{display:block;font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.cxb{display:flex;gap:var(--s2);justify-content:flex-end;flex-wrap:wrap}
+.cxd{grid-column:2 / -1;padding:var(--s2) 0 var(--s3);display:grid;gap:var(--s2);font-size:13px;line-height:20px}
+.cxd.solta{padding:var(--s3) 0 0}
+.cxd .steps{margin:0}
+.cxd details,.cxd .chk,.cxd .hint,.cxd p{margin:0}
+.cxf{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.cxf .inp{flex:1;min-width:0}
+.cxw .cxlista{margin-top:var(--s3)}
+.cxw .tpontos{margin:var(--s3) 0 var(--s1)}
+html.cel .cx{grid-template-columns:24px 1fr;padding:var(--s2) 0}
+html.cel .cxb{grid-column:2;justify-content:flex-start;padding-top:var(--s2)}
+html.cel .cxb:empty{display:none}
+html.cel .cxb .btn{height:32px}
+html.cel .cxd{grid-column:1 / -1}
+html.cel .cxn small{white-space:normal}
 .kv{display:grid;grid-template-columns:184px 1fr;gap:var(--s2) var(--s4);font-size:14px;line-height:20px}
 .kv dt{color:var(--muted)} .kv dd{margin:0}
 .stat b{display:block;font-size:22px;font-weight:700;line-height:1.2}
@@ -571,9 +592,9 @@ html[data-theme="dark"] mark,.dark mark{background:rgba(242,197,0,.3)}
 .portao .rod{display:flex;justify-content:space-between;padding:12px 24px;border-top:1px solid var(--border);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 /* ---------- Tutorial ---------- */
 #modalbox.largo{width:min(640px,100%);max-width:640px;max-height:calc(100dvh - 48px);overflow:auto;padding-bottom:0}
-.tutorial .tools{position:sticky;bottom:0;margin:0 -24px;padding:12px 24px;background:var(--bg);border-top:1px solid var(--border)}
-html.cel .tutorial .tools{margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-.tutorial h2{margin:2px 0 8px;font-family:var(--serif,Georgia,serif);font-size:26px;font-weight:600}
+.tutorial .tools,.cxw>.tools{position:sticky;bottom:0;margin:0 -24px;padding:12px 24px;background:var(--bg);border-top:1px solid var(--border)}
+html.cel .tutorial .tools,html.cel .cxw>.tools{margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.tutorial h2,.cxw h2{margin:2px 0 8px;font-family:var(--serif,Georgia,serif);font-size:26px;font-weight:600}
 .tutorial p{line-height:1.55}
 .tutorial .tperfil{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:start;margin-top:12px}
 .tutorial .tfoto{width:112px;height:140px;padding:0;border:1px dashed var(--border);border-radius:2px;background:var(--bg2);color:var(--muted);cursor:pointer;overflow:hidden}
@@ -588,9 +609,9 @@ html.cel .tutorial .tools{margin:0 -16px;padding:12px 16px calc(12px + env(safe-
 .tutorial p.muted svg{width:14px;height:14px;vertical-align:-3px}
 .tutorial #tu-ok svg{width:14px;height:14px;vertical-align:-2px}
 .tutorial .tdicas{padding-left:18px;line-height:1.55}.tutorial .tdicas li{margin-bottom:8px}.tutorial .tdicas svg{width:14px;height:14px;vertical-align:-2px}
-.tutorial .tpontos{display:flex;justify-content:center;gap:6px;margin:20px 0 4px}
-.tutorial .tpontos span{width:6px;height:6px;border-radius:50%;background:var(--border)}.tutorial .tpontos span.on{background:var(--accent)}
-.tutorial .tools{display:flex;gap:8px;align-items:center}
+.tutorial .tpontos,.cxw .tpontos{display:flex;justify-content:center;gap:6px;margin:20px 0 4px}
+.tutorial .tpontos span,.cxw .tpontos span{width:6px;height:6px;border-radius:50%;background:var(--border)}.tutorial .tpontos span.on,.cxw .tpontos span.on{background:var(--accent)}
+.tutorial .tools,.cxw>.tools{display:flex;gap:8px;align-items:center}
 .tutorial .tatalhos .kbd{margin-right:4px}
 @media (max-width:640px){.tutorial .tsyms{grid-template-columns:1fr}.tutorial .tatalhos{grid-template-columns:1fr}.tutorial .tperfil{grid-template-columns:88px 1fr}.tutorial .tfoto{width:88px;height:110px}}
 /* ---------- Todas as agendas ---------- */
@@ -936,7 +957,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.29.0';    // versão do programa
+const APP_RELEASE = '1.30.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2071,6 +2092,7 @@ function render(withG = true){
     for (const c of main.children) c.animate([{ opacity: 0, transform: de }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE });
   }
   if (withG) loadGForView();
+  if (ui.cxw) cxwAtualizar();
 }
 /* Transições (diretriz: curtas, discretas, só para mostrar o que mudou de lugar; nada de quique ou exagero).
    Linhas que mudam de posição deslizam até o lugar novo; linhas novas surgem com um leve esmaecer. */
@@ -2556,68 +2578,21 @@ VIEWS.config = () => {
       <p class="hint">Seus dados pessoais e as opções dos PDFs ficam em <a href="#" data-act="go" data-v="perfil">Perfil e PDFs</a>.</p>
     </div>
 
-    <div class="sec"><div class="sec-h"><h2>Conta e nuvem</h2></div>
-      ${CLOUD.user ? `<dl class="kv">
-        <dt>Conta</dt><dd>${esc(CLOUD.user.email || '')}</dd>
-        <dt>Situação</dt><dd>${cloudLine().replace('<div class="row">', '').replace(/<\/div>$/, '')}</dd>
-      </dl>
-      <div style="display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap"><button class="btn" data-act="cloud-sync">${I.sync}Sincronizar agora</button>${CLOUD.via === 'ponte' && !CLOUD.sb ? '' : `<button class="btn" data-act="ponte-gerar">Chave para a rede do trabalho</button>`}<button class="btn ghost" data-act="cloud-out">Sair da conta</button></div>
-      ${ui.chaveNova ? `<div style="margin-top:var(--s3)"><p class="muted small" style="margin:0 0 var(--s1)">Já copiada. No computador do trabalho, abra a agenda, vá em Configurações › Conta e nuvem e cole no campo "Chave da rede do trabalho". Envie para você mesmo por e-mail ou WhatsApp; não compartilhe com ninguém.</p><div style="display:flex;gap:var(--s2)"><input class="inp" readonly value="${esc(ui.chaveNova)}" style="flex:1;font-family:var(--mono,monospace);font-size:12px" onfocus="this.select()"><button class="btn" data-act="ponte-copiar">Copiar</button></div></div>` : ''}
-      ${CLOUD.via === 'ponte' ? `<p class="hint">Esta rede bloqueia o servidor da nuvem; a agenda está sincronizando pela ponte do Google.</p>` : ''}
-      <p class="hint">Registros, listas, cadernos, anotações, perfil, ponto e ajustes ficam na nuvem e chegam a qualquer aparelho em que você entrar com esta conta. Os arquivos anexados continuam na pasta deste computador; na nuvem vão só os nomes.</p>`
-      : `<p class="muted" style="margin:0 0 var(--s2)">Entre com a mesma conta Google do Termo Inicial para ter a agenda em qualquer lugar. Tudo o que já está aqui é enviado na primeira entrada, e a agenda continua funcionando sem internet.</p>
-      <button class="btn primary" data-act="cloud-in">${I.g}Entrar com Google</button>
-      <p class="muted small" style="margin:var(--s4) 0 var(--s2)">Na rede do trabalho o login não abre. Gere a chave em outro computador já conectado (Configurações › Conta e nuvem › Chave para a rede do trabalho) e cole aqui:</p>
-      <div style="display:flex;gap:var(--s2)"><input class="inp" id="ponteIn" placeholder="Chave da rede do trabalho" style="flex:1" autocomplete="off"><button class="btn" data-act="ponte-in">Conectar</button></div>`}
+    ${CLOUD.user && NUV.conectadas === null ? (nuvemConectadas().then(() => { if (ui.view === 'config') renderBg(); }), '') : ''}<div class="sec" id="conexoes"><div class="sec-h"><h2>Conexões</h2><div class="tools"><button class="btn" data-act="cx-tudo">Conectar tudo</button></div></div>
+      ${cxLista()}
+      <p class="hint">${(() => { const l = CX.filter(c => c.aplica() && c.conta); const n = l.filter(c => c.ok() === true).length; return `${n} de ${l.length} conectadas neste aparelho.`; })()} "Conectar tudo" passa por cada uma em sequência; dá para pular as que não quiser.</p>
     </div>
 
-    ${CLOUD.user && NUV.conectadas === null ? (nuvemConectadas().then(() => { if (ui.view === 'config') renderBg(); }), '') : ''}${CLOUD.user ? `<div class="sec"><div class="sec-h"><h2>Anexos na nuvem</h2></div>
-      ${NUV.conectadas === null ? `<p class="muted">Verificando as nuvens conectadas no Termo Inicial…</p>` : `<dl class="kv">
-        <dt>Guardar anexos em</dt><dd><select class="inp" id="nuvemProv" style="max-width:260px">
-          <option value="nenhuma"${!nuvemEscolhida() ? ' selected' : ''}>Só neste computador</option>
-          ${['onedrive', 'gdrive'].map(p => { const c = NUV.conectadas.find(x => x.provedor === p); return `<option value="${p}"${nuvemEscolhida() === p ? ' selected' : ''}${c ? '' : ' disabled'}>${NUV_NOME[p]}${c ? ' · ' + esc(c.conta || '') : ' (conecte no Termo Inicial)'}</option>`; }).join('')}
-        </select></dd>
-        <dt>Situação</dt><dd>${nuvemProv() ? `<span class="dot ok"></span>Pronto: novos anexos vão também para o ${NUV_NOME[nuvemProv()]}` : nuvemEscolhida() ? '<span class="dot warn"></span>Ainda sem acesso (veja a mensagem abaixo)' : 'Desligado'}</dd>
-        <dt>Pasta</dt><dd>Documentos › Agenda Inicial › arquivos › AAAA-MM</dd>
-        <dt>Na nuvem</dt><dd>${(() => { const a = S.files.filter(f => f.kind !== 'caderno'); const n = a.filter(f => f.nuvem).length; return `${n} de ${a.length} anexo(s)${NUV.enviando ? ` · enviando ${NUV.enviando}…` : ''}`; })()}</dd>
-      </dl>
-      ${NUV.erro ? `<p class="hint" style="color:var(--danger)">${esc(NUV.erro)}</p>` : ''}
-      <div style="display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap">${nuvemProv() && temLocal() && S.files.some(f => f.kind !== 'caderno' && !f.nuvem) ? `<button class="btn" data-act="nuvem-atuais">${I.cloud}Enviar anexos atuais</button>` : ''}<button class="btn ghost" data-act="nuvem-ver">${I.sync}Verificar conexões</button></div>
-      <p class="hint">É a mesma conexão do Termo Inicial: para ligar o Google Drive ou trocar de conta, conecte lá (Configurações › Nuvem). Com a nuvem ligada, os anexos abrem em qualquer aparelho e podem ser enviados também pelo celular.</p>`}
-    </div>` : ''}
-
-    <div class="sec"><div class="sec-h"><h2>Pasta de dados</h2></div>
+    <div class="sec"><div class="sec-h"><h2>Dados e arquivos</h2></div>
       <dl class="kv">
         <dt>Situação</dt><dd>${storageLine()}</dd>
-        <dt>Local</dt><dd>${FS.state === 'granted' ? `Documentos › <b>${esc(FS.root.name)}</b>` : '<span class="muted">ainda não autorizada</span>'}</dd>
         <dt>Conteúdo</dt><dd><span class="muted">dados/agenda.json · dados/backups/ (cópia diária) · arquivos/ (anexos)</span></dd>
-        <dt>Navegador</dt><dd>${fsSupported ? 'Compatível' : IS_MOBILE ? 'Celular: os dados ficam neste aparelho' + (CLOUD.user ? ' e na nuvem' : '') + '; os anexos, no computador.' : '<span style="color:var(--danger)">Este navegador não grava no computador. Use Chrome ou Edge.</span>'}</dd>
+        ${!CEL ? `<dt>Ao clicar no arquivo</dt><dd><div class="seg">${[['app','Abrir no programa'],['leitor','Abrir no leitor da agenda']].map(([k,t]) => `<button class="${(S.settings.abrirCom||'app')===k?'on':''}" data-act="set-abrircom" data-k="${k}">${t}</button>`).join("")}</div></dd>` : ''}
       </dl>
-      <dl class="kv" style="margin-top:var(--s2)"><dt>Abrir no computador</dt><dd>${S.settings.openerOn ? '<span class="dot ok"></span>Ativado · <a href="#" data-act="opener-off">desativar</a>' : '<span class="dot"></span>Ainda não ativado · <a href="#" data-act="ativ-baixar">baixar o ativador</a>'}</dd>
-      <dt>Ao clicar no arquivo</dt><dd><div class="seg">${[['app','Abrir no programa'],['leitor','Abrir no leitor da agenda']].map(([k,t]) => `<button class="${(S.settings.abrirCom||'app')===k?'on':''}" data-act="set-abrircom" data-k="${k}">${t}</button>`).join("")}</div></dd></dl>
-      <p class="hint">Com o ativador, o clique no nome do arquivo abre direto no Word, Excel ou Acrobat, sem baixar. Basta rodar o ativador uma vez neste computador.</p>
-      <div style="display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap">
-        ${fsSupported ? `<button class="btn" data-act="fs-connect">${I.folder}${FS.root ? 'Trocar pasta' : 'Autorizar pasta Documentos'}</button>` : ''}
+      <div style="display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap">
         ${fsSupported ? `<button class="btn" data-act="import-old" title="Traz os registros e anexos da pasta Agenda Cagece">Trazer dados da agenda anterior</button>` : ''}
         <button class="btn" data-act="export">Exportar cópia (.json)</button>
         <button class="btn" data-act="import">Importar cópia</button>
-      </div>
-    </div>
-
-    <div class="sec"><div class="sec-h"><h2>Google Agenda · agenda "${esc(S.google.calName || 'Cagece')}"</h2></div>
-      <dl class="kv"><dt>Situação</dt><dd>${gOn() ? `<span class="dot ${G.error ? 'err' : 'ok'}"></span>${G.error ? 'Erro: ' + esc(G.error) : 'Conectado'}` : '<span class="dot"></span>Não conectado'}</dd></dl>
-      <div class="card" style="margin-top:var(--s2)">
-        <ol class="steps">
-          <li>Copie o código abaixo (ele já leva a sua chave pessoal) <button class="btn" data-act="g-copy" style="height:24px;margin-left:6px">Copiar código</button></li>
-          <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> com a conta Google onde está (ou ficará) a agenda <b>${esc(S.google.calName || 'Cagece')}</b>, apague o conteúdo e cole.</li>
-          <li>Clique em <b>Implantar › Nova implantação › App da Web</b>. Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>. Autorize o acesso à agenda quando o Google pedir.</li>
-          <li>Copie a URL que termina em <b>/exec</b>, cole aqui e clique em Conectar. Se a agenda ${esc(S.google.calName || 'Cagece')} não existir, ela é criada automaticamente.</li>
-        </ol>
-        <div style="display:flex;gap:var(--s2);align-items:center;margin-top:var(--s2)"><span class="muted small">Nome da agenda no Google</span><input class="inp" id="g-cal" value="${esc(S.google.calName || 'Cagece')}" style="width:200px"><span class="muted small">(mude antes de copiar o código)</span></div>
-        <div style="display:flex;gap:var(--s2);margin-top:var(--s2)"><input class="inp" id="g-url" style="flex:1" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(g.url)}"><button class="btn primary" data-act="g-connect">Conectar</button>${gOn() ? '<button class="btn" data-act="g-off">Desconectar</button>' : ''}</div>
-        <label class="chk" style="margin-top:var(--s2)"><input type="checkbox" id="g-push" ${g.pushDefault ? 'checked' : ''}>Marcar "Google" por padrão no registro rápido</label>
-        <details style="margin-top:var(--s2)"><summary class="small muted" style="cursor:pointer">Ver o código</summary><pre class="code">${esc(gScript(g.token))}</pre></details>
-        <p class="hint">A chave impede que outra pessoa use a URL. Só a sua agenda ${esc(S.google.calName || 'Cagece')} é lida ou alterada; as demais agendas da conta não são tocadas.</p>
       </div>
     </div>
 
@@ -2655,6 +2630,110 @@ VIEWS.config = () => {
     </div>
   </div>`;
 };
+
+/* ---------------- Conexões ----------------
+   Uma lista só (Configurações › Conexões e o assistente "Conectar tudo"): cada item diz a situação e tem um botão.
+   ok(): true = conectada · false = falta · null = opcional/não se aplica. conta: entra na contagem "x de y". */
+const notifSuportada = () => 'Notification' in window;
+const CX = [
+  { k: 'conta', nome: 'Conta Google', conta: true, aplica: () => true, ok: () => !!CLOUD.user,
+    sobre: 'A mesma conta do Termo Inicial. Leva registros, listas, cadernos e ajustes para qualquer aparelho em que você entrar.',
+    estado: () => CLOUD.user ? (CLOUD.via === 'ponte' ? 'Conectada pela ponte do Google (esta rede bloqueia a nuvem)' : esc(CLOUD.user.email || 'Conectada')) + (CLOUD.state === 'error' ? ' · erro ao sincronizar' : '') : 'Não conectada: a agenda fica só neste aparelho',
+    botoes: () => CLOUD.user ? `<button class="btn" data-act="cloud-sync">${I.sync}Sincronizar</button><button class="btn ghost" data-act="cloud-out">Sair</button>` : `<button class="btn primary" data-act="cx-entrar">${I.g}Entrar com Google</button>` },
+  { k: 'rede', nome: 'Chave da rede do trabalho', conta: false, aplica: () => true, ok: () => CLOUD.via === 'ponte' ? true : null,
+    sobre: 'Na rede que bloqueia o login, a agenda sincroniza pela ponte do Google com uma chave pessoal. Gere a chave num aparelho já conectado e cole no computador do trabalho.',
+    estado: () => CLOUD.via === 'ponte' ? 'Em uso neste computador' : CLOUD.user ? 'Opcional: gere aqui e cole no computador do trabalho' : 'Opcional: cole a chave gerada em outro aparelho',
+    botoes: () => CLOUD.via === 'ponte' ? '' : CLOUD.user ? `<button class="btn" data-act="ponte-gerar">Gerar chave</button>` : `<button class="btn" data-act="cx-abrir" data-k="rede">Colar chave</button>`,
+    detalhe: () => ui.chaveNova ? `<p class="muted small">Já copiada. No computador do trabalho, abra a agenda, vá em Configurações › Conexões › Chave da rede do trabalho e cole. Envie para você mesmo por e-mail ou WhatsApp; não compartilhe com ninguém.</p><div class="cxf"><input class="inp" readonly value="${esc(ui.chaveNova)}" style="font-family:var(--mono,monospace);font-size:12px" onfocus="this.select()"><button class="btn" data-act="ponte-copiar">Copiar</button></div>`
+      : !CLOUD.user ? `<div class="cxf"><input class="inp" id="ponteIn" placeholder="Cole aqui a chave da rede do trabalho" autocomplete="off"><button class="btn primary" data-act="ponte-in">Conectar</button></div>` : '' },
+  { k: 'pasta', nome: 'Pasta Documentos', conta: true, aplica: () => fsSupported, ok: () => FS.state === 'granted',
+    sobre: 'A pasta Agenda Inicial, em Documentos, guarda os dados (com cópia diária) e os anexos no seu computador.',
+    estado: () => FS.state === 'granted' ? `Documentos › ${esc(FS.root.name)}` : FS.state === 'prompt' ? 'Autorizada antes: volta no primeiro clique' : fsSupported ? 'Ainda não autorizada' : 'Neste aparelho os dados ficam no navegador' + (CLOUD.user ? ' e na nuvem' : ''),
+    botoes: () => !fsSupported ? '' : FS.state === 'prompt' ? `<button class="btn primary" data-act="fs-reconnect">${I.folder}Reativar</button>` : `<button class="btn${FS.state === 'granted' ? '' : ' primary'}" data-act="fs-connect">${I.folder}${FS.state === 'granted' ? 'Trocar' : 'Autorizar'}</button>` },
+  { k: 'nuvem', nome: 'Anexos na nuvem', conta: true, aplica: () => true, ok: () => !CLOUD.user ? false : !!nuvemProv(),
+    sobre: 'Os anexos vão também para o OneDrive ou o Google Drive (Documentos › Agenda Inicial › arquivos). É a mesma conexão do Termo Inicial; com ela, os anexos abrem em qualquer aparelho.',
+    estado: () => !CLOUD.user ? 'Entre com a conta Google primeiro' : NUV.conectadas === null ? 'Verificando…' : nuvemProv() ? `${NUV_NOME[nuvemProv()]} · ${(() => { const a = S.files.filter(f => f.kind !== 'caderno'); return `${a.filter(f => f.nuvem).length} de ${a.length} anexo(s)`; })()}${NUV.enviando ? ` · enviando ${NUV.enviando}…` : ''}` : nuvemEscolhida() ? 'Ainda sem acesso' : 'Só neste computador',
+    botoes: () => CLOUD.user ? `<button class="btn" data-act="cx-abrir" data-k="nuvem">${nuvemProv() ? 'Opções' : 'Escolher'}</button>` : '',
+    detalhe: () => !CLOUD.user || NUV.conectadas === null ? '' : `<div class="cxf"><select class="inp" id="nuvemProv">
+        <option value="nenhuma"${!nuvemEscolhida() ? ' selected' : ''}>Só neste computador</option>
+        ${['onedrive', 'gdrive'].map(p => { const c = NUV.conectadas.find(x => x.provedor === p); return `<option value="${p}"${nuvemEscolhida() === p ? ' selected' : ''}${c ? '' : ' disabled'}>${NUV_NOME[p]}${c ? ' · ' + esc(c.conta || '') : ' (conecte no Termo Inicial)'}</option>`; }).join('')}
+      </select><button class="btn ghost" data-act="nuvem-ver">${I.sync}Verificar</button>${nuvemProv() && temLocal() && S.files.some(f => f.kind !== 'caderno' && !f.nuvem) ? `<button class="btn" data-act="nuvem-atuais">${I.cloud}Enviar anexos atuais</button>` : ''}</div>
+      ${NUV.erro ? `<p class="hint" style="color:var(--danger)">${esc(NUV.erro)}</p>` : ''}
+      <p class="hint">Para ligar o Google Drive ou trocar de conta, conecte no Termo Inicial (Configurações › Nuvem) e clique em Verificar.</p>` },
+  { k: 'gcal', nome: 'Google Agenda', conta: true, aplica: () => true, ok: () => gOn() && !G.error,
+    sobre: `Os registros marcados com "Google" vão para a agenda "${esc(S.google.calName || 'Cagece')}" da sua conta Google, e os eventos de lá aparecem aqui.`,
+    estado: () => gOn() ? (G.error ? 'Erro: ' + esc(G.error) : `Agenda "${esc(S.google.calName || 'Cagece')}"`) : 'Não conectada',
+    botoes: () => `<button class="btn${gOn() ? '' : ' primary'}" data-act="cx-abrir" data-k="gcal">${gOn() ? 'Opções' : 'Conectar'}</button>${gOn() ? '<button class="btn ghost" data-act="g-off">Desconectar</button>' : ''}`,
+    detalhe: () => { const g = S.google, cal = esc(g.calName || 'Cagece'); return `<ol class="steps">
+        <li>Copie o código (ele já leva a sua chave pessoal). <button class="btn mini" data-act="g-copy">Copiar código</button></li>
+        <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> com a conta Google da agenda <b>${cal}</b>, apague o conteúdo e cole.</li>
+        <li><b>Implantar › Nova implantação › App da Web</b>. Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>. Autorize quando o Google pedir.</li>
+        <li>Copie a URL que termina em <b>/exec</b>, cole abaixo e clique em Conectar. Se a agenda ${cal} não existir, ela é criada.</li>
+      </ol>
+      <div class="cxf"><input class="inp" id="g-url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(g.url)}"><button class="btn primary" data-act="g-connect">Conectar</button></div>
+      <div class="cxf"><span class="muted small">Nome da agenda no Google</span><input class="inp" id="g-cal" value="${cal}" style="max-width:200px"></div>
+      <label class="chk"><input type="checkbox" id="g-push" ${g.pushDefault ? 'checked' : ''}>Marcar "Google" por padrão no registro rápido</label>
+      <details><summary class="small muted" style="cursor:pointer">Ver o código</summary><pre class="code">${esc(gScript(g.token))}</pre></details>
+      <p class="hint">Mude o nome da agenda antes de copiar o código. A chave impede que outra pessoa use a URL; só a agenda ${cal} é lida ou alterada.</p>`; } },
+  { k: 'abrir', nome: 'Abrir arquivos no computador', conta: true, aplica: () => !CEL && !IS_MOBILE, ok: () => !!S.settings.openerOn,
+    sobre: 'Com o ativador, um clique no nome do arquivo abre direto no Word, Excel ou Acrobat, sem baixar. Roda uma vez, sem administrador.',
+    estado: () => S.settings.openerOn ? 'Ativado neste computador' : 'Ainda não ativado',
+    botoes: () => S.settings.openerOn ? `<button class="btn ghost" data-act="opener-off">Desativar</button>` : `<button class="btn primary" data-act="ativ-baixar">${I.dl}Baixar o ativador</button><button class="btn" data-act="cx-ativei">Já ativei</button>` },
+  { k: 'notif', nome: 'Notificações do sistema', conta: true, aplica: () => notifSuportada(), ok: () => notifSuportada() && Notification.permission === 'granted',
+    sobre: 'Avisos fora da agenda (no Windows ou no celular), 15 minutos antes dos compromissos, com a agenda aberta.',
+    estado: () => !notifSuportada() ? 'Este navegador não mostra avisos' : Notification.permission === 'granted' ? 'Permitidas' : Notification.permission === 'denied' ? 'Bloqueadas: libere no cadeado ao lado do endereço' : 'Só no sininho da agenda',
+    botoes: () => notifSuportada() && Notification.permission === 'default' ? `<button class="btn primary" data-act="cx-notif">${I.bell}Permitir</button>` : '' },
+];
+const cxPonto = c => { if (!c.aplica()) return ''; const o = c.ok(); return o === true ? 'ok' : o === false ? (c.k === 'gcal' && G.error ? 'err' : c.k === 'notif' && notifSuportada() && Notification.permission === 'denied' ? 'err' : 'warn') : ''; };
+function cxLinha(c, aberta, noAssistente){
+  const det = aberta && c.detalhe ? c.detalhe() : '';
+  let bt = c.botoes(); if (noAssistente) bt = bt.replace(/<button[^>]*data-act="cx-abrir"[^>]*>.*?<\/button>/g, ''); else bt = bt.replace(/class="btn primary"/g, 'class="btn"');
+  return `<div class="cx${det ? ' aberta' : ''}" data-cx="${c.k}"><span class="dot ${cxPonto(c)}"></span><span class="cxn"><b>${c.nome}</b><small>${c.estado()}</small></span><span class="cxb">${bt}</span>${det ? `<div class="cxd">${det}</div>` : ''}</div>`;
+}
+function cxLista(){
+  return `<div class="cxlista">${CX.filter(c => c.aplica() || c.k === 'pasta').map(c => cxLinha(c, ui.cx === c.k || (c.k === 'rede' && !!ui.chaveNova))).join('')}</div>`;
+}
+/* Assistente "Conectar tudo": passa por cada conexão que falta, com Pular. Sobrevive à volta do login do Google. */
+const CXW_KEY = 'agendaInicial.cxw';
+function cxwPassos(){ return CX.filter(c => c.aplica() && c.conta).map(c => c.k); }
+function cxwAbrir(i = 0, inicio){
+  const ks = cxwPassos();
+  ui.cxw = { i: Math.max(0, Math.min(i, ks.length - 1)), ks, inicio: !!inicio }; ui.cx = '';
+  cxwDesenhar();
+  if (ui.view === 'config') render(false);
+}
+function cxwDesenhar(){
+  const w = ui.cxw; if (!w) return;
+  if (w.inicio){
+    modal(`<div class="cxw"><div class="kicker">Para terminar</div><h2>Conectar tudo</h2>
+      <p class="muted">A agenda funciona sozinha, mas fica melhor ligada às suas ferramentas. Vamos passar por cada conexão; pule as que não quiser. Dá para voltar a isto em Configurações › Conexões.</p>
+      <div class="cxlista">${w.ks.map(k => { const c = CX.find(x => x.k === k); return `<div class="cx"><span class="dot ${cxPonto(c)}"></span><span class="cxn"><b>${c.nome}</b><small>${c.estado()}</small></span><span class="cxb"></span></div>`; }).join('')}</div>
+      <div class="tools"><button class="btn ghost" data-act="cxw-fim">Agora não</button><span style="flex:1"></span><button class="btn primary" data-act="cxw-comecar">Começar</button></div></div>`);
+    $('#modalbox').classList.add('largo'); return;
+  }
+  const c = CX.find(x => x.k === w.ks[w.i]), ult = w.i === w.ks.length - 1, ok = c.ok() === true;
+  const det = c.detalhe && (c.k !== 'nuvem' || CLOUD.user) ? c.detalhe() : '';
+  modal(`<div class="cxw"><div class="kicker">Conexão ${w.i + 1} de ${w.ks.length}</div><h2>${c.nome}</h2>
+    <p class="muted">${c.sobre}</p>
+    <div class="cxlista">${cxLinha(c, false, true)}</div>
+    ${det ? `<div class="cxd solta">${det}</div>` : ''}
+    <div class="tpontos">${w.ks.map((k, i) => `<span class="${i === w.i ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="tools">${w.i ? '<button class="btn ghost" data-act="cxw-voltar">Voltar</button>' : '<button class="btn ghost" data-act="cxw-fim">Fechar</button>'}<span style="flex:1"></span>
+      ${ok ? '' : `<button class="btn ghost" data-act="cxw-proximo">Pular</button>`}<button class="btn${ok ? ' primary' : ''}" data-act="cxw-proximo">${ult ? 'Concluir' : 'Próximo'}</button></div></div>`);
+  $('#modalbox').classList.add('largo');
+}
+function cxwFechar(){ ui.cxw = null; try { sessionStorage.removeItem(CXW_KEY); } catch(e){} closeModal(); $('#modalbox').classList.remove('largo'); if (ui.view === 'config') render(false); }
+/* Redesenha a janela do assistente quando algo muda (login, pasta, nuvem), sem perder o que se digita. */
+function cxwAtualizar(){
+  const box = $('#modalbox .cxw');
+  if ($('#modal').hidden || !box){ ui.cxw = null; return; }
+  const ae = document.activeElement; if (ae && box.contains(ae) && ae.matches('input,select,textarea')) return;
+  cxwDesenhar();
+}
+function cxwRetomar(){
+  let i = null; try { i = sessionStorage.getItem(CXW_KEY); sessionStorage.removeItem(CXW_KEY); } catch(e){}
+  if (i !== null) setTimeout(() => cxwAbrir(+i || 0), 600);
+}
 
 /* ---------------- Títulos dos documentos ----------------
    Regras traduzidas do Termo Inicial (src/lib/classificar-arquivo.ts e nomes-pasta.ts), mais o que a agenda aprende
@@ -3418,7 +3497,7 @@ function mostrarPortao(){
       <p class="muted">Use a sua conta Google para acessar a sua agenda. É a mesma conta do Termo Inicial.</p>
       <button class="gbtn" data-act="portao-google">${G_LOGO}<span>Entrar com o Google</span></button>
       <details class="rede"><summary>Na rede do trabalho o login do Google não abre?</summary>
-        <p class="muted small">Num computador ou celular em que você já entrou, abra Configurações › Conta e nuvem › Chave para a rede do trabalho, copie a chave e cole aqui.</p>
+        <p class="muted small">Num computador ou celular em que você já entrou, abra Configurações › Conexões › Chave da rede do trabalho, clique em Gerar chave e cole aqui.</p>
         <div class="linkbox"><input class="inp" id="portao-chave" placeholder="Chave da rede do trabalho" autocomplete="off"><button class="btn" data-act="portao-chave">Conectar</button></div>
       </details>
     </div>
@@ -5055,8 +5134,17 @@ const ACT = {
   'portao-chave': () => ponteConectar($('#portao-chave').value),
   'tut-proximo': () => { if (TUT.passo === 1 && !tutSalvarPerfil()) return; if (TUT.passo === TUT_PASSOS.length - 1) return ACT['tut-fim'](); tutorial(TUT.passo + 1); },
   'tut-voltar': () => { if (TUT.passo === 1) tutSalvarPerfil(); tutorial(TUT.passo - 1); },
-  'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); S.settings.tutorialFeito = Date.now(); save(false); closeModal(); $('#modalbox').classList.remove('largo'); render(false); },
+  'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); const oferecer = !S.settings.conexoesOferecidas; S.settings.tutorialFeito = Date.now(); S.settings.conexoesOferecidas = Date.now(); save(false); render(false); if (oferecer) return cxwAbrir(0, true); closeModal(); $('#modalbox').classList.remove('largo'); },
   'tut-rever': () => tutorial(0),
+  'cx-tudo': () => cxwAbrir(0),
+  'cx-abrir': a => { const k = a.dataset.k; if (ui.cxw) return; ui.cx = ui.cx === k ? '' : k; if (k === 'nuvem' && CLOUD.user && NUV.conectadas === null) nuvemConectadas().then(() => renderBg()); render(false); const d = $(`.cx[data-cx="${k}"] .cxd`); if (d && !semMovimento()) d.animate([{ opacity: 0, transform: 'translateY(-3px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: EASE }); },
+  'cx-entrar': () => { if (ui.cxw){ try { sessionStorage.setItem(CXW_KEY, String(ui.cxw.i)); } catch(e){} } cloudLogin(); },
+  'cx-ativei': () => { S.settings.openerOn = true; save(false); toast('Pronto: o clique no arquivo abre no programa do computador.'); render(false); cxwAtualizar(); },
+  'cx-notif': async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto: os avisos aparecem também fora da agenda.' : 'Os avisos continuam só no sininho.'); } catch(e){} render(false); cxwAtualizar(); },
+  'cxw-comecar': () => { ui.cxw.inicio = false; cxwDesenhar(); },
+  'cxw-proximo': () => { const w = ui.cxw; if (!w) return; if (w.i >= w.ks.length - 1){ const n = w.ks.filter(k => CX.find(c => c.k === k).ok() === true).length; cxwFechar(); toast(`${n} de ${w.ks.length} conexões ligadas. As outras ficam em Configurações › Conexões.`, 5000); return; } w.i++; cxwDesenhar(); },
+  'cxw-voltar': () => { const w = ui.cxw; if (!w) return; w.i = Math.max(0, w.i - 1); cxwDesenhar(); },
+  'cxw-fim': () => cxwFechar(),
   'tut-foto': async () => { await fotoTrocar(); const espera = setInterval(() => { if (S.profile.foto && $('.tfoto')){ $('.tfoto').innerHTML = `<img src="${S.profile.foto}" alt="">`; clearInterval(espera); } }, 300); setTimeout(() => clearInterval(espera), 60000); },
   'tut-teste': () => { const v = ($('#tu-teste').value || '').trim(); if (!v) return; const q = parseQuick(v); const e = addEntry({ type: q.time ? 'event' : 'task', text: q.text, date: today(), time: q.time || '', prio: false }); save(false); $('#tu-teste').value = ''; $('#tu-ok').innerHTML = `Pronto: ${bulletSvg(e)} ${e.time ? e.time + ' ' : ''}${fmtTexto(esc(semFmt(e.text)))} — está na página de hoje.`; },
   'todas-filtro': a => { ui.todasFiltro = a.dataset.k; render(false); },
@@ -5653,7 +5741,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   if (!contaConhecida()) mostrarPortao(); else { if (SYNC.user) marcarConta({ id: SYNC.user }); setTimeout(talvezTutorial, 1500); }
   if (ponteChave() && !localStorage.getItem('agendaInicial.sessao') && SYNC.user){ CLOUD.via = 'ponte'; CLOUD.user = { id: SYNC.user, email: 'conectada pela ponte do Google' }; cloudSync(); }
   else if (/^https?:$/.test(location.protocol) && (localStorage.getItem('agendaInicial.sessao') || /[?&]code=/.test(location.search))){
-    try { const sb = await cloudClient(); const { data } = await sb.auth.getSession(); if (data && data.session && !CLOUD.user){ CLOUD.user = data.session.user; SYNC.user = CLOUD.user.id; saveSync(); marcarConta(CLOUD.user); fecharPortao(); cloudSync(true); } else if (!(data && data.session) && !CLOUD.user && !ponteChave() && !localStorage.getItem(CONTA_KEY)) mostrarPortao(); } catch(e){ console.warn(e); }
+    try { const sb = await cloudClient(); const { data } = await sb.auth.getSession(); if (data && data.session && !CLOUD.user){ CLOUD.user = data.session.user; SYNC.user = CLOUD.user.id; saveSync(); marcarConta(CLOUD.user); fecharPortao(); cloudSync(true); cxwRetomar(); } else if (!(data && data.session) && !CLOUD.user && !ponteChave() && !localStorage.getItem(CONTA_KEY)) mostrarPortao(); } catch(e){ console.warn(e); }
   }
 })();
 </script>

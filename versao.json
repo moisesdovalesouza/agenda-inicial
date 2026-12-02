@@ -1,7 +1,10 @@
 {
- "version": "1.29.0",
- "date": "2026-12-01",
+ "version": "1.30.0",
+ "date": "2026-12-02",
  "notes": [
+  "Configurações › Conexões: tudo o que liga a agenda a outras ferramentas num lugar só — conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações. Cada item mostra se está ligado e tem o botão para ligar",
+  "Conectar tudo: um assistente passa por cada conexão em sequência, com Pular. Aparece sozinho no fim do tutorial de boas-vindas e fica no botão Conectar tudo, em Configurações › Conexões",
+  "A antiga seção Pasta de dados virou Dados e arquivos: situação, \"Ao clicar no arquivo\" e as cópias (exportar e importar)",
   "Botão Quando (relógio) no quadro de ações: data, horário, término e data de término num lugar só. Dali também se cria o evento no calendário",
   "Página do evento: lugar, link da reunião com o botão Entrar, convidados, descrição, registros vinculados e anexos. Abre pelo quadro de ações, pelo Calendário ou por uma citação",
   "Calendário: eventos em destaque (os de vários dias continuam nos dias seguintes), com o botão Só eventos",

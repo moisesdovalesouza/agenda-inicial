@@ -137,7 +137,17 @@ Valem para o app inteiro.
 - **Pesquisa:** primeiro no nome, depois nas informações e, em segundo plano, no conteúdo. Os achados entram no fim, sem reordenar.
 - Cadernos criados pela agenda não aparecem como arquivos.
 
-## 6. Como trabalhar
+## 6. Conexões
+
+- **Uma seção só, em Configurações › Conexões.** Tudo o que liga a agenda a outra ferramenta fica numa lista: conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações do sistema.
+  - Cada linha mostra o ponto de situação (verde ligado, amarelo falta, vermelho erro ou bloqueado, cinza opcional), o nome, a situação em uma linha e o botão.
+  - O que precisa de passos (Google Agenda, escolha da nuvem, colar a chave) abre embaixo da própria linha, sem levar para outra página.
+  - Na lista, os botões são neutros; o amarelo fica para o assistente.
+  - O que não vale no aparelho some (o ativador no celular) ou fica sem botão (a pasta onde o navegador não grava).
+- **Assistente "Conectar tudo":** passa por cada conexão em sequência, com Pular, Voltar e pontos de progresso. Oferecido uma vez, no fim do tutorial de boas-vindas, e sempre pelo botão da seção. Se a conexão sair da página (login do Google), o assistente volta ao mesmo passo.
+- **Conexão nova entra nessa lista** (definição `CX` no código), com situação, botão e, se preciso, o detalhe.
+
+## 7. Como trabalhar
 
 - **Antes de cada etapa grande,** explicar de forma esquematizada e esperar a aprovação. Para ajustes pedidos diretamente, fazer.
 - **Testar antes de publicar** ("teste antes, teste antes"):
