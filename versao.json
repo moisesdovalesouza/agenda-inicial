@@ -1,7 +1,14 @@
 {
- "version": "1.30.0",
+ "version": "1.31.0",
  "date": "2026-12-02",
  "notes": [
+  "Leitor de arquivos com mais formatos: documentos e apresentações do LibreOffice (.odt e .odp), RTF, e-mails salvos (.eml, com anexos), JSON e XML organizados e o conteúdo de arquivos .zip",
+  "E-mail no leitor: assunto, remetente, destinatários, data e anexos. Os anexos abrem no próprio leitor, com o botão Voltar. Imagens da internet não são carregadas, para proteger a sua privacidade",
+  "Arquivos .zip: lista com pasta, tamanho e data; cada arquivo abre no leitor ou é baixado, sem descompactar no computador",
+  "CSV com acentos e ponto e vírgula (como o Excel salva no Brasil) agora abre certo, com os números alinhados. Planilhas antigas (.xls) e do LibreOffice (.ods) continuam abrindo",
+  "Word e PowerPoint antigos (.doc e .ppt): o leitor explica e mostra o botão Abrir no programa (no celular, Baixar uma cópia)",
+  "Pesquisa em Arquivos também procura dentro de RTF, e-mails, .xls e .ods",
+  "Celular: a folha Novo registro não fica mais escondida atrás da barra de negrito e itálico nem do teclado; ela sobe junto",
   "Configurações › Conexões: tudo o que liga a agenda a outras ferramentas num lugar só — conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações. Cada item mostra se está ligado e tem o botão para ligar",
   "Conectar tudo: um assistente passa por cada conexão em sequência, com Pular. Aparece sozinho no fim do tutorial de boas-vindas e fica no botão Conectar tudo, em Configurações › Conexões",
   "A antiga seção Pasta de dados virou Dados e arquivos: situação, \"Ao clicar no arquivo\" e as cópias (exportar e importar)",

@@ -413,6 +413,60 @@ body.vonly .vpanel{border:0;border-radius:0;box-shadow:none}
 .vpptx .pptx-preview-wrapper{background:transparent!important;margin:0 auto}
 .vpptx .pptx-preview-slide-wrapper{box-shadow:var(--shadow);margin:0 auto var(--s4)!important}
 .vload{display:grid;place-items:center;height:100%;color:var(--muted);font-size:13px}
+/* leitor: formatos extras (ODF, RTF, e-mail, zip, JSON/XML) */
+.vtext .ck{color:var(--text);font-weight:600}
+.vtext .cs{color:var(--accent-strong)}
+.vtext .cn{color:var(--muted)}
+.vtext .cc{color:var(--faint);font-style:italic}
+.vodf{padding:var(--s4) var(--s3)}
+.odf-pg{background:#fff;color:#1d1d1b;max-width:816px;margin:0 auto;padding:96px;box-shadow:var(--shadow);font:12pt/1.5 "Liberation Serif","Times New Roman",var(--serif);word-break:break-word}
+.odf-pg p{margin:0 0 6pt}
+.odf-pg h1,.odf-pg h2,.odf-pg h3,.odf-pg h4,.odf-pg h5,.odf-pg h6{font-family:"Liberation Sans",Arial,var(--font);margin:12pt 0 6pt;line-height:1.25}
+.odf-pg h1{font-size:18pt}.odf-pg h2{font-size:15pt}.odf-pg h3{font-size:13pt}.odf-pg h4,.odf-pg h5,.odf-pg h6{font-size:12pt}
+.odf-pg table{border-collapse:collapse;margin:0 0 12pt;max-width:100%}
+.odf-pg td{border:1px solid #b8b4aa;padding:2pt 6pt;vertical-align:top}
+.odf-pg td p{margin:0}
+.odf-pg img{max-width:100%;height:auto}
+.odf-pg mark{background:#fbe8a6;color:inherit}
+.odf-pg a{color:#1f4f8f}
+.odf-pg hr{border:0;border-top:1px solid #ccc;margin:18pt 0 6pt;width:40%}
+.vodp{padding:var(--s4) var(--s3);display:grid;justify-items:center}
+.odp-sl{position:relative;background:#fff;color:#1d1d1b;box-shadow:var(--shadow);margin:0 auto 24px;overflow:hidden;font-family:"Liberation Sans",Arial,var(--font);line-height:1.2}
+.odp-q{position:absolute;padding:.25cm;overflow:hidden}
+.odp-q p{margin:0 0 .15em}
+.odp-q ul,.odp-q ol{margin:0;padding-left:1.2em}
+.odp-q.tit{display:flex;flex-direction:column;justify-content:center}
+.odp-q img{width:100%;height:100%;object-fit:contain;display:block}
+.odp-q table{border-collapse:collapse;width:100%}
+.odp-q td{border:1px solid #b8b4aa;padding:2px 6px}
+.veml{background:var(--bg);min-height:100%;max-width:960px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.veml header{padding:var(--s4);border-bottom:1px solid var(--border)}
+.veml h2{font-size:var(--fs-h2);margin:0 0 var(--s2);line-height:24px}
+.veml dl{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 var(--s3);margin:0;font-size:var(--fs-s);line-height:24px}
+.veml dt{color:var(--muted)}
+.veml dd{margin:0;overflow-wrap:anywhere}
+.eml-anx{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.eml-a{display:inline-flex;align-items:center;gap:2px}
+.eml-a small{color:var(--muted);margin-left:var(--s2);font-size:11px}
+.eml-aviso{padding:0 var(--s4);line-height:32px;font-size:var(--fs-s);color:var(--muted);background:var(--bg2);border-bottom:1px solid var(--border)}
+.eml-html{display:block;width:100%;min-height:240px;border:0;background:#fff}
+.eml-txt{margin:0;padding:var(--s4);white-space:pre-wrap;word-break:break-word;font:var(--fs)/1.6 var(--font);color:var(--text)}
+.vzip{background:var(--bg);min-height:100%;max-width:960px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.vzip .zh{padding:0 var(--s4);line-height:48px;color:var(--muted);font-size:var(--fs-s);border-bottom:1px solid var(--border)}
+.vzip table{width:100%;border-collapse:collapse;font-size:13px}
+.vzip th{text-align:left;font-weight:500;color:var(--muted);font-size:11px;padding:0 var(--s2);height:32px;border-bottom:1px solid var(--border)}
+.vzip td{padding:0 var(--s2);height:40px;border-bottom:1px solid var(--border)}
+.vzip th:first-child,.vzip td:first-child{padding-left:var(--s4)}
+.vzip .n{text-align:right;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.vzip .zn{display:flex;align-items:center;gap:var(--s2);min-height:40px;overflow-wrap:anywhere}
+.vzip .zn small{color:var(--faint);margin-left:var(--s1)}
+.vzip .zn a{color:var(--text)}
+.vzip .za{white-space:nowrap;text-align:right;width:72px}
+html.cel .odf-pg{padding:var(--s4)}
+html.cel .vodf,html.cel .vodp{padding:var(--s2)}
+html.cel .veml header{padding:var(--s3)}
+html.cel .vzip th:nth-child(3),html.cel .vzip td:nth-child(3){display:none}
+html.cel .vzip th:first-child,html.cel .vzip td:first-child{padding-left:var(--s3)}
 @media print{.viewer{display:none!important}}
 .fchips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
 
@@ -957,7 +1011,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.30.0';    // versão do programa
+const APP_RELEASE = '1.31.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3643,12 +3697,15 @@ async function textoDoArquivo(f){
   try {
     const file = await fileOf(f); if (!file || file.size > 40e6) return '';
     const ext = extOf(f.name).toLowerCase();
-    if (['txt', 'md', 'csv', 'json', 'html', 'htm', 'xml', 'rtf', 'log'].includes(ext) || f.kind === 'caderno') t = await file.text();
+    if (['txt', 'md', 'csv', 'tsv', 'json', 'html', 'htm', 'xml', 'log'].includes(ext) || f.kind === 'caderno') t = decTexto(await file.arrayBuffer());
+    else if (ext === 'rtf') t = rtfHtml(decTexto(await file.arrayBuffer(), 'windows-1252')).replace(/<\/(p|tr|td)>|<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    else if (ext === 'eml') t = emlTexto(await file.arrayBuffer());
+    else if (['xls', 'xlsb', 'ods'].includes(ext)){ await lib('xlsx'); const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' }); t = wb.SheetNames.map(n => window.XLSX.utils.sheet_to_csv(wb.Sheets[n], { FS: ' ' })).join('\n'); }
     else if (ext === 'pdf'){
       const lib = await pdfjs(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       for (let n = 1; n <= Math.min(doc.numPages, 80); n++){ const c = await (await doc.getPage(n)).getTextContent(); t += c.items.map(i => i.str + (i.hasEOL ? '\n' : '')).join('') + '\n'; }
       doc.destroy();
-    } else if (['docx', 'pptx', 'xlsx', 'odt', 'ods', 'odp'].includes(ext)){
+    } else if (['docx', 'pptx', 'xlsx', 'odt', 'odp'].includes(ext)){
       await lib('jszip'); const z = await window.JSZip.loadAsync(await file.arrayBuffer());
       const nomes = Object.keys(z.files).filter(n => ext === 'docx' ? /^word\/(document|header\d*|footer\d*|footnotes)\.xml$/.test(n) : ext === 'pptx' ? /^ppt\/slides\/slide\d+\.xml$/.test(n) : ext === 'xlsx' ? /^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(n) : n === 'content.xml');
       for (const n of nomes) t += xmlTexto(await z.file(n).async('string')) + '\n';
@@ -3713,7 +3770,8 @@ const ehEditavelFmt = t => t && t.id !== 'nbdoc' && (t.isContentEditable || t.ta
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
-  if (!CEL || !ehEditavelFmt(t)){ if (b) b.hidden = true; document.body.classList.remove('escrevendo'); return; }
+  const folha = $('#folha');
+  if (!CEL || !ehEditavelFmt(t)){ if (b) b.hidden = true; document.body.classList.remove('escrevendo'); if (folha){ folha.style.bottom = ''; folha.style.maxHeight = ''; } return; }
   if (!b){
     b = document.createElement('div'); b.id = 'barrafmt'; b.className = 'barrafmt';
     b.innerHTML = [['b', '<b>B</b>', 'Negrito'], ['i', '<i>I</i>', 'Itálico'], ['s', '<s>S</s>', 'Tachado'], ['h', '<mark>M</mark>', 'Marca-texto']].map(([k, h, t]) => `<button data-mk="${k}" aria-label="${t}">${h}</button>`).join('');
@@ -3722,7 +3780,16 @@ function barraFmt(){
     document.body.appendChild(b);
   }
   const vv = window.visualViewport;
-  b.style.top = ((vv ? vv.offsetTop + vv.height : innerHeight) - 44) + 'px';
+  const baseVisivel = vv ? vv.offsetTop + vv.height : innerHeight;
+  b.style.top = (baseVisivel - 44) + 'px';
+  /* A folha do celular (Novo registro etc.) sobe junto: fica acima do teclado e da barra, sem nada por cima. */
+  if (folha && folha.contains(t)){
+    const fundo = Math.max(0, innerHeight - baseVisivel) + 44;
+    folha.style.bottom = fundo + 'px';
+    folha.style.maxHeight = Math.max(160, baseVisivel - (vv ? vv.offsetTop : 0) - 44 - 24) + 'px';
+    const r = t.getBoundingClientRect(), lim = baseVisivel - 44;
+    if (r.bottom > lim || r.top < 0) t.scrollIntoView({ block: 'nearest' });
+  }
   b.hidden = false; document.body.classList.add('escrevendo');
 }
 document.addEventListener('focusin', () => setTimeout(barraFmt, 50));
@@ -4411,11 +4478,17 @@ function lib(k){
 const VT = {
   pdf: ['pdf'],
   docx: ['docx','docm','dotx'],
-  sheet: ['xlsx','xlsm','xls','xlsb','ods','csv','tsv','xltx','numbers'],
+  sheet: ['xlsx','xlsm','xls','xlsb','ods','ots','csv','tsv','xltx','numbers'],
   pptx: ['pptx','ppsx','potx'],
+  odt: ['odt','ott'],
+  odp: ['odp','otp'],
+  rtf: ['rtf'],
+  eml: ['eml'],
+  zip: ['zip'],
+  antigo: ['doc','dot','ppt','pps','pot','msg','pub','vsd','vsdx','wps','wpd'],
   image: ['png','jpg','jpeg','gif','webp','bmp','svg','ico','avif'],
   md: ['md','markdown'],
-  text: ['txt','json','xml','log','ini','cfg','js','css','sql','yml','yaml','eml','rtf','gs','ps1','cmd','bat','html','htm'],
+  text: ['txt','json','xml','log','ini','cfg','js','css','sql','yml','yaml','gs','ps1','cmd','bat','html','htm','xsd','xsl','kml','gpx','plist','geojson','ndjson'],
   audio: ['mp3','wav','ogg','m4a','aac','flac','opus'],
   video: ['mp4','webm','mov','m4v','ogv']
 };
@@ -4430,13 +4503,14 @@ async function fileOf(item){
   const dir = await dirAt(parts.join('/'), false);
   return (await dir.getFileHandle(name)).getFile();
 }
-function openViewer(list, i = 0){ V.list = list; V.i = i; const vw = $('#viewer'), novo = vw.hidden; vw.hidden = false; if (novo && !semMovimento()) vw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE }); document.body.style.overflow = 'hidden'; showViewer(); }
-function closeViewer(){ vCleanup(); $('#viewer').hidden = true; $('#vbody').innerHTML = ''; $('#vtabs').innerHTML = ''; document.body.style.overflow = ''; }
-function vCleanup(){ if (V.cleanup){ try { V.cleanup(); } catch(e){} V.cleanup = null; } if (V.url){ URL.revokeObjectURL(V.url); V.url = ''; } }
+function openViewer(list, i = 0){ V.list = list; V.i = i; V.pais = []; const vw = $('#viewer'), novo = vw.hidden; vw.hidden = false; if (novo && !semMovimento()) vw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE }); document.body.style.overflow = 'hidden'; showViewer(); }
+function closeViewer(){ vCleanup(); V.pais = []; V.sub = null; $('#viewer').hidden = true; $('#vbody').innerHTML = ''; $('#vtabs').innerHTML = ''; document.body.style.overflow = ''; }
+function vCleanup(){ if (V.cleanup){ try { V.cleanup(); } catch(e){} V.cleanup = null; } if (V.url){ URL.revokeObjectURL(V.url); V.url = ''; } (V.urls || []).forEach(u => URL.revokeObjectURL(u)); V.urls = []; }
 function vBar(item, extra = ''){
   const n = V.list.length;
-  $('#vbar').innerHTML = `<span class="ext">${esc(extOf(item.name))}</span>
-    <div class="nm" title="${esc(item.path || item.name)}">${esc(item.name)}<small>${item.path ? esc(item.path) : 'arquivo do computador (não enviado)'}</small></div>
+  const pais = V.pais && V.pais.length;
+  $('#vbar').innerHTML = `${pais ? `<button class="btn icon ghost" data-act="v-voltar" title="Voltar para ${esc(V.pais[pais - 1].de)}">${I.left}</button>` : `<span class="ext">${esc(extOf(item.name))}</span>`}
+    <div class="nm" title="${esc(item.path || item.name)}">${esc(item.name)}<small>${item.path ? esc(item.path) : item.dentroDe ? 'dentro de ' + esc(item.dentroDe) : 'arquivo do computador (não enviado)'}</small></div>
     <div class="tools">
       ${n > 1 ? `<button class="btn icon ghost" data-act="v-prev" title="Anterior (←)">${I.left}</button><span class="zv">${V.i + 1}/${n}</span><button class="btn icon ghost" data-act="v-next" title="Próximo (→)">${I.right}</button><span class="sep"></span>` : ''}
       ${extra}
@@ -4458,7 +4532,7 @@ async function showViewer(){
   const item = V.list[V.i], kind = kindOf(item.name), tok = ++V.token;
   const body = $('#vbody'), tabs = $('#vtabs');
   body.className = 'vbody'; tabs.innerHTML = ''; V.zoom = 1;
-  vBar(item, ['docx','sheet','pptx','image','text','md'].includes(kind) ? zoomTools() : '');
+  vBar(item, ['docx','sheet','pptx','image','text','md','odt','odp','rtf','eml','zip'].includes(kind) ? zoomTools() : '');
   body.innerHTML = '<div class="vload">Carregando…</div>';
   let file;
   try { file = await fileOf(item); } catch(e){ if (tok === V.token) vMsg('Não consegui abrir o arquivo', esc(e.message), item); return; }
@@ -4499,9 +4573,12 @@ async function showViewer(){
         V.url = URL.createObjectURL(new Blob([t], { type: 'text/html' }));
         body.innerHTML = `<iframe sandbox="" src="${V.url}" title="${esc(item.name)}"></iframe>`;
       } else {
-        if (ext === 'json'){ try { t = JSON.stringify(JSON.parse(t), null, 2); } catch(e){} }
-        if (t.length > 2e6) t = t.slice(0, 2e6) + '\n\n[… arquivo muito grande, exibidos os primeiros 2 MB]';
-        body.innerHTML = `<pre class="vtext vzoom">${esc(t)}</pre>`;
+        t = decTexto(await file.arrayBuffer());
+        let h = '';
+        if (t.length < 3e6 && ['json','geojson'].includes(ext)){ try { h = jsonCor(JSON.stringify(JSON.parse(t), null, 2)); } catch(e){} }
+        else if (t.length < 3e6 && (['xml','xsd','xsl','kml','gpx','plist'].includes(ext) || /^\s*<\?xml/.test(t))) h = xmlCor(t);
+        if (!h){ if (t.length > 2e6) t = t.slice(0, 2e6) + '\n\n[… arquivo muito grande, exibidos os primeiros 2 MB]'; h = esc(t); }
+        body.innerHTML = `<pre class="vtext vzoom">${h}</pre>`;
       }
     }
     else if (kind === 'docx'){
@@ -4514,10 +4591,9 @@ async function showViewer(){
     else if (kind === 'sheet'){
       await lib('xlsx');
       if (tok !== V.token) return;
-      const data = ext === 'csv' || ext === 'tsv' ? await file.text() : await file.arrayBuffer();
-      const wb = window.XLSX.read(data, { type: typeof data === 'string' ? 'string' : 'array', cellDates: true, dense: false, FS: ext === 'tsv' ? '\t' : undefined });
+      const wb = ext === 'csv' || ext === 'tsv' ? csvPlanilha(decTexto(await file.arrayBuffer()), ext === 'tsv' ? '\t' : '') : window.XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true, dense: false });
       V.wb = wb; V.sheet = 0;
-      tabs.innerHTML = wb.SheetNames.map((n, i) => `<button data-act="v-sheet" data-i="${i}" class="${i ? '' : 'on'}">${esc(n)}</button>`).join('');
+      if (ext !== 'csv' && ext !== 'tsv') tabs.innerHTML = wb.SheetNames.map((n, i) => `<button data-act="v-sheet" data-i="${i}" class="${i ? '' : 'on'}">${esc(n)}</button>`).join('');
       renderSheet();
     }
     else if (kind === 'pptx'){
@@ -4532,15 +4608,369 @@ async function showViewer(){
       V.cleanup = () => pv.destroy && pv.destroy();
       await pv.preview(buf);
     }
-    else if (['doc','ppt','pps','odt','odp','rtf','msg','pub','vsd','vsdx'].includes(ext)){
-      vMsg('Este formato não tem visualização dentro da agenda', 'Arquivos .' + esc(ext) + ' abrem melhor no aplicativo de origem.', item);
+    else if (kind === 'odt' || kind === 'odp'){
+      const r = await odfLer(await file.arrayBuffer());
+      if (tok !== V.token) return;
+      if (r.tipo === 'slides'){
+        const z = Math.min(1, (body.clientWidth - 48) / (r.largura * 37.8));
+        body.innerHTML = `<div class="vodp vzoom"><div class="odp-esc" style="zoom:${z.toFixed(3)}">${r.html || '<p>Apresentação sem slides.</p>'}</div></div>`;
+      } else body.innerHTML = `<div class="vodf vzoom"><article class="odf-pg">${r.html || '<p><br></p>'}</article></div>`;
     }
+    else if (kind === 'rtf'){
+      const t = decTexto(await file.arrayBuffer(), 'windows-1252');
+      body.innerHTML = `<div class="vodf vzoom"><article class="odf-pg">${rtfHtml(t) || '<p><br></p>'}</article></div>`;
+    }
+    else if (kind === 'eml'){
+      const R = emlLer(await file.arrayBuffer());
+      V.sub = R.anexos;
+      body.innerHTML = emlHtml(R);
+      const fr = $('#vbody .eml-html');
+      if (fr) fr.addEventListener('load', () => { try { fr.style.height = Math.max(240, fr.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch(e){} });
+    }
+    else if (kind === 'zip') await vZip(await file.arrayBuffer(), body);
+    else if (kind === 'antigo') vAntigo(item, ext);
     else vMsg('Formato sem visualização', 'Não há visualizador para arquivos .' + esc(ext || '?') + '. Você pode abri-lo no aplicativo do computador.', item);
   } catch(e){
     console.warn(e);
     if (tok === V.token) vMsg('Não consegui exibir este arquivo', esc(e.message || 'O arquivo pode estar corrompido ou protegido por senha.'), item);
   }
 }
+/* ---------- Leitor: formatos extras ----------
+   ODF (odt/odp; ods vai pela planilha), RTF, CSV/TSV com acento e ponto e vírgula, e-mail (.eml),
+   JSON/XML formatados, conteúdo de .zip e formatos antigos (doc/ppt) com "Abrir no programa".
+   Tudo lido no próprio aparelho; nada é enviado. Arquivos de dentro de um zip ou anexos de e-mail
+   abrem no mesmo leitor, com o botão Voltar. */
+function decTexto(buf, cs){
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  if (u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
+  if (u8[0] === 0xFE && u8[1] === 0xFF) return new TextDecoder('utf-16be').decode(u8);
+  if (cs){ try { return new TextDecoder(cs.trim().toLowerCase()).decode(u8); } catch(e){} }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch(e){ return new TextDecoder('windows-1252').decode(u8); }
+}
+const vUrl = blob => { const u = URL.createObjectURL(blob); (V.urls = V.urls || []).push(u); return u; };
+const vTam = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0).replace('.', ',') + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+
+/* CSV/TSV: separador adivinhado (; , tab |), aspas, acentos em UTF-8 ou Windows-1252, números no formato brasileiro. */
+function csvLinhas(t, sep){
+  t = t.replace(/^\uFEFF/, '');
+  const m = t.match(/^sep=(.)\r?\n/i); if (m){ sep = m[1]; t = t.slice(m[0].length); }
+  if (!sep){
+    const amostra = t.slice(0, 20000).split(/\r?\n/).slice(0, 20).join('\n').replace(/"[^"]*"/g, '');
+    const conta = c => amostra.split(c).length - 1;
+    sep = [';', ',', '\t', '|'].sort((a, b) => conta(b) - conta(a))[0];
+  }
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"'){ if (t[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"' && f === '') q = true;
+    else if (c === sep){ row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; if (rows.length >= 20000) break; }
+    else f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function csvPlanilha(t, sep){
+  const X = window.XLSX, ws = X.utils.aoa_to_sheet(csvLinhas(t, sep));
+  for (const k in ws){
+    const c = ws[k]; if (k[0] === '!' || !c || c.t !== 's') continue;
+    const s = c.v.trim(); let n = NaN;
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$|^-?\d+,\d+$/.test(s)) n = +s.replace(/\./g, '').replace(',', '.');
+    else if (/^-?\d+(\.\d+)?$/.test(s) && !/^0\d/.test(s)) n = +s;
+    if (!isNaN(n)){ c.t = 'n'; c.w = c.v; c.v = n; }
+  }
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Dados'); return wb;
+}
+
+/* RTF → HTML: parágrafos, negrito, itálico, sublinhado, alinhamento, tabelas simples e acentos (\'e9 e \u233). */
+function rtfHtml(src){
+  const SKIP = new Set(['fonttbl','colortbl','stylesheet','info','pict','header','footer','headerl','headerr','headerf','footerl','footerr','footerf','object','themedata','colorschememapping','latentstyles','datastore','xmlnstbl','listtable','listoverridetable','rsidtbl','generator','mmathPr','pgdsctbl','revtbl','filetbl','fldinst','bkmkstart','bkmkend','xe','tc','footnote','annotation','atnid','atnauthor','shp','nonshppict','userprops','docvar','wgrffmtfilter','pnseclvl','listpicture']);
+  const ALIGN = { qc: 'center', qr: 'right', qj: 'justify', ql: '' };
+  const ESP = { emdash: '—', endash: '–', bullet: '•', lquote: '‘', rquote: '’', ldblquote: '“', rdblquote: '”', tab: '\u2003' };
+  let st = { b: 0, i: 0, u: 0, s: 0, skip: 0, uc: 1 }; const pilha = [];
+  let cp = 'windows-1252', alin = '', intbl = false, pular = 0;
+  const out = []; let par = '', run = '', runFmt = '', linha = [], tabela = [];
+  const fmt = () => (st.b ? 'b' : '') + (st.i ? 'i' : '') + (st.u ? 'u' : '') + (st.s ? 's' : '');
+  const fechaRun = () => { if (!run) return; let h = esc(run); for (const t of runFmt.split('')) h = `<${t}>${h}</${t}>`; par += h; run = ''; };
+  const poe = txt => { if (st.skip) return; if (pular > 0){ pular--; return; } const f = fmt(); if (f !== runFmt){ fechaRun(); runFmt = f; } run += txt; };
+  const fechaTabela = () => { if (!tabela.length) return; out.push('<table>' + tabela.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</table>'); tabela = []; };
+  const fechaPar = () => { fechaRun(); if (intbl){ par += '<br>'; return; } fechaTabela(); out.push(`<p${alin ? ` style="text-align:${alin}"` : ''}>${par || '<br>'}</p>`); par = ''; };
+  const re = /\\([a-zA-Z]{1,32})(-?\d{1,10})? ?|\\'([0-9a-fA-F]{2})|\\([^a-zA-Z])|([{}])|([\r\n]+)|([^\\{}\r\n]+)/g;
+  let m;
+  while ((m = re.exec(src))){
+    if (m[1]){
+      const w = m[1], p = m[2] === undefined ? null : +m[2];
+      if (SKIP.has(w)){ st.skip = 1; continue; }
+      if (st.skip && w !== 'bin') continue;
+      switch (w){
+        case 'par': case 'sect': fechaPar(); break;
+        case 'line': fechaRun(); if (!st.skip) par += '<br>'; break;
+        case 'b': case 'i': st[w] = p === 0 ? 0 : 1; break;
+        case 'ul': st.u = p === 0 ? 0 : 1; break;
+        case 'ulnone': st.u = 0; break;
+        case 'strike': st.s = p === 0 ? 0 : 1; break;
+        case 'plain': st.b = st.i = st.u = st.s = 0; break;
+        case 'pard': alin = ''; intbl = false; break;
+        case 'qc': case 'qr': case 'qj': case 'ql': alin = ALIGN[w]; break;
+        case 'intbl': intbl = true; break;
+        case 'cell': fechaRun(); linha.push(par.replace(/(<br>)+$/, '')); par = ''; break;
+        case 'row': fechaRun(); if (linha.length) tabela.push(linha); linha = []; par = ''; intbl = false; break;
+        case 'ansicpg': if (p) cp = p === 65001 ? 'utf-8' : 'windows-' + p; break;
+        case 'uc': st.uc = p || 0; break;
+        case 'u': { let c = p; if (c < 0) c += 65536; poe(String.fromCharCode(c)); pular = st.uc; break; }
+        case 'bin': re.lastIndex += p || 0; break;
+        default: if (ESP[w]) poe(ESP[w]);
+      }
+    }
+    else if (m[3]){ if (st.skip) continue; if (pular > 0){ pular--; continue; } let ch; try { ch = new TextDecoder(cp).decode(new Uint8Array([parseInt(m[3], 16)])); } catch(e){ ch = String.fromCharCode(parseInt(m[3], 16)); } poe(ch); }
+    else if (m[4]){
+      const c = m[4];
+      if (c === '*') st.skip = 1;
+      else if (c === '\\' || c === '{' || c === '}') poe(c);
+      else if (c === '~') poe('\u00a0');
+      else if (c === '_') poe('-');
+      else if (c === '\n' || c === '\r') fechaPar();
+    }
+    else if (m[5] === '{'){ pilha.push({ ...st }); }
+    else if (m[5] === '}'){ fechaRun(); st = pilha.pop() || st; runFmt = ''; }
+    else if (m[7]){ if (st.skip) continue; let t = m[7]; if (pular > 0){ const k = Math.min(pular, t.length); t = t.slice(k); pular -= k; } if (t) poe(t); }
+  }
+  fechaRun(); if (par) fechaPar(); fechaTabela();
+  return out.join('');
+}
+
+/* ODF (LibreOffice / BrOffice): texto e apresentação a partir de content.xml. */
+async function odfLer(buf){
+  await lib('jszip'); const z = await window.JSZip.loadAsync(buf);
+  const P = new DOMParser(), xml = async n => z.file(n) ? P.parseFromString(await z.file(n).async('string'), 'application/xml') : null;
+  const doc = await xml('content.xml'), sty = await xml('styles.xml');
+  if (!doc) throw new Error('O arquivo não tem o conteúdo esperado do LibreOffice.');
+  const estilos = {}, listas = {};
+  for (const d of [sty, doc].filter(Boolean)){
+    for (const s of d.getElementsByTagName('style:style')){
+      const tp = s.getElementsByTagName('style:text-properties')[0], pp = s.getElementsByTagName('style:paragraph-properties')[0], gp = s.getElementsByTagName('style:graphic-properties')[0];
+      const e = { pai: s.getAttribute('style:parent-style-name') || '' };
+      const nv = +s.getAttribute('style:default-outline-level') || +((s.getAttribute('style:name') || '').match(/^Heading_20_(\d)$/) || [])[1]; if (nv) e.nivel = nv; else if (s.getAttribute('style:name') === 'Title') e.nivel = 1;
+      if (tp){
+        const fw = tp.getAttribute('fo:font-weight'); if (fw) e.b = fw === 'bold' || +fw >= 600;
+        const fs = tp.getAttribute('fo:font-style'); if (fs) e.i = fs === 'italic' || fs === 'oblique';
+        const us = tp.getAttribute('style:text-underline-style'); if (us) e.u = us !== 'none';
+        const ls = tp.getAttribute('style:text-line-through-style'); if (ls) e.s = ls !== 'none';
+        const sz = tp.getAttribute('fo:font-size'); if (sz && /pt$/.test(sz)) e.tam = sz;
+        const bg = tp.getAttribute('fo:background-color'); if (bg && bg !== 'transparent') e.fundo = bg;
+      }
+      if (pp){ const a = pp.getAttribute('fo:text-align'); if (a) e.alin = { start: 'left', end: 'right' }[a] || a; }
+      if (gp){ const f = gp.getAttribute('draw:fill-color'); if (f && gp.getAttribute('draw:fill') !== 'none' && gp.getAttribute('draw:fill')) e.preench = f; }
+      estilos[s.getAttribute('style:name')] = e;
+    }
+    for (const l of d.getElementsByTagName('text:list-style')){ const pri = [...l.children].find(c => c.getAttribute('text:level') === '1'); listas[l.getAttribute('style:name')] = !!pri && pri.localName === 'list-level-style-number'; }
+  }
+  const est = (nome, k, lim = 8) => { let e = estilos[nome]; while (e && lim--){ if (e[k] !== undefined) return e[k]; e = estilos[e.pai]; } return undefined; };
+  const imgs = {}; const img = async href => { if (!href || /^https?:/.test(href)) return ''; if (imgs[href] === undefined){ const f = z.file(href.replace(/^\.\//, '')); imgs[href] = f ? vUrl(await f.async('blob')) : ''; } return imgs[href]; };
+  for (const im of doc.getElementsByTagName('draw:image')) await img(im.getAttribute('xlink:href'));
+  const notas = [];
+  const filhos = (n, ctx) => [...n.childNodes].map(c => no(c, ctx)).join('');
+  const estiloInline = nome => { const a = est(nome, 'alin'), t = est(nome, 'tam'); return [a ? 'text-align:' + a : '', t && est(nome, 'tam') !== '12pt' && ctx0.slides ? 'font-size:' + t : ''].filter(Boolean).join(';'); };
+  const ctx0 = {};
+  const marca = (nome, h) => { if (est(nome, 's')) h = `<s>${h}</s>`; if (est(nome, 'u')) h = `<u>${h}</u>`; if (est(nome, 'i')) h = `<i>${h}</i>`; if (est(nome, 'b')) h = `<b>${h}</b>`; if (est(nome, 'fundo')) h = `<mark>${h}</mark>`; return h; };
+  function no(n, ctx){
+    if (n.nodeType === 3) return esc(n.nodeValue);
+    if (n.nodeType !== 1) return '';
+    const L = n.localName, nome = n.getAttribute('text:style-name') || n.getAttribute('draw:style-name') || n.getAttribute('presentation:style-name') || '';
+    switch (L){
+      case 'h': { const lv = Math.min(6, Math.max(1, +n.getAttribute('text:outline-level') || 1)); const s = estiloInline(nome); return `<h${lv}${s ? ` style="${s}"` : ''}>${filhos(n, ctx)}</h${lv}>`; }
+      case 'p': { const s = estiloInline(nome), c = filhos(n, ctx), nv = !ctx0.slides && !ctx.li && est(nome, 'nivel'); if (nv && c) return `<h${Math.min(6, nv)}${s ? ` style="${s}"` : ''}>${c}</h${Math.min(6, nv)}>`; return `<p${s ? ` style="${s}"` : ''}>${c ? marca(nome, c) : '<br>'}</p>`; }
+      case 'span': return marca(nome, filhos(n, ctx));
+      case 'a': { const h = n.getAttribute('xlink:href') || ''; return /^(https?:|mailto:)/i.test(h) ? `<a href="${esc(h)}" target="_blank" rel="noopener">${filhos(n, ctx)}</a>` : filhos(n, ctx); }
+      case 's': return '\u00a0'.repeat(Math.min(200, +n.getAttribute('text:c') || 1));
+      case 'tab': return '\u2003';
+      case 'line-break': return '<br>';
+      case 'list': { const ol = listas[n.getAttribute('text:style-name')] ?? ctx.ol; const t = ol ? 'ol' : 'ul'; return `<${t}>${filhos(n, { ...ctx, ol })}</${t}>`; }
+      case 'list-item': case 'list-header': return `<li>${filhos(n, { ...ctx, li: 1 })}</li>`;
+      case 'table': return `<table>${filhos(n, ctx)}</table>`;
+      case 'table-row': return `<tr>${filhos(n, ctx)}</tr>`;
+      case 'table-cell': { const cs = +n.getAttribute('table:number-columns-spanned') || 1, rs = +n.getAttribute('table:number-rows-spanned') || 1; return `<td${cs > 1 ? ` colspan="${cs}"` : ''}${rs > 1 ? ` rowspan="${rs}"` : ''}>${filhos(n, ctx)}</td>`; }
+      case 'covered-table-cell': case 'table-column': case 'table-columns': return '';
+      case 'image': { const u = imgs[n.getAttribute('xlink:href')]; return u ? `<img src="${u}" alt="">` : ''; }
+      case 'frame': {
+        const w = n.getAttribute('svg:width'), im = n.getElementsByTagName('draw:image')[0];
+        if (im && !n.getElementsByTagName('draw:text-box').length){ const u = imgs[im.getAttribute('xlink:href')]; return u ? `<img src="${u}" alt=""${w ? ` style="width:${esc(w)}"` : ''}>` : ''; }
+        return filhos(n, ctx);
+      }
+      case 'note': { const cit = n.getElementsByTagName('text:note-citation')[0], corpo = n.getElementsByTagName('text:note-body')[0]; const k = cit ? cit.textContent : String(notas.length + 1); if (corpo) notas.push(`<p><sup>${esc(k)}</sup> ${filhos(corpo, ctx).replace(/^<p[^>]*>|<\/p>$/g, '')}</p>`); return `<sup>${esc(k)}</sup>`; }
+      case 'soft-page-break': case 'sequence-decls': case 'tracked-changes': case 'bookmark': case 'bookmark-start': case 'bookmark-end': case 'annotation': case 'annotation-end': case 'forms': case 'notes': case 'variable-decls': case 'user-field-decls': case 'title': case 'desc': return '';
+      default: return filhos(n, ctx);
+    }
+  }
+  const corpo = doc.getElementsByTagName('office:body')[0];
+  const pres = corpo && corpo.getElementsByTagName('office:presentation')[0];
+  if (!pres){
+    const texto = corpo && (corpo.getElementsByTagName('office:text')[0] || corpo.firstElementChild);
+    return { tipo: 'texto', html: (texto ? filhos(texto, {}) : '') + (notas.length ? '<hr>' + notas.join('') : '') };
+  }
+  ctx0.slides = true;
+  const pg1 = pres.getElementsByTagName('draw:page')[0], mestre = pg1 && pg1.getAttribute('draw:master-page-name');
+  const mp = sty && [...sty.getElementsByTagName('style:master-page')].find(m => m.getAttribute('style:name') === mestre);
+  const pl = sty && mp && [...sty.getElementsByTagName('style:page-layout')].find(l => l.getAttribute('style:name') === mp.getAttribute('style:page-layout-name'));
+  const lp = (pl && pl.getElementsByTagName('style:page-layout-properties')[0]) || (sty && [...sty.getElementsByTagName('style:page-layout-properties')].find(x => x.getAttribute('style:print-orientation') === 'landscape'));
+  const cm = v => { const m = String(v || '').match(/^([\d.]+)(cm|mm|in|pt)$/); if (!m) return 0; return +m[1] * ({ cm: 1, mm: .1, in: 2.54, pt: 2.54 / 72 })[m[2]]; };
+  const W = cm(lp && lp.getAttribute('fo:page-width')) || 28, H = cm(lp && lp.getAttribute('fo:page-height')) || 15.75;
+  const slides = [...pres.getElementsByTagName('draw:page')].map(pg => {
+    const fundo = est(pg.getAttribute('draw:style-name'), 'preench');
+    const quadros = [...pg.children].filter(c => c.namespaceURI && c.localName !== 'notes' && c.localName !== 'forms').map(fr => {
+      const x = cm(fr.getAttribute('svg:x')), y = cm(fr.getAttribute('svg:y')), w = cm(fr.getAttribute('svg:width')), h = cm(fr.getAttribute('svg:height'));
+      const cls = fr.getAttribute('presentation:class') || '', ps = fr.getAttribute('presentation:style-name') || fr.getAttribute('draw:style-name') || '';
+      const tam = est(ps, 'tam') || (cls === 'title' ? '32pt' : cls === 'subtitle' ? '24pt' : '18pt'), pre = est(ps, 'preench');
+      const im = fr.getElementsByTagName('draw:image')[0];
+      let dentro;
+      if (im && !fr.getElementsByTagName('text:p').length){ const u = imgs[im.getAttribute('xlink:href')]; dentro = u ? `<img src="${u}" alt="">` : ''; }
+      else dentro = filhos(fr, {});
+      if (!dentro) return '';
+      return `<div class="odp-q${cls === 'title' ? ' tit' : ''}" style="left:${x}cm;top:${y}cm;width:${w || W - x}cm;${h ? `min-height:${h}cm;` : ''}font-size:${tam}${pre ? ';background:' + esc(pre) : ''}">${dentro}</div>`;
+    }).join('');
+    return `<section class="odp-sl" style="width:${W}cm;height:${H}cm${fundo ? ';background:' + esc(fundo) : ''}">${quadros}</section>`;
+  });
+  return { tipo: 'slides', html: slides.join(''), largura: W };
+}
+
+/* E-mail (.eml): cabeçalho, corpo (HTML isolado, sem scripts e sem buscar nada na internet) e anexos. */
+const bin2u8 = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+function emlPalavras(v){
+  return String(v || '').replace(/(=\?[^?]+\?[BbQq]\?[^?]*\?=)\s+(?==\?)/g, '$1').replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g, (m, cs, enc, t) => {
+    try { const b = enc.toUpperCase() === 'B' ? atob(t) : t.replace(/_/g, ' ').replace(/=([0-9A-Fa-f]{2})/g, (x, h) => String.fromCharCode(parseInt(h, 16))); return decTexto(bin2u8(b), cs.split('*')[0]); } catch(e){ return m; }
+  });
+}
+function emlParam(v, p){
+  v = v || '';
+  const e = v.match(new RegExp(p + "\\*=\\s*([^']*)'[^']*'([^;\\s]*)", 'i'));
+  if (e){ try { return decTexto(bin2u8(e[2].replace(/%([0-9A-Fa-f]{2})/g, (x, h) => String.fromCharCode(parseInt(h, 16)))), e[1] || 'utf-8'); } catch(x){} }
+  const partes = [...v.matchAll(new RegExp(p + '\\*(\\d+)\\*?=\\s*(?:"([^"]*)"|([^;\\s]*))', 'gi'))];
+  if (partes.length) return emlPalavras(partes.sort((a, b) => a[1] - b[1]).map(x => x[2] ?? x[3]).join(''));
+  const m = v.match(new RegExp('(?:^|;)\\s*' + p + '\\s*=\\s*(?:"([^"]*)"|([^;\\s]*))', 'i'));
+  return m ? emlPalavras(m[1] ?? m[2]) : '';
+}
+function emlParte(raw){
+  const k = raw.search(/\r?\n\r?\n/);
+  const cab = k < 0 ? raw : raw.slice(0, k), corpo = k < 0 ? '' : raw.slice(k).replace(/^\r?\n\r?\n/, '');
+  const h = {};
+  cab.replace(/\r?\n[ \t]+/g, ' ').split(/\r?\n/).forEach(l => { const m = l.match(/^([\w-]+):\s*(.*)$/); if (m && !(m[1].toLowerCase() in h)) h[m[1].toLowerCase()] = m[2]; });
+  return { h, corpo };
+}
+function emlBytes(corpo, cte){
+  cte = (cte || '').toLowerCase();
+  if (cte === 'base64'){ try { return bin2u8(atob(corpo.replace(/[^A-Za-z0-9+/=]/g, ''))); } catch(e){ return bin2u8(corpo); } }
+  if (cte === 'quoted-printable') return bin2u8(corpo.replace(/=\r?\n/g, '').replace(/=([0-9A-Fa-f]{2})/g, (x, h) => String.fromCharCode(parseInt(h, 16))));
+  return bin2u8(corpo);
+}
+function emlLer(buf){
+  const u8 = new Uint8Array(buf); let raw = ''; for (let i = 0; i < u8.length; i += 32768) raw += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+  const R = { html: '', texto: '', anexos: [], cids: {} };
+  const topo = emlParte(raw); R.h = topo.h;
+  (function anda(p, prof){
+    const ct = p.h['content-type'] || 'text/plain', tipo = ct.split(';')[0].trim().toLowerCase(), disp = (p.h['content-disposition'] || '').toLowerCase();
+    if (tipo.startsWith('multipart/') && prof < 8){
+      const b = emlParam(ct, 'boundary'); if (!b) return;
+      const pedacos = p.corpo.split('--' + b);
+      for (let i = 1; i < pedacos.length; i++){ const pc = pedacos[i]; if (pc.startsWith('--')) break; anda(emlParte(pc.replace(/^\r?\n/, '')), prof + 1); }
+      return;
+    }
+    const nome = emlParam(p.h['content-disposition'], 'filename') || emlParam(ct, 'name');
+    const bytes = emlBytes(p.corpo, p.h['content-transfer-encoding']);
+    if (!nome && !disp.startsWith('attachment') && (tipo === 'text/html' || tipo === 'text/plain')){
+      const t = decTexto(bytes, emlParam(ct, 'charset'));
+      if (tipo === 'text/html' && !R.html) R.html = t; else if (tipo === 'text/plain' && !R.texto) R.texto = t;
+      return;
+    }
+    const cid = (p.h['content-id'] || '').replace(/[<>\s]/g, '');
+    const arq = { name: nome || (tipo === 'message/rfc822' ? 'mensagem.eml' : (cid || 'anexo') + '.' + (tipo.split('/')[1] || 'bin').replace(/\W.*/, '')), tipo, bytes };
+    if (cid && tipo.startsWith('image/')){ let b = ''; for (let i = 0; i < bytes.length; i += 32768) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); R.cids[cid] = `data:${tipo};base64,${btoa(b)}`; if (!disp.startsWith('attachment')) return; }
+    R.anexos.push(arq);
+  })(topo, 0);
+  return R;
+}
+function emlHtml(R){
+  const h = R.h, d = h.date ? new Date(h.date) : null;
+  const linha = (k, v) => v ? `<dt>${k}</dt><dd>${esc(emlPalavras(v))}</dd>` : '';
+  const anexos = R.anexos.length ? `<div class="eml-anx">${R.anexos.map((a, i) => `<span class="eml-a"><button class="btn mini" data-act="v-sub" data-i="${i}" title="Abrir no leitor">${I.clip}${esc(a.name)}<small>${vTam(a.bytes.length)}</small></button><button class="btn icon ghost mini" data-act="v-subdl" data-i="${i}" title="Baixar">${I.dl}</button></span>`).join('')}</div>` : '';
+  let corpo;
+  if (R.html){
+    let externas = 0;
+    const html = R.html.replace(/<script[\s\S]*?(<\/script>|$)|<link\b[^>]*>|<meta\b[^>]*>|<base\b[^>]*>|<iframe[\s\S]*?(<\/iframe>|$)/gi, '')
+      .replace(/\b(src|background)\s*=\s*(["']?)cid:([^"'\s>]+)\2/gi, (m, a, q, c) => R.cids[c] ? `${a}="${R.cids[c]}"` : '')
+      .replace(/\b(src|background|srcset)\s*=\s*(["']?)(https?:|\/\/)[^"'\s>]*\2/gi, () => { externas++; return 'data-externa=""'; })
+      .replace(/url\(\s*(["']?)(https?:|\/\/)[^)]*\)/gi, () => { externas++; return 'none'; });
+    const doc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><base target="_blank"><style>body{margin:0;padding:16px 24px;font:14px/1.5 system-ui,sans-serif;color:#222;background:#fff;word-break:break-word}img{max-width:100%;height:auto}</style>${html}`;
+    corpo = (externas ? `<div class="eml-aviso">Imagens da internet não foram carregadas, para proteger a sua privacidade.</div>` : '') + `<iframe class="eml-html" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(doc)}" title="Corpo do e-mail"></iframe>`;
+  } else corpo = `<pre class="eml-txt">${esc(R.texto || '(mensagem sem texto)')}</pre>`;
+  return `<div class="veml vzoom"><header><h2>${esc(emlPalavras(h.subject) || '(sem assunto)')}</h2><dl>${linha('De', h.from)}${linha('Para', h.to)}${linha('Cc', h.cc)}${d && !isNaN(d) ? `<dt>Data</dt><dd>${d.toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' })}</dd>` : ''}</dl>${anexos}</header>${corpo}</div>`;
+}
+function emlTexto(buf){ const R = emlLer(buf); const h = R.h; return [h.subject, h.from, h.to, h.cc].map(emlPalavras).join('\n') + '\n' + (R.texto || (R.html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')) + '\n' + R.anexos.map(a => a.name).join('\n'); }
+
+/* JSON e XML formatados, com cores discretas. */
+function jsonCor(t){
+  const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g;
+  let h = '', i = 0, m;
+  while ((m = re.exec(t))){ h += esc(t.slice(i, m.index)); h += m[1] ? (m[2] ? `<span class="ck">${esc(m[1])}</span>${esc(m[2])}` : `<span class="cs">${esc(m[1])}</span>`) : `<span class="cn">${esc(m[0])}</span>`; i = re.lastIndex; }
+  return h + esc(t.slice(i));
+}
+function xmlCor(t){
+  let d; try { d = new DOMParser().parseFromString(t, 'application/xml'); } catch(e){ return esc(t); }
+  if (d.getElementsByTagName('parsererror').length) return esc(t);
+  const at = el => [...el.attributes].map(a => ` <span class="cn">${esc(a.name)}</span>=<span class="cs">"${esc(a.value)}"</span>`).join('');
+  const tag = s => `<span class="ck">${s}</span>`;
+  const anda = (n, ind) => {
+    const p = '  '.repeat(ind);
+    if (n.nodeType === 3){ const v = n.nodeValue.trim(); return v ? p + esc(v) + '\n' : ''; }
+    if (n.nodeType === 4) return p + `<span class="cc">${esc('<![CDATA[' + n.nodeValue + ']]>')}</span>\n`;
+    if (n.nodeType === 8) return p + `<span class="cc">${esc('<!--' + n.nodeValue + '-->')}</span>\n`;
+    if (n.nodeType === 7) return p + `<span class="cc">${esc('<?' + n.target + ' ' + n.data + '?>')}</span>\n`;
+    if (n.nodeType !== 1) return '';
+    const fs = [...n.childNodes].filter(c => !(c.nodeType === 3 && !c.nodeValue.trim()));
+    if (!fs.length) return p + tag('&lt;' + esc(n.nodeName)) + at(n) + tag('/&gt;') + '\n';
+    if (fs.length === 1 && fs[0].nodeType === 3 && fs[0].nodeValue.length < 120) return p + tag('&lt;' + esc(n.nodeName)) + at(n) + tag('&gt;') + esc(fs[0].nodeValue.trim()) + tag('&lt;/' + esc(n.nodeName) + '&gt;') + '\n';
+    return p + tag('&lt;' + esc(n.nodeName)) + at(n) + tag('&gt;') + '\n' + fs.map(c => anda(c, ind + 1)).join('') + p + tag('&lt;/' + esc(n.nodeName) + '&gt;') + '\n';
+  };
+  const dec = (t.match(/^\s*<\?xml[^>]*\?>/) || [''])[0].trim();
+  return (dec ? `<span class="cc">${esc(dec)}</span>\n` : '') + [...d.childNodes].map(c => anda(c, 0)).join('');
+}
+
+/* Formatos antigos ou sem leitor: mensagem e "Abrir no programa". */
+const ANTIGOS = { doc: ['Word 97–2003', 'docx'], dot: ['Word 97–2003', 'docx'], ppt: ['PowerPoint 97–2003', 'pptx'], pps: ['PowerPoint 97–2003', 'pptx'], pot: ['PowerPoint 97–2003', 'pptx'], msg: ['mensagem do Outlook', 'eml'], pub: ['Publisher', 'pdf'], vsd: ['Visio', 'pdf'], vsdx: ['Visio', 'pdf'], wps: ['Works', 'docx'], wpd: ['WordPerfect', 'docx'] };
+function vAntigo(item, ext){
+  const [nome, novo] = ANTIGOS[ext] || ['programa de origem', ''];
+  const app = officeApp(item.name);
+  const prog = !CEL && item.path ? `<button class="btn primary" data-act="o-open" data-p="${esc(item.path)}" title="Abrir no ${app ? OFFICE_NAME[app] : 'programa do computador'}, direto da pasta">${I[app || 'computer']}Abrir no programa</button>` : '';
+  const dica = CEL ? 'No celular, baixe uma cópia e abra no aplicativo do Office.' : novo ? `Para ler aqui, abra no programa e salve como .${novo}.` : '';
+  $('#vbody').innerHTML = `<div class="vmsg"><div><b>Arquivo do ${esc(nome)} (.${esc(ext)})</b>Este formato antigo não tem leitura dentro da agenda. ${dica}<div class="tools">${prog}<button class="btn${prog ? '' : ' primary'}" data-act="v-dl">${I.dl}Baixar uma cópia</button></div></div></div>`;
+}
+
+/* Conteúdo de um .zip: lista com pasta, tamanho e data; cada arquivo abre no leitor ou é baixado. */
+async function vZip(buf, body){
+  await lib('jszip'); const z = await window.JSZip.loadAsync(buf);
+  const ents = Object.values(z.files).filter(e => !e.dir && !/(^|\/)(__MACOSX\/|\.DS_Store$)/.test(e.name)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+  V.sub = ents.map(e => ({ name: e.name.split('/').pop(), entrada: e }));
+  const tam = e => (e._data && e._data.uncompressedSize) || 0, total = ents.reduce((s, e) => s + tam(e), 0);
+  const linhas = ents.map((e, i) => { const pasta = e.name.includes('/') ? e.name.slice(0, e.name.lastIndexOf('/') + 1) : ''; const k = kindOf(e.name) && kindOf(e.name) !== 'antigo';
+    return `<tr><td class="zn"><span class="ext">${esc(extOf(e.name) || '—')}</span>${k ? `<a href="#" data-act="v-sub" data-i="${i}">${esc(V.sub[i].name)}</a>` : esc(V.sub[i].name)}${pasta ? `<small>${esc(pasta)}</small>` : ''}</td><td class="n">${vTam(tam(e))}</td><td class="n">${e.date ? e.date.toLocaleDateString('pt-BR') : ''}</td><td class="za">${k ? `<button class="btn icon ghost mini" data-act="v-sub" data-i="${i}" title="Abrir no leitor">${I.eye}</button>` : ''}<button class="btn icon ghost mini" data-act="v-subdl" data-i="${i}" title="Baixar">${I.dl}</button></td></tr>`; }).join('');
+  body.innerHTML = `<div class="vzip vzoom"><div class="zh">${ents.length} ${ents.length === 1 ? 'arquivo' : 'arquivos'} · ${vTam(total)} sem compactar</div>${ents.length ? `<table><thead><tr><th>Nome</th><th class="n">Tamanho</th><th class="n">Data</th><th></th></tr></thead><tbody>${linhas}</tbody></table>` : '<div class="zh">O arquivo compactado está vazio.</div>'}</div>`;
+}
+async function vSubArquivo(i){
+  const s = V.sub && V.sub[i]; if (!s) return null;
+  if (s.entrada) return new File([await s.entrada.async('blob')], s.name);
+  return new File([s.bytes], s.name, { type: s.tipo || '' });
+}
+async function vAbrirDentro(i){
+  const f = await vSubArquivo(i); if (!f) return;
+  (V.pais = V.pais || []).push({ list: V.list, i: V.i, de: V.list[V.i].name });
+  V.list = [{ name: f.name, file: f, dentroDe: V.list[V.i].name }]; V.i = 0; showViewer();
+}
+async function vBaixarDentro(i){
+  const f = await vSubArquivo(i); if (!f) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function vVoltar(){ const p = (V.pais || []).pop(); if (!p) return closeViewer(); V.list = p.list; V.i = p.i; showViewer(); }
+
 function renderSheet(){
   const X = window.XLSX, ws = V.wb.Sheets[V.wb.SheetNames[V.sheet]];
   $$('#vtabs button').forEach((b, i) => b.classList.toggle('on', i === V.sheet));
@@ -5299,6 +5729,9 @@ const ACT = {
   'v-sheet': a => { V.sheet = +a.dataset.i; renderSheet(); $('#vbody').scrollTop = 0; },
   'v-imgfull': a => a.closest('.vimg').classList.toggle('full'),
   'v-tab': () => openWindow(V.list[V.i]),
+  'v-sub': (a, ev) => { if (ev) ev.preventDefault(); vAbrirDentro(+a.dataset.i); },
+  'v-subdl': a => vBaixarDentro(+a.dataset.i),
+  'v-voltar': () => vVoltar(),
   'v-dl': () => { if (!V.file) return; const a = document.createElement('a'); a.href = URL.createObjectURL(V.file); a.download = V.list[V.i].name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); },
   'e-sub': a => { { const pe = byId(a.closest('.entry').dataset.id); if (pe && pe.collapsed){ pe.collapsed = false; save(false); } } ui.subFor = a.closest('.entry').dataset.id; ui.subType = 'task'; ui.subPrio = false; ui.focusSub = true; render(false); },
   'sub-type': a => { ui.subType = a.dataset.t; ui.focusSub = true; const v = $('#subtext') ? $('#subtext').value : ''; render(false); if ($('#subtext')) $('#subtext').value = v; },
@@ -5600,7 +6033,7 @@ document.addEventListener('keydown', ev => {
   }
   if (t.id === 'nb-title' && ev.key === 'Enter'){ ev.preventDefault(); $('#nbdoc').focus(); return; }
   if (!$('#viewer').hidden){
-    if (ev.key === 'Escape'){ ev.preventDefault(); closeViewer(); return; }
+    if (ev.key === 'Escape'){ ev.preventDefault(); if (V.pais && V.pais.length) vVoltar(); else closeViewer(); return; }
     if (ev.key === 'ArrowLeft' && V.list.length > 1 && t.tagName !== 'INPUT'){ ev.preventDefault(); ACT['v-prev'](); return; }
     if (ev.key === 'ArrowRight' && V.list.length > 1 && t.tagName !== 'INPUT'){ ev.preventDefault(); ACT['v-next'](); return; }
     if ((ev.key === '+' || ev.key === '=') && !ev.ctrlKey){ ev.preventDefault(); ACT['v-zin'](); return; }

@@ -21,6 +21,7 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
 - **Dois layouts, não um só que se adapta** (inspiração: Notion):
   - **computador:** barra lateral;
   - **celular:** abas embaixo (Hoje, Calendário, +, Avisos, Menu), folhas que sobem de baixo e ⋯ em cada registro.
+  - **Nada por cima do que se escreve:** no celular, enquanto se digita numa folha, ela sobe acima do teclado e da barra de formatação.
   - A detecção é automática (telefone = celular; tablet = computador), com escolha manual em Configurações › Aparência › Layout. A classe `html.cel` separa os dois.
 - **Recuo dos níveis:** `--pas` vale 24 px no computador e 12 px no celular. As linhas-guia verticais ligam cada item ao de cima.
 - **Preferências por aparelho:** tamanho do texto (zoom), layout e espaço entre registros (Compacto ou Arejado; o Arejado põe uma linha de 24 px entre registros principais, com os itens de dentro juntos).
@@ -136,6 +137,14 @@ Valem para o app inteiro.
   - A escolha "programa ou leitor" fica em Configurações. No celular, abre sempre o leitor.
 - **Pesquisa:** primeiro no nome, depois nas informações e, em segundo plano, no conteúdo. Os achados entram no fim, sem reordenar.
 - Cadernos criados pela agenda não aparecem como arquivos.
+- **Leitor interno:** tudo é lido no próprio aparelho, nada é enviado.
+  - Formatos: PDF, Word (.docx), Excel (.xlsx, .xls, .ods), PowerPoint (.pptx), LibreOffice (.odt, .odp), RTF, CSV/TSV, e-mail (.eml), JSON/XML, imagens (inclusive SVG), áudio, vídeo, texto e .zip.
+  - Documentos aparecem como folha de papel branca, também no modo escuro.
+  - CSV: separador adivinhado (; , tab |), acentos em UTF-8 ou Windows-1252, números brasileiros alinhados à direita.
+  - E-mail: corpo isolado (sem scripts) e sem buscar imagens da internet, com aviso discreto.
+  - Arquivos de dentro de um .zip e anexos de e-mail abrem no mesmo leitor; o botão Voltar (ou Esc) retorna.
+  - Formatos antigos sem leitor (.doc, .ppt, .msg, .pub, .vsd): mensagem curta, "Abrir no programa" no computador e "Baixar uma cópia" sempre.
+  - Testes em `testes/teste_leitor.py`.
 
 ## 6. Conexões
 
