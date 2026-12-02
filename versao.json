@@ -1,7 +1,8 @@
 {
- "version": "1.32.0",
+ "version": "1.32.1",
  "date": "2026-12-02",
  "notes": [
+  "Aparelho novo: o tutorial de boas-vindas espera a agenda terminar de baixar seus dados da nuvem e não aparece de novo se você já o fez em outro aparelho",
   "E-mail no leitor: botão Mostrar imagens, para carregar as imagens da internet quando você quiser",
   "Aparelho novo: na primeira abertura, se nada estiver conectado nele, a agenda oferece Conectar este aparelho. O que já está ligado na sua conta (Google Agenda, anexos na nuvem) vem sozinho; ela pede só o que depende do aparelho, como a pasta Documentos no computador",
   "Leitor de arquivos com mais formatos: documentos e apresentações do LibreOffice (.odt e .odp), RTF, e-mails salvos (.eml, com anexos), JSON e XML organizados e o conteúdo de arquivos .zip",

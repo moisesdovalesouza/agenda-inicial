@@ -159,6 +159,7 @@ Valem para o app inteiro.
   - Conta já usada em outro aparelho: **"Conectar este aparelho"**. O que é da conta vem sozinho pela sincronização (Google Agenda, anexos na nuvem) e aparece como "Já conectado"; pede-se só o que falta e depende do aparelho.
   - **A pasta Documentos (Explorador) é sempre indicada à mão em cada computador.** Abrir arquivos e notificações também são por aparelho (o navegador e o Windows exigem o clique da pessoa).
   - Aparelhos já usados antes da 1.32 não recebem a oferta.
+- **Tutorial em aparelho novo:** espera a primeira sincronização (até 30 s; sem internet ou com erro, segue), porque a marca "tutorial feito" vem da nuvem. Não reabre se já estiver na tela. Teste em `testes/teste_aparelho_novo.py`.
 - **Conexão nova entra nessa lista** (definição `CX` no código), com situação, botão e, se preciso, o detalhe.
 
 ## 7. Como trabalhar

@@ -1012,7 +1012,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.32.0';    // versão do programa
+const APP_RELEASE = '1.32.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3597,9 +3597,14 @@ const G_LOGO = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4"
 
 /* ---------------- Tutorial de boas-vindas ---------------- */
 const TUT = { passo: 0 };
-function talvezTutorial(){
-  if (S.settings.tutorialFeito || !contaConhecida() || $('#portao')) return;
+function talvezTutorial(tent = 0){
+  if (S.settings.tutorialFeito || !contaConhecida() || $('#portao') || !$('#modal').hidden) return;
   try { if (localStorage.getItem(CONTA_KEY) === 'teste') return; } catch(e){}   // testes automáticos
+  /* Aparelho novo: a marca "tutorial feito" (e os registros) vêm da nuvem. Espera a 1ª sincronização terminar,
+     por até 30 s; sem internet ou com erro na nuvem, segue sem esperar. */
+  if (typeof tent !== 'number') tent = 0;
+  const logado = CLOUD.user || ponteChave() || (() => { try { return !!localStorage.getItem('agendaInicial.sessao'); } catch(e){ return false; } })();
+  if (logado && !SYNC.done && tent < 30 && navigator.onLine !== false && CLOUD.state !== 'erro') return void (TUT.espera = setTimeout(() => talvezTutorial(tent + 1), 1000));
   if (S.entries.length > 5 || S.lists.some(l => l.items.length > 3)){ S.settings.tutorialFeito = Date.now(); save(false); return; }   // quem já usa não precisa
   tutorial(0);
 }
@@ -4240,7 +4245,7 @@ async function cloudSync(full){
     }
     SYNC.done = true; saveSync();
     grupoPuxar(); ambPuxar(); notifPuxar(); if (NUV.conectadas === null) nuvemConectadas();
-    setTimeout(talvezConexoes, 2000);
+    clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
     if (changed) renderBg();
