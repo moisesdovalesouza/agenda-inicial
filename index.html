@@ -1004,6 +1004,22 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
 <input type="file" id="vpick" hidden>
 
 <script>
+
+function secaoAssistentesIa() {
+  const endpoint = document.querySelector('meta[name="pacote-inicial-mcp-piloto"]')?.content;
+  if (!endpoint) return "";
+  let url;
+  try { url = new URL(endpoint); } catch { return ""; }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return "";
+  return `<section class="sec" id="assistentes-ia">
+  <div class="sec-h"><h2>Assistentes de IA</h2></div>
+  <p>Compartilhe somente os registros sincronizados na sua conta da Agenda Inicial.</p>
+  <label for="assistentes-endereco">Endereço do conector</label>  <input id="assistentes-endereco" class="inp" readonly value="${esc(url.href)}">
+  <p><a href="https://developers.openai.com/api/docs/guides/custom-mcp-server" target="_blank" rel="noopener noreferrer">Conectar ao ChatGPT</a>
+     · <a href="https://support.claude.com/pt/articles/11175166-comece-com-conectores-personalizados-usando-mcp-remoto" target="_blank" rel="noopener noreferrer">Conectar ao Claude</a></p>
+  <p class="hint">Adicione o conector no serviço escolhido, cole o endereço e entre com sua conta. Arquivos só neste computador não são compartilhados.</p>
+</section>`;
+}
 "use strict";
 /* =====================================================================
    Agenda Cagece — uso pessoal de Moisés do Vale Souza
@@ -2638,6 +2654,8 @@ VIEWS.config = () => {
       ${cxLista()}
       <p class="hint">${(() => { const l = CX.filter(c => c.aplica() && c.conta); const n = l.filter(c => c.ok() === true).length; return `${n} de ${l.length} conectadas neste aparelho.`; })()} "Conectar tudo" passa por cada uma em sequência; dá para pular as que não quiser.</p>
     </div>
+
+    ${secaoAssistentesIa()}
 
     <div class="sec"><div class="sec-h"><h2>Dados e arquivos</h2></div>
       <dl class="kv">
