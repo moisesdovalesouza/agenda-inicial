@@ -153,7 +153,7 @@ Valem para o app inteiro.
 - **Testar antes de publicar** ("teste antes, teste antes"):
   - Playwright, com `localStorage agendaInicial.conta = 'teste'` (pula a entrada e o tutorial);
   - telas mexidas em 1440 px e em 390 px (iPhone), no claro e no escuro, sem erros no console;
-  - rodar os testes antigos.
+  - rodar os testes antigos (pasta `testes/`, com o servidor local na porta 8765).
 - **Publicar:**
   - subir `APP_RELEASE` em index.html, o `CACHE` em sw.js e `versao.json` (notas em linguagem simples, as novas no início);
   - fazer commit e push na main (GitHub Pages);

@@ -1,0 +1,85 @@
+import sys, asyncio
+from playwright.async_api import async_playwright
+import os, tempfile
+SH=os.environ.get('SHOTS', tempfile.gettempdir())+'/'
+URL=os.environ.get('AGENDA_URL','http://localhost:8765/index.html')  # python3 -m http.server 8765 na raiz do repositório
+INIT="localStorage.setItem('agendaInicial.conta','teste');"
+IPH='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+falhas=[]
+def ok(c,m):
+    print(('OK  ' if c else 'FALHA ')+m)
+    if not c: falhas.append(m)
+async def caso(b, largura, tema):
+    cel = largura < 600
+    ctx = await b.new_context(viewport={'width':largura,'height':900 if not cel else 844}, user_agent=IPH if cel else None, color_scheme=tema, has_touch=cel, is_mobile=cel)
+    await ctx.add_init_script(INIT)
+    p = await ctx.new_page(); erros=[]
+    p.on('console', lambda m: erros.append(m.text) if m.type=='error' else None)
+    p.on('pageerror', lambda e: erros.append(str(e)))
+    await p.goto(URL); await p.wait_for_timeout(1200)
+    tag=f'{largura}-{tema}'
+    # registro e edição (regressão)
+    await p.evaluate("go('hoje')"); await p.wait_for_timeout(300)
+    await p.evaluate("addEntry({type:'task',text:'Teste de edição',date:today(),time:'',prio:false}); save();")
+    await p.wait_for_timeout(400)
+    t = p.locator('.entry .txt', has_text='Teste de edição').first
+    if not cel:
+        await t.dblclick(); await p.wait_for_timeout(300)
+        ed = await p.evaluate("document.activeElement && document.activeElement.isContentEditable")
+        ok(ed, f'{tag}: duplo clique edita o registro')
+        await p.keyboard.press('Escape')
+    # configurações
+    await p.evaluate("go('config')"); await p.wait_for_timeout(500)
+    n = await p.locator('#conexoes .cx').count()
+    ok(n >= 6, f'{tag}: seção Conexões com {n} itens')
+    ok(await p.locator('text=Conta e nuvem').count()==0, f'{tag}: seções antigas removidas')
+    await p.locator('#conexoes').scroll_into_view_if_needed()
+    await p.screenshot(path=SH+f'config-{tag}.png', full_page=False)
+    # abrir Google Agenda
+    await p.locator('.cx[data-cx="gcal"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
+    ok(await p.locator('#g-url').count()==1, f'{tag}: Google Agenda mostra os passos')
+    await p.locator('.cx[data-cx="gcal"]').screenshot(path=SH+f'gcal-{tag}.png')
+    await p.locator('.cx[data-cx="gcal"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
+    ok(await p.locator('#g-url').count()==0, f'{tag}: Google Agenda fecha')
+    # rede
+    await p.locator('.cx[data-cx="rede"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(200)
+    ok(await p.locator('#ponteIn').count()==1, f'{tag}: campo da chave aparece')
+    # assistente
+    await p.locator('[data-act="cx-tudo"]').click(); await p.wait_for_timeout(400)
+    ok(await p.locator('#modalbox .cxw').count()==1, f'{tag}: assistente abriu')
+    ks = await p.evaluate("ui.cxw.ks"); print('   passos:', ks)
+    await p.screenshot(path=SH+f'cxw1-{tag}.png')
+    for i in range(len(ks)):
+        h = await p.locator('#modalbox .cxw h2').inner_text()
+        if ks[i]=='nuvem' or ks[i]=='gcal':
+            await p.screenshot(path=SH+f'cxw-{ks[i]}-{tag}.png')
+        await p.locator('#modalbox [data-act="cxw-proximo"]').last.click(); await p.wait_for_timeout(300)
+    ok(await p.evaluate("!ui.cxw && document.getElementById('modal').hidden"), f'{tag}: assistente concluiu e fechou')
+    # oferta após o tutorial
+    await p.evaluate("delete S.settings.conexoesOferecidas; tutorial(5)"); await p.wait_for_timeout(300)
+    await p.locator('[data-act="tut-proximo"]').click(); await p.wait_for_timeout(400)
+    ok(await p.locator('#modalbox .cxw [data-act="cxw-comecar"]').count()==1, f'{tag}: oferta "Conectar tudo" depois do tutorial')
+    await p.screenshot(path=SH+f'oferta-{tag}.png')
+    await p.locator('[data-act="cxw-comecar"]').click(); await p.wait_for_timeout(300)
+    ok('conexão 1 de' in (await p.locator('#modalbox .cxw .kicker').inner_text()).lower(), f'{tag}: começar leva ao 1º passo')
+    await p.locator('[data-act="cxw-fim"]').click(); await p.wait_for_timeout(300)
+    await p.evaluate("tutorial(5)"); await p.wait_for_timeout(200)
+    await p.locator('[data-act="tut-proximo"]').click(); await p.wait_for_timeout(400)
+    ok(await p.locator('#modalbox .cxw').count()==0 or await p.evaluate("document.getElementById('modal').hidden"), f'{tag}: oferta não se repete')
+    # fechar pelo fundo não reabre
+    await p.evaluate("cxwAbrir(0)"); await p.wait_for_timeout(300); await p.evaluate("closeModal()"); await p.wait_for_timeout(300); await p.evaluate("render(false)"); await p.wait_for_timeout(200)
+    ok(await p.evaluate("document.getElementById('modal').hidden && !ui.cxw"), f'{tag}: janela fechada não volta ao redesenhar')
+    # outras páginas, sem erro
+    for v in ['hoje','cal','arquivos','perfil','config']:
+        await p.evaluate(f"go('{v}')"); await p.wait_for_timeout(250)
+    ok(not erros, f'{tag}: sem erros no console {erros[:3]}')
+    await ctx.close()
+async def main():
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch()
+        for l in (1440,390):
+            for t in ('light','dark'):
+                await caso(b,l,t)
+        await b.close()
+    print('FALHAS:',len(falhas)); sys.exit(1 if falhas else 0)
+asyncio.run(main())
