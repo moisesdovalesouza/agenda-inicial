@@ -1,7 +1,9 @@
 {
- "version": "1.31.0",
+ "version": "1.32.0",
  "date": "2026-12-02",
  "notes": [
+  "E-mail no leitor: botão Mostrar imagens, para carregar as imagens da internet quando você quiser",
+  "Aparelho novo: na primeira abertura, se nada estiver conectado nele, a agenda oferece Conectar este aparelho. O que já está ligado na sua conta (Google Agenda, anexos na nuvem) vem sozinho; ela pede só o que depende do aparelho, como a pasta Documentos no computador",
   "Leitor de arquivos com mais formatos: documentos e apresentações do LibreOffice (.odt e .odp), RTF, e-mails salvos (.eml, com anexos), JSON e XML organizados e o conteúdo de arquivos .zip",
   "E-mail no leitor: assunto, remetente, destinatários, data e anexos. Os anexos abrem no próprio leitor, com o botão Voltar. Imagens da internet não são carregadas, para proteger a sua privacidade",
   "Arquivos .zip: lista com pasta, tamanho e data; cada arquivo abre no leitor ou é baixado, sem descompactar no computador",

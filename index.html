@@ -448,7 +448,7 @@ body.vonly .vpanel{border:0;border-radius:0;box-shadow:none}
 .eml-anx{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .eml-a{display:inline-flex;align-items:center;gap:2px}
 .eml-a small{color:var(--muted);margin-left:var(--s2);font-size:11px}
-.eml-aviso{padding:0 var(--s4);line-height:32px;font-size:var(--fs-s);color:var(--muted);background:var(--bg2);border-bottom:1px solid var(--border)}
+.eml-aviso{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;padding:4px var(--s4);min-height:32px;line-height:24px;font-size:var(--fs-s);color:var(--muted);background:var(--bg2);border-bottom:1px solid var(--border)}
 .eml-html{display:block;width:100%;min-height:240px;border:0;background:#fff}
 .eml-txt{margin:0;padding:var(--s4);white-space:pre-wrap;word-break:break-word;font:var(--fs)/1.6 var(--font);color:var(--text)}
 .vzip{background:var(--bg);min-height:100%;max-width:960px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border)}
@@ -648,6 +648,7 @@ html[data-theme="dark"] mark,.dark mark{background:rgba(242,197,0,.3)}
 #modalbox.largo{width:min(640px,100%);max-width:640px;max-height:calc(100dvh - 48px);overflow:auto;padding-bottom:0}
 .tutorial .tools,.cxw>.tools{position:sticky;bottom:0;margin:0 -24px;padding:12px 24px;background:var(--bg);border-top:1px solid var(--border)}
 html.cel .tutorial .tools,html.cel .cxw>.tools{margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.cxw .cxsub{margin:var(--s3) 0 var(--s1);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .tutorial h2,.cxw h2{margin:2px 0 8px;font-family:var(--serif,Georgia,serif);font-size:26px;font-weight:600}
 .tutorial p{line-height:1.55}
 .tutorial .tperfil{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:start;margin-top:12px}
@@ -1011,7 +1012,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.31.0';    // versão do programa
+const APP_RELEASE = '1.32.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1136,6 +1137,7 @@ const DEFAULT = () => ({
   settings: { theme: 'auto', logo: '', logoWide: false, extraHolidays: [], cityHolidays: true }
 });
 let S = load();
+if (S.settings.notesSeen && S.settings.cxAparelho === undefined) S.settings.cxAparelho = 'antes';   // aparelho já usado antes da 1.32: não é novo
 const ui = { view: 'hoje', date: today(), month: today().slice(0,7), listId: null, qtype: 'task', qprio: false };
 
 function load(){
@@ -2750,14 +2752,24 @@ function cxLista(){
 /* Assistente "Conectar tudo": passa por cada conexão que falta, com Pular. Sobrevive à volta do login do Google. */
 const CXW_KEY = 'agendaInicial.cxw';
 function cxwPassos(){ return CX.filter(c => c.aplica() && c.conta).map(c => c.k); }
-function cxwAbrir(i = 0, inicio){
-  const ks = cxwPassos();
-  ui.cxw = { i: Math.max(0, Math.min(i, ks.length - 1)), ks, inicio: !!inicio }; ui.cx = '';
+function cxwAbrir(i = 0, inicio, passos){
+  const ks = passos && passos.length ? passos : cxwPassos();
+  ui.cxw = { i: Math.max(0, Math.min(i, ks.length - 1)), ks, inicio: inicio || false }; ui.cx = '';
   cxwDesenhar();
   if (ui.view === 'config') render(false);
 }
 function cxwDesenhar(){
   const w = ui.cxw; if (!w) return;
+  if (w.inicio === 'aparelho'){
+    const auto = CX.filter(c => c.aplica() && c.conta && c.ok() === true && !w.ks.includes(c.k));
+    const linha = c => `<div class="cx"><span class="dot ${cxPonto(c)}"></span><span class="cxn"><b>${c.nome}</b><small>${c.estado()}</small></span><span class="cxb"></span></div>`;
+    modal(`<div class="cxw"><div class="kicker">Aparelho novo</div><h2>Conectar este aparelho</h2>
+      <p class="muted">O que já está ligado na sua conta veio sozinho para cá. Falta só o que depende deste aparelho${w.ks.includes('pasta') ? ' — a pasta Documentos você indica aqui mesmo, no Explorador' : ''}.</p>
+      ${auto.length ? `<div class="cxsub">Já conectado</div><div class="cxlista">${auto.map(linha).join('')}</div>` : ''}
+      <div class="cxsub">Falta neste aparelho</div><div class="cxlista">${w.ks.map(k => linha(CX.find(x => x.k === k))).join('')}</div>
+      <div class="tools"><button class="btn ghost" data-act="cxw-fim">Agora não</button><span style="flex:1"></span><button class="btn primary" data-act="cxw-comecar">Começar</button></div></div>`);
+    $('#modalbox').classList.add('largo'); return;
+  }
   if (w.inicio){
     modal(`<div class="cxw"><div class="kicker">Para terminar</div><h2>Conectar tudo</h2>
       <p class="muted">A agenda funciona sozinha, mas fica melhor ligada às suas ferramentas. Vamos passar por cada conexão; pule as que não quiser. Dá para voltar a isto em Configurações › Conexões.</p>
@@ -2783,6 +2795,27 @@ function cxwAtualizar(){
   if ($('#modal').hidden || !box){ ui.cxw = null; return; }
   const ae = document.activeElement; if (ae && box.contains(ae) && ae.matches('input,select,textarea')) return;
   cxwDesenhar();
+}
+/* Oferta das conexões: uma vez em cada aparelho, na primeira abertura, e só se nada deste aparelho estiver ligado.
+   Conta já usada em outro aparelho → "Conectar este aparelho": o que é da conta (Google Agenda, anexos na nuvem) vem
+   sozinho pela sincronização; pede-se só o que depende do aparelho (pasta Documentos, abrir arquivos, notificações). */
+function cxDoAparelhoLigada(){ return (fsSupported && (FS.state === 'granted' || FS.state === 'prompt')) || !!S.settings.openerOn || (notifSuportada() && Notification.permission === 'granted'); }
+function cxOfertar(){
+  if (S.settings.cxAparelho) return false;
+  const usada = !!S.settings.conexoesOferecidas || CX.some(c => ['gcal', 'nuvem'].includes(c.k) && c.ok() === true);
+  S.settings.cxAparelho = Date.now(); S.settings.conexoesOferecidas = S.settings.conexoesOferecidas || Date.now(); save(false);
+  if (cxDoAparelhoLigada()) return false;
+  if (!usada){ cxwAbrir(0, true); return true; }
+  const falta = cxwPassos().filter(k => CX.find(c => c.k === k).ok() !== true);
+  if (!falta.length) return false;
+  cxwAbrir(0, 'aparelho', falta); return true;
+}
+function talvezConexoes(){
+  if (S.settings.cxAparelho || !S.settings.tutorialFeito || !contaConhecida() || $('#portao') || !$('#modal').hidden) return;
+  try { if (localStorage.getItem(CONTA_KEY) === 'teste') return; } catch(e){}   // testes automáticos
+  if (CLOUD.user && !SYNC.done) return;                                          // espera a 1ª sincronização trazer o que já está ligado
+  if (CLOUD.user && NUV.conectadas === null) return void setTimeout(talvezConexoes, 1500);
+  cxOfertar();
 }
 function cxwRetomar(){
   let i = null; try { i = sessionStorage.getItem(CXW_KEY); sessionStorage.removeItem(CXW_KEY); } catch(e){}
@@ -4030,7 +4063,7 @@ async function ponte(op, extra){
   return j.dados;
 }
 const netError = e => e && (e.name === 'TypeError' || /fetch|network|Load failed|conex/i.test(e.message || ''));
-const DEVICE_SETTINGS = ['openerOn', 'openerFiles', 'winPath', 'basePath', 'notesSeen', 'abrirCom'];
+const DEVICE_SETTINGS = ['openerOn', 'openerFiles', 'winPath', 'basePath', 'notesSeen', 'abrirCom', 'cxAparelho'];
 const DEVICE_FIELDS = new Set(['fileTime', 'renamedFrom']);
 const CLOUD = { sb: null, user: null, via: 'direto', state: 'off', last: 0, error: '', timer: null, busy: false, again: false };
 function lerSync(a = AMB_ATUAL){ let x = {}; try { x = JSON.parse(localStorage.getItem(syncKey(a))) || {}; } catch(e){} x.sent = x.sent || {}; x.pulled = x.pulled || '1970-01-01T00:00:00Z'; if (a && !x.user){ try { const p = JSON.parse(localStorage.getItem(syncKey(''))) || {}; if (p.user) x.user = p.user; } catch(e){} } return x; }
@@ -4207,6 +4240,7 @@ async function cloudSync(full){
     }
     SYNC.done = true; saveSync();
     grupoPuxar(); ambPuxar(); notifPuxar(); if (NUV.conectadas === null) nuvemConectadas();
+    setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
     if (changed) renderBg();
@@ -4622,10 +4656,8 @@ async function showViewer(){
     }
     else if (kind === 'eml'){
       const R = emlLer(await file.arrayBuffer());
-      V.sub = R.anexos;
-      body.innerHTML = emlHtml(R);
-      const fr = $('#vbody .eml-html');
-      if (fr) fr.addEventListener('load', () => { try { fr.style.height = Math.max(240, fr.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch(e){} });
+      V.sub = R.anexos; V.eml = R;
+      emlMostrar(false);
     }
     else if (kind === 'zip') await vZip(await file.arrayBuffer(), body);
     else if (kind === 'antigo') vAntigo(item, ext);
@@ -4889,7 +4921,7 @@ function emlLer(buf){
   })(topo, 0);
   return R;
 }
-function emlHtml(R){
+function emlHtml(R, comImagens){
   const h = R.h, d = h.date ? new Date(h.date) : null;
   const linha = (k, v) => v ? `<dt>${k}</dt><dd>${esc(emlPalavras(v))}</dd>` : '';
   const anexos = R.anexos.length ? `<div class="eml-anx">${R.anexos.map((a, i) => `<span class="eml-a"><button class="btn mini" data-act="v-sub" data-i="${i}" title="Abrir no leitor">${I.clip}${esc(a.name)}<small>${vTam(a.bytes.length)}</small></button><button class="btn icon ghost mini" data-act="v-subdl" data-i="${i}" title="Baixar">${I.dl}</button></span>`).join('')}</div>` : '';
@@ -4898,12 +4930,18 @@ function emlHtml(R){
     let externas = 0;
     const html = R.html.replace(/<script[\s\S]*?(<\/script>|$)|<link\b[^>]*>|<meta\b[^>]*>|<base\b[^>]*>|<iframe[\s\S]*?(<\/iframe>|$)/gi, '')
       .replace(/\b(src|background)\s*=\s*(["']?)cid:([^"'\s>]+)\2/gi, (m, a, q, c) => R.cids[c] ? `${a}="${R.cids[c]}"` : '')
-      .replace(/\b(src|background|srcset)\s*=\s*(["']?)(https?:|\/\/)[^"'\s>]*\2/gi, () => { externas++; return 'data-externa=""'; })
-      .replace(/url\(\s*(["']?)(https?:|\/\/)[^)]*\)/gi, () => { externas++; return 'none'; });
-    const doc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><base target="_blank"><style>body{margin:0;padding:16px 24px;font:14px/1.5 system-ui,sans-serif;color:#222;background:#fff;word-break:break-word}img{max-width:100%;height:auto}</style>${html}`;
-    corpo = (externas ? `<div class="eml-aviso">Imagens da internet não foram carregadas, para proteger a sua privacidade.</div>` : '') + `<iframe class="eml-html" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(doc)}" title="Corpo do e-mail"></iframe>`;
+      .replace(/\b(src|background|srcset)\s*=\s*(["']?)(https?:|\/\/)[^"'\s>]*\2/gi, m => { externas++; return comImagens ? m : 'data-externa=""'; })
+      .replace(/url\(\s*(["']?)(https?:|\/\/)[^)]*\)/gi, m => { externas++; return comImagens ? m : 'none'; });
+    const doc = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:${comImagens ? ' https: http:' : ''}; style-src 'unsafe-inline'"><base target="_blank"><style>body{margin:0;padding:16px 24px;font:14px/1.5 system-ui,sans-serif;color:#222;background:#fff;word-break:break-word}img{max-width:100%;height:auto}</style>${html}`;
+    corpo = (externas && !comImagens ? `<div class="eml-aviso"><span>Imagens da internet não foram carregadas, para proteger a sua privacidade.</span><button class="btn mini" data-act="eml-imgs">${I.eye}Mostrar imagens</button></div>` : '') + `<iframe class="eml-html" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc(doc)}" title="Corpo do e-mail"></iframe>`;
   } else corpo = `<pre class="eml-txt">${esc(R.texto || '(mensagem sem texto)')}</pre>`;
   return `<div class="veml vzoom"><header><h2>${esc(emlPalavras(h.subject) || '(sem assunto)')}</h2><dl>${linha('De', h.from)}${linha('Para', h.to)}${linha('Cc', h.cc)}${d && !isNaN(d) ? `<dt>Data</dt><dd>${d.toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' })}</dd>` : ''}</dl>${anexos}</header>${corpo}</div>`;
+}
+function emlMostrar(comImagens){
+  const body = $('#vbody'), R = V.eml; if (!body || !R) return;
+  const z = body.scrollTop; body.innerHTML = emlHtml(R, comImagens); applyZoom(); body.scrollTop = z;
+  const fr = $('#vbody .eml-html');
+  if (fr) fr.addEventListener('load', () => { try { fr.style.height = Math.max(240, fr.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch(e){} });
 }
 function emlTexto(buf){ const R = emlLer(buf); const h = R.h; return [h.subject, h.from, h.to, h.cc].map(emlPalavras).join('\n') + '\n' + (R.texto || (R.html || '').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')) + '\n' + R.anexos.map(a => a.name).join('\n'); }
 
@@ -5564,7 +5602,7 @@ const ACT = {
   'portao-chave': () => ponteConectar($('#portao-chave').value),
   'tut-proximo': () => { if (TUT.passo === 1 && !tutSalvarPerfil()) return; if (TUT.passo === TUT_PASSOS.length - 1) return ACT['tut-fim'](); tutorial(TUT.passo + 1); },
   'tut-voltar': () => { if (TUT.passo === 1) tutSalvarPerfil(); tutorial(TUT.passo - 1); },
-  'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); const oferecer = !S.settings.conexoesOferecidas; S.settings.tutorialFeito = Date.now(); S.settings.conexoesOferecidas = Date.now(); save(false); render(false); if (oferecer) return cxwAbrir(0, true); closeModal(); $('#modalbox').classList.remove('largo'); },
+  'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); S.settings.tutorialFeito = Date.now(); save(false); render(false); closeModal(); $('#modalbox').classList.remove('largo'); cxOfertar(); },
   'tut-rever': () => tutorial(0),
   'cx-tudo': () => cxwAbrir(0),
   'cx-abrir': a => { const k = a.dataset.k; if (ui.cxw) return; ui.cx = ui.cx === k ? '' : k; if (k === 'nuvem' && CLOUD.user && NUV.conectadas === null) nuvemConectadas().then(() => renderBg()); render(false); const d = $(`.cx[data-cx="${k}"] .cxd`); if (d && !semMovimento()) d.animate([{ opacity: 0, transform: 'translateY(-3px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: EASE }); },
@@ -5732,6 +5770,7 @@ const ACT = {
   'v-sub': (a, ev) => { if (ev) ev.preventDefault(); vAbrirDentro(+a.dataset.i); },
   'v-subdl': a => vBaixarDentro(+a.dataset.i),
   'v-voltar': () => vVoltar(),
+  'eml-imgs': () => emlMostrar(true),
   'v-dl': () => { if (!V.file) return; const a = document.createElement('a'); a.href = URL.createObjectURL(V.file); a.download = V.list[V.i].name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); },
   'e-sub': a => { { const pe = byId(a.closest('.entry').dataset.id); if (pe && pe.collapsed){ pe.collapsed = false; save(false); } } ui.subFor = a.closest('.entry').dataset.id; ui.subType = 'task'; ui.subPrio = false; ui.focusSub = true; render(false); },
   'sub-type': a => { ui.subType = a.dataset.t; ui.focusSub = true; const v = $('#subtext') ? $('#subtext').value : ''; render(false); if ($('#subtext')) $('#subtext').value = v; },
@@ -6171,7 +6210,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   if (pontoInfo().pending) document.title = '• Ponto pendente · Agenda Inicial';
   setTimeout(() => checkUpdate(), 1500);
   setInterval(() => checkUpdate(), 6 * 3600 * 1000);
-  if (!contaConhecida()) mostrarPortao(); else { if (SYNC.user) marcarConta({ id: SYNC.user }); setTimeout(talvezTutorial, 1500); }
+  if (!contaConhecida()) mostrarPortao(); else { if (SYNC.user) marcarConta({ id: SYNC.user }); setTimeout(talvezTutorial, 1500); setTimeout(talvezConexoes, 4000); }
   if (ponteChave() && !localStorage.getItem('agendaInicial.sessao') && SYNC.user){ CLOUD.via = 'ponte'; CLOUD.user = { id: SYNC.user, email: 'conectada pela ponte do Google' }; cloudSync(); }
   else if (/^https?:$/.test(location.protocol) && (localStorage.getItem('agendaInicial.sessao') || /[?&]code=/.test(location.search))){
     try { const sb = await cloudClient(); const { data } = await sb.auth.getSession(); if (data && data.session && !CLOUD.user){ CLOUD.user = data.session.user; SYNC.user = CLOUD.user.id; saveSync(); marcarConta(CLOUD.user); fecharPortao(); cloudSync(true); cxwRetomar(); } else if (!(data && data.session) && !CLOUD.user && !ponteChave() && !localStorage.getItem(CONTA_KEY)) mostrarPortao(); } catch(e){ console.warn(e); }

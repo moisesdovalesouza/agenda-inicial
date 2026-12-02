@@ -28,7 +28,7 @@ async (nome) => {
     'carta.rtf': async () => enc.encode("{\\rtf1\\ansi\\ansicpg1252{\\fonttbl{\\f0 Arial;}}{\\*\\generator X;}\\pard\\qc{\\b T\\'edtulo RTF}\\par\\pard Linha com {\\i it\\u225?lico} e a\\'e7\\'e3o.\\par}"),
     'dados.csv': async () => cp1252('Nome;Valor\r\nJoão Açaí;1.234,56\r\n"A; B";-2,5\r\n'),
     'dados.tsv': async () => enc.encode('col1\tcol2\n1\t2\n'),
-    'mensagem.eml': async () => enc.encode(['From: =?UTF-8?B?Sm/Do28=?= <j@ex.com>', 'To: a@ex.com', 'Subject: =?UTF-8?Q?Reuni=C3=A3o?=', 'Date: Tue, 01 Dec 2026 14:30:00 -0300', 'Content-Type: multipart/mixed; boundary="B"', '', '--B', 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: quoted-printable', '', '<p>Ol=C3=A1, <b>pauta</b>.</p><script>parent.document.title=3D"x"</script>', '--B', 'Content-Type: text/plain; name="pauta.txt"', 'Content-Disposition: attachment; filename="pauta.txt"', 'Content-Transfer-Encoding: base64', '', btoa('Pauta do dia'), '--B--', ''].join('\r\n')),
+    'mensagem.eml': async () => enc.encode(['From: =?UTF-8?B?Sm/Do28=?= <j@ex.com>', 'To: a@ex.com', 'Subject: =?UTF-8?Q?Reuni=C3=A3o?=', 'Date: Tue, 01 Dec 2026 14:30:00 -0300', 'Content-Type: multipart/mixed; boundary="B"', '', '--B', 'Content-Type: text/html; charset=utf-8', 'Content-Transfer-Encoding: quoted-printable', '', '<p>Ol=C3=A1, <b>pauta</b>.</p><img src=3D"https://exemplo.invalid/a.png"><script>parent.document.title=3D"x"</script>', '--B', 'Content-Type: text/plain; name="pauta.txt"', 'Content-Disposition: attachment; filename="pauta.txt"', 'Content-Transfer-Encoding: base64', '', btoa('Pauta do dia'), '--B--', ''].join('\r\n')),
     'dados.json': async () => enc.encode('{"nome":"Teste","n":[1,2],"ok":true}'),
     'dados.xml': async () => enc.encode('<?xml version="1.0"?><raiz a="1"><item>Olá</item><vazio/></raiz>'),
     'figura.svg': async () => enc.encode('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="#a87d1e"/></svg>'),
@@ -61,6 +61,7 @@ async def caso(b, largura, tema):
     ctx = await b.new_context(viewport={'width': largura, 'height': 900 if not cel else 844}, user_agent=IPH if cel else None, color_scheme=tema, has_touch=cel, is_mobile=cel)
     await ctx.add_init_script(INIT)
     p = await ctx.new_page(); erros = []
+    await p.route('**/exemplo.invalid/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
     p.on('console', lambda m: erros.append(m.text) if m.type == 'error' else None)
     p.on('pageerror', lambda e: erros.append(str(e)))
     await p.goto(URL); await p.wait_for_timeout(1200)
@@ -80,6 +81,10 @@ async def caso(b, largura, tema):
         if nome == 'mensagem.eml':
             ok(await p.title() != 'x', f'{tag}: e-mail não roda scripts')
             ok(await p.locator('#vbody [data-act="v-sub"]').count() == 1, f'{tag}: e-mail lista o anexo')
+            ok(await p.locator('#vbody [data-act="eml-imgs"]').count() == 1, f'{tag}: botão Mostrar imagens')
+            await p.locator('#vbody [data-act="eml-imgs"]').click(); await p.wait_for_timeout(400)
+            src = await p.locator('#vbody .eml-html').get_attribute('srcdoc')
+            ok('exemplo.invalid' in src and 'img-src data: https:' in src and await p.locator('#vbody [data-act="eml-imgs"]').count() == 0, f'{tag}: Mostrar imagens libera as imagens da internet')
             await p.locator('#vbody [data-act="v-sub"]').first.click(); await p.wait_for_timeout(500)
             ok('Pauta do dia' in await p.locator('#vbody').inner_text(), f'{tag}: anexo abre no leitor')
             ok(await p.locator('#vbar [data-act="v-voltar"]').count() == 1, f'{tag}: botão Voltar aparece')

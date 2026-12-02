@@ -56,7 +56,7 @@ async def caso(b, largura, tema):
         await p.locator('#modalbox [data-act="cxw-proximo"]').last.click(); await p.wait_for_timeout(300)
     ok(await p.evaluate("!ui.cxw && document.getElementById('modal').hidden"), f'{tag}: assistente concluiu e fechou')
     # oferta após o tutorial
-    await p.evaluate("delete S.settings.conexoesOferecidas; tutorial(5)"); await p.wait_for_timeout(300)
+    await p.evaluate("delete S.settings.conexoesOferecidas; delete S.settings.cxAparelho; tutorial(5)"); await p.wait_for_timeout(300)
     await p.locator('[data-act="tut-proximo"]').click(); await p.wait_for_timeout(400)
     ok(await p.locator('#modalbox .cxw [data-act="cxw-comecar"]').count()==1, f'{tag}: oferta "Conectar tudo" depois do tutorial')
     await p.screenshot(path=SH+f'oferta-{tag}.png')
@@ -66,6 +66,17 @@ async def caso(b, largura, tema):
     await p.evaluate("tutorial(5)"); await p.wait_for_timeout(200)
     await p.locator('[data-act="tut-proximo"]').click(); await p.wait_for_timeout(400)
     ok(await p.locator('#modalbox .cxw').count()==0 or await p.evaluate("document.getElementById('modal').hidden"), f'{tag}: oferta não se repete')
+    # aparelho novo de conta já usada: pede só o que depende do aparelho
+    await p.evaluate("S.settings.conexoesOferecidas = Date.now(); delete S.settings.cxAparelho; S.google = Object.assign({}, S.google, {enabled:true,url:'https://script.google.com/x/exec',token:'t'}); cxOfertar()"); await p.wait_for_timeout(400)
+    ok(await p.locator('#modalbox .cxw h2', has_text='Conectar este aparelho').count()==1, f'{tag}: aparelho novo mostra "Conectar este aparelho"')
+    ks = await p.evaluate("ui.cxw.ks"); print('   faltam:', ks)
+    ok('gcal' not in ks, f'{tag}: Google Agenda vem sozinha (não é pedida)')
+    ok(('pasta' in ks) == await p.evaluate("fsSupported"), f'{tag}: pasta Documentos pedida só onde o navegador grava na pasta')
+    await p.screenshot(path=SH+f'aparelho-{tag}.png')
+    await p.locator('[data-act="cxw-fim"]').click(); await p.wait_for_timeout(300)
+    await p.evaluate("S.google.enabled = false; delete S.settings.cxAparelho; S.settings.openerOn = true; window._r = cxOfertar(); S.settings.openerOn = false"); await p.wait_for_timeout(200)
+    ok(await p.evaluate("window._r === false && document.getElementById('modal').hidden") if not cel else True, f'{tag}: aparelho com algo ligado não recebe a oferta')
+    ok(await p.evaluate("!cxOfertar()"), f'{tag}: oferta uma vez por aparelho')
     # fechar pelo fundo não reabre
     await p.evaluate("cxwAbrir(0)"); await p.wait_for_timeout(300); await p.evaluate("closeModal()"); await p.wait_for_timeout(300); await p.evaluate("render(false)"); await p.wait_for_timeout(200)
     ok(await p.evaluate("document.getElementById('modal').hidden && !ui.cxw"), f'{tag}: janela fechada não volta ao redesenhar')

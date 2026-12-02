@@ -141,7 +141,7 @@ Valem para o app inteiro.
   - Formatos: PDF, Word (.docx), Excel (.xlsx, .xls, .ods), PowerPoint (.pptx), LibreOffice (.odt, .odp), RTF, CSV/TSV, e-mail (.eml), JSON/XML, imagens (inclusive SVG), áudio, vídeo, texto e .zip.
   - Documentos aparecem como folha de papel branca, também no modo escuro.
   - CSV: separador adivinhado (; , tab |), acentos em UTF-8 ou Windows-1252, números brasileiros alinhados à direita.
-  - E-mail: corpo isolado (sem scripts) e sem buscar imagens da internet, com aviso discreto.
+  - E-mail: corpo isolado (sem scripts) e sem buscar imagens da internet; aviso discreto com o botão "Mostrar imagens".
   - Arquivos de dentro de um .zip e anexos de e-mail abrem no mesmo leitor; o botão Voltar (ou Esc) retorna.
   - Formatos antigos sem leitor (.doc, .ppt, .msg, .pub, .vsd): mensagem curta, "Abrir no programa" no computador e "Baixar uma cópia" sempre.
   - Testes em `testes/teste_leitor.py`.
@@ -153,7 +153,12 @@ Valem para o app inteiro.
   - O que precisa de passos (Google Agenda, escolha da nuvem, colar a chave) abre embaixo da própria linha, sem levar para outra página.
   - Na lista, os botões são neutros; o amarelo fica para o assistente.
   - O que não vale no aparelho some (o ativador no celular) ou fica sem botão (a pasta onde o navegador não grava).
-- **Assistente "Conectar tudo":** passa por cada conexão em sequência, com Pular, Voltar e pontos de progresso. Oferecido uma vez, no fim do tutorial de boas-vindas, e sempre pelo botão da seção. Se a conexão sair da página (login do Google), o assistente volta ao mesmo passo.
+- **Assistente "Conectar tudo":** passa por cada conexão em sequência, com Pular, Voltar e pontos de progresso. Sempre disponível pelo botão da seção. Se a conexão sair da página (login do Google), o assistente volta ao mesmo passo.
+- **Oferecido uma vez em cada aparelho, na primeira abertura** (no fim do tutorial, ou depois da primeira sincronização), **e só se nada deste aparelho estiver ligado** (pasta, abrir arquivos, notificações).
+  - Conta nova: "Conectar tudo" completo.
+  - Conta já usada em outro aparelho: **"Conectar este aparelho"**. O que é da conta vem sozinho pela sincronização (Google Agenda, anexos na nuvem) e aparece como "Já conectado"; pede-se só o que falta e depende do aparelho.
+  - **A pasta Documentos (Explorador) é sempre indicada à mão em cada computador.** Abrir arquivos e notificações também são por aparelho (o navegador e o Windows exigem o clique da pessoa).
+  - Aparelhos já usados antes da 1.32 não recebem a oferta.
 - **Conexão nova entra nessa lista** (definição `CX` no código), com situação, botão e, se preciso, o detalhe.
 
 ## 7. Como trabalhar
