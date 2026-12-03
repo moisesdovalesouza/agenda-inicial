@@ -1049,7 +1049,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.34.0';    // versão do programa
+const APP_RELEASE = '1.34.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2753,6 +2753,61 @@ VIEWS.config = () => {
 /* ---------------- Conexões ----------------
    Uma lista só (Configurações › Conexões e o assistente "Conectar tudo"): cada item diz a situação e tem um botão.
    ok(): true = conectada · false = falta · null = opcional/não se aplica. conta: entra na contagem "x de y". */
+/* Assistentes de IA (Pacote Inicial): conectar o ChatGPT e o Claude à Agenda daqui mesmo.
+   Só aparece para contas liberadas no piloto; a decisão é gravada no Termo (Supabase) com a sessão desta conta. */
+const IA = { conta: null, pedido: false, acesso: false, est: {}, ocupado: '' };
+const IA_ASSIST = { chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/plugins/plugin_asdk_app_6b11a0cd5f588191ade590c510b04ab4' },
+                    claude: { nome: 'Claude', url: 'https://claude.ai/settings/connectors' } };
+const IA_SERVIDOR = 'https://pacote-inicial-mcp.vercel.app/mcp', IA_CLIENTE_CLAUDE = 'c78b21bb-2dbd-49ae-9221-693893e4b01e';
+const iaPode = () => !!(CLOUD.user?.id && CLOUD.sb && CLOUD.via === 'direto' && !AMB_ATUAL);
+async function iaCarregar(){
+  const conta = CLOUD.user?.id; if (!iaPode()) return;
+  try {
+    const el = await CLOUD.sb.rpc('inicial_ia_elegibilidade', { produto: 'agenda' });
+    if (CLOUD.user?.id !== conta) return;
+    IA.acesso = !el.error && el.data === true;
+    if (IA.acesso){
+      const [cx, ...cs] = await Promise.all([CLOUD.sb.rpc('inicial_ia_conexoes', { p_produto: 'agenda' }),
+        ...['chatgpt', 'claude'].map(a => CLOUD.sb.rpc('inicial_ia_consentimento', { p_produto: 'agenda', p_assistente: a, p_decisao: 'consultar' }))]);
+      if (CLOUD.user?.id !== conta) return;
+      ['chatgpt', 'claude'].forEach((a, i) => {
+        const r = cs[i].data, uso = Array.isArray(cx.data) ? cx.data.find(x => x && x.assistente === a) : null;
+        IA.est[a] = { erro: !!(cs[i].error || cx.error), autorizado: !cs[i].error && r?.ok === true && r.autorizado === true,
+                      expira: r?.expira_em || null, uso: uso?.ultimo_acesso || null };
+      });
+    }
+  } catch(e){ /* a seção fica oculta */ }
+  if (ui.view === 'config') renderBg();
+}
+function iaVer(){
+  const c = CLOUD.user?.id || null;
+  if (IA.conta !== c) Object.assign(IA, { conta: c, pedido: false, acesso: false, est: {}, ocupado: '' });
+  if (!IA.pedido && iaPode()){ IA.pedido = true; setTimeout(iaCarregar, 0); }
+  return IA.acesso && iaPode();
+}
+function iaEstado(a){
+  const e = IA.est[a]; if (!e) return 'Verificando…';
+  if (e.erro) return 'Não foi possível ler a situação agora';
+  const dia = d => new Date(d).toLocaleDateString('pt-BR'), hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return (e.autorizado ? (e.expira ? `Autorizado até ${dia(e.expira)}` : 'Autorizado') : 'Não autorizado') + (e.uso ? ` · último uso ${hora(e.uso)}` : '');
+}
+function iaBotoes(a){
+  const e = IA.est[a], dis = IA.ocupado === a ? ' disabled' : '';
+  return `<a class="btn" style="text-decoration:none" href="${IA_ASSIST[a].url}" target="_blank" rel="noopener noreferrer">Conectar no ${IA_ASSIST[a].nome}</a>`
+    + (!e || e.erro ? '' : e.autorizado ? `<button class="btn ghost" data-act="ia-decidir" data-a="${a}" data-d="revogar"${dis}>Revogar</button>`
+                                         : `<button class="btn primary" data-act="ia-decidir" data-a="${a}" data-d="autorizar"${dis}>Autorizar</button>`)
+    + (a === 'claude' ? `<button class="btn ghost" data-act="cx-abrir" data-k="ia-claude">Dados</button>` : '');
+}
+async function iaDecidir(a, d){
+  if (!IA_ASSIST[a] || (d !== 'autorizar' && d !== 'revogar') || !iaPode()) return;
+  IA.ocupado = a; renderBg();
+  try {
+    const r = await CLOUD.sb.rpc('inicial_ia_consentimento', { p_produto: 'agenda', p_assistente: a, p_decisao: d });
+    toast(r.error || r.data?.ok !== true ? (d === 'autorizar' ? 'Não foi possível autorizar.' : 'Não foi possível revogar.')
+      : d === 'autorizar' ? `${IA_ASSIST[a].nome} autorizado a ler o total da sua agenda por 30 dias.` : `Acesso do ${IA_ASSIST[a].nome} revogado.`);
+  } catch(e){ toast('Sem conexão com a nuvem agora.'); }
+  IA.ocupado = ''; await iaCarregar();
+}
 const notifSuportada = () => 'Notification' in window;
 const CX = [
   { k: 'conta', nome: 'Conta Google', conta: true, aplica: () => true, ok: () => !!CLOUD.user,
@@ -2782,6 +2837,15 @@ const CX = [
     sobre: 'Avisos fora da agenda (no Windows ou no celular), 15 minutos antes dos compromissos, com a agenda aberta.',
     estado: () => !notifSuportada() ? 'Este navegador não mostra avisos' : Notification.permission === 'granted' ? 'Permitidas' : Notification.permission === 'denied' ? 'Bloqueadas: libere no cadeado ao lado do endereço' : 'Só no sininho da agenda',
     botoes: () => notifSuportada() && Notification.permission === 'default' ? `<button class="btn primary" data-act="cx-notif">${I.bell}Permitir</button>` : '' },
+  { k: 'ia-chatgpt', nome: 'ChatGPT', conta: false, aplica: () => iaVer(), ok: () => IA.est.chatgpt?.autorizado ? true : null,
+    sobre: 'Piloto: o ChatGPT lê só o total de registros da sua agenda pessoal sincronizada. Não lê textos nem arquivos e não altera nada.',
+    estado: () => iaEstado('chatgpt'), botoes: () => iaBotoes('chatgpt') },
+  { k: 'ia-claude', nome: 'Claude', conta: false, aplica: () => iaVer(), ok: () => IA.est.claude?.autorizado ? true : null,
+    sobre: 'Piloto: o Claude lê só o total de registros da sua agenda pessoal sincronizada. Não lê textos nem arquivos e não altera nada.',
+    estado: () => iaEstado('claude'), botoes: () => iaBotoes('claude'),
+    detalhe: () => `<p class="muted small">No Claude: Configurações › Conectores › Adicionar conector personalizado. Cole o endereço e, em Configurações avançadas, o ID do cliente. O segredo fica em branco.</p>`
+      + `<div class="cxf"><input class="inp" readonly value="${IA_SERVIDOR}" onfocus="this.select()"><button class="btn" data-act="ia-copiar" data-v="${IA_SERVIDOR}">Copiar endereço</button></div>`
+      + `<div class="cxf"><input class="inp" readonly value="${IA_CLIENTE_CLAUDE}" onfocus="this.select()"><button class="btn" data-act="ia-copiar" data-v="${IA_CLIENTE_CLAUDE}">Copiar ID</button></div>` },
 ];
 /* Sincronização: uma conta (Google ou Microsoft) para arquivos; com Google, também agenda e contatos. */
 function sincCfg(){
@@ -5926,6 +5990,8 @@ const ACT = {
   'cloud-in': () => cloudLogin(),
   'ponte-in': () => ponteConectar((document.getElementById('ponteIn') || {}).value),
   'ponte-gerar': () => ponteGerar(),
+  'ia-decidir': a => iaDecidir(a.dataset.a, a.dataset.d),
+  'ia-copiar': a => { navigator.clipboard.writeText(a.dataset.v).then(() => toast('Copiado.')).catch(() => {}); },
   'ponte-copiar': () => { navigator.clipboard.writeText(ui.chaveNova).then(() => toast('Chave copiada.')); },
   'cloud-out': () => cloudLogout(),
   'cloud-sync': () => { cloudSync(); toast('Sincronizando…'); },
