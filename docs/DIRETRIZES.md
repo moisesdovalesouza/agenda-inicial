@@ -117,7 +117,7 @@ Valem para o app inteiro.
   - os itens de dentro do evento.
 - **Na lista do dia:** o evento mostra "Entrar na reunião", o lugar e o número de convidados. Um registro vinculado mostra o chip do evento.
 - **Calendário:** os eventos ficam em destaque, com faixa e horário, e clicar abre a página. Os eventos de vários dias continuam (→) nos dias seguintes, também na página do dia. As tarefas e notas aparecem discretas, com o botão "Só eventos" para escondê-las.
-- **Google Agenda:** o envio que já existia continua. Lugar, link e convidados só irão para o Google se o Moisés pedir, porque exige atualizar o código da ponte no Apps Script.
+- **Google Agenda:** pela conta Google (ver Conexões). O evento vai com título, horário, data de término, lugar, link da reunião, convidados e descrição. Convite por e-mail aos convidados só sai se a caixa "Enviar convite por e-mail" do evento estiver marcada. Os convidados têm sugestões: colegas da equipe e Contatos do Google.
 
 ### Citações (@)
 - **Um @ só para tudo.** Abre um menu com seções (Eventos, Arquivos e Cadernos; Pessoas na etapa 3) que filtra enquanto se digita.
@@ -156,7 +156,15 @@ Valem para o app inteiro.
 
 ## 6. Conexões
 
-- **Uma seção só, em Configurações › Conexões.** Tudo o que liga a agenda a outra ferramenta fica numa lista: conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações do sistema.
+- **Uma seção só, em Configurações › Conexões.** Tudo o que liga a agenda a outra ferramenta fica numa lista: conta Google, chave da rede do trabalho, pasta Documentos, sincronização, abrir arquivos no computador e notificações do sistema.
+- **Sincronização: uma conta só para tudo** (decisão de 03/12).
+  - Escolhe-se a conta uma vez: **Google** ou **Microsoft**.
+  - Com Google, caixas para **anexos no Google Drive**, **eventos no Google Agenda** e **colegas da equipe nos Contatos do Google**. Um clique em "Conectar conta Google" abre a tela do Google uma única vez, com o que estiver marcado.
+  - Com Microsoft, só os anexos (OneDrive, conectado no Termo Inicial). Agenda e contatos ficam com a conta Google.
+  - A credencial fica cifrada no servidor do Termo Inicial (`/api/agenda-inicial/google` para conectar; `/api/agenda-inicial/nuvem` entrega acesso de ≈1 h, inclusive `gagenda` para o Google Agenda e os Contatos). A mesma conta passa a valer no Termo. Na rede do trabalho, o acesso passa pela ponte; conectar a conta, só fora dela.
+  - **Google Agenda sem Apps Script:** a agenda fala direto com o Google. A agenda do Google é escolhida numa lista (a com o nome de antes, "Cagece", é escolhida sozinha) ou criada ("Agenda Inicial"). Eventos enviados pelo antigo script (id com "@") são reconhecidos pelo iCalUID e continuam ligados.
+  - **Contatos:** os colegas da equipe vão para o marcador "Equipe · Agenda Inicial" (o app só mexe nos contatos que criou), uma vez por dia ou pelo botão "Levar os colegas agora".
+  - **Anexos:** sobem na hora em que são anexados; se a nuvem não estiver pronta, ficam pendentes e são reenviados sozinhos.
   - Cada linha mostra o ponto de situação (verde ligado, amarelo falta, vermelho erro ou bloqueado, cinza opcional), o nome, a situação em uma linha e o botão.
   - O que precisa de passos (Google Agenda, escolha da nuvem, colar a chave) abre embaixo da própria linha, sem levar para outra página.
   - Na lista, os botões são neutros; o amarelo fica para o assistente.
@@ -164,7 +172,7 @@ Valem para o app inteiro.
 - **Assistente "Conectar tudo":** passa por cada conexão em sequência, com Pular, Voltar e pontos de progresso. Sempre disponível pelo botão da seção. Se a conexão sair da página (login do Google), o assistente volta ao mesmo passo.
 - **Oferecido uma vez em cada aparelho, na primeira abertura** (no fim do tutorial, ou depois da primeira sincronização), **e só se nada deste aparelho estiver ligado** (pasta, abrir arquivos, notificações).
   - Conta nova: "Conectar tudo" completo.
-  - Conta já usada em outro aparelho: **"Conectar este aparelho"**. O que é da conta vem sozinho pela sincronização (Google Agenda, anexos na nuvem) e aparece como "Já conectado"; pede-se só o que falta e depende do aparelho.
+  - Conta já usada em outro aparelho: **"Conectar este aparelho"**. O que é da conta vem sozinho pela sincronização (anexos, agenda e contatos) e aparece como "Já conectado"; pede-se só o que falta e depende do aparelho.
   - **A pasta Documentos (Explorador) é sempre indicada à mão em cada computador.** Abrir arquivos e notificações também são por aparelho (o navegador e o Windows exigem o clique da pessoa).
   - Aparelhos já usados antes da 1.32 não recebem a oferta.
 - **Tutorial em aparelho novo:** espera a primeira sincronização (até 30 s; sem internet ou com erro, segue), porque a marca "tutorial feito" vem da nuvem. Não reabre se já estiver na tela. Teste em `testes/teste_aparelho_novo.py`.

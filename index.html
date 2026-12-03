@@ -187,6 +187,15 @@ label.chk input{accent-color:var(--accent)}
 html.cel .evgrid{grid-template-columns:1fr;gap:4px}
 html.cel .evgrid .evl{line-height:20px;margin-top:12px}
 html.cel .evpage .evtit{font-size:24px;margin-bottom:12px}
+.sincl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:6px 8px 6px 0;border-top:1px solid var(--border)}
+.sincl:first-of-type{border-top:0}
+.sincs{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sincsub{grid-column:1 / -1;margin:2px 0 4px 26px}
+.sincsub select{max-width:280px}
+.evconvite{flex-basis:100%;font-size:13px}
+.evg{display:inline-flex;align-items:center;gap:6px;margin-right:auto}
+.evg svg{width:14px;height:14px}
+.evacoes .btn:first-child:not(.danger){margin-right:auto}
 :root{--pas:24px;--dur:180ms;--ease:cubic-bezier(.2,0,0,1)} html.cel{--pas:12px}
 @keyframes entra{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @keyframes aparece{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
@@ -1040,7 +1049,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.33.1';    // versão do programa
+const APP_RELEASE = '1.34.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1586,128 +1595,122 @@ async function pontoOpen(){
 }
 function pontoMark(k, v = true){ if (v) S.ponto.done[k] = Date.now(); else delete S.ponto.done[k]; save(); }
 
-/* ---------------- Google Agenda (Apps Script) ---------------- */
-const G = { byDate: {}, loaded: {}, busy: false, error: '' };
-function gOn(){ return S.google.enabled && S.google.url && S.google.token; }
-function gCall(params, timeout = 25000){
-  return new Promise((resolve, reject) => {
-    const cb = 'gcb_' + uid(); const s = document.createElement('script');
-    const q = new URLSearchParams(Object.assign({ token: S.google.token, callback: cb }, params));
-    const done = () => { delete window[cb]; s.remove(); clearTimeout(t); };
-    const t = setTimeout(() => { done(); reject(new Error('Tempo esgotado')); }, timeout);
-    window[cb] = d => { done(); d && d.ok ? resolve(d) : reject(new Error((d && d.error) || 'Erro')); };
-    s.onerror = () => { done(); reject(new Error('Falha de rede ou URL inválida')); };
-    s.src = S.google.url.trim() + (S.google.url.includes('?') ? '&' : '?') + q.toString();
-    document.head.appendChild(s);
-  });
+/* ---------------- Google Agenda e Contatos (pela conta Google) ----------------
+   Uma conta Google só (ligada no Termo Inicial, que guarda a credencial cifrada) faz arquivos, agenda e contatos.
+   A agenda recebe só um acesso temporário (≈1 h) e fala direto com o Google. Na rede do trabalho, o acesso vem pela ponte.
+   Eventos guardados pelo antigo Apps Script (id com "@", que era o iCalUID) são reconhecidos e passam a usar o id novo. */
+const G = { byDate: {}, loaded: {}, busy: false, error: '', tok: null, cals: null };
+const CAL_API = 'https://www.googleapis.com/calendar/v3', PEOPLE_API = 'https://people.googleapis.com/v1', TZ = 'America/Fortaleza';
+function gOn(){ return !!(CLOUD.user && S.google.via === 'conta' && S.google.enabled && S.google.calId); }
+async function gToken(){
+  if (G.tok && G.tok.expira > Date.now() + 60000) return G.tok.access;
+  const j = await nuvemFuncao({ provedor: 'gagenda' }); G.tok = { access: j.access, expira: j.expira, escopos: j.escopos || '' }; return j.access;
+}
+async function gPedir(url, init = {}, tentou){
+  const r = await fetch(url.startsWith('http') ? url : CAL_API + url, { ...init, headers: { authorization: 'Bearer ' + await gToken(), ...(init.body ? { 'content-type': 'application/json' } : {}), ...(init.headers || {}) } });
+  if (r.status === 401 && !tentou){ G.tok = null; return gPedir(url, init, true); }
+  if (r.status === 204 || (r.status === 410 && init.method === 'DELETE')) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d.error && d.error.message) || ('erro ' + r.status));
+  return d;
+}
+const calUrl = () => `/calendars/${encodeURIComponent(S.google.calId)}/events`;
+function gDoEvento(it){
+  return { id: it.id, uid: it.iCalUID || '', title: it.summary || '(sem título)', allDay: !!it.start.date, date: it.start.date || (it.start.dateTime || '').slice(0, 10),
+    start: it.start.dateTime ? it.start.dateTime.slice(11, 16) : '', end: it.end && it.end.dateTime ? it.end.dateTime.slice(11, 16) : '',
+    location: it.location || '', description: it.description || '', link: it.hangoutLink || '' };
 }
 async function gLoad(startKey, endKey, force = false){
   if (!gOn()) return;
   const k = startKey + '|' + endKey; if (G.loaded[k] && !force) return; G.loaded[k] = true;
   try {
-    const d = await gCall({ action: 'list', start: startKey, end: endKey });
+    const q = new URLSearchParams({ timeMin: `${startKey}T00:00:00-03:00`, timeMax: `${addDays(endKey, 1)}T00:00:00-03:00`, singleEvents: 'true', orderBy: 'startTime', maxResults: '2500', timeZone: TZ });
+    const d = await gPedir(`${calUrl()}?${q}`);
     for (let s = startKey; s <= endKey; s = addDays(s, 1)) G.byDate[s] = [];
-    for (const ev of d.events){ (G.byDate[ev.date] = G.byDate[ev.date] || []).push(ev); }
+    for (const it of d.items || []){ if (it.status === 'cancelled') continue; const ev = gDoEvento(it); (G.byDate[ev.date] = G.byDate[ev.date] || []).push(ev); }
     G.error = ''; S.google.lastOk = Date.now();
     render(false);
   } catch(e){ G.loaded[k] = false; G.error = e.message; renderSide(); }
 }
-function gEvents(s){ const linked = new Set(S.entries.filter(e => e.gId).map(e => e.gId)); return (G.byDate[s] || []).filter(ev => !linked.has(ev.id)); }
+function gEvents(s){ const linked = new Set(S.entries.filter(e => e.gId).map(e => e.gId)); return (G.byDate[s] || []).filter(ev => !linked.has(ev.id) && !linked.has(ev.uid)); }
 function gPayload(e){
-  const p = { title: semFmt(e.text), date: e.date, description: 'Criado na Agenda Inicial (uso pessoal).' };
-  if (e.time){ p.start = e.time; p.end = e.end || addMinutes(e.time, 60); } else p.allDay = '1';
+  const p = { summary: semFmt(e.text) || '(sem título)', description: [e.desc ? semFmt(e.desc) : '', e.link ? 'Reunião virtual: ' + e.link : '', 'Criado na Agenda Inicial.'].filter(Boolean).join('\n\n'), location: e.local || e.link || '' };
+  if (e.time){ p.start = { dateTime: `${e.date}T${e.time}:00`, timeZone: TZ }; p.end = { dateTime: `${e.dataFim || e.date}T${e.end || (e.dataFim ? e.time : addMinutes(e.time, 60))}:00`, timeZone: TZ }; }
+  else { p.start = { date: e.date }; p.end = { date: addDays(e.dataFim || e.date, 1) }; }
+  p.attendees = (e.convidados || []).map(email => ({ email }));
   return p;
 }
-function addMinutes(hm, n){ const [h,m] = hm.split(':').map(Number); const t = Math.min(h*60+m+n, 23*60+59); return `${pad(Math.floor(t/60))}:${pad(t%60)}`; }
+async function gIdAtual(e){
+  if (!e.gId || !e.gId.includes('@')) return e.gId || '';
+  const it = ((await gPedir(`${calUrl()}?${new URLSearchParams({ iCalUID: e.gId })}`)).items || [])[0];
+  if (!it) return ''; e.gId = it.id; save(false); return it.id;
+}
 async function gPush(e, quiet){
   if (!gOn()) return;
   try {
-    const d = await gCall(Object.assign({ action: e.gId ? 'update' : 'create', id: e.gId || '' }, gPayload(e)));
-    e.gId = d.event.id; save(false); if (!quiet) toast(`Enviado ao Google Agenda (${S.google.calName || 'Cagece'}).`);
+    const id = await gIdAtual(e), avisa = e.enviarConvite && (e.convidados || []).length ? 'all' : 'none', corpo = JSON.stringify(gPayload(e));
+    const d = id ? await gPedir(`${calUrl()}/${encodeURIComponent(id)}?sendUpdates=${avisa}`, { method: 'PATCH', body: corpo })
+                 : await gPedir(`${calUrl()}?sendUpdates=${avisa}`, { method: 'POST', body: corpo });
+    e.gId = d.id; save(false); if (!quiet) toast(`Enviado ao Google Agenda (${S.google.calName || 'Google'}).`);
     resetG(); render();
   } catch(err){ toast('Google Agenda: ' + err.message); }
 }
-async function gDelete(id){ if (!gOn() || !id) return; try { await gCall({ action: 'delete', id }); resetG(); } catch(err){ toast('Google Agenda: ' + err.message); } }
+async function gDelete(id){ if (!gOn() || !id) return; try { const i = await gIdAtual({ gId: id }); if (i) await gPedir(`${calUrl()}/${encodeURIComponent(i)}?sendUpdates=none`, { method: 'DELETE' }); resetG(); } catch(err){ toast('Google Agenda: ' + err.message); } }
 function resetG(){ G.loaded = {}; G.byDate = {}; }
-function gScript(token){
-return `// Agenda Inicial — integração com o Google Agenda (uso pessoal)
-// Lê e grava eventos na agenda chamada "${(S.google.calName || 'Cagece').replace(/'/g, '')}". Se ela não existir, é criada.
-const TOKEN = '${token}';
-const NOME_AGENDA = '${(S.google.calName || 'Cagece').replace(/'/g, '')}';
-
-function agenda_() {
-  const l = CalendarApp.getCalendarsByName(NOME_AGENDA);
-  if (l.length) return l[0];
-  const c = CalendarApp.createCalendar(NOME_AGENDA);
-  try { c.setColor('#B08524'); } catch (e) {}
-  return c;
+function addMinutes(hm, n){ const [h,m] = hm.split(':').map(Number); const t = Math.min(h*60+m+n, 23*60+59); return `${pad(Math.floor(t/60))}:${pad(t%60)}`; }
+async function gCalendarios(){
+  const d = await gPedir('/users/me/calendarList?minAccessRole=writer&maxResults=250');
+  G.cals = (d.items || []).map(c => ({ id: c.id, nome: c.summaryOverride || c.summary || c.id, principal: !!c.primary })).sort((a, b) => b.principal - a.principal || a.nome.localeCompare(b.nome, 'pt-BR'));
+  return G.cals;
 }
-function dia_(s) { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
-function hora_(dia, hm) { const d = dia_(dia); const h = hm.split(':').map(Number); d.setHours(h[0], h[1], 0, 0); return d; }
-function ev_(e) {
-  const tz = Session.getScriptTimeZone();
-  const all = e.isAllDayEvent();
-  const ini = all ? e.getAllDayStartDate() : e.getStartTime();
-  return {
-    id: e.getId(), title: e.getTitle(), allDay: all,
-    date: Utilities.formatDate(ini, tz, 'yyyy-MM-dd'),
-    start: all ? '' : Utilities.formatDate(e.getStartTime(), tz, 'HH:mm'),
-    end: all ? '' : Utilities.formatDate(e.getEndTime(), tz, 'HH:mm'),
-    location: e.getLocation(), description: e.getDescription()
-  };
+async function gCriarAgenda(nome){ const d = await gPedir('/calendars', { method: 'POST', body: JSON.stringify({ summary: nome, timeZone: TZ, description: 'Eventos da Agenda Inicial.' }) }); G.cals = null; return { id: d.id, nome: d.summary }; }
+/* Escolha automática: a agenda com o nome de antes ("Cagece") se existir; senão, a principal. */
+async function gEscolherAuto(){
+  const l = await gCalendarios(), quer = normTxt(S.google.calName || 'Cagece');
+  const alvo = l.find(c => normTxt(c.nome) === quer) || l.find(c => c.principal) || l[0];
+  if (alvo){ S.google.calId = alvo.id; S.google.calName = alvo.nome; }
 }
-function grava_(e, p) {
-  e.setTitle(p.title || '(sem título)');
-  if (p.allDay === '1') e.setAllDayDate(dia_(p.date));
-  else e.setTime(hora_(p.date, p.start), hora_(p.date, p.end || p.start));
-  if (p.description !== undefined) e.setDescription(p.description);
-  return e;
-}
-function doGet(req) {
-  const p = (req && req.parameter) || {};
-  let r;
+/* Contatos: os colegas da equipe vão para o marcador "Equipe · Agenda Inicial" (o app só mexe nos contatos que criou);
+   os seus contatos do Google aparecem como sugestão ao convidar alguém para um evento. */
+const CT = { busy: false, lista: null };
+const CT_GRUPO = 'Equipe · Agenda Inicial';
+const contatosOn = () => !!(CLOUD.user && S.google.contatos);
+async function contatosSincronizar(manual){
+  if (!contatosOn() || CT.busy) return; CT.busy = true;
   try {
-    if (p.token !== TOKEN) throw new Error('Token inválido');
-    const c = agenda_();
-    switch (p.action) {
-      case 'ping':
-        r = { ok: true, calendar: c.getName(), id: c.getId(), tz: Session.getScriptTimeZone() }; break;
-      case 'list': {
-        const ini = dia_(p.start), fim = dia_(p.end); fim.setDate(fim.getDate() + 1);
-        r = { ok: true, events: c.getEvents(ini, fim).map(ev_) }; break;
-      }
-      case 'create': {
-        const e = p.allDay === '1'
-          ? c.createAllDayEvent(p.title || '(sem título)', dia_(p.date))
-          : c.createEvent(p.title || '(sem título)', hora_(p.date, p.start), hora_(p.date, p.end || p.start));
-        if (p.description) e.setDescription(p.description);
-        r = { ok: true, event: ev_(e) }; break;
-      }
-      case 'update': {
-        const e = c.getEventById(p.id);
-        if (!e) throw new Error('Evento não encontrado');
-        r = { ok: true, event: ev_(grava_(e, p)) }; break;
-      }
-      case 'delete': {
-        const e = c.getEventById(p.id);
-        if (e) e.deleteEvent();
-        r = { ok: true }; break;
-      }
-      case 'bulk': {
-        const itens = JSON.parse(p.items || '[]');
-        itens.forEach(function (it) { const e = c.createAllDayEvent(it.title, dia_(it.date)); if (it.description) e.setDescription(it.description); });
-        r = { ok: true, count: itens.length }; break;
-      }
-      default: throw new Error('Ação desconhecida');
+    const eu = AMB.eu && AMB.eu.id, pessoas = new Map();
+    for (const a of AMB.lista) for (const m of a.membros || []) if (m.id !== eu && m.email && !pessoas.has(m.id)) pessoas.set(m.id, { m, a });
+    if (!pessoas.size){ if (manual) toast('Ainda não há colegas na equipe para levar aos contatos.'); return; }
+    const mapa = S.google.contatosMapa = S.google.contatosMapa || {};
+    let grupo = S.google.contatosGrupo;
+    if (!grupo){
+      const l = await gPedir(`${PEOPLE_API}/contactGroups?pageSize=200`), g = (l.contactGroups || []).find(x => x.name === CT_GRUPO);
+      grupo = g ? g.resourceName : (await gPedir(`${PEOPLE_API}/contactGroups`, { method: 'POST', body: JSON.stringify({ contactGroup: { name: CT_GRUPO } }) })).resourceName;
+      S.google.contatosGrupo = grupo;
     }
-  } catch (err) {
-    r = { ok: false, error: String(err && err.message || err) };
-  }
-  const s = JSON.stringify(r);
-  if (p.callback) return ContentService.createTextOutput(p.callback + '(' + s + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+    let n = 0;
+    for (const [k, { m, a }] of pessoas){
+      const corpo = { names: [{ unstructuredName: m.nome }], emailAddresses: [{ value: m.email, type: 'work' }], organizations: [{ name: a.nome, title: m.cargo || '', department: setorNome(a, m.setor_id) || '' }] };
+      try {
+        if (mapa[k]){ const atual = await gPedir(`${PEOPLE_API}/${mapa[k]}?personFields=metadata`); await gPedir(`${PEOPLE_API}/${mapa[k]}:updateContact?updatePersonFields=names,emailAddresses,organizations`, { method: 'PATCH', body: JSON.stringify({ ...corpo, etag: atual.etag }) }); }
+        else mapa[k] = (await gPedir(`${PEOPLE_API}/people:createContact`, { method: 'POST', body: JSON.stringify({ ...corpo, memberships: [{ contactGroupMembership: { contactGroupResourceName: grupo } }] }) })).resourceName;
+        n++;
+      } catch(e){ if (/not found|404/i.test(e.message)){ delete mapa[k]; } else throw e; }
+    }
+    S.google.contatosEm = Date.now(); S.google.contatosErro = ''; save(false);
+    if (manual) toast(`${n} colega${n === 1 ? '' : 's'} nos seus Contatos do Google (marcador "${CT_GRUPO}").`);
+  } catch(e){ S.google.contatosErro = e.message; save(false); if (manual) toast('Contatos do Google: ' + e.message, 6000); }
+  finally { CT.busy = false; if (ui.view === 'config') renderBg(); }
 }
-`;
+async function contatosSugestoes(){
+  const l = [];
+  const eu = (AMB.eu && AMB.eu.id) || '', meu = String((CLOUD.user && CLOUD.user.email) || '').toLowerCase();
+  for (const a of AMB.lista) for (const m of a.membros || []) if (m.email && m.id !== eu) l.push({ email: m.email.toLowerCase(), nome: m.nome || '' });
+  if (contatosOn()){
+    if (!CT.lista){ try { const d = await gPedir(`${PEOPLE_API}/people/me/connections?personFields=names,emailAddresses&pageSize=1000&sortOrder=LAST_MODIFIED_DESCENDING`); CT.lista = (d.connections || []).flatMap(p => (p.emailAddresses || []).map(x => ({ email: String(x.value || '').toLowerCase(), nome: (p.names && p.names[0] && p.names[0].displayName) || '' }))); } catch(e){ CT.lista = []; } }
+    l.push(...CT.lista);
+  }
+  const vistos = new Set([meu]); return l.filter(x => x.email && !vistos.has(x.email) && vistos.add(x.email));
 }
 
 /* ---------------- Entradas ---------------- */
@@ -2293,14 +2296,14 @@ VIEWS.evento = () => {
       <div class="evq"><input type="date" class="inp" id="ev-data" value="${e.date || ''}"><input type="time" class="inp" id="ev-ini" value="${e.time || ''}"><span class="muted">até</span><input type="time" class="inp" id="ev-fim" value="${e.end || ''}" ${e.time ? '' : 'disabled title="Informe o início"'}>${e.dataFim || ui.evDfim ? `<input type="date" class="inp" id="ev-dfim" value="${e.dataFim || ''}" title="Data de término">` : '<a href="#" class="small" data-act="ev-dfim">+ outra data de término</a>'}</div>
       <span class="evl">Lugar</span><input class="inp" id="ev-local" value="${esc(e.local || '')}" placeholder="Sala, endereço ou on-line" autocomplete="off">
       <span class="evl">Reunião virtual</span><div class="evlink"><input class="inp" id="ev-link" type="url" value="${esc(e.link || '')}" placeholder="Link do Meet, Teams ou Zoom" autocomplete="off">${linkOk(e.link) ? `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">${I.open}Entrar</a>` : ''}</div>
-      <span class="evl">Convidados</span><div class="evconv">${conv.map((c, i) => `<span class="tag">${esc(c)}<button data-act="ev-conv-x" data-i="${i}" title="Tirar" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}<input class="inp" id="ev-conv" placeholder="E-mail e Enter" autocomplete="off" inputmode="email"></div>
+      <span class="evl">Convidados</span><div class="evconv">${conv.map((c, i) => `<span class="tag">${esc(c)}<button data-act="ev-conv-x" data-i="${i}" title="Tirar" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}<input class="inp" id="ev-conv" placeholder="Nome ou e-mail e Enter" autocomplete="off" inputmode="email" list="ev-conv-dl"><datalist id="ev-conv-dl"></datalist>${gOn() && conv.length ? `<label class="chk evconvite"><input type="checkbox" data-act="ev-convite" ${e.enviarConvite ? 'checked' : ''}><span>Enviar convite por e-mail pelo Google Agenda</span></label>` : ''}</div>
       <span class="evl">Descrição</span><div class="evdesc" id="ev-desc" contenteditable="true" data-menc="1" data-excluir="${e.id}" data-ph="Pauta e observações. Use @ para citar eventos, arquivos e cadernos, e #tag para classificar.">${fmtRico(e.desc || '')}</div>
     </div>
     <div class="sec-h"><h2>Registros vinculados</h2><div class="tools"><button class="btn ghost" data-act="ev-vinc">${I.link}Vincular registro</button></div></div>
     ${ks.length || vinc.length ? `<ul class="entries">${ks.map(k => renderTree(k, {}, 1)).join('')}${vinc.map(r => entryRow(r, { showDate: true })).join('')}</ul>` : '<p class="muted small evvazio">Nenhum registro vinculado. Cite este evento com @ num registro, use “Vincular registro” ou o ⋯ de um registro.</p>'}
     <div class="sec-h"><h2>Anexos</h2><div class="tools"><button class="btn ghost" data-act="ev-anexar">${I.clip}Anexar</button></div></div>
     ${fs.length ? `<div class="fchips evanexos">${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="Visualizar ${esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</div>` : '<p class="muted small evvazio">Nenhum anexo.</p>'}
-    <div class="evacoes"><button class="btn" data-act="ev-feito">${e.status === 'done' ? 'Reabrir' : 'Marcar como realizado'}</button><button class="btn danger" data-act="ev-del">${I.trash}Excluir evento</button></div>
+    <div class="evacoes">${gOn() ? (e.gId ? `<span class="muted small evg">${I.g}No Google Agenda (${esc(S.google.calName || '')})</span>` : `<button class="btn" data-act="ev-google">${I.g}Enviar ao Google Agenda</button>`) : ''}<button class="btn" data-act="ev-feito">${e.status === 'done' ? 'Reabrir' : 'Marcar como realizado'}</button><button class="btn danger" data-act="ev-del">${I.trash}Excluir evento</button></div>
   </div>`;
 };
 VIEWS.cal = () => {
@@ -2766,31 +2769,11 @@ const CX = [
     sobre: 'A pasta Agenda Inicial, em Documentos, guarda os dados (com cópia diária) e os anexos no seu computador.',
     estado: () => FS.state === 'granted' ? `Documentos › ${esc(FS.root.name)}` : FS.state === 'prompt' ? 'Autorizada antes: volta no primeiro clique' : fsSupported ? 'Ainda não autorizada' : 'Neste aparelho os dados ficam no navegador' + (CLOUD.user ? ' e na nuvem' : ''),
     botoes: () => !fsSupported ? '' : FS.state === 'prompt' ? `<button class="btn primary" data-act="fs-reconnect">${I.folder}Reativar</button>` : `<button class="btn${FS.state === 'granted' ? '' : ' primary'}" data-act="fs-connect">${I.folder}${FS.state === 'granted' ? 'Trocar' : 'Autorizar'}</button>` },
-  { k: 'nuvem', nome: 'Anexos na nuvem', conta: true, aplica: () => true, ok: () => !CLOUD.user ? false : !!nuvemProv(),
-    sobre: 'Os anexos vão também para o OneDrive ou o Google Drive (Documentos › Agenda Inicial › arquivos). É a mesma conexão do Termo Inicial; com ela, os anexos abrem em qualquer aparelho.',
-    estado: () => !CLOUD.user ? 'Entre com a conta Google primeiro' : NUV.conectadas === null ? 'Verificando…' : nuvemProv() ? `${NUV_NOME[nuvemProv()]} · ${(() => { const a = S.files.filter(f => f.kind !== 'caderno'); return `${a.filter(f => f.nuvem).length} de ${a.length} anexo(s)`; })()}${NUV.enviando ? ` · enviando ${NUV.enviando}…` : ''}` : nuvemEscolhida() ? 'Ainda sem acesso' : 'Só neste computador',
-    botoes: () => CLOUD.user ? `<button class="btn" data-act="cx-abrir" data-k="nuvem">${nuvemProv() ? 'Opções' : 'Escolher'}</button>` : '',
-    detalhe: () => !CLOUD.user || NUV.conectadas === null ? '' : `<div class="cxf"><select class="inp" id="nuvemProv">
-        <option value="nenhuma"${!nuvemEscolhida() ? ' selected' : ''}>Só neste computador</option>
-        ${['onedrive', 'gdrive'].map(p => { const c = NUV.conectadas.find(x => x.provedor === p); return `<option value="${p}"${nuvemEscolhida() === p ? ' selected' : ''}${c ? '' : ' disabled'}>${NUV_NOME[p]}${c ? ' · ' + esc(c.conta || '') : ' (conecte no Termo Inicial)'}</option>`; }).join('')}
-      </select><button class="btn ghost" data-act="nuvem-ver">${I.sync}Verificar</button>${nuvemProv() && temLocal() && S.files.some(f => f.kind !== 'caderno' && !f.nuvem) ? `<button class="btn" data-act="nuvem-atuais">${I.cloud}Enviar anexos atuais</button>` : ''}</div>
-      ${NUV.erro ? `<p class="hint" style="color:var(--danger)">${esc(NUV.erro)}</p>` : ''}
-      <p class="hint">Para ligar o Google Drive ou trocar de conta, conecte no Termo Inicial (Configurações › Nuvem) e clique em Verificar.</p>` },
-  { k: 'gcal', nome: 'Google Agenda', conta: true, aplica: () => true, ok: () => gOn() && !G.error,
-    sobre: `Os registros marcados com "Google" vão para a agenda "${esc(S.google.calName || 'Cagece')}" da sua conta Google, e os eventos de lá aparecem aqui.`,
-    estado: () => gOn() ? (G.error ? 'Erro: ' + esc(G.error) : `Agenda "${esc(S.google.calName || 'Cagece')}"`) : 'Não conectada',
-    botoes: () => `<button class="btn${gOn() ? '' : ' primary'}" data-act="cx-abrir" data-k="gcal">${gOn() ? 'Opções' : 'Conectar'}</button>${gOn() ? '<button class="btn ghost" data-act="g-off">Desconectar</button>' : ''}`,
-    detalhe: () => { const g = S.google, cal = esc(g.calName || 'Cagece'); return `<ol class="steps">
-        <li>Copie o código (ele já leva a sua chave pessoal). <button class="btn mini" data-act="g-copy">Copiar código</button></li>
-        <li>Abra <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> com a conta Google da agenda <b>${cal}</b>, apague o conteúdo e cole.</li>
-        <li><b>Implantar › Nova implantação › App da Web</b>. Executar como: <b>Eu</b>. Quem pode acessar: <b>Qualquer pessoa</b>. Autorize quando o Google pedir.</li>
-        <li>Copie a URL que termina em <b>/exec</b>, cole abaixo e clique em Conectar. Se a agenda ${cal} não existir, ela é criada.</li>
-      </ol>
-      <div class="cxf"><input class="inp" id="g-url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(g.url)}"><button class="btn primary" data-act="g-connect">Conectar</button></div>
-      <div class="cxf"><span class="muted small">Nome da agenda no Google</span><input class="inp" id="g-cal" value="${cal}" style="max-width:200px"></div>
-      <label class="chk"><input type="checkbox" id="g-push" ${g.pushDefault ? 'checked' : ''}>Marcar "Google" por padrão no registro rápido</label>
-      <details><summary class="small muted" style="cursor:pointer">Ver o código</summary><pre class="code">${esc(gScript(g.token))}</pre></details>
-      <p class="hint">Mude o nome da agenda antes de copiar o código. A chave impede que outra pessoa use a URL; só a agenda ${cal} é lida ou alterada.</p>`; } },
+  { k: 'sinc', nome: 'Sincronização', conta: true, aplica: () => true, ok: () => !CLOUD.user ? false : sincOk(),
+    sobre: 'Uma conta só faz tudo: os anexos vão para a nuvem (Google Drive ou OneDrive), os eventos para o Google Agenda e os colegas da equipe para os Contatos do Google. Escolha o que sincronizar e conecte uma vez.',
+    estado: () => sincEstado(),
+    botoes: () => !CLOUD.user ? '' : `${!sincAlgum() && sincCfg().prov === 'google' ? `<button class="btn primary" data-act="sinc-google">${I.g}Conectar conta Google</button>` : ''}<button class="btn" data-act="cx-abrir" data-k="sinc">Opções</button>`,
+    detalhe: () => sincDetalhe() },
   { k: 'abrir', nome: 'Abrir arquivos no computador', conta: true, aplica: () => !CEL && !IS_MOBILE, ok: () => !!S.settings.openerOn,
     sobre: 'Com o ativador, um clique no nome do arquivo abre direto no Word, Excel ou Acrobat, sem baixar. Roda uma vez, sem administrador.',
     estado: () => S.settings.openerOn ? 'Ativado neste computador' : 'Ainda não ativado',
@@ -2800,7 +2783,82 @@ const CX = [
     estado: () => !notifSuportada() ? 'Este navegador não mostra avisos' : Notification.permission === 'granted' ? 'Permitidas' : Notification.permission === 'denied' ? 'Bloqueadas: libere no cadeado ao lado do endereço' : 'Só no sininho da agenda',
     botoes: () => notifSuportada() && Notification.permission === 'default' ? `<button class="btn primary" data-act="cx-notif">${I.bell}Permitir</button>` : '' },
 ];
-const cxPonto = c => { if (!c.aplica()) return ''; const o = c.ok(); return o === true ? 'ok' : o === false ? (c.k === 'gcal' && G.error ? 'err' : c.k === 'notif' && notifSuportada() && Notification.permission === 'denied' ? 'err' : 'warn') : ''; };
+/* Sincronização: uma conta (Google ou Microsoft) para arquivos; com Google, também agenda e contatos. */
+function sincCfg(){
+  const c = S.settings.sinc || {};
+  return { prov: c.prov || (S.settings.nuvemProv === 'onedrive' ? 'microsoft' : 'google'), arquivos: c.arquivos !== false, agenda: c.agenda !== false, contatos: c.contatos !== false };
+}
+const temGagenda = () => !!(NUV.conectadas && NUV.conectadas.some(x => x.provedor === 'gagenda'));
+const temContatosPerm = () => !!(NUV.conectadas && NUV.conectadas.some(x => x.provedor === 'gagenda' && /auth\/contacts/.test(x.escopos || '')));
+const sincAlgum = () => !!nuvemProv() || gOn() || contatosOn();
+function sincOk(){
+  const c = sincCfg();
+  if (c.prov === 'microsoft') return c.arquivos ? !!nuvemProv() : null;
+  const falta = (c.arquivos && !nuvemProv()) || (c.agenda && !gOn()) || (c.contatos && !contatosOn());
+  return !falta;
+}
+function sincEstado(){
+  if (!CLOUD.user) return 'Entre com a conta Google primeiro';
+  if (NUV.conectadas === null) return 'Verificando…';
+  const p = [];
+  if (nuvemProv()) p.push(`${NUV_NOME[nuvemProv()]} · ${(() => { const a = S.files.filter(f => f.kind !== 'caderno'); return `${a.filter(f => f.nuvem).length} de ${a.length} anexo(s)`; })()}${NUV.enviando ? ` · enviando ${NUV.enviando}` : ''}`);
+  if (gOn()) p.push(`Google Agenda "${esc(S.google.calName || '')}"`);
+  if (contatosOn()) p.push('Contatos');
+  if (S.google.url && S.google.via !== 'conta') p.push('<b>Google Agenda: conecte pela conta Google</b> (o código do Apps Script não é mais usado)');
+  const erro = G.error || NUV.erro || S.google.contatosErro;
+  return (p.length ? p.join(' · ') : 'Nada sincronizado ainda') + (erro ? ` · <span style="color:var(--danger)">erro: ${esc(erro)}</span>` : '');
+}
+function sincDetalhe(){
+  if (!CLOUD.user) return '';
+  if (gOn() && !G.cals && !G.calsPend){ G.calsPend = true; gCalendarios().then(() => { if (ui.view === 'config') render(false); }).catch(() => {}).finally(() => { G.calsPend = false; }); }
+  if (NUV.conectadas === null) return '<p class="muted small">Verificando as conexões…</p>';
+  const c = sincCfg(), ponto = ok => `<span class="dot ${ok ? 'ok' : 'warn'}"></span>`;
+  const linha = (k, txt, ok, extra = '') => `<div class="sincl"><label class="chk"><input type="checkbox" data-act="sinc-tog" data-s="${k}" ${c[k] ? 'checked' : ''}><span>${txt}</span></label><span class="sincs">${c[k] ? ponto(ok) + (ok ? 'Conectado' : 'Falta conectar') : '<span class="muted">Desligado</span>'}</span>${extra}</div>`;
+  let h = `<div class="cxf"><span class="muted small">Conta</span><div class="seg">${[['google', 'Google'], ['microsoft', 'Microsoft']].map(([k, t]) => `<button class="${c.prov === k ? 'on' : ''}" data-act="sinc-prov" data-k="${k}">${t}</button>`).join('')}</div></div>`;
+  if (c.prov === 'google'){
+    h += linha('arquivos', 'Anexos no Google Drive (Documentos › Agenda Inicial)', nuvemProv() === 'gdrive')
+      + linha('agenda', 'Eventos no Google Agenda', gOn(), c.agenda && gOn() ? `<div class="cxf sincsub"><span class="muted small">Agenda do Google</span><select class="inp" id="g-cal-sel">${(G.cals || [{ id: S.google.calId, nome: S.google.calName }]).map(x => `<option value="${esc(x.id)}"${x.id === S.google.calId ? ' selected' : ''}>${esc(x.nome)}${x.principal ? ' (principal)' : ''}</option>`).join('')}<option value="__nova">+ Criar a agenda "Agenda Inicial"</option></select></div><label class="chk sincsub"><input type="checkbox" id="g-push" ${S.google.pushDefault ? 'checked' : ''}>Marcar "Google" por padrão no registro rápido</label>` : '')
+      + linha('contatos', 'Colegas da equipe nos Contatos do Google', contatosOn(), c.contatos && contatosOn() ? `<div class="cxf sincsub"><button class="btn ghost" data-act="ct-sinc">${I.sync}Levar os colegas agora</button><span class="muted small">${S.google.contatosEm ? 'Última vez: ' + new Date(S.google.contatosEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}</span></div>` : '')
+      + `<div class="cxf"><button class="btn primary" data-act="sinc-google">${I.g}${sincAlgum() ? 'Conectar de novo' : 'Conectar conta Google'}</button>${nuvemProv() && temLocal() && S.files.some(f => f.kind !== 'caderno' && !f.nuvem) ? `<button class="btn" data-act="nuvem-atuais">${I.cloud}Enviar anexos atuais</button>` : ''}</div>
+      <p class="hint">Um clique abre a tela do Google uma vez, com o que estiver marcado. A mesma conta passa a valer no Termo Inicial. ${CLOUD.via === 'ponte' ? 'Nesta rede a tela do Google não abre: conecte no celular ou em casa, e aqui passa a funcionar sozinho.' : ''}</p>`;
+  } else {
+    const od = NUV.conectadas.find(x => x.provedor === 'onedrive');
+    h += linha('arquivos', 'Anexos no OneDrive (Documentos › Agenda Inicial)', nuvemProv() === 'onedrive')
+      + `<div class="cxf">${od ? `<span class="muted small">Conta: ${esc(od.conta || '')}</span>` : '<a class="btn" href="https://termoinicial.vercel.app/configuracoes" target="_blank" rel="noopener">Conectar o OneDrive no Termo Inicial</a>'}<button class="btn ghost" data-act="nuvem-ver">${I.sync}Verificar</button>${nuvemProv() && temLocal() && S.files.some(f => f.kind !== 'caderno' && !f.nuvem) ? `<button class="btn" data-act="nuvem-atuais">${I.cloud}Enviar anexos atuais</button>` : ''}</div>
+      <p class="hint">Com a conta Microsoft, a sincronização é só dos anexos. Agenda e contatos ficam com a conta Google.</p>`;
+  }
+  return h + (NUV.erro ? `<p class="hint" style="color:var(--danger)">${esc(NUV.erro)}</p>` : '') + (G.error ? `<p class="hint" style="color:var(--danger)">Google Agenda: ${esc(G.error)}</p>` : '');
+}
+async function sincConectarGoogle(){
+  if (!CLOUD.user) return toast('Entre com a conta Google primeiro.');
+  const c = sincCfg(), servicos = [c.arquivos && 'drive', c.agenda && 'agenda', c.contatos && 'contatos'].filter(Boolean);
+  if (!servicos.length) return toast('Marque ao menos uma opção: anexos, eventos ou contatos.');
+  if (CLOUD.via === 'ponte') return toast('Nesta rede a tela do Google não abre. Conecte no celular ou em casa; aqui passa a funcionar sozinho.', 7000);
+  try {
+    const sb = await cloudClient(), { data } = await sb.auth.getSession();
+    const r = await fetch(TERMO_GOOGLE, { method: 'POST', headers: { authorization: `Bearer ${data.session ? data.session.access_token : ''}`, 'content-type': 'application/json' }, body: JSON.stringify({ servicos, volta: location.origin + location.pathname }) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'falha');
+    try { localStorage.setItem('agendaInicial.voltaGoogle', JSON.stringify({ t: Date.now(), cx: ui.cxw ? null : 'sinc' })); } catch(_){}
+    location.href = j.url;
+  } catch(e){ toast('Não consegui abrir a conexão com o Google: ' + e.message, 6000); }
+}
+/* Volta do Google (…?google=conectado&servicos=agenda,drive,contatos): liga o que veio e escolhe a agenda. */
+const VOLTA_GOOGLE = (() => { try { const q = new URLSearchParams(location.search); const g = q.get('google'); if (!g) return null; const v = { r: g, s: (q.get('servicos') || '').split(',').filter(Boolean) }; q.delete('google'); q.delete('servicos'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); return v; } catch(e){ return null; } })();
+async function googleVolta(){
+  const v = VOLTA_GOOGLE; if (!v || v.feito || !CLOUD.user) return; v.feito = true;
+  if (v.r !== 'conectado') return toast({ recusado: 'O Google não concedeu a permissão. Nada mudou.', permissao: 'Nenhuma permissão foi marcada na tela do Google.', provedor: 'O Google recusou a conexão. Tente de novo em instantes.', codigo: 'A conexão foi interrompida. Tente de novo.' }[v.r] || 'Não foi possível concluir a conexão com o Google.', 7000);
+  const sc = sincCfg(); S.settings.sinc = { ...sc, prov: 'google' };
+  await nuvemConectadas(true);
+  if (v.s.includes('drive')){ S.settings.nuvemProv = 'gdrive'; await nuvemConectadas(true); }
+  if (v.s.includes('agenda')){ S.google.via = 'conta'; S.google.enabled = true; G.tok = null; try { if (!S.google.calId || (S.google.url && !S.google.migrado)) await gEscolherAuto(); S.google.migrado = true; } catch(e){ G.error = e.message; } resetG(); }
+  if (v.s.includes('contatos')){ S.google.contatos = true; }
+  save(false);
+  toast('Conta Google conectada: ' + v.s.map(x => ({ drive: 'anexos', agenda: 'agenda', contatos: 'contatos' })[x]).join(', ') + '.', 6000);
+  if (v.s.includes('contatos')) contatosSincronizar();
+  if (!ui.cxw){ ui.cx = 'sinc'; go('config'); setTimeout(() => { const el = $('#conexoes'); if (el) el.scrollIntoView({ block: 'start' }); }, 300); } else render(false);
+  setTimeout(nuvemPendentes, 1500);
+}
+const cxPonto = c => { if (!c.aplica()) return ''; const o = c.ok(); return o === true ? 'ok' : o === false ? (c.k === 'sinc' && (G.error || NUV.erro) ? 'err' : c.k === 'notif' && notifSuportada() && Notification.permission === 'denied' ? 'err' : 'warn') : ''; };
 function cxLinha(c, aberta, noAssistente){
   const det = aberta && c.detalhe ? c.detalhe() : '';
   let bt = c.botoes(); if (noAssistente) bt = bt.replace(/<button[^>]*data-act="cx-abrir"[^>]*>.*?<\/button>/g, ''); else bt = bt.replace(/class="btn primary"/g, 'class="btn"');
@@ -2813,7 +2871,7 @@ function cxLista(){
 const CXW_KEY = 'agendaInicial.cxw';
 function cxwPassos(){ return CX.filter(c => c.aplica() && c.conta).map(c => c.k); }
 function cxwAbrir(i = 0, inicio, passos){
-  const ks = passos && passos.length ? passos : cxwPassos();
+  const ks = (passos && passos.length ? passos : cxwPassos()).filter(k => CX.some(c => c.k === k));
   ui.cxw = { i: Math.max(0, Math.min(i, ks.length - 1)), ks, inicio: inicio || false }; ui.cx = '';
   cxwDesenhar();
   if (ui.view === 'config') render(false);
@@ -3186,7 +3244,7 @@ function ambAplicar(e){
 async function ambPuxar(){
   if (!CLOUD.user || AMB.busy) return;
   AMB.busy = true;
-  try { ambAplicar(await ambRpc('estado')); renderSide(); if (['equipe','hoje'].includes(ui.view)) renderBg(); conviteLinkVer(); }
+  try { ambAplicar(await ambRpc('estado')); renderSide(); if (['equipe','hoje'].includes(ui.view)) renderBg(); conviteLinkVer(); if (contatosOn() && Date.now() - (S.google.contatosEm || 0) > 864e5) contatosSincronizar(); }
   catch(e){ console.warn('ambientes', e); }
   finally { AMB.busy = false; }
 }
@@ -4310,7 +4368,7 @@ async function cloudSync(full){
       for (const r of chunk) SYNC.sent[r._k] = r._h;
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); if (NUV.conectadas === null) nuvemConectadas();
+    grupoPuxar(); ambPuxar(); notifPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -4436,7 +4494,8 @@ function grupoMsg(t, erro){ const el = $('#pf-grupo'); if (el){ el.textContent =
 /* ---------------- Anexos na nuvem (OneDrive / Google Drive, a mesma conexão do Termo Inicial) ---------------- */
 // O Termo Inicial entrega um acesso de 1 h; os arquivos vão direto do navegador para a Microsoft / o Google,
 // em Documentos/Agenda Inicial/arquivos/AAAA-MM — a mesma estrutura da pasta local.
-const TERMO_NUVEM = 'https://termoinicial.vercel.app/api/agenda-inicial/nuvem';   // o Termo Inicial entrega o acesso (a credencial fica no servidor dele)
+const TERMO_NUVEM = 'https://termoinicial.vercel.app/api/agenda-inicial/nuvem';
+const TERMO_GOOGLE = 'https://termoinicial.vercel.app/api/agenda-inicial/google';   // "Conectar conta Google": devolve a tela de consentimento   // o Termo Inicial entrega o acesso (a credencial fica no servidor dele)
 const NUV = { tok: {}, conectadas: null, fila: Promise.resolve(), enviando: 0, naFila: new Set() };
 const NUV_NOME = { onedrive: 'OneDrive', gdrive: 'Google Drive' };
 const nuvemProv = () => { const p = S.settings.nuvemProv !== undefined ? S.settings.nuvemProv : (NUV.conectadas && NUV.conectadas.some(c => c.provedor === 'onedrive') ? 'onedrive' : ''); return p && NUV.pronto && NUV.pronto[p] ? p : ''; };
@@ -5480,7 +5539,7 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault(); const e = byId(ui.evento); if (!e) return;
     const novos = t.value.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean), ruins = novos.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
     if (ruins.length) return toast('E-mail não reconhecido: ' + ruins.join(', '));
-    e.convidados = [...new Set([...(e.convidados || []), ...novos.map(x => x.toLowerCase())])]; save();
+    e.convidados = [...new Set([...(e.convidados || []), ...novos.map(x => x.toLowerCase())])]; save(); if (e.gId) gPush(e, true);
     setTimeout(() => { const i = $('#ev-conv'); if (i) i.focus(); }, 30);
   }
   if (t.id === 'ev-tit' && ev.key === 'Enter'){ ev.preventDefault(); t.blur(); }
@@ -5492,10 +5551,14 @@ document.addEventListener('focusin', ev => {
   t.dataset.editando = '1'; t.innerHTML = edicaoHtml(e.desc || '');
   const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 });
+document.addEventListener('focusin', ev => {
+  if (ev.target.id !== 'ev-conv') return;
+  contatosSugestoes().then(l => { const dl = $('#ev-conv-dl'); if (dl) dl.innerHTML = l.slice(0, 500).map(x => `<option value="${esc(x.email)}">${esc(x.nome)}</option>`).join(''); });
+});
 document.addEventListener('focusout', ev => {
   const t = ev.target; if (t.id !== 'ev-desc' || MENC.el) return;
   const e = byId(ui.evento); if (!e) return;
-  e.desc = lerEdicao(t, true).trim(); delete t.dataset.editando; t.innerHTML = fmtRico(e.desc); save(false);
+  const antes = e.desc || ''; e.desc = lerEdicao(t, true).trim(); delete t.dataset.editando; t.innerHTML = fmtRico(e.desc); save(false); if (e.gId && e.desc !== antes) gPush(e, true);
 });
 function abrirRef(tp, id){
   if (tp === 'ev'){ if (byId(id)) return abrirEvento(id); return toast('Esse evento não está mais na agenda.'); }
@@ -5990,20 +6053,26 @@ const ACT = {
   'ponto-ref': a => { S.ponto.ref = a.dataset.k; save(); },
   'ponto-pick': () => $('#fpick1').click(),
   'ponto-g': async () => {
+    if (!gOn()) return toast('Conecte o Google Agenda em Configurações › Conexões › Sincronização.');
     const items = []; let k = today().slice(0,7);
-    for (let i = 0; i < 12; i++){ const f = firstBusinessDay(k); if (f >= today()) items.push({ title: 'Registrar o ponto', date: f, description: 'Lembrete da Agenda Inicial: 1º dia útil do mês.' }); k = addMonths(k, 1); }
-    if (!confirm(`Criar ${items.length} lembretes de dia inteiro na agenda ${esc(S.google.calName || 'Cagece')} do Google, no 1º dia útil de cada mês?`)) return;
-    try { const d = await gCall({ action: 'bulk', items: JSON.stringify(items) }, 60000); resetG(); toast(`${d.count} lembretes criados no Google.`); render(); } catch(e){ toast('Google Agenda: ' + e.message); }
-  },
-  'g-copy': async () => { try { await navigator.clipboard.writeText(gScript(S.google.token)); toast('Código copiado.'); } catch(e){ toast('Não consegui copiar. Abra "Ver o código" e copie manualmente.'); } },
-  'g-connect': async () => {
-    const u = $('#g-url').value.trim();
-    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)) return toast('Cole a URL do App da Web, terminada em /exec.');
-    S.google.url = u; S.google.enabled = true; save(false);
-    try { const d = await gCall({ action: 'ping' }); G.error = ''; S.google.calId = d.id; resetG(); save(); toast(`Conectado à agenda "${d.calendar}".`); }
-    catch(e){ G.error = e.message; S.google.enabled = false; save(); toast('Não conectou: ' + e.message); }
+    for (let i = 0; i < 12; i++){ const f = firstBusinessDay(k); if (f >= today()) items.push(f); k = addMonths(k, 1); }
+    if (!confirm(`Criar ${items.length} lembretes de dia inteiro na agenda ${S.google.calName || 'Google'}, no 1º dia útil de cada mês?`)) return;
+    let n = 0;
+    try { for (const d of items){ await gPedir(`${calUrl()}?sendUpdates=none`, { method: 'POST', body: JSON.stringify({ summary: 'Registrar o ponto', description: 'Lembrete da Agenda Inicial: 1º dia útil do mês.', start: { date: d }, end: { date: addDays(d, 1) } }) }); n++; } }
+    catch(e){ toast('Google Agenda: ' + e.message); }
+    resetG(); if (n) toast(`${n} lembretes criados no Google.`); render();
   },
   'g-off': () => { S.google.enabled = false; resetG(); save(); },
+  'sinc-google': () => sincConectarGoogle(),
+  'sinc-prov': a => { const c = sincCfg(); c.prov = a.dataset.k; S.settings.sinc = c; S.settings.nuvemProv = c.arquivos ? (c.prov === 'microsoft' ? 'onedrive' : 'gdrive') : ''; save(false); nuvemConectadas(true).then(() => render(false)); render(false); },
+  'sinc-tog': a => {
+    const c = sincCfg(); c[a.dataset.s] = a.checked; S.settings.sinc = c;
+    if (a.dataset.s === 'arquivos') S.settings.nuvemProv = a.checked ? (c.prov === 'microsoft' ? 'onedrive' : 'gdrive') : '';
+    if (a.dataset.s === 'agenda'){ if (!a.checked) S.google.enabled = false; else if (S.google.via === 'conta' && S.google.calId && temGagenda()) S.google.enabled = true; resetG(); }
+    if (a.dataset.s === 'contatos'){ if (!a.checked) S.google.contatos = false; else if (temContatosPerm()) S.google.contatos = true; }
+    save(false); nuvemConectadas(true).then(() => render(false)); render(false);
+  },
+  'ct-sinc': () => contatosSincronizar(true),
   'logo-pick': () => $('#logopick').click(),
   'logo-del': () => { S.settings.logo = ''; save(); },
   'hol-add': () => { const d = $('#hol-date').value, n = $('#hol-name').value.trim(); if (!d) return; S.settings.extraHolidays.push({ date: d, name: n || 'Feriado' }); S.settings.extraHolidays.sort((a,b) => a.date.localeCompare(b.date)); resetHolidayCache(); save(); },
@@ -6149,11 +6218,13 @@ const ACT = {
   'ref-abrir': (a, ev) => { if (a.closest('.t[contenteditable="true"]')) return; const [tp, id] = a.dataset.ref.split(':'); abrirRef(tp, id); },
   'ev-voltar': () => { const b = ui.evVolta || { view: 'hoje' }; if (b.date) ui.date = b.date; ui.keepDate = true; go(b.view === 'evento' ? 'hoje' : b.view); },
   'ev-dfim': () => { ui.evDfim = true; render(false); const i = $('#ev-dfim'); if (i){ const e = byId(ui.evento); if (!i.value && e) i.value = addDays(e.date || today(), 1); i.focus(); } },
-  'ev-conv-x': a => { const e = byId(ui.evento); if (!e) return; e.convidados = (e.convidados || []).filter((x, i) => i !== +a.dataset.i); save(); },
+  'ev-conv-x': a => { const e = byId(ui.evento); if (!e) return; e.convidados = (e.convidados || []).filter((x, i) => i !== +a.dataset.i); save(); if (e.gId) gPush(e, true); },
   'ev-vinc': () => vincModal(ui.evento),
   'e-vinc-ev': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) evVincModal(e.id); },
   'ev-vinc-tog': a => { const r = byId(a.dataset.id), evId = a.dataset.ev; if (!r) return; const l = new Set(r.eventos || []); if (a.checked) l.add(evId); else l.delete(evId); if (l.size) r.eventos = [...l]; else delete r.eventos; save(); },
   'ev-anexar': () => attachPicker(ui.evento),
+  'ev-convite': a => { const e = byId(ui.evento); if (!e) return; e.enviarConvite = a.checked; save(false); if (a.checked && e.gId) gPush(e, true); },
+  'ev-google': () => { const e = byId(ui.evento); if (e) gPush(e); },
   'ev-feito': () => { const e = byId(ui.evento); if (!e) return; e.status = e.status === 'done' ? 'open' : 'done'; save(); },
   'ev-del': () => { const e = byId(ui.evento); if (!e) return; if (!confirm(`Excluir o evento "${semFmt(e.text)}"?`)) return; if (deleteEntry(e)){ save(false); ACT['ev-voltar'](); } },
   'cal-soev': () => { S.settings.calSoEventos = !S.settings.calSoEventos; save(); },
@@ -6309,6 +6380,12 @@ document.addEventListener('change', async ev => {
   const t = ev.target;
   if (t.id === 'fpick'){ await uploadFiles(t.files, t.dataset.link || '', t.dataset.entry || ''); t.value = ''; }
   if (t.id === 'pk-date'){ linkPicker(t.dataset.fid, t.value); }
+  if (t.id === 'g-cal-sel'){
+    if (t.value === '__nova'){ try { const c = await gCriarAgenda('Agenda Inicial'); S.google.calId = c.id; S.google.calName = c.nome; toast('Agenda "Agenda Inicial" criada no Google.'); } catch(e){ toast('Google Agenda: ' + e.message); } }
+    else { const c = (G.cals || []).find(x => x.id === t.value); S.google.calId = t.value; if (c) S.google.calName = c.nome; }
+    resetG(); save(); return;
+  }
+  if (t.id === 'g-push'){ S.google.pushDefault = t.checked; save(false); return; }
   if (t.id === 'nuvemProv'){ S.settings.nuvemProv = t.value === 'nenhuma' ? '' : t.value; save(false); await nuvemConectadas(true); render(false); }
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value); }

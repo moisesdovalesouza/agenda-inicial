@@ -31,16 +31,20 @@ async def caso(b, largura, tema):
     # configurações
     await p.evaluate("go('config')"); await p.wait_for_timeout(500)
     n = await p.locator('#conexoes .cx').count()
-    ok(n >= 6, f'{tag}: seção Conexões com {n} itens')
+    ok(n >= (5 if cel else 6), f'{tag}: seção Conexões com {n} itens')
     ok(await p.locator('text=Conta e nuvem').count()==0, f'{tag}: seções antigas removidas')
     await p.locator('#conexoes').scroll_into_view_if_needed()
     await p.screenshot(path=SH+f'config-{tag}.png', full_page=False)
-    # abrir Google Agenda
-    await p.locator('.cx[data-cx="gcal"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
-    ok(await p.locator('#g-url').count()==1, f'{tag}: Google Agenda mostra os passos')
-    await p.locator('.cx[data-cx="gcal"]').screenshot(path=SH+f'gcal-{tag}.png')
-    await p.locator('.cx[data-cx="gcal"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
-    ok(await p.locator('#g-url').count()==0, f'{tag}: Google Agenda fecha')
+    # sincronização (uma conta para anexos, agenda e contatos); sem conta Google a linha fica sem botão
+    ok(await p.locator('.cx[data-cx="sinc"] [data-act="cx-abrir"]').count()==0, f'{tag}: sem conta, sincronização sem botão')
+    await p.evaluate("CLOUD.user={id:'t',email:'t@x.com'}; NUV.conectadas=[]; render(false)"); await p.wait_for_timeout(300)
+    await p.locator('.cx[data-cx="sinc"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
+    ok(await p.locator('.cx[data-cx="sinc"] [data-act="sinc-prov"]').count()==2, f'{tag}: sincronização mostra Google e Microsoft')
+    await p.locator('.cx[data-cx="sinc"]').screenshot(path=SH+f'sinc-{tag}.png')
+    await p.locator('.cx[data-cx="sinc"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(300)
+    ok(await p.locator('.cx[data-cx="sinc"] [data-act="sinc-prov"]').count()==0, f'{tag}: sincronização fecha')
+    ok(await p.locator('.cx[data-cx="gcal"], .cx[data-cx="nuvem"], #g-url').count()==0, f'{tag}: sem o Apps Script nem a nuvem separada')
+    await p.evaluate("CLOUD.user=null; NUV.conectadas=null; render(false)"); await p.wait_for_timeout(200)
     # rede
     await p.locator('.cx[data-cx="rede"] [data-act="cx-abrir"]').click(); await p.wait_for_timeout(200)
     ok(await p.locator('#ponteIn').count()==1, f'{tag}: campo da chave aparece')
@@ -51,7 +55,7 @@ async def caso(b, largura, tema):
     await p.screenshot(path=SH+f'cxw1-{tag}.png')
     for i in range(len(ks)):
         h = await p.locator('#modalbox .cxw h2').inner_text()
-        if ks[i]=='nuvem' or ks[i]=='gcal':
+        if ks[i]=='sinc':
             await p.screenshot(path=SH+f'cxw-{ks[i]}-{tag}.png')
         await p.locator('#modalbox [data-act="cxw-proximo"]').last.click(); await p.wait_for_timeout(300)
     ok(await p.evaluate("!ui.cxw && document.getElementById('modal').hidden"), f'{tag}: assistente concluiu e fechou')

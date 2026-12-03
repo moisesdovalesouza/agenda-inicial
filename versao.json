@@ -1,12 +1,25 @@
 {
- "version": "1.33.1",
+ "version": "1.34.0",
  "date": "2026-12-03",
  "notes": [
-  "Anexos na nuvem: o arquivo sobe na hora em que é anexado. Se a nuvem ainda não estiver pronta ou a internet cair, ele fica pendente e a agenda reenvia sozinha (ao entrar, ao voltar a internet e a cada poucos minutos)",
-  "Novidades: cada versão aparece recolhida, com um título por item e 'ver mais' para os detalhes. O sininho mostra um resumo e leva direto para a tela de Novidades",
-  "Descrição do evento: o texto aparece formatado (negrito, itálico, marca-texto) ao sair do campo e volta às marcas ao clicar para escrever. As quebras de linha são mantidas"
+  "Sincronização numa conta só: em Configurações › Conexões, escolha Google ou Microsoft e marque o que sincronizar. Com Google, um clique abre a tela do Google uma única vez e liga anexos (Google Drive), eventos (Google Agenda) e contatos",
+  "Google Agenda sem o código do Apps Script: a agenda fala direto com o Google pela sua conta. Quem usava o script só precisa clicar em Conectar conta Google; a agenda Cagece é escolhida sozinha e os eventos já enviados continuam ligados",
+  "Eventos no Google com tudo: lugar, link da reunião, convidados, descrição e data de término. O convite por e-mail aos convidados só sai se você marcar a caixa no evento",
+  "Convidados com sugestões: ao digitar, aparecem os colegas da equipe e os seus Contatos do Google",
+  "Contatos: os colegas da equipe vão para os seus Contatos do Google, no marcador Equipe · Agenda Inicial (uma vez por dia ou pelo botão Levar os colegas agora)"
  ],
  "historico": [
+  {
+   "version": "1.34.0",
+   "date": "2026-12-03",
+   "notes": [
+    "Sincronização numa conta só: em Configurações › Conexões, escolha Google ou Microsoft e marque o que sincronizar. Com Google, um clique abre a tela do Google uma única vez e liga anexos (Google Drive), eventos (Google Agenda) e contatos",
+    "Google Agenda sem o código do Apps Script: a agenda fala direto com o Google pela sua conta. Quem usava o script só precisa clicar em Conectar conta Google; a agenda Cagece é escolhida sozinha e os eventos já enviados continuam ligados",
+    "Eventos no Google com tudo: lugar, link da reunião, convidados, descrição e data de término. O convite por e-mail aos convidados só sai se você marcar a caixa no evento",
+    "Convidados com sugestões: ao digitar, aparecem os colegas da equipe e os seus Contatos do Google",
+    "Contatos: os colegas da equipe vão para os seus Contatos do Google, no marcador Equipe · Agenda Inicial (uma vez por dia ou pelo botão Levar os colegas agora)"
+   ]
+  },
   {
    "version": "1.33.1",
    "date": "2026-12-03",
