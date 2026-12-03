@@ -1004,6 +1004,12 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
 <input type="file" id="vpick" hidden>
 
 <script>
+"use strict";
+/* =====================================================================
+   Agenda Cagece — uso pessoal de Moisés do Vale Souza
+   Sistema em arquivo único. Os dados ficam em ./dados/agenda.json e os
+   arquivos enviados em ./arquivos/, dentro da mesma pasta deste HTML.
+   ===================================================================== */
 
 const assistentesIa = { conta: null, acesso: false, solicitado: false };
 function secaoAssistentesIa() {
@@ -1040,12 +1046,6 @@ function secaoAssistentesIa() {
     + '<p><a href="' + autorizar("chatgpt") + '">Revisar conexão com ChatGPT</a> · '
     + '<a href="' + autorizar("claude") + '">Revisar conexão com Claude</a></p></section>';
 }
-"use strict";
-/* =====================================================================
-   Agenda Cagece — uso pessoal de Moisés do Vale Souza
-   Sistema em arquivo único. Os dados ficam em ./dados/agenda.json e os
-   arquivos enviados em ./arquivos/, dentro da mesma pasta deste HTML.
-   ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
 const APP_RELEASE = '1.32.1';    // versão do programa
