@@ -178,7 +178,8 @@ Valem para o app inteiro.
   - telas mexidas em 1440 px e em 390 px (iPhone), no claro e no escuro, sem erros no console;
   - rodar os testes antigos (pasta `testes/`, com o servidor local na porta 8765).
 - **Publicar:**
-  - subir `APP_RELEASE` em index.html, o `CACHE` em sw.js e `versao.json` (notas em linguagem simples, as novas no início);
+  - subir `APP_RELEASE` em index.html e o `CACHE` em sw.js;
+  - registrar as novidades com `python3 ferramentas/versao.py <versão> "nota 1" "nota 2"` (linguagem simples; o que vem antes dos dois-pontos vira o título na tela de Novidades). O script põe as notas da versão anterior no histórico; não edite `notes` à mão;
   - fazer commit e push na main (GitHub Pages);
   - conferir se o versao.json publicado mostra a versão nova.
 - **Banco:**

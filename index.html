@@ -555,6 +555,20 @@ html.cel .vzip th:first-child,html.cel .vzip td:first-child{padding-left:var(--s
 .npop .nperm{display:grid;grid-template-columns:1fr auto;gap:var(--s2);align-items:center;padding:var(--s2) var(--s3);border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
 .pfoto.p24{width:24px;height:30px;margin-top:-3px}.pfoto.p24 .ini{font-size:9px}
 .novidades{margin:0 0 var(--s3);padding-left:20px;line-height:1.55}.novidades li{margin-bottom:var(--s1)}
+.nvcard ul{margin:6px 0 8px;padding-left:20px;line-height:1.55}.nvcard a{font-size:13px}
+.nvver{border-bottom:1px solid var(--border)}
+.nvver > summary{display:flex;align-items:baseline;gap:12px;min-height:44px;padding:10px 0;cursor:pointer;list-style:none}
+.nvver > summary::-webkit-details-marker{display:none}
+.nvver > summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform 180ms var(--ease);flex:none;align-self:center}
+.nvver[open] > summary::before{transform:rotate(45deg)}
+.nvlista{list-style:none;margin:0 0 12px;padding:0 0 0 18px}
+.nvlista li{padding:4px 0;line-height:1.55}
+.nvlista summary{cursor:pointer;list-style:none;position:relative;padding-left:16px}
+.nvlista summary::-webkit-details-marker{display:none}
+.nvlista summary::before{content:"+";position:absolute;left:0;color:var(--accent);font-weight:600}
+.nvlista details[open] summary::before{content:"–"}
+.nvlista details p{margin:4px 0 4px 16px;color:var(--muted)}
+.nvlista .nvt{display:block;padding-left:16px}
 .entry.pisca{animation:pisca 1.6s ease}
 @keyframes pisca{0%,60%{background:var(--accent-bg)}100%{background:transparent}}
 @media (max-width:900px){.npop{left:8px;right:8px!important;width:auto}}
@@ -1026,7 +1040,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.33.0';    // versão do programa
+const APP_RELEASE = '1.33.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1352,6 +1366,7 @@ async function needFolder(){
 }
 async function uploadFiles(fileList, link = '', entry = '', caderno = ''){
   const files = [...fileList]; if (!files.length) return [];
+  if (CLOUD.user && nuvemEscolhida() && !nuvemProv()){ try { await nuvemConectadas(true); } catch(e){} }   // confirma a nuvem antes de decidir
   let ok = 0; const criados = [];
   for (const f of files){
     try {
@@ -1366,7 +1381,7 @@ async function uploadFiles(fileList, link = '', entry = '', caderno = ''){
       if (caderno) rec.cadernos = [caderno];
       { const sg = sugerirTitulo(r.name); const so = x => simplesTxt(x).replace(/[^a-z0-9]+/g, ''); if (sg.titulo && so(sg.titulo) !== so(r.name.replace(/\.[^.]+$/, ''))){ rec.title = sg.titulo; rec.tituloFonte = sg.fonte; } }
       S.files.push(rec); criados.push(rec);
-      if (nuvemAtiva()) nuvemFila(rec, f);
+      if (CLOUD.user && nuvemEscolhida()) nuvemFila(rec, f);   // sobe na hora; se a nuvem não estiver pronta, fica pendente e é reenviado
       ok++;
     } catch(e){ if (e.message !== 'sem pasta') toast('Falha ao gravar ' + f.name); break; }
   }
@@ -2279,7 +2294,7 @@ VIEWS.evento = () => {
       <span class="evl">Lugar</span><input class="inp" id="ev-local" value="${esc(e.local || '')}" placeholder="Sala, endereço ou on-line" autocomplete="off">
       <span class="evl">Reunião virtual</span><div class="evlink"><input class="inp" id="ev-link" type="url" value="${esc(e.link || '')}" placeholder="Link do Meet, Teams ou Zoom" autocomplete="off">${linkOk(e.link) ? `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">${I.open}Entrar</a>` : ''}</div>
       <span class="evl">Convidados</span><div class="evconv">${conv.map((c, i) => `<span class="tag">${esc(c)}<button data-act="ev-conv-x" data-i="${i}" title="Tirar" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}<input class="inp" id="ev-conv" placeholder="E-mail e Enter" autocomplete="off" inputmode="email"></div>
-      <span class="evl">Descrição</span><div class="evdesc" id="ev-desc" contenteditable="true" data-menc="1" data-excluir="${e.id}" data-ph="Pauta e observações. Use @ para citar eventos, arquivos e cadernos, e #tag para classificar.">${edicaoHtml(e.desc || '')}</div>
+      <span class="evl">Descrição</span><div class="evdesc" id="ev-desc" contenteditable="true" data-menc="1" data-excluir="${e.id}" data-ph="Pauta e observações. Use @ para citar eventos, arquivos e cadernos, e #tag para classificar.">${fmtRico(e.desc || '')}</div>
     </div>
     <div class="sec-h"><h2>Registros vinculados</h2><div class="tools"><button class="btn ghost" data-act="ev-vinc">${I.link}Vincular registro</button></div></div>
     ${ks.length || vinc.length ? `<ul class="entries">${ks.map(k => renderTree(k, {}, 1)).join('')}${vinc.map(r => entryRow(r, { showDate: true })).join('')}</ul>` : '<p class="muted small evvazio">Nenhum registro vinculado. Cite este evento com @ num registro, use “Vincular registro” ou o ⋯ de um registro.</p>'}
@@ -2675,7 +2690,7 @@ VIEWS.config = () => {
         </div>
         ${!isStandalone() && !window._bip ? '<p class="hint">Para instalar: no Chrome, menu ⋮ › Transmitir, salvar e compartilhar › Instalar página como app (ou o ícone de instalação na barra de endereço).</p>' : ''}
       </div></div>
-      ${S.settings.notesSeen === APP_RELEASE && UP.notes ? `<div class="card" style="margin-top:var(--s2)"><b>Novidades da versão ${APP_RELEASE}</b><ul style="margin:6px 0 0;padding-left:20px">${UP.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+      ${UP.notes && UP.notes.length ? `<div class="card nvcard" style="margin-top:var(--s2)"><b>Novidades da versão ${APP_RELEASE}</b><ul>${UP.notes.slice(0, 3).map(n => `<li>${esc(partirNota(n)[0])}</li>`).join('')}</ul><a href="#" data-act="go-novidades">${UP.notes.length > 3 ? `Ver tudo (mais ${UP.notes.length - 3})` : 'Ver detalhes'} e as versões anteriores</a></div>` : ''}
       <p class="hint">Seus dados pessoais e as opções dos PDFs ficam em <a href="#" data-act="go" data-v="perfil">Perfil e PDFs</a>.</p>
     </div>
 
@@ -3437,7 +3452,7 @@ function avisosDoDia(){
   if (plan.length) out.push({ id: `futuro:${d}`, grupo: 'hoje', ic: 'futuro', titulo: `${plan.length} ${plan.length === 1 ? 'item planejado chega' : 'itens planejados chegam'} hoje`, texto: plan.slice(0, 3).map(e => e.text).join(' · ') + (plan.length > 3 ? ' …' : ''), act: 'nt-dia', conta: true });
   const p = pontoInfo();
   if (p.pending){ const ref = p.refOf(p.mk); out.push({ id: `ponto:${ref}`, grupo: 'hoje', ic: 'ponto', titulo: `Registrar o ponto de ${MES[parse(ref + '-01').getMonth()]}`, texto: p.fbd === d ? 'Hoje é o 1º dia útil do mês' : `O 1º dia útil foi ${shortDate(p.fbd)}`, act: 'nt-ponto', conta: true }); }
-  if (UP.notes && UP.notes.length && S.settings.notesSeen === APP_RELEASE) out.push({ id: `versao:${APP_RELEASE}`, grupo: 'agenda', ic: 'versao', titulo: `Agenda atualizada para a versão ${APP_RELEASE}`, texto: UP.notes[0], act: 'nt-versao', conta: true });
+  if (UP.notes && UP.notes.length && S.settings.notesSeen === APP_RELEASE) out.push({ id: `versao:${APP_RELEASE}`, grupo: 'agenda', ic: 'versao', titulo: `Agenda atualizada para a versão ${APP_RELEASE}`, texto: resumoNotas(UP.notes), act: 'nt-versao', conta: true });
   return out;
 }
 function sinoContagem(){
@@ -3555,9 +3570,15 @@ function edicaoHtml(text){
   const refs = []; const t = String(text || '').replace(REF_RE, (m, n, tp, id) => { refs.push([tp, id, n]); return '\u0001' + (refs.length - 1) + '\u0002'; });
   return esc(t).replace(/\u0001(\d+)\u0002/g, (m, i) => refHtml(...refs[+i]));
 }
-function lerEdicao(el){
+function lerEdicao(el, multi){
   let s = '';
-  (function w(n){ for (const c of n.childNodes){ if (c.nodeType === 3) s += c.textContent; else if (c.dataset && c.dataset.ref){ const [tp, id] = c.dataset.ref.split(':'); s += `@[${(c.dataset.nome || c.textContent).replace(/[\]\n]/g, ' ')}](${tp}:${id})`; } else if (c.nodeName === 'BR') s += ' '; else w(c); } })(el);
+  (function w(n){ for (const c of n.childNodes){
+    if (c.nodeType === 3) s += c.textContent;
+    else if (c.dataset && c.dataset.ref){ const [tp, id] = c.dataset.ref.split(':'); s += `@[${(c.dataset.nome || c.textContent).replace(/[\]\n]/g, ' ')}](${tp}:${id})`; }
+    else if (c.nodeName === 'BR') s += multi ? '\n' : ' ';
+    else if (multi && (c.nodeName === 'DIV' || c.nodeName === 'P')){ if (s && !s.endsWith('\n')) s += '\n'; w(c); }
+    else w(c);
+  } })(el);
   return s.replace(/ /g, ' ');
 }
 const semFmt = t => semRef(t).replace(/==(\S[^=]*?)==/g, '$1').replace(/\*\*(\S.*?)\*\*/g, '$1').replace(/~~(\S.*?)~~/g, '$1').replace(/(^|[^\w*])\*(\S[^*]*?)\*(?![\w*])/g, '$1$2');
@@ -4416,7 +4437,7 @@ function grupoMsg(t, erro){ const el = $('#pf-grupo'); if (el){ el.textContent =
 // O Termo Inicial entrega um acesso de 1 h; os arquivos vão direto do navegador para a Microsoft / o Google,
 // em Documentos/Agenda Inicial/arquivos/AAAA-MM — a mesma estrutura da pasta local.
 const TERMO_NUVEM = 'https://termoinicial.vercel.app/api/agenda-inicial/nuvem';   // o Termo Inicial entrega o acesso (a credencial fica no servidor dele)
-const NUV = { tok: {}, conectadas: null, fila: Promise.resolve(), enviando: 0 };
+const NUV = { tok: {}, conectadas: null, fila: Promise.resolve(), enviando: 0, naFila: new Set() };
 const NUV_NOME = { onedrive: 'OneDrive', gdrive: 'Google Drive' };
 const nuvemProv = () => { const p = S.settings.nuvemProv !== undefined ? S.settings.nuvemProv : (NUV.conectadas && NUV.conectadas.some(c => c.provedor === 'onedrive') ? 'onedrive' : ''); return p && NUV.pronto && NUV.pronto[p] ? p : ''; };
 const nuvemEscolhida = () => S.settings.nuvemProv !== undefined ? S.settings.nuvemProv : (NUV.conectadas && NUV.conectadas.some(c => c.provedor === 'onedrive') ? 'onedrive' : '');
@@ -4436,7 +4457,7 @@ async function nuvemConectadas(forcar){
     NUV.pronto = {};
     const esc_ = nuvemEscolhida();   // confirma que o acesso funciona (segredos colados, conexão válida) antes de enviar qualquer coisa
     if (esc_ && NUV.conectadas.some(c => c.provedor === esc_)){ try { await nuvemToken(esc_); NUV.pronto[esc_] = true; } catch(e){ NUV.erro = e.message; } }
-    NUV.pend = null; return NUV.conectadas;
+    NUV.pend = null; setTimeout(nuvemPendentes, 500); return NUV.conectadas;
   })();
   return NUV.pend;
 }
@@ -4499,14 +4520,28 @@ async function nuvemEnviarArquivo(f, blob){
 }
 /* Envia em fila, sem travar a tela. */
 function nuvemFila(f, blob){
-  NUV.enviando++; renderSide();
+  if (NUV.naFila.has(f.id) || f.nuvem) return NUV.fila;
+  NUV.naFila.add(f.id); NUV.enviando++; renderSide();
   NUV.fila = NUV.fila.then(async () => {
-    try { await nuvemEnviarArquivo(f, blob || await fileOf(f)); save(false); }
-    catch(e){ f.nuvemErro = e.message; toast(`Não foi para a nuvem: ${f.name} (${e.message})`, 6000); }
-    finally { NUV.enviando--; renderSide(); if (['arquivos', 'hoje', 'config'].includes(ui.view)) renderBg(); }
+    try {
+      if (!nuvemProv()) await nuvemConectadas(true);
+      if (!nuvemProv()) return;   // nuvem ainda não pronta: fica pendente e volta na próxima tentativa
+      if (await nuvemEnviarArquivo(f, blob || await fileOf(f))){ delete f.nuvemErro; delete f.nuvemTent; delete f.nuvemFalhas; save(false); }
+    }
+    catch(e){ const prim = !f.nuvemFalhas; f.nuvemErro = e.message; f.nuvemTent = Date.now(); f.nuvemFalhas = (f.nuvemFalhas || 0) + 1; save(false); if (prim) toast(`Ainda não foi para a nuvem: ${f.name}. A agenda tenta de novo sozinha.`, 6000); }
+    finally { NUV.naFila.delete(f.id); NUV.enviando--; renderSide(); if (['arquivos', 'hoje', 'config'].includes(ui.view)) renderBg(); }
   });
   return NUV.fila;
 }
+/* Reenvio automático: tudo o que ainda não está na nuvem sobe sozinho (ao entrar, ao voltar a internet e a cada 3 min),
+   com espera crescente para o que falhou (1, 2, 4… até 30 min). */
+function nuvemPendentes(){
+  if (!CLOUD.user || !nuvemProv() || FS.state !== 'granted' || !navigator.onLine) return;
+  const agora = Date.now();
+  S.files.filter(f => f.kind !== 'caderno' && f.path && !f.nuvem && !NUV.naFila.has(f.id) && (!f.nuvemTent || agora - f.nuvemTent > Math.min(30, 2 ** ((f.nuvemFalhas || 1) - 1)) * 60000)).slice(0, 25).forEach(f => nuvemFila(f));
+}
+window.addEventListener('online', () => setTimeout(nuvemPendentes, 1500));
+setInterval(nuvemPendentes, 180000);
 async function nuvemEnviarAtuais(){
   if (FS.state !== 'granted') return toast('Os anexos atuais estão na pasta deste computador: autorize a pasta Documentos primeiro.');
   const lista = S.files.filter(f => f.kind !== 'caderno' && f.path && !f.nuvem);
@@ -4533,13 +4568,30 @@ function mostrarInstalar(){
   try { if (localStorage.getItem(INST_KEY)) return false; } catch(e){}
   return true;
 }
+/* Novidades: cada nota tem um título (antes dos dois-pontos ou a primeira frase) e o resto vira "ver mais". */
+function partirNota(n){
+  const t = String(n || ''); let i = t.indexOf(': ');
+  if (i > 0 && i <= 90) return [t.slice(0, i), t.slice(i + 2).replace(/^./, c => c.toUpperCase())];
+  i = t.search(/[.;] /); if (i > 0 && i <= 110) return [t.slice(0, i), t.slice(i + 2)];
+  return [t, ''];
+}
+function resumoNotas(notas){ const ts = (notas || []).map(n => partirNota(n)[0]); return ts.slice(0, 2).join(' · ') + (ts.length > 2 ? ` · e mais ${ts.length - 2}` : ''); }
+VIEWS.novidades = () => {
+  const h = UP.hist && UP.hist.length ? UP.hist : [{ version: APP_RELEASE, notes: UP.notes || [] }];
+  const item = n => { const [t, r] = partirNota(n); return r ? `<li><details><summary>${esc(t)}</summary><p>${esc(r)}</p></details></li>` : `<li><span class="nvt">${esc(t)}</span></li>`; };
+  return topbar('Novidades') + `<div class="page">
+    <div class="kicker">Aplicativo</div><h1 class="title">Novidades</h1>
+    <p class="sub">O que mudou em cada versão. Clique num item para ver os detalhes.</p>
+    ${h.map((v, i) => `<details class="nvver"${i === 0 ? ' open' : ''}><summary><b>Versão ${esc(v.version)}</b><span class="muted small">${v.date ? brDate(v.date) : ''}${v.version === APP_RELEASE ? ' · a sua versão' : ''}</span></summary><ul class="nvlista">${(v.notes || []).map(item).join('')}</ul></details>`).join('')}
+  </div>`;
+};
 async function checkUpdate(manual){
   if (!/^https?:$/.test(location.protocol)) return;
   try {
     const r = await fetch('versao.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('versão indisponível');
     const m = await r.json(); UP.checked = Date.now(); UP.error = '';
-    if (m.version === APP_RELEASE) UP.notes = m.notes || [];
+    if (m.version === APP_RELEASE){ UP.notes = m.notes || []; UP.hist = m.historico || []; }
     UP.newer = verNum(m.version) > verNum(APP_RELEASE) ? m : null;
     if (UP.newer){ const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); }
     if (manual) toast(UP.newer ? `Versão ${m.version} disponível. Recarregando…` : `Você está na versão mais recente (${APP_RELEASE}).`);
@@ -5403,7 +5455,7 @@ document.addEventListener('input', ev => {
   if (t.id === 'vincev-q'){ const l = $('.vinclista'); if (l) l.innerHTML = evVincLista(ui.vincReg, t.value); return; }
   if (!t.closest || !t.closest('.evpage')) return;
   const e = byId(ui.evento); if (!e) return;
-  if (t.id === 'ev-tit') e.text = t.value; else if (t.id === 'ev-local') e.local = t.value; else if (t.id === 'ev-link') e.link = t.value.trim(); else if (t.id === 'ev-desc') e.desc = lerEdicao(t).trim(); else return;
+  if (t.id === 'ev-tit') e.text = t.value; else if (t.id === 'ev-local') e.local = t.value; else if (t.id === 'ev-link') e.link = t.value.trim(); else if (t.id === 'ev-desc') e.desc = lerEdicao(t, true).trim(); else return;
   clearTimeout(ui.evT); ui.evT = setTimeout(() => save(false), 400);
 });
 document.addEventListener('change', ev => {
@@ -5432,6 +5484,18 @@ document.addEventListener('keydown', ev => {
     setTimeout(() => { const i = $('#ev-conv'); if (i) i.focus(); }, 30);
   }
   if (t.id === 'ev-tit' && ev.key === 'Enter'){ ev.preventDefault(); t.blur(); }
+});
+/* Descrição do evento: formatada para ler; ao clicar, volta às marcas para escrever (como as anotações). */
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if (t.id !== 'ev-desc' || t.dataset.editando) return;
+  const e = byId(ui.evento); if (!e) return;
+  t.dataset.editando = '1'; t.innerHTML = edicaoHtml(e.desc || '');
+  const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+});
+document.addEventListener('focusout', ev => {
+  const t = ev.target; if (t.id !== 'ev-desc' || MENC.el) return;
+  const e = byId(ui.evento); if (!e) return;
+  e.desc = lerEdicao(t, true).trim(); delete t.dataset.editando; t.innerHTML = fmtRico(e.desc); save(false);
 });
 function abrirRef(tp, id){
   if (tp === 'ev'){ if (byId(id)) return abrirEvento(id); return toast('Esse evento não está mais na agenda.'); }
@@ -5985,7 +6049,8 @@ const ACT = {
   'nt-todas': () => { marcarLidas([...avisosDoDia().filter(x => x.conta).map(x => x.id), ...NT.itens.filter(n => !n.lida).map(n => 'srv:' + n.id)]); notifRpc('lidas').then(notifAplicar).catch(() => {}); },
   'nt-dia': (a, ev) => { marcarLidas([a.dataset.nid]); sinoFechar(); ui.date = today(); go('hoje'); const id = a.dataset.eid; if (id) setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1600); } }, 60); },
   'nt-ponto': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('ponto'); },
-  'nt-versao': a => { marcarLidas([a.dataset.nid]); sinoFechar(); modal(`<h3>Novidades da versão ${APP_RELEASE}</h3><ul class="novidades">${(UP.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul><div class="tools"><button class="btn primary" data-act="m-close">Fechar</button></div>`); },
+  'nt-versao': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('novidades'); },
+  'go-novidades': () => go('novidades'),
   'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
   'nt-permitir': async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto: os avisos aparecem também fora da agenda.' : 'Os avisos continuam só aqui no sininho.'); } catch(e){} if (NT.aberto) sinoDesenhar(); },
   'amb-menu': (a, ev) => { ev.stopPropagation(); if ($('#fmenu.ambmenu')){ closeMenu(); return; } ambMenu(a); if (CLOUD.user) ambPuxar(); },

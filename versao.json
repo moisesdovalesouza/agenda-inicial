@@ -1,48 +1,380 @@
 {
- "version": "1.33.0",
+ "version": "1.33.1",
  "date": "2026-12-03",
  "notes": [
-  "Listas no celular: cada item tem o ⋯, com Editar, Concluir, Adicionar subitem, Subir, Descer, Voltar um nível, Virar subitem e Excluir",
-  "Listas no celular: as ações da lista (ocultar ou limpar concluídos, levar para hoje, PDF, excluir) ficam no ⋯ do alto da tela",
-  "Listas no computador: ao editar um item, Alt + ↑ e Alt + ↓ mudam o item de lugar (com os subitens) e Alt + ← e Alt + → mudam o nível; os itens deslizam até o lugar novo",
-  "Aparelho novo: o tutorial de boas-vindas espera a agenda terminar de baixar seus dados da nuvem e não aparece de novo se você já o fez em outro aparelho",
-  "E-mail no leitor: botão Mostrar imagens, para carregar as imagens da internet quando você quiser",
-  "Aparelho novo: na primeira abertura, se nada estiver conectado nele, a agenda oferece Conectar este aparelho. O que já está ligado na sua conta (Google Agenda, anexos na nuvem) vem sozinho; ela pede só o que depende do aparelho, como a pasta Documentos no computador",
-  "Leitor de arquivos com mais formatos: documentos e apresentações do LibreOffice (.odt e .odp), RTF, e-mails salvos (.eml, com anexos), JSON e XML organizados e o conteúdo de arquivos .zip",
-  "E-mail no leitor: assunto, remetente, destinatários, data e anexos. Os anexos abrem no próprio leitor, com o botão Voltar. Imagens da internet não são carregadas, para proteger a sua privacidade",
-  "Arquivos .zip: lista com pasta, tamanho e data; cada arquivo abre no leitor ou é baixado, sem descompactar no computador",
-  "CSV com acentos e ponto e vírgula (como o Excel salva no Brasil) agora abre certo, com os números alinhados. Planilhas antigas (.xls) e do LibreOffice (.ods) continuam abrindo",
-  "Word e PowerPoint antigos (.doc e .ppt): o leitor explica e mostra o botão Abrir no programa (no celular, Baixar uma cópia)",
-  "Pesquisa em Arquivos também procura dentro de RTF, e-mails, .xls e .ods",
-  "Celular: a folha Novo registro não fica mais escondida atrás da barra de negrito e itálico nem do teclado; ela sobe junto",
-  "Configurações › Conexões: tudo o que liga a agenda a outras ferramentas num lugar só — conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações. Cada item mostra se está ligado e tem o botão para ligar",
-  "Conectar tudo: um assistente passa por cada conexão em sequência, com Pular. Aparece sozinho no fim do tutorial de boas-vindas e fica no botão Conectar tudo, em Configurações › Conexões",
-  "A antiga seção Pasta de dados virou Dados e arquivos: situação, \"Ao clicar no arquivo\" e as cópias (exportar e importar)",
-  "Botão Quando (relógio) no quadro de ações: data, horário, término e data de término num lugar só. Dali também se cria o evento no calendário",
-  "Página do evento: lugar, link da reunião com o botão Entrar, convidados, descrição, registros vinculados e anexos. Abre pelo quadro de ações, pelo Calendário ou por uma citação",
-  "Calendário: eventos em destaque (os de vários dias continuam nos dias seguintes), com o botão Só eventos",
-  "Citações com @: digite @ e o nome para citar um evento, um arquivo ou um caderno, nos registros, nas descrições e nos cadernos. Citar um evento vincula o registro a ele. O # fica só para tags",
-  "Abrir e fechar os itens de dentro de um registro agora responde na hora e num movimento só: os itens crescem ou encolhem e o que está abaixo acompanha",
-  "Transições em todo o app: troca de página e de dia (o dia seguinte entra pela direita, o anterior pela esquerda), janelas, folhas do celular, avisos, leitor e realces de botões e menus. Quem pede menos movimento no sistema não vê animação",
-  "Para editar um registro: duplo clique no texto, ou o lápis no quadro de ações. No celular, toque e segure. Um clique no texto agora abre ou fecha os itens de dentro",
-  "Prioridade: marque ou tire pela estrela no quadro de ações; o asterisco ao lado do registro só indica. Os prioritários vão para o topo do seu grupo (dá para desligar em Configurações › Aparência)",
-  "Transições discretas: os registros deslizam até o lugar novo quando mudam de posição, os novos surgem suavemente e os itens de dentro esmaecem ao recolher. Quem pede menos movimento no sistema não vê animação",
-  "Dois tipos novos, só para itens dentro de um registro: Caixa de seleção e Item numerado. São itens de lista, com valor de nota: a caixa marca só a caixa (o texto não é riscado e não conta como tarefa) e o número é só rótulo. Escolha nos botões de tipo do subitem ou no ⋯ do item",
-  "Numeração por sequência: 1. 2. 3., A. B. C., I. II. III. ou 1.1 1.2 1.3 (no ⋯ do item, em Numeração). Dentro de um item numerado, a contagem continua (3. → 3.1). Enter depois de uma caixa ou de um número abre outro do mesmo tipo",
-  "Até 5 níveis de itens dentro de um registro. No celular, cada nível recua menos, para caber na tela",
-  "Enter no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo. Tab (ou Alt →) põe dentro do de cima; Shift+Tab (ou Alt ←) volta. Enter num registro vazio volta um nível; registro novo deixado em branco some sozinho",
-  "Configurações › Aparência › Espaço entre registros: Arejado deixa uma linha em branco entre um registro principal e outro (vale só neste aparelho)",
-  "Celular: o contador de subtarefas (ex.: 2/5) fica na mesma linha do registro",
-  "Correção ao mover um registro arrastando pelo símbolo: às vezes a barra que mostra o destino sumia e o registro ia parar no fim da lista. Agora a barra aparece sempre e, se o arraste for interrompido, o registro fica onde estava",
-  "Clicar no nome de um arquivo abre direto no programa do computador (Word, Excel, Acrobat). Na primeira vez, aparece uma janela para ativar com um clique: baixar o ativador, abrir e pronto. Se preferir, dá para abrir no leitor da agenda e marcar para ser sempre assim",
-  "Configurações › Pasta de dados: escolha se o clique no arquivo abre no programa ou no leitor da agenda, e baixe o ativador quando quiser",
-  "Formatação no computador: ao selecionar um trecho, aparece uma barrinha acima da seleção com negrito, itálico, tachado e marca-texto. Ctrl+B e Ctrl+I continuam valendo",
-  "As dicas de uso do registro rápido e das listas ficam num ⓘ ao lado do botão Adicionar (passe o mouse ou toque)",
-  "O novo registro no fim da lista mostra as mesmas opções do registro rápido: tarefa, evento, nota, prioridade e horário",
-  "Celular: barra de formatação acima do teclado enquanto você escreve, com negrito, itálico, tachado e marca-texto",
-  "Pesquisa em Arquivos e na janela de anexar a um registro: procura primeiro no nome, depois nas informações (tags, registros, cadernos, marcações e comentários) e, em segundo plano, dentro do conteúdo de PDF, Word, Excel, PowerPoint e textos, com um trecho mostrando onde o termo aparece. Os resultados entram no fim da lista, sem mudar a ordem dos que já apareceram",
-  "A agenda agora abre só para quem entrou com a conta Google (ou pela chave da rede do trabalho), numa tela de entrada no visual do Termo Inicial. Quem já entrou neste aparelho continua abrindo normalmente, mesmo sem internet",
-  "Tutorial de boas-vindas para quem entra pela primeira vez: seus dados com foto, os símbolos, o registro em uma linha, como organizar e a equipe. Dá para rever em Configurações",
-  "Todas as agendas: uma página com o que está em cada agenda (pessoal e ambientes), com o nome da agenda ao lado de cada item — hoje, pendentes, próximos 7 dias, cadernos e listas"
+  "Anexos na nuvem: o arquivo sobe na hora em que é anexado. Se a nuvem ainda não estiver pronta ou a internet cair, ele fica pendente e a agenda reenvia sozinha (ao entrar, ao voltar a internet e a cada poucos minutos)",
+  "Novidades: cada versão aparece recolhida, com um título por item e 'ver mais' para os detalhes. O sininho mostra um resumo e leva direto para a tela de Novidades",
+  "Descrição do evento: o texto aparece formatado (negrito, itálico, marca-texto) ao sair do campo e volta às marcas ao clicar para escrever. As quebras de linha são mantidas"
+ ],
+ "historico": [
+  {
+   "version": "1.33.1",
+   "date": "2026-12-03",
+   "notes": [
+    "Anexos na nuvem: o arquivo sobe na hora em que é anexado. Se a nuvem ainda não estiver pronta ou a internet cair, ele fica pendente e a agenda reenvia sozinha (ao entrar, ao voltar a internet e a cada poucos minutos)",
+    "Novidades: cada versão aparece recolhida, com um título por item e 'ver mais' para os detalhes. O sininho mostra um resumo e leva direto para a tela de Novidades",
+    "Descrição do evento: o texto aparece formatado (negrito, itálico, marca-texto) ao sair do campo e volta às marcas ao clicar para escrever. As quebras de linha são mantidas"
+   ]
+  },
+  {
+   "version": "1.33.0",
+   "date": "2026-12-03",
+   "notes": [
+    "Listas no celular: cada item tem o ⋯, com Editar, Concluir, Adicionar subitem, Subir, Descer, Voltar um nível, Virar subitem e Excluir",
+    "Listas no celular: as ações da lista (ocultar ou limpar concluídos, levar para hoje, PDF, excluir) ficam no ⋯ do alto da tela",
+    "Listas no computador: ao editar um item, Alt + ↑ e Alt + ↓ mudam o item de lugar (com os subitens) e Alt + ← e Alt + → mudam o nível; os itens deslizam até o lugar novo"
+   ]
+  },
+  {
+   "version": "1.32.1",
+   "date": "2026-12-02",
+   "notes": [
+    "Aparelho novo: o tutorial de boas-vindas espera a agenda terminar de baixar seus dados da nuvem e não aparece de novo se você já o fez em outro aparelho"
+   ]
+  },
+  {
+   "version": "1.32.0",
+   "date": "2026-12-02",
+   "notes": [
+    "E-mail no leitor: botão Mostrar imagens, para carregar as imagens da internet quando você quiser",
+    "Aparelho novo: na primeira abertura, se nada estiver conectado nele, a agenda oferece Conectar este aparelho. O que já está ligado na sua conta (Google Agenda, anexos na nuvem) vem sozinho; ela pede só o que depende do aparelho, como a pasta Documentos no computador"
+   ]
+  },
+  {
+   "version": "1.31.0",
+   "date": "2026-12-02",
+   "notes": [
+    "Leitor de arquivos com mais formatos: documentos e apresentações do LibreOffice (.odt e .odp), RTF, e-mails salvos (.eml, com anexos), JSON e XML organizados e o conteúdo de arquivos .zip",
+    "E-mail no leitor: assunto, remetente, destinatários, data e anexos. Os anexos abrem no próprio leitor, com o botão Voltar. Imagens da internet não são carregadas, para proteger a sua privacidade",
+    "Arquivos .zip: lista com pasta, tamanho e data; cada arquivo abre no leitor ou é baixado, sem descompactar no computador",
+    "CSV com acentos e ponto e vírgula (como o Excel salva no Brasil) agora abre certo, com os números alinhados. Planilhas antigas (.xls) e do LibreOffice (.ods) continuam abrindo",
+    "Word e PowerPoint antigos (.doc e .ppt): o leitor explica e mostra o botão Abrir no programa (no celular, Baixar uma cópia)",
+    "Pesquisa em Arquivos também procura dentro de RTF, e-mails, .xls e .ods",
+    "Celular: a folha Novo registro não fica mais escondida atrás da barra de negrito e itálico nem do teclado; ela sobe junto"
+   ]
+  },
+  {
+   "version": "1.30.0",
+   "date": "2026-12-02",
+   "notes": [
+    "Configurações › Conexões: tudo o que liga a agenda a outras ferramentas num lugar só — conta Google, chave da rede do trabalho, pasta Documentos, anexos na nuvem, Google Agenda, abrir arquivos no computador e notificações. Cada item mostra se está ligado e tem o botão para ligar",
+    "Conectar tudo: um assistente passa por cada conexão em sequência, com Pular. Aparece sozinho no fim do tutorial de boas-vindas e fica no botão Conectar tudo, em Configurações › Conexões",
+    "A antiga seção Pasta de dados virou Dados e arquivos: situação, \"Ao clicar no arquivo\" e as cópias (exportar e importar)"
+   ]
+  },
+  {
+   "version": "1.29.0",
+   "date": "2026-12-01",
+   "notes": [
+    "Botão Quando (relógio) no quadro de ações: data, horário, término e data de término num lugar só. Dali também se cria o evento no calendário",
+    "Página do evento: lugar, link da reunião com o botão Entrar, convidados, descrição, registros vinculados e anexos. Abre pelo quadro de ações, pelo Calendário ou por uma citação",
+    "Calendário: eventos em destaque (os de vários dias continuam nos dias seguintes), com o botão Só eventos",
+    "Citações com @: digite @ e o nome para citar um evento, um arquivo ou um caderno, nos registros, nas descrições e nos cadernos. Citar um evento vincula o registro a ele. O # fica só para tags"
+   ]
+  },
+  {
+   "version": "1.28.1",
+   "date": "2026-12-01",
+   "notes": [
+    "Abrir e fechar os itens de dentro de um registro agora responde na hora e num movimento só: os itens crescem ou encolhem e o que está abaixo acompanha",
+    "Transições em todo o app: troca de página e de dia (o dia seguinte entra pela direita, o anterior pela esquerda), janelas, folhas do celular, avisos, leitor e realces de botões e menus. Quem pede menos movimento no sistema não vê animação"
+   ]
+  },
+  {
+   "version": "1.28.0",
+   "date": "2026-12-01",
+   "notes": [
+    "Para editar um registro: duplo clique no texto, ou o lápis no quadro de ações. No celular, toque e segure. Um clique no texto agora abre ou fecha os itens de dentro",
+    "Prioridade: marque ou tire pela estrela no quadro de ações; o asterisco ao lado do registro só indica. Os prioritários vão para o topo do seu grupo (dá para desligar em Configurações › Aparência)",
+    "Transições discretas: os registros deslizam até o lugar novo quando mudam de posição, os novos surgem suavemente e os itens de dentro esmaecem ao recolher. Quem pede menos movimento no sistema não vê animação"
+   ]
+  },
+  {
+   "version": "1.27.1",
+   "date": "2026-12-01",
+   "notes": [
+    "Dois tipos novos, só para itens dentro de um registro: Caixa de seleção e Item numerado. São itens de lista, com valor de nota: a caixa marca só a caixa (o texto não é riscado e não conta como tarefa) e o número é só rótulo. Escolha nos botões de tipo do subitem ou no ⋯ do item",
+    "Numeração por sequência: 1. 2. 3., A. B. C., I. II. III. ou 1.1 1.2 1.3 (no ⋯ do item, em Numeração). Dentro de um item numerado, a contagem continua (3. → 3.1). Enter depois de uma caixa ou de um número abre outro do mesmo tipo"
+   ]
+  },
+  {
+   "version": "1.27.0",
+   "date": "2026-12-01",
+   "notes": [
+    "Até 5 níveis de itens dentro de um registro. No celular, cada nível recua menos, para caber na tela",
+    "Itens dentro de um registro podem virar caixas de seleção ou lista numerada (1., a), i.): no ⋯ do registro de cima, em \"Itens dentro deste\". Vale para o grupo todo; o registro principal continua com o seu símbolo",
+    "Enter no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo. Tab (ou Alt →) põe dentro do de cima; Shift+Tab (ou Alt ←) volta. Enter num registro vazio volta um nível; registro novo deixado em branco some sozinho",
+    "Configurações › Aparência › Espaço entre registros: Arejado deixa uma linha em branco entre um registro principal e outro (vale só neste aparelho)",
+    "Celular: o contador de subtarefas (ex.: 2/5) fica na mesma linha do registro"
+   ]
+  },
+  {
+   "version": "1.26.5",
+   "date": "2026-12-01",
+   "notes": [
+    "Correção ao mover um registro arrastando pelo símbolo: às vezes a barra que mostra o destino sumia e o registro ia parar no fim da lista. Agora a barra aparece sempre e, se o arraste for interrompido, o registro fica onde estava"
+   ]
+  },
+  {
+   "version": "1.26.4",
+   "date": "2026-12-01",
+   "notes": [
+    "Clicar no nome de um arquivo abre direto no programa do computador (Word, Excel, Acrobat). Na primeira vez, aparece uma janela para ativar com um clique: baixar o ativador, abrir e pronto. Se preferir, dá para abrir no leitor da agenda e marcar para ser sempre assim",
+    "Configurações › Pasta de dados: escolha se o clique no arquivo abre no programa ou no leitor da agenda, e baixe o ativador quando quiser"
+   ]
+  },
+  {
+   "version": "1.26.3",
+   "date": "2026-11-26",
+   "notes": [
+    "Formatação no computador: ao selecionar um trecho, aparece uma barrinha acima da seleção com negrito, itálico, tachado e marca-texto. Ctrl+B e Ctrl+I continuam valendo"
+   ]
+  },
+  {
+   "version": "1.26.2",
+   "date": "2026-11-26",
+   "notes": [
+    "As dicas de uso do registro rápido e das listas ficam num ⓘ ao lado do botão Adicionar (passe o mouse ou toque)",
+    "O novo registro no fim da lista mostra as mesmas opções do registro rápido: tarefa, evento, nota, prioridade e horário"
+   ]
+  },
+  {
+   "version": "1.26.1",
+   "date": "2026-11-26",
+   "notes": [
+    "Celular: barra de formatação acima do teclado enquanto você escreve, com negrito, itálico, tachado e marca-texto"
+   ]
+  },
+  {
+   "version": "1.26.0",
+   "date": "2026-11-26",
+   "notes": [
+    "Pesquisa em Arquivos e na janela de anexar a um registro: procura primeiro no nome, depois nas informações (tags, registros, cadernos, marcações e comentários) e, em segundo plano, dentro do conteúdo de PDF, Word, Excel, PowerPoint e textos, com um trecho mostrando onde o termo aparece. Os resultados entram no fim da lista, sem mudar a ordem dos que já apareceram"
+   ]
+  },
+  {
+   "version": "1.25.0",
+   "date": "2026-11-26",
+   "notes": [
+    "A agenda agora abre só para quem entrou com a conta Google (ou pela chave da rede do trabalho), numa tela de entrada no visual do Termo Inicial. Quem já entrou neste aparelho continua abrindo normalmente, mesmo sem internet",
+    "Tutorial de boas-vindas para quem entra pela primeira vez: seus dados com foto, os símbolos, o registro em uma linha, como organizar e a equipe. Dá para rever em Configurações",
+    "Todas as agendas: uma página com o que está em cada agenda (pessoal e ambientes), com o nome da agenda ao lado de cada item — hoje, pendentes, próximos 7 dias, cadernos e listas",
+    "O tipo (tarefa, evento, nota) e a prioridade passam a ser escolhidos só nos botões; o “o”, o “-” e o “*” no começo da linha não mudam mais o registro. Começar com o horário (14h) continua valendo"
+   ]
+  },
+  {
+   "version": "1.24.0",
+   "date": "2026-11-26",
+   "notes": [
+    "Formatação nos registros, listas e anotações: Ctrl+B negrito, Ctrl+I itálico, Ctrl+Shift+S tachado e Ctrl+Shift+H marca-texto amarelo (ou digitando **negrito**, *itálico*, ~~tachado~~ e ==marca-texto==)",
+    "Novo registro também no fim da lista do dia, de forma discreta (aparece ao passar o mouse); nas listas, novo item no fim",
+    "Configurações › Aparência: tamanho do texto (por aparelho) e a opção de levar os concluídos para o fim da lista"
+   ]
+  },
+  {
+   "version": "1.23.0",
+   "date": "2026-11-26",
+   "notes": [
+    "Layout próprio para o celular, no estilo do Notion: abas embaixo (Hoje, Calendário, + Novo, Avisos e Menu), página Menu com tudo o que fica na barra lateral, e janelas que sobem de baixo",
+    "No celular, o botão ⋯ de cada registro abre todas as ações (concluir, editar, tipo, posição, nível, tag, anexo, migrar, excluir); o + abre o registro rápido, nova lista, novo caderno e envio de arquivos",
+    "Configurações › Aparência › Layout: automático (celular nos telefones), computador ou celular",
+    "Legenda do calendário com os mesmos símbolos dos registros"
+   ]
+  },
+  {
+   "version": "1.22.1",
+   "date": "2026-11-26",
+   "notes": [
+    "Correção: a página Perfil voltou ao formato de antes (os campos tinham ficado centralizados e estreitos)",
+    "Equipe aparece no menu mesmo na agenda pessoal, com os seus ambientes, o botão para abrir cada um e a opção de levar a agenda pessoal para o ambiente, juntando com o que já estiver lá"
+   ]
+  },
+  {
+   "version": "1.22.0",
+   "date": "2026-11-25",
+   "notes": [
+    "Sininho de notificações no canto superior direito: convites para aceitar ali mesmo, avisos da equipe (quem entrou no ambiente, mudança de função), compromissos de hoje com aviso 15 minutos antes, itens planejados que chegam hoje, o ponto pendente e as novidades de cada versão",
+    "Avisos também fora da agenda (Windows ou celular), se você ativar no próprio sininho",
+    "As novidades de cada versão passam a ficar no sininho, em vez do aviso solto"
+   ]
+  },
+  {
+   "version": "1.21.0",
+   "date": "2026-11-25",
+   "notes": [
+    "Ambientes de trabalho: crie a sua empresa (botão abaixo do nome da agenda), com setores, e convide colegas por e-mail ou por link. Funções: proprietário, gerente, coordenador e colaborador. Cada ambiente tem a sua própria agenda; ao criar, você pode levar para ele tudo o que já está na agenda",
+    "Equipe: novo menu com as pessoas do ambiente, por setor, com perfil, cargo e função; convites pendentes e configurações do ambiente",
+    "Cadernos criados pela agenda não aparecem mais como arquivos; no registro, o caderno vinculado abre direto",
+    "Botão discreto para instalar a agenda como aplicativo, que some depois de instalada",
+    "Correção: um item apagado logo depois de sincronizar não volta mais"
+   ]
+  },
+  {
+   "version": "1.20.1",
+   "date": "2026-11-25",
+   "notes": [
+    "Tabela de arquivos: a coluna de botões passa a ter a largura de todos os ícones, sem cortar nenhum"
+   ]
+  },
+  {
+   "version": "1.20.0",
+   "date": "2026-11-25",
+   "notes": [
+    "Registros: mude a ordem arrastando pelo símbolo (para cima, para baixo ou, soltando mais à direita, para dentro de outro item); o botão ⋯ do registro muda o tipo (tarefa, evento, nota), sobe, desce e troca o nível; ao editar o texto, Alt ↑/↓ move e Tab/Shift+Tab muda o nível",
+    "Novo desenho dos registros: símbolos redesenhados com o mesmo tamanho e traço, seta de recolher junto do símbolo e guias de nível descendo do centro do item de cima, tudo numa grade de 24 px"
+   ]
+  },
+  {
+   "version": "1.19.0",
+   "date": "2026-11-25",
+   "notes": [
+    "Leitor com marcações: ao abrir um PDF ou documento do Word anexado, selecione um trecho para destacar, sublinhar, tachar ou comentar, em cinco cores; o marcador no alto marca a página. Tudo fica salvo e sincronizado, no mesmo formato do Termo Inicial",
+    "Ficha do documento: o botão (i) na lista de arquivos e no leitor mostra título, nome do arquivo, datas (do arquivo, do anexo e da última alteração), onde está, tags, os registros, cadernos e listas em que ele aparece e todas as marcações, com atalho para a página"
+   ]
+  },
+  {
+   "version": "1.18.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Títulos dos documentos: ao enviar, a agenda sugere um título (RG, CNH, petição, comprovante…); mude pelo lápis ao lado do nome e ela aprende para os próximos arquivos parecidos. O arquivo na pasta mantém o nome original"
+   ]
+  },
+  {
+   "version": "1.17.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Cadernos: anexe arquivos direto na página (botão de clipe ou arrastando para o texto); o arquivo fica anexado ao caderno e é mencionado onde está o cursor"
+   ]
+  },
+  {
+   "version": "1.16.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Tags: escreva #palavra em registros, listas e cadernos (a agenda sugere as que você já usa) ou classifique registros, cadernos, listas e documentos com o botão #; clique numa tag para ver tudo o que a tem, e em Tags, no menu, estão todas"
+   ]
+  },
+  {
+   "version": "1.15.2",
+   "date": "2026-11-24",
+   "notes": [
+    "Correção: a sincronização não interrompe mais a edição de um texto nem o faz voltar à versão anterior; o que chega de outro aparelho espera você sair do campo"
+   ]
+  },
+  {
+   "version": "1.15.1",
+   "date": "2026-11-24",
+   "notes": [
+    "Anexos na nuvem: com a mesma conexão do Termo Inicial, os anexos vão também para o OneDrive (ou Google Drive) em Documentos › Agenda Inicial e abrem em qualquer aparelho, inclusive o celular; em Configurações › Anexos na nuvem há o botão para enviar os anexos atuais (o acesso é emprestado pelo próprio Termo Inicial; nada para configurar)"
+   ]
+  },
+  {
+   "version": "1.15.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Anexos na nuvem: com a mesma conexão do Termo Inicial, os anexos vão também para o OneDrive (ou Google Drive) em Documentos › Agenda Inicial e abrem em qualquer aparelho, inclusive o celular; em Configurações › Anexos na nuvem há o botão para enviar os anexos atuais"
+   ]
+  },
+  {
+   "version": "1.14.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Perfil com o nome da empresa: ele aparece embaixo de “Agenda Inicial” (no lugar de “Uso pessoal”) e no cabeçalho dos PDFs",
+    "Foto do perfil em formato retrato (4×5), maior na barra lateral"
+   ]
+  },
+  {
+   "version": "1.13.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Foto de perfil do grupo Inicial: a mesma do Termo Inicial (ou a da conta Google); clique na foto, no Perfil, para trocar nos dois apps"
+   ]
+  },
+  {
+   "version": "1.12.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Perfil do grupo Inicial: nome e registro na OAB são os mesmos do Termo Inicial (alterou num, altera no outro); matrícula, cargo, e-mail e telefone da empresa continuam só da agenda",
+    "No computador, o botão de menu do celular não aparece mais"
+   ]
+  },
+  {
+   "version": "1.11.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Celular: telas reorganizadas (avisos empilhados, registro rápido em duas linhas, calendário com marcadores, arquivos em cartões, formulários em coluna única) e cadernos criados direto no celular, salvos na nuvem"
+   ]
+  },
+  {
+   "version": "1.10.1",
+   "date": "2026-11-24",
+   "notes": [
+    "No celular: botão de menu (☰) no alto, à esquerda, abre a barra lateral"
+   ]
+  },
+  {
+   "version": "1.10.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Funciona na rede do trabalho: gere a chave em Configurações › Conta e nuvem num computador já conectado e cole no computador do trabalho; a agenda sincroniza pela ponte do Google quando o servidor da nuvem está bloqueado"
+   ]
+  },
+  {
+   "version": "1.9.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Agenda em qualquer lugar: entre com a conta Google em Configurações › Conta e nuvem e seus registros, listas, cadernos e ajustes sincronizam com outros aparelhos (os arquivos anexados continuam no computador)"
+   ]
+  },
+  {
+   "version": "1.8.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Recolher e expandir os itens dentro de qualquer registro (setinha na margem) e nas listas; botão para recolher tudo",
+    "Arquivos e cadernos: mostrar na pasta e compartilhar (copiar o arquivo para colar no WhatsApp/Teams/e-mail, enviar por e-mail no Outlook, ou pelo compartilhamento do Windows)"
+   ]
+  },
+  {
+   "version": "1.7.1",
+   "date": "2026-11-24",
+   "notes": [
+    "Qualquer registro aceita itens dentro: tarefa, evento, nota ou prioridade (até 3 níveis)"
+   ]
+  },
+  {
+   "version": "1.7.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Novo menu Cadernos: notas com títulos, listas, negrito, itálico, sublinhado, tachado, links e tabelas, salvas como arquivos .md do Bloco de Notas",
+    "Digite ## e o nome de um arquivo ou caderno para mencioná-lo no texto",
+    "Cadernos podem ser anexados aos registros; o botão de anexar agora também busca arquivos e cadernos que já estão na agenda"
+   ]
+  },
+  {
+   "version": "1.6.0",
+   "date": "2026-11-24",
+   "notes": [
+    "Um arquivo pode ser vinculado a vários registros (tarefas, notas, eventos); os vínculos aparecem como etiquetas",
+    "Mesma moldura em todas as telas, ajustada ao tamanho da janela; nada mais passa da margem",
+    "Ícones no lugar de textos: abrir no Word, Excel e PowerPoint, anexar, reindexar e outros"
+   ]
+  },
+  {
+   "version": "1.5.3",
+   "date": "2026-11-24",
+   "notes": [
+    "Anexos abrem direto no Word, Excel e demais programas, sem baixar, após uma ativação única no computador",
+    "Corrigido o tamanho do botão \"Verificar versão\""
+   ]
+  },
+  {
+   "version": "1.5.2",
+   "date": "2026-11-24",
+   "notes": [
+    "Arquivos do Word, Excel e PowerPoint abrem direto da pasta, sem baixar (botão \"Abrir no Word/Excel/PowerPoint\")",
+    "Novo \"Abrir em janela\": o visualizador abre numa janela própria, sem baixar nada",
+    "Dentro de uma tarefa agora dá para criar subtarefa, nota ou evento, com ou sem prioridade",
+    "Notas e eventos dentro de uma tarefa não contam para concluí-la; só as subtarefas contam"
+   ]
+  }
  ]
 }
