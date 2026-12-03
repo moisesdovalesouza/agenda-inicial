@@ -87,6 +87,37 @@ async def caso(b, largura, tema):
     # outras páginas, sem erro
     for v in ['hoje','cal','arquivos','perfil','config']:
         await p.evaluate(f"go('{v}')"); await p.wait_for_timeout(250)
+    # O detalhe de um assistente é independente dos totais e do outro assistente.
+    await p.evaluate("""async () => {
+      const acessos = { chatgpt: false, claude: false };
+      window.rpcAssistentes = [];
+      CLOUD.user = { id: 'conta-ficticia' };
+      CLOUD.via = 'direto';
+      CLOUD.sb = { rpc: async (nome, args) => {
+        if (nome === 'inicial_ia_elegibilidade') return { data: true };
+        if (nome === 'inicial_ia_conexoes') return { data: [] };
+        if (args.p_decisao !== 'consultar') window.rpcAssistentes.push([nome, args]);
+        if (nome === 'inicial_ia_consentimento_detalhes') {
+          if (args.p_decisao !== 'consultar') acessos[args.p_assistente] = args.p_decisao === 'autorizar';
+          return { data: { ok: true, autorizado: acessos[args.p_assistente] } };
+        }
+        return { data: { ok: true, autorizado: true } };
+      } };
+      await iaCarregar();
+    }""")
+    chatgpt = p.locator('.cx[data-cx="ia-chatgpt"]')
+    claude = p.locator('.cx[data-cx="ia-claude"]')
+    autorizar = chatgpt.get_by_role('button', name='Autorizar detalhes')
+    revogar = chatgpt.get_by_role('button', name='Revogar detalhes')
+    await autorizar.click()
+    await revogar.wait_for()
+    ok(await claude.get_by_role('button', name='Autorizar detalhes').count() == 1, f'{tag}: detalhes do outro assistente continuam sem autorização')
+    await revogar.click()
+    await autorizar.wait_for()
+    ok(await p.evaluate("""rpcAssistentes.length === 2 && rpcAssistentes.every(([rpc, args]) =>
+      rpc === 'inicial_ia_consentimento_detalhes' && args.p_produto === 'agenda' && args.p_assistente === 'chatgpt')"""),
+      f'{tag}: conceder e revogar detalhes usa o RPC e o produto corretos')
+    ok(await chatgpt.get_by_role('button', name='Revogar acesso').count() == 1, f'{tag}: revogação de detalhes preserva os totais')
     ok(not erros, f'{tag}: sem erros no console {erros[:3]}')
     await ctx.close()
 async def main():

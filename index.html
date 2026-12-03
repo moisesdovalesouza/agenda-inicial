@@ -1049,7 +1049,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.34.2';    // versão do programa
+const APP_RELEASE = '1.34.3';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2759,6 +2759,7 @@ const IA = { conta: null, pedido: false, acesso: false, est: {}, ocupado: '' };
 const IA_ASSIST = { chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/plugins/plugin_asdk_app_6b11a0cd5f588191ade590c510b04ab4' },
                     claude: { nome: 'Claude', url: 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pacote%20Inicial&connectorUrl=https%3A%2F%2Fpacote-inicial-mcp.vercel.app%2Fmcp' } };
 const IA_SERVIDOR = 'https://pacote-inicial-mcp.vercel.app/mcp', IA_CLIENTE_CLAUDE = 'c78b21bb-2dbd-49ae-9221-693893e4b01e';
+const IA_RPC_RESUMO = 'inicial_ia_consentimento', IA_RPC_DETALHES = 'inicial_ia_consentimento_detalhes';
 const iaPode = () => !!(CLOUD.user?.id && CLOUD.sb && CLOUD.via === 'direto');
 async function iaCarregar(){
   const conta = CLOUD.user?.id; if (!iaPode()) return;
@@ -2767,12 +2768,16 @@ async function iaCarregar(){
     if (CLOUD.user?.id !== conta) return;
     IA.acesso = !el.error && el.data === true;
     if (IA.acesso){
-      const [cx, ...cs] = await Promise.all([CLOUD.sb.rpc('inicial_ia_conexoes', { p_produto: 'agenda' }),
-        ...['chatgpt', 'claude'].map(a => CLOUD.sb.rpc('inicial_ia_consentimento', { p_produto: 'agenda', p_assistente: a, p_decisao: 'consultar' }))]);
+      const consultar = rpc => Promise.all(Object.keys(IA_ASSIST).map(a =>
+        CLOUD.sb.rpc(rpc, { p_produto: 'agenda', p_assistente: a, p_decisao: 'consultar' })));
+      const [cx, cs, ds] = await Promise.all([CLOUD.sb.rpc('inicial_ia_conexoes', { p_produto: 'agenda' }),
+        consultar(IA_RPC_RESUMO), consultar(IA_RPC_DETALHES)]);
       if (CLOUD.user?.id !== conta) return;
-      ['chatgpt', 'claude'].forEach((a, i) => {
+        Object.keys(IA_ASSIST).forEach((a, i) => {
         const r = cs[i].data, uso = Array.isArray(cx.data) ? cx.data.find(x => x && x.assistente === a) : null;
+          const detalhes = ds[i];
         IA.est[a] = { erro: !!(cs[i].error || cx.error), autorizado: !cs[i].error && r?.ok === true && r.autorizado === true,
+                      detalhes: !detalhes.error && detalhes.data?.ok === true ? detalhes.data.autorizado === true : null,
                       expira: r?.expira_em || null, uso: uso?.ultimo_acesso || null };
       });
     }
@@ -2789,21 +2794,27 @@ function iaEstado(a){
   const e = IA.est[a]; if (!e) return 'Verificando…';
   if (e.erro) return 'Não foi possível ler a situação agora';
   const dia = d => new Date(d).toLocaleDateString('pt-BR'), hora = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  return (e.autorizado ? (e.expira ? `Autorizado até ${dia(e.expira)}` : 'Autorizado') : 'Não autorizado') + (e.uso ? ` · último uso ${hora(e.uso)}` : '');
+  return (e.autorizado ? (e.expira ? `Autorizado até ${dia(e.expira)}` : 'Autorizado') : 'Não autorizado')
+    + (e.autorizado && e.detalhes !== null ? (e.detalhes ? ' · detalhes autorizados' : ' · detalhes sem autorização') : '')
+    + (e.uso ? ` · último uso ${hora(e.uso)}` : '');
 }
 function iaBotoes(a){
-  const e = IA.est[a], dis = IA.ocupado === a ? ' disabled' : '';
+  const e = IA.est[a], dis = IA.ocupado ? ' disabled' : '';
   return `<a class="btn" style="text-decoration:none" href="${IA_ASSIST[a].url}" target="_blank" rel="noopener noreferrer">Conectar no ${IA_ASSIST[a].nome}</a>`
-    + (!e || e.erro ? '' : e.autorizado ? `<button class="btn ghost" data-act="ia-decidir" data-a="${a}" data-d="revogar"${dis}>Revogar</button>`
-                                         : `<button class="btn primary" data-act="ia-decidir" data-a="${a}" data-d="autorizar"${dis}>Autorizar</button>`)
+    + (!e || e.erro ? '' : e.autorizado ? `<button class="btn ghost" data-act="ia-decidir" data-a="${a}" data-d="revogar"${dis}>Revogar acesso</button>`
+                                         : `<button class="btn primary" data-act="ia-decidir" data-a="${a}" data-d="autorizar"${dis}>Autorizar totais</button>`)
+    + (e?.autorizado && !e.erro && e.detalhes !== null
+      ? `<button class="btn ghost" data-act="ia-decidir" data-a="${a}" data-leitura="detalhes" data-d="${e.detalhes ? 'revogar' : 'autorizar'}"${dis}>${e.detalhes ? 'Revogar detalhes' : 'Autorizar detalhes'}</button>` : '')
     + (a === 'claude' ? `<button class="btn ghost" data-act="cx-abrir" data-k="ia-claude">Dados</button>` : '');
 }
-async function iaDecidir(a, d){
-  if (!IA_ASSIST[a] || (d !== 'autorizar' && d !== 'revogar') || !iaPode()) return;
+async function iaDecidir(a, d, leitura){
+  if (!Object.hasOwn(IA_ASSIST, a) || (d !== 'autorizar' && d !== 'revogar') || !iaPode() || IA.ocupado) return;
+  const detalhes = leitura === 'detalhes';
   IA.ocupado = a; renderBg();
   try {
-    const r = await CLOUD.sb.rpc('inicial_ia_consentimento', { p_produto: 'agenda', p_assistente: a, p_decisao: d });
+    const r = await CLOUD.sb.rpc(detalhes ? IA_RPC_DETALHES : IA_RPC_RESUMO, { p_produto: 'agenda', p_assistente: a, p_decisao: d });
     toast(r.error || r.data?.ok !== true ? (d === 'autorizar' ? 'Não foi possível autorizar.' : 'Não foi possível revogar.')
+      : detalhes ? (d === 'autorizar' ? 'Leitura dos detalhes autorizada.' : 'Leitura dos detalhes revogada.')
       : d === 'autorizar' ? `${IA_ASSIST[a].nome} autorizado a ler o total da sua agenda por 30 dias.` : `Acesso do ${IA_ASSIST[a].nome} revogado.`);
   } catch(e){ toast('Sem conexão com a nuvem agora.'); }
   IA.ocupado = ''; await iaCarregar();
@@ -5990,7 +6001,7 @@ const ACT = {
   'cloud-in': () => cloudLogin(),
   'ponte-in': () => ponteConectar((document.getElementById('ponteIn') || {}).value),
   'ponte-gerar': () => ponteGerar(),
-  'ia-decidir': a => iaDecidir(a.dataset.a, a.dataset.d),
+  'ia-decidir': a => iaDecidir(a.dataset.a, a.dataset.d, a.dataset.leitura),
   'ia-copiar': a => { navigator.clipboard.writeText(a.dataset.v).then(() => toast('Copiado.')).catch(() => {}); },
   'ponte-copiar': () => { navigator.clipboard.writeText(ui.chaveNova).then(() => toast('Chave copiada.')); },
   'cloud-out': () => cloudLogout(),

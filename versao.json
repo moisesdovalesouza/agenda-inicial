@@ -1,10 +1,17 @@
 {
- "version": "1.34.2",
+ "version": "1.34.3",
  "date": "2026-12-03",
  "notes": [
-  "Conectar no Claude abre direto a tela de adicionar conector do Claude, com o nome e o endereço do Pacote Inicial já preenchidos"
+  "Permissões do Pacote Inicial: em Configurações, cada assistente pode receber uma autorização separada para ler os detalhes dos seus compromissos pessoais sincronizados, quando esse acesso estiver disponível."
  ],
  "historico": [
+  {
+   "version": "1.34.3",
+   "date": "2026-12-03",
+   "notes": [
+    "Permissões do Pacote Inicial: em Configurações, cada assistente pode receber uma autorização separada para ler os detalhes dos seus compromissos pessoais sincronizados, quando esse acesso estiver disponível."
+   ]
+  },
   {
    "version": "1.34.2",
    "date": "2026-12-03",
