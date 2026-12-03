@@ -12,8 +12,8 @@ diretamente do Google, arquivos, notas e dados que existam apenas em um
 aparelho ficam fora. A página do evento abre pelo ID no estado da interface,
 sem URL externa de item nas versões verificadas.
 
-Em um próximo passo, Configurações › Conexões deve mostrar ambiente, assistente
-e permissões detalhadas, com autorização e revogação próprias por produto.
-O consentimento de resumo e o de listagem têm finalidades distintas. A
-integração existente da Agenda continua pelo servidor principal. A versão
-experimental usa contas fictícias da Homologação.
+Em Configurações › Conexões, os controles de detalhes aparecem por assistente
+quando a conta já autorizou os totais e o ambiente oferece a nova leitura.
+É possível revogar os detalhes separadamente. Revogar o acesso aos totais
+retira as duas permissões. A integração existente da Agenda aponta para
+o servidor principal. A validação remota usa contas fictícias da Homologação.
