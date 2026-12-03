@@ -1049,7 +1049,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.34.1';    // versão do programa
+const APP_RELEASE = '1.34.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2757,7 +2757,7 @@ VIEWS.config = () => {
    Só aparece para contas liberadas no piloto; a decisão é gravada no Termo (Supabase) com a sessão desta conta. */
 const IA = { conta: null, pedido: false, acesso: false, est: {}, ocupado: '' };
 const IA_ASSIST = { chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/plugins/plugin_asdk_app_6b11a0cd5f588191ade590c510b04ab4' },
-                    claude: { nome: 'Claude', url: 'https://claude.ai/settings/connectors' } };
+                    claude: { nome: 'Claude', url: 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pacote%20Inicial&connectorUrl=https%3A%2F%2Fpacote-inicial-mcp.vercel.app%2Fmcp' } };
 const IA_SERVIDOR = 'https://pacote-inicial-mcp.vercel.app/mcp', IA_CLIENTE_CLAUDE = 'c78b21bb-2dbd-49ae-9221-693893e4b01e';
 const iaPode = () => !!(CLOUD.user?.id && CLOUD.sb && CLOUD.via === 'direto');
 async function iaCarregar(){
@@ -2843,7 +2843,7 @@ const CX = [
   { k: 'ia-claude', nome: 'Claude', conta: false, aplica: () => iaVer(), ok: () => IA.est.claude?.autorizado ? true : null,
     sobre: 'Piloto: o Claude lê só o total de registros da sua agenda pessoal sincronizada. Não lê textos nem arquivos e não altera nada.',
     estado: () => iaEstado('claude'), botoes: () => iaBotoes('claude'),
-    detalhe: () => `<p class="muted small">No Claude: Configurações › Conectores › Adicionar conector personalizado. Cole o endereço e, em Configurações avançadas, o ID do cliente. O segredo fica em branco.</p>`
+    detalhe: () => `<p class="muted small">O botão Conectar no Claude abre "Adicionar conector personalizado" com o nome e o endereço já preenchidos. Em Configurações avançadas, cole o ID do cliente abaixo; o segredo fica em branco.</p>`
       + `<div class="cxf"><input class="inp" readonly value="${IA_SERVIDOR}" onfocus="this.select()"><button class="btn" data-act="ia-copiar" data-v="${IA_SERVIDOR}">Copiar endereço</button></div>`
       + `<div class="cxf"><input class="inp" readonly value="${IA_CLIENTE_CLAUDE}" onfocus="this.select()"><button class="btn" data-act="ia-copiar" data-v="${IA_CLIENTE_CLAUDE}">Copiar ID</button></div>` },
 ];
