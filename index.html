@@ -2759,7 +2759,7 @@ const IA = { conta: null, pedido: false, acesso: false, est: {}, ocupado: '' };
 const IA_ASSIST = { chatgpt: { nome: 'ChatGPT', url: 'https://chatgpt.com/plugins/plugin_asdk_app_6b11a0cd5f588191ade590c510b04ab4' },
                     claude: { nome: 'Claude', url: 'https://claude.ai/settings/connectors' } };
 const IA_SERVIDOR = 'https://pacote-inicial-mcp.vercel.app/mcp', IA_CLIENTE_CLAUDE = 'c78b21bb-2dbd-49ae-9221-693893e4b01e';
-const iaPode = () => !!(CLOUD.user?.id && CLOUD.sb && CLOUD.via === 'direto' && !AMB_ATUAL);
+const iaPode = () => !!(CLOUD.user?.id && CLOUD.sb && CLOUD.via === 'direto');
 async function iaCarregar(){
   const conta = CLOUD.user?.id; if (!iaPode()) return;
   try {
@@ -2838,7 +2838,7 @@ const CX = [
     estado: () => !notifSuportada() ? 'Este navegador não mostra avisos' : Notification.permission === 'granted' ? 'Permitidas' : Notification.permission === 'denied' ? 'Bloqueadas: libere no cadeado ao lado do endereço' : 'Só no sininho da agenda',
     botoes: () => notifSuportada() && Notification.permission === 'default' ? `<button class="btn primary" data-act="cx-notif">${I.bell}Permitir</button>` : '' },
   { k: 'ia-chatgpt', nome: 'ChatGPT', conta: false, aplica: () => iaVer(), ok: () => IA.est.chatgpt?.autorizado ? true : null,
-    sobre: 'Piloto: o ChatGPT lê só o total de registros da sua agenda pessoal sincronizada. Não lê textos nem arquivos e não altera nada.',
+    sobre: 'Piloto: o ChatGPT lê só o total de registros da sua agenda pessoal sincronizada (mesmo com outro ambiente aberto). Não lê textos nem arquivos e não altera nada.',
     estado: () => iaEstado('chatgpt'), botoes: () => iaBotoes('chatgpt') },
   { k: 'ia-claude', nome: 'Claude', conta: false, aplica: () => iaVer(), ok: () => IA.est.claude?.autorizado ? true : null,
     sobre: 'Piloto: o Claude lê só o total de registros da sua agenda pessoal sincronizada. Não lê textos nem arquivos e não altera nada.',
