@@ -130,6 +130,14 @@ Valem para o app inteiro.
   - as menções antigas de arquivo (`../arquivos/...`) continuam valendo.
 - **O # é só para tags.** O "##" colado no nome ainda abre o menu, sem ser anunciado (costume antigo dos cadernos). O "## " com espaço continua sendo subtítulo nos cadernos.
 
+### Listas
+- Itens com caixa de seleção, até 5 níveis; concluir um item conclui os subitens.
+- **No computador:** o texto se edita direto. Enter cria o próximo, Tab / Shift+Tab mudam o nível, **Alt ↑ / Alt ↓** trocam o item de lugar com o irmão (levando os subitens) e **Alt ← / Alt →** mudam o nível. As ferramentas da lista ficam na barra de cima.
+- **No celular:** cada item tem o **⋯** à direita, que abre uma folha com Editar o texto, Concluir/Reabrir, Adicionar subitem, Recolher/Mostrar subitens, **Subir / Descer** e **Voltar um nível / Virar subitem** (lado a lado, em dois pares) e Excluir. O que não vale para o item fica apagado, sem sumir, para os botões não mudarem de lugar.
+- As ações da lista inteira (ocultar e limpar concluídos, levar para hoje, PDF, excluir) ficam no **⋯ do alto** no celular.
+- Os itens que mudam de lugar deslizam até o lugar novo, como os registros.
+- Testes em `testes/teste_listas.py`.
+
 ## 5. Arquivos
 
 - **Clicar no nome abre o arquivo direto no programa do computador** (protocolo `agendainicial://`).

@@ -361,6 +361,17 @@ pre.code{font-family:var(--mono);font-size:11.5px;line-height:1.5;background:var
 .check input{margin:5px 0 0 0;accent-color:var(--accent);width:14px;height:14px}
 .check .txt{line-height:24px;outline:none}
 .check.done .txt{color:var(--faint);text-decoration:line-through}
+.check .lmob{display:none}
+.check.entra{animation:entra var(--dur) var(--ease)}
+/* Celular: cada item da lista tem o ⋯, que abre as ações numa folha (como nos registros). */
+html.cel .check{grid-template-columns:24px minmax(0,1fr) auto 36px;min-height:40px;padding-top:8px;padding-bottom:8px}
+html.cel .check:hover{background:transparent}
+html.cel .check .ops{display:none}
+html.cel .check input{width:18px;height:18px;margin:3px 0 0}
+html.cel .check .tog{top:11px}
+html.cel .check .lmob{display:grid;place-items:center;align-self:start;width:36px;height:24px;margin-right:-8px;border:0;background:none;color:var(--faint);-webkit-tap-highlight-color:transparent}
+html.cel .check .lmob svg{width:18px;height:18px}
+html.cel .check.segurando{background:var(--hover)}
 .title-edit{outline:none;border:0;background:transparent;font-family:var(--serif);font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-.015em;width:100%;padding:0;margin:0}
 
 /* ---------- Toast / misc ---------- */
@@ -604,6 +615,9 @@ html.cel .emob svg{width:18px;height:18px}
 .folha .flista{display:flex;flex-direction:column}
 .folha .fi{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font-size:15px;text-align:left}
 .folha .fi svg{width:18px;height:18px;color:var(--muted)}
+.folha .fi:disabled{opacity:.4}
+.folha .fi.danger,.folha .fi.danger svg{color:var(--danger)}
+.folha .fpar{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 /* janelas viram folhas no celular */
 html.cel .modal{align-items:flex-end;padding:0}
 html.cel .modal .box{width:100%;max-width:none;max-height:90dvh;overflow:auto;margin:0;border-radius:12px 12px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -1012,7 +1026,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.32.1';    // versão do programa
+const APP_RELEASE = '1.33.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1072,6 +1086,10 @@ const I = {
   plus:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3v10M3 8h10"/></svg>',
   left:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3L5 8l5 5"/></svg>',
   right:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3l5 5-5 5"/></svg>',
+  up:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>',
+  down:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5"/></svg>',
+  indent:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3h11M7 6.5h6.5M7 9.5h6.5M2.5 13h11M2.5 6l2.5 2-2.5 2"/></svg>',
+  outdent:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 3h11M7 6.5h6.5M7 9.5h6.5M2.5 13h11M5 6L2.5 8 5 10"/></svg>',
   check:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8.5l3 3 7-7"/></svg>',
   migrate:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8h9M9 4.5L12.5 8 9 11.5"/></svg>',
   sched:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3M6 10h4M8 8v4"/></svg>',
@@ -2153,20 +2171,22 @@ function render(withG = true){
 /* Transições (diretriz: curtas, discretas, só para mostrar o que mudou de lugar; nada de quique ou exagero).
    Linhas que mudam de posição deslizam até o lugar novo; linhas novas surgem com um leve esmaecer. */
 
+const FLIP_SEL = '#main .entry[data-id], #main .check[data-iid]';
+const flipChave = r => r.dataset.id || 'i:' + r.dataset.iid;
 function flipAntes(){
   if (semMovimento()) return null;
-  const chave = ui.view + '|' + (ui.date || '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
-  const rows = $$('#main .entry[data-id]'); if (!rows.length || rows.length > 300) return { chave, pos: null };
-  const pos = new Map(); rows.forEach(r => pos.set(r.dataset.id, r.getBoundingClientRect().top));
+  const chave = ui.view + '|' + (ui.date || '') + '|' + (ui.view === 'lista' ? ui.listId : '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
+  const rows = $$(FLIP_SEL); if (!rows.length || rows.length > 300) return { chave, pos: null };
+  const pos = new Map(); rows.forEach(r => pos.set(flipChave(r), r.getBoundingClientRect().top));
   return { chave, pos };
 }
 function flipDepois(a){
   if (!a || !a.pos) return;
-  const chave = ui.view + '|' + (ui.date || '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
+  const chave = ui.view + '|' + (ui.date || '') + '|' + (ui.view === 'lista' ? ui.listId : '') + '|' + (typeof AMB_ATUAL !== 'undefined' ? AMB_ATUAL : '');
   if (chave !== a.chave) return;
   const mover = [];
-  for (const r of $$('#main .entry[data-id]')){
-    const y0 = a.pos.get(r.dataset.id);
+  for (const r of $$(FLIP_SEL)){
+    const y0 = a.pos.get(flipChave(r));
     if (y0 == null){ r.classList.add('entra'); r.addEventListener('animationend', () => r.classList.remove('entra'), { once: true }); continue; }
     const dy = y0 - r.getBoundingClientRect().top;
     if (Math.abs(dy) > 1){ r.style.transform = `translateY(${dy}px)`; r.style.transition = 'none'; mover.push(r); }
@@ -2334,6 +2354,31 @@ VIEWS.futuro = () => {
 };
 
 function listRange(items, i){ let j = i + 1; while (j < items.length && items[j].level > items[i].level) j++; return j; }
+/* Item da lista a partir do botão (na linha ou na folha do celular, que traz data-iid). */
+function liPos(a){ const l = curList(), id = (a && a.dataset && a.dataset.iid) || (a && a.closest && a.closest('.check') ? a.closest('.check').dataset.iid : ''); const items = l ? l.items : []; const idx = items.findIndex(x => x.id === id); return { l, items, idx, it: items[idx] }; }
+/* Põe o item (com os subitens) um nível para dentro (dir 1) ou para fora (dir -1). */
+function liNivel(items, idx, dir, quieto){
+  const it = items[idx], end = listRange(items, idx), block = items.slice(idx, end), lv = it.level || 0;
+  const aviso = m => { if (!quieto) toast(m); return false; };
+  if (dir < 0){ if (!lv) return false; block.forEach(x => x.level--); return true; }
+  const prev = items[idx - 1];
+  if (lv >= MAXSUB) return aviso(`O limite é de ${MAXSUB} níveis.`);
+  if (!prev) return aviso('Não há item acima para servir de principal.');
+  if (lv > (prev.level || 0)) return aviso('Este item já está um nível abaixo do item de cima.');
+  if (Math.max(...block.map(x => x.level || 0)) + 1 > MAXSUB) return aviso(`O limite é de ${MAXSUB} níveis.`);
+  block.forEach(x => x.level = (x.level || 0) + 1); return true;
+}
+function liPodeNivel(items, idx, dir){ const it = items[idx], lv = it.level || 0; if (dir < 0) return lv > 0; const prev = items[idx - 1]; return !!prev && lv < MAXSUB && lv <= (prev.level || 0) && Math.max(...items.slice(idx, listRange(items, idx)).map(x => x.level || 0)) + 1 <= MAXSUB; }
+/* Irmão de cima (mesmo nível, mesmo item principal) ou -1. */
+function liIrmaoAnt(items, idx){ const lv = items[idx].level || 0; for (let j = idx - 1; j >= 0; j--){ const l2 = items[j].level || 0; if (l2 < lv) return -1; if (l2 === lv) return j; } return -1; }
+function liIrmaoProx(items, idx){ const end = listRange(items, idx); return end < items.length && (items[end].level || 0) === (items[idx].level || 0) ? end : -1; }
+/* Troca o item (com os subitens) de lugar com o irmão de cima (dir -1) ou de baixo (dir 1). */
+function liMover(items, idx, dir){
+  const end = listRange(items, idx);
+  if (dir < 0){ const p = liIrmaoAnt(items, idx); if (p < 0) return false; items.splice(p, 0, ...items.splice(idx, end - idx)); return true; }
+  const n = liIrmaoProx(items, idx); if (n < 0) return false;
+  items.splice(idx, 0, ...items.splice(n, listRange(items, n) - n)); return true;
+}
 function normLevels(items){ items.forEach((it, i) => { it.level = Math.max(0, Math.min(it.level || 0, i ? items[i-1].level + 1 : 0, MAXSUB)); }); }
 const curList = () => S.lists.find(x => x.id === ui.listId);
 VIEWS.tags = () => {
@@ -2377,9 +2422,9 @@ VIEWS.lista = () => {
     if (ui.hideDone && it.done) return '';
     const sub = items.slice(i + 1, listRange(items, i));
     const pr = sub.length ? `<span class="tag ${sub.every(x => x.done) ? '' : 'acc'}" title="Subitens concluídos">${sub.filter(x => x.done).length}/${sub.length}</span>` : '';
-    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="true" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span>${tagsTexto(it.text).length ? `<span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}</span>` : ''}<span class="meta">${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span><span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
+    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="true" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
   }).join('');
-  return topbar(esc(l.title || 'Lista'), `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
+  return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
     <div class="kicker">Lista</div>
     <input class="title-edit" id="ltitle" value="${esc(l.title)}" placeholder="Sem título">
@@ -5721,7 +5766,7 @@ const ACT = {
   'att-save': a => { const id = a.dataset.e, e = byId(id); for (const f of S.files){ const has = (f.entries || []).includes(id), want = ui.att.has(f.id); if (want && !has){ f.entries = [...(f.entries || []), id]; if (!f.link && e.date) f.link = e.date; } if (!want && has) f.entries = f.entries.filter(x => x !== id); } ui.att = null; closeModal(); save(); toast('Anexos atualizados.'); },
   'e-fold': a => { const e = byId(a.closest('.entry').dataset.id); if (e) dobrar(e); },
   'fold-all': () => { const ps = S.entries.filter(x => x.date === ui.date && kids(x.id).length); const close = ps.some(x => !x.collapsed); ps.forEach(x => x.collapsed = close); save(); },
-  'li-fold': a => { const it = curList().items.find(x => x.id === a.closest('.check').dataset.iid); it.collapsed = !it.collapsed; save(); },
+  'li-fold': a => { const { it } = liPos(a); if (!it) return; it.collapsed = !it.collapsed; save(); },
   'f-folder': a => localAction('pasta', a.dataset.p),
   'f-share': (a, ev) => { ev.stopPropagation(); if ($('#fmenu') && $('#fmenu').dataset.p === a.dataset.p){ closeMenu(); return; } shareMenu(a, a.dataset.p); },
   'side-toggle': () => document.body.classList.toggle('side-open'),
@@ -5821,9 +5866,52 @@ const ACT = {
     save(); toast(n ? `${n} arquivo(s) incluído(s) no índice.` : 'Nenhum arquivo novo na pasta.');
   },
   'li-add': () => { const i = $('#litext'); if (!i.value.trim()) return; curList().items.push({ id: uid(), text: i.value.trim(), done: false, level: 0 }); i.value = ''; save(); setTimeout(() => $('#litext').focus(), 0); },
-  'li-toggle': a => { const items = curList().items, idx = items.findIndex(x => x.id === a.closest('.check').dataset.iid); const it = items[idx]; it.done = !it.done; if (it.done) items.slice(idx + 1, listRange(items, idx)).forEach(x => x.done = true); save(); },
-  'li-del': a => { const items = curList().items, idx = items.findIndex(x => x.id === a.closest('.check').dataset.iid); const end = listRange(items, idx); if (end - idx > 1 && !confirm(`Excluir o item e os seus ${end - idx - 1} subitens?`)) return; items.splice(idx, end - idx); normLevels(items); save(); },
-  'li-sub': a => { const items = curList().items, idx = items.findIndex(x => x.id === a.closest('.check').dataset.iid); const it = items[idx]; if ((it.level || 0) >= MAXSUB) return toast(`O limite é de ${MAXSUB} níveis.`); const n = { id: uid(), text: '', done: false, level: (it.level || 0) + 1 }; items.splice(listRange(items, idx), 0, n); ui.focusItem = n.id; ui.hideDone = false; save(); },
+  'li-toggle': a => { const { items, idx, it } = liPos(a); if (!it) return; it.done = !it.done; if (it.done) items.slice(idx + 1, listRange(items, idx)).forEach(x => x.done = true); save(); },
+  'li-del': a => { const { items, idx } = liPos(a); if (idx < 0) return; const end = listRange(items, idx); if (end - idx > 1 && !confirm(`Excluir o item e os seus ${end - idx - 1} subitens?`)) return; items.splice(idx, end - idx); normLevels(items); save(); },
+  'li-sub': a => { const { items, idx, it } = liPos(a); if (!it) return; if ((it.level || 0) >= MAXSUB) return toast(`O limite é de ${MAXSUB} níveis.`); const n = { id: uid(), text: '', done: false, level: (it.level || 0) + 1 }; items.splice(listRange(items, idx), 0, n); ui.focusItem = n.id; ui.hideDone = false; save(); },
+  'li-nivel': a => { const { items, idx } = liPos(a); if (idx >= 0 && liNivel(items, idx, +a.dataset.d)) save(); },
+  'li-mover': a => { const { items, idx } = liPos(a); if (idx >= 0 && liMover(items, idx, +a.dataset.d)) save(); },
+  'li-editar': a => {
+    const { it } = liPos(a); if (!it) return;
+    const el = $(`#main .check[data-iid="${it.id}"] .txt`); if (!el) return;
+    el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+  },
+  /* Celular: ações de um item da lista, numa folha (as mesmas do computador, mais mover e mudar de nível). */
+  'li-folha': (a, ev) => {
+    ev && ev.stopPropagation();
+    const { items, idx, it } = liPos(a); if (!it) return;
+    const lv = it.level || 0, temSub = listRange(items, idx) > idx + 1;
+    const b = (alvo, ic, t, extra = '', ok = true, cls = '') => `<button class="fi${cls ? ' ' + cls : ''}" data-act="lf-run" data-alvo="${alvo}" data-iid="${it.id}" ${extra}${ok ? '' : ' disabled'}>${ic}<span>${t}</span></button>`;
+    folha(`<div class="ftit"><span class="fbul">${CAIXA_SVG(it.done).replace(' class="cx"', '')}</span>${esc(semFmt(it.text)) || '<span class="muted">Item sem texto</span>'}</div>
+      <div class="flista">
+        ${b('li-editar', I.pen, 'Editar o texto')}
+        ${b('li-toggle', it.done ? CAIXA_SVG(false).replace(' class="cx"', '') : I.check, it.done ? 'Reabrir' : (temSub ? 'Concluir (com os subitens)' : 'Concluir'))}
+        ${lv < MAXSUB ? b('li-sub', I.subtask, `Adicionar subitem (nível ${lv + 1} de ${MAXSUB})`) : ''}
+        ${temSub ? b('li-fold', it.collapsed ? I.unfoldall : I.foldall, it.collapsed ? 'Mostrar os subitens' : 'Recolher os subitens') : ''}
+        <div class="fpar">${b('li-mover', I.up, 'Subir', 'data-d="-1"', liIrmaoAnt(items, idx) >= 0)}${b('li-mover', I.down, 'Descer', 'data-d="1"', liIrmaoProx(items, idx) >= 0)}</div>
+        <div class="fpar">${b('li-nivel', I.outdent, 'Voltar um nível', 'data-d="-1"', liPodeNivel(items, idx, -1))}${b('li-nivel', I.indent, 'Virar subitem', 'data-d="1"', liPodeNivel(items, idx, 1))}</div>
+        ${b('li-del', I.trash, temSub ? 'Excluir (com os subitens)' : 'Excluir', '', true, 'danger')}
+      </div>`, 'facoes');
+  },
+  /* Celular: ações da lista inteira (no computador ficam na barra de cima). */
+  'list-folha': () => {
+    const l = curList(); if (!l) return; const done = l.items.filter(x => x.done).length;
+    const b = (alvo, ic, t, ok = true, cls = '') => `<button class="fi${cls ? ' ' + cls : ''}" data-act="lf-run" data-alvo="${alvo}"${ok ? '' : ' disabled'}>${ic}<span>${t}</span></button>`;
+    folha(`<div class="ftit">${esc(l.title || 'Lista')}</div>
+      <div class="flista">
+        ${b('li-hide', ui.hideDone ? I.eye : I.eyeoff, ui.hideDone ? 'Mostrar os concluídos' : 'Ocultar os concluídos')}
+        ${b('li-clear', I.x, done ? `Limpar os concluídos (${done})` : 'Limpar os concluídos', !!done)}
+        ${b('li-todays', I.migrate, 'Levar os itens em aberto para hoje', l.items.some(x => !x.done))}
+        ${b('pdf-list', I.pdf, 'Exportar em PDF')}
+        ${b('list-del', I.trash, 'Excluir a lista', true, 'danger')}
+      </div>`, 'facoes');
+  },
+  'lf-run': (a, ev) => {
+    const alvo = a.dataset.alvo;
+    /* Editar dá o foco ainda dentro do toque, para o teclado do celular abrir. */
+    if (alvo === 'li-editar'){ ACT[alvo](a, ev); fecharFolha(); return; }
+    fecharFolha(); ACT[alvo] && ACT[alvo](a, ev);
+  },
   'li-hide': () => { ui.hideDone = !ui.hideDone; render(false); },
   'li-clear': () => { const l = curList(); l.items = l.items.filter(x => !x.done); normLevels(l.items); save(); },
   'li-todays': () => {
@@ -6097,15 +6185,21 @@ document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' || (ev.key === 'Enter' && !t.value.trim())){ ev.preventDefault(); ui.subFor = null; render(false); return; }
     if (ev.key === 'Enter'){ ev.preventDefault(); const q = parseQuick(t.value); addEntry({ type: q.type || ui.subType || 'task', text: q.text, parent: t.dataset.parent, prio: q.prio || ui.subPrio, time: q.time }); ui.focusSub = true; save(); return; }
   }
+  if (t.hasAttribute && t.hasAttribute('data-li-edit') && ev.altKey && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){
+    ev.preventDefault();
+    const items = curList().items, idx = items.findIndex(x => x.id === t.closest('.check').dataset.iid), it = items[idx]; if (!it) return;
+    const v = t.textContent.trim(); if (v) it.text = v;
+    const ok = ev.key === 'ArrowUp' ? liMover(items, idx, -1) : ev.key === 'ArrowDown' ? liMover(items, idx, 1) : liNivel(items, idx, ev.key === 'ArrowRight' ? 1 : -1);
+    if (ok){ ui.focusItem = it.id; save(); }
+    return;
+  }
   if (t.hasAttribute && t.hasAttribute('data-li-edit') && ['Enter','Tab','Backspace'].includes(ev.key)){
     const items = curList().items, idx = items.findIndex(x => x.id === t.closest('.check').dataset.iid), it = items[idx]; if (!it) return;
     const v = t.textContent.trim();
     if (ev.key === 'Enter'){ ev.preventDefault(); if (!v){ t.blur(); return; } it.text = v; const n = { id: uid(), text: '', done: false, level: it.level || 0 }; items.splice(listRange(items, idx), 0, n); ui.focusItem = n.id; save(); }
     else if (ev.key === 'Tab'){
       ev.preventDefault(); if (v) it.text = v;
-      const end = listRange(items, idx), block = items.slice(idx, end), lv = it.level || 0;
-      if (ev.shiftKey){ if (!lv) return; block.forEach(x => x.level--); }
-      else { const prev = items[idx - 1]; if (lv >= MAXSUB) return toast(`O limite é de ${MAXSUB} níveis.`); if (!prev) return toast('Não há item acima para servir de principal.'); if (lv > (prev.level || 0)) return toast('Este item já está um nível abaixo do item de cima.'); if (Math.max(...block.map(x => x.level || 0)) + 1 > MAXSUB) return toast(`O limite é de ${MAXSUB} níveis.`); block.forEach(x => x.level = (x.level || 0) + 1); }
+      if (!liNivel(items, idx, ev.shiftKey ? -1 : 1)) return;
       ui.focusItem = it.id; save();
     }
     else if (ev.key === 'Backspace' && !v && listRange(items, idx) === idx + 1){ ev.preventDefault(); const prev = items[idx - 1]; items.splice(idx, 1); if (prev) ui.focusItem = prev.id; save(); }
