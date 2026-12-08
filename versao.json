@@ -1,10 +1,17 @@
 {
- "version": "1.35.0",
+ "version": "1.36.0",
  "date": "2026-12-08",
  "notes": [
-  "Todas as agendas mostra também os ambientes ainda não abertos no aparelho: o que está na nuvem aparece como cópia só para consulta, com o botão para abrir a agenda e editar"
+  "Pendências sem migração automática: as tarefas abertas de dias anteriores ficam no dia delas. Um aviso no sininho e em Hoje leva à nova página Pendências, onde você escolhe para cada uma: migrar para hoje, para o próximo dia útil ou outra data, concluir, cancelar, excluir ou ver no dia. Ao migrar, o dia de origem fica marcado com >"
  ],
  "historico": [
+  {
+   "version": "1.36.0",
+   "date": "2026-12-08",
+   "notes": [
+    "Pendências sem migração automática: as tarefas abertas de dias anteriores ficam no dia delas. Um aviso no sininho e em Hoje leva à nova página Pendências, onde você escolhe para cada uma: migrar para hoje, para o próximo dia útil ou outra data, concluir, cancelar, excluir ou ver no dia. Ao migrar, o dia de origem fica marcado com >"
+   ]
+  },
   {
    "version": "1.35.0",
    "date": "2026-12-08",

@@ -706,6 +706,16 @@ html.cel .tutorial .tools,html.cel .cxw>.tools{margin:0 -16px;padding:12px 16px 
 .tutorial .tools,.cxw>.tools{display:flex;gap:8px;align-items:center}
 .tutorial .tatalhos .kbd{margin-right:4px}
 @media (max-width:640px){.tutorial .tsyms{grid-template-columns:1fr}.tutorial .tatalhos{grid-template-columns:1fr}.tutorial .tperfil{grid-template-columns:88px 1fr}.tutorial .tfoto{width:88px;height:110px}}
+/* ---------- Pendências ---------- */
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 8px;align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--border)}
+.prow .tb{display:grid;place-items:center;color:var(--muted)}.prow .tb svg{width:16px;height:16px}
+.prow .tt{line-height:24px}.prow .time{font:12px var(--mono);color:var(--muted);margin-right:6px}
+.prow .pacts{display:flex;gap:0;align-items:center}
+.prow .pacts .btn{height:32px}.prow .pacts .btn.icon{width:32px}
+html.cel .prow{grid-template-columns:24px minmax(0,1fr);padding:12px 0}
+html.cel .prow .pacts{grid-column:2;flex-wrap:wrap;gap:0 4px;margin:4px 0 0 -8px}
+html.cel .prow .pacts .btn{padding:0 8px}
+html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40px}
 /* ---------- Todas as agendas ---------- */
 .todas .tfiltro{margin:-8px 0 8px}
 .trow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px;align-items:center;min-height:36px;padding:2px 4px;border-bottom:1px solid var(--border);cursor:pointer}
@@ -1049,7 +1059,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.35.0';    // versão do programa
+const APP_RELEASE = '1.36.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2138,6 +2148,7 @@ function renderSideDesk(){
       ${nav('futuro','future','Registro futuro')}
       ${nav('cadernos','notebook','Cadernos', notebooks().length ? `<span class="cnt">${notebooks().length}</span>` : '')}
       ${nav('arquivos','files','Arquivos', (n => n ? `<span class="cnt">${n}</span>` : '')(arquivos().length))}
+      ${(n => n ? nav('pendencias','migrate','Pendências', `<span class="cnt">${n}</span>`) : '')(pendencias().length)}
       ${nav('ponto','ponto','Ponto', p.pending ? '<span class="pill">pendente</span>' : '')}
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
       ${AMB.lista.length ? nav('todas','layers','Todas as agendas') : ''}
@@ -2266,8 +2277,7 @@ VIEWS.hoje = () => {
       ${!list.length && !gl.length ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
 
-    ${pend.length ? `<div class="sec"><div class="sec-h"><h2>Pendências de dias anteriores (${pend.length})</h2><div class="tools"><button class="btn" data-act="migrate-all">${I.migrate}Migrar todas para hoje</button></div></div>
-      <ul class="entries">${pend.map(e => renderTree(e, { showDate: true }).replace('data-act="e-tomorrow" title="Migrar para o próximo dia útil"', 'data-act="e-totoday" title="Migrar para hoje"')).join('')}</ul></div>` : ''}
+    ${pend.length ? `<div class="banner"><div><b>${pend.length} ${pend.length === 1 ? 'pendência' : 'pendências'} de dias anteriores</b><span class="muted">Continuam no dia de origem. Escolha o que fazer com cada uma: migrar, agendar, concluir, cancelar ou excluir.</span></div><div class="tools"><button class="btn" data-act="go" data-v="pendencias">Resolver</button></div></div>` : ''}
 
     <div class="sec">
       <div class="sec-h"><h2>Anotações</h2></div>
@@ -3584,6 +3594,8 @@ function avisosDoDia(){
   const ini = parse(d).getTime();
   const plan = S.entries.filter(e => e.date === d && !e.parent && e.createdAt < ini && e.status === 'open' && e.type !== 'note');
   if (plan.length) out.push({ id: `futuro:${d}`, grupo: 'hoje', ic: 'futuro', titulo: `${plan.length} ${plan.length === 1 ? 'item planejado chega' : 'itens planejados chegam'} hoje`, texto: plan.slice(0, 3).map(e => e.text).join(' · ') + (plan.length > 3 ? ' …' : ''), act: 'nt-dia', conta: true });
+  const pd = pendencias();
+  if (pd.length) out.push({ id: `pend:${d}`, grupo: 'hoje', ic: 'pend', titulo: `${pd.length} ${pd.length === 1 ? 'pendência' : 'pendências'} de dias anteriores`, texto: 'Escolha o que fazer: migrar, agendar, concluir, cancelar ou excluir', act: 'nt-pend', conta: true });
   const p = pontoInfo();
   if (p.pending){ const ref = p.refOf(p.mk); out.push({ id: `ponto:${ref}`, grupo: 'hoje', ic: 'ponto', titulo: `Registrar o ponto de ${MES[parse(ref + '-01').getMonth()]}`, texto: p.fbd === d ? 'Hoje é o 1º dia útil do mês' : `O 1º dia útil foi ${shortDate(p.fbd)}`, act: 'nt-ponto', conta: true }); }
   if (UP.notes && UP.notes.length && S.settings.notesSeen === APP_RELEASE) out.push({ id: `versao:${APP_RELEASE}`, grupo: 'agenda', ic: 'versao', titulo: `Agenda atualizada para a versão ${APP_RELEASE}`, texto: resumoNotas(UP.notes), act: 'nt-versao', conta: true });
@@ -3601,7 +3613,7 @@ function sinoAtualizar(){
   if ('setAppBadge' in navigator){ try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){} }
 }
 const sinoBtn = () => { const n = sinoContagem(); return `<button class="btn icon ghost sino" data-act="sino" title="Notificações" aria-label="Notificações">${I.bell}<span class="nb" ${n ? '' : 'hidden'}>${n > 99 ? '99+' : n}</span></button>`; };
-const NT_ICONE = { event: () => bulletSvg({ type: 'event', status: 'open' }), futuro: () => I.list, ponto: () => I.clock, versao: () => I.dl, entrou: () => I.team, funcao: () => I.team, removido: () => I.team, convite: () => I.mail };
+const NT_ICONE = { pend: () => I.migrate, event: () => bulletSvg({ type: 'event', status: 'open' }), futuro: () => I.list, ponto: () => I.clock, versao: () => I.dl, entrou: () => I.team, funcao: () => I.team, removido: () => I.team, convite: () => I.mail };
 function tempoAtras(t){ const m = Math.round((Date.now() - new Date(t).getTime()) / 60000); if (m < 1) return 'agora'; if (m < 60) return `${m} min`; const h = Math.round(m / 60); if (h < 24) return `${h} h`; const d = Math.round(h / 24); return d === 1 ? 'ontem' : `${d} dias`; }
 function sinoDesenhar(){
   let el = $('#npop');
@@ -3876,6 +3888,30 @@ function tutSalvarPerfil(){
   Object.assign(S.profile, { name: n, empresa: $('#tu-emp').value.trim(), setor: $('#tu-setor').value.trim(), cargo: $('#tu-cargo').value.trim() });
   save(false); if (typeof grupoAgendar === 'function') grupoAgendar(); return true;
 }
+
+/* ---------------- Pendências ----------------
+   Nada é migrado sozinho: a tarefa aberta fica no dia dela. O sininho e o aviso em Hoje levam a esta página,
+   onde cada pendência recebe uma decisão (migrar deixa o ">" no dia de origem, como sempre). */
+const pendencias = () => sortEntries(S.entries.filter(e => e.date && e.date < today() && !e.parent && e.type === 'task' && e.status === 'open'));
+VIEWS.pendencias = () => {
+  const pd = pendencias().sort((a, b) => b.date.localeCompare(a.date)), t = today(), amanha = nextBusiness(t);
+  const bt = (k, ic, txt, tit, curto) => { txt = txt || (CEL ? curto : ''); return `<button class="btn ${txt ? '' : 'icon '}ghost" data-act="pd" data-k="${k}" title="${tit}" aria-label="${tit}">${ic}${txt}</button>`; };
+  let dAnt = '';
+  const linhas = pd.map(e => {
+    const n = subtree(e).filter(x => x.status === 'open').length;
+    const h = e.date !== dAnt ? `<div class="tdia">${longDate(e.date)}</div>` : ''; dAnt = e.date;
+    return h + `<div class="prow" data-id="${e.id}">
+      <span class="tb">${bulletSvg(e)}</span>
+      <span class="tt">${e.prio ? '<b class="lp">*</b> ' : ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${n ? ` <small class="muted">· ${n} ${n === 1 ? 'item dentro' : 'itens dentro'}</small>` : ''}</span>
+      <span class="pacts">${bt('hoje', I.migrate, 'Hoje', 'Migrar para hoje (fica o > no dia de origem)')}${bt('util', I.right, '', 'Migrar para o próximo dia útil (' + shortDate(amanha) + ')', shortDate(amanha))}${bt('data', I.sched, '', 'Agendar para outra data', 'Data')}${bt('feito', I.check, '', 'Marcar como concluída', 'Concluir')}${bt('cancelar', I.strike, '', 'Cancelar (fica riscada)', 'Cancelar')}${bt('excluir', I.trash, '', 'Excluir', 'Excluir')}${bt('ver', I.open, '', 'Ver no dia', 'Ver')}</span>
+    </div>`;
+  }).join('');
+  return topbar('Pendências') + `<div class="page pendp">
+    <div class="kicker">Dias anteriores</div><h1 class="title">Pendências</h1>
+    <p class="sub">Tarefas que ficaram abertas em dias que já passaram. Nada é levado sozinho para hoje: decida aqui o que fazer com cada uma.</p>
+    ${pd.length ? `<div class="sec"><div class="sec-h"><h2>${pd.length} em aberto</h2><div class="tools"><button class="btn" data-act="migrate-all">${I.migrate}Migrar todas para hoje</button></div></div>${linhas}</div>` : '<div class="empty">Nenhuma pendência. Tudo em dia.</div>'}
+  </div>`;
+};
 
 /* ---------------- Todas as agendas ---------------- */
 function agendasLocais(){
@@ -6097,7 +6133,18 @@ const ACT = {
   'qtype': a => { ui.qtype = a.dataset.t; $$('.typebtns [data-act="qtype"]').forEach(b => b.classList.toggle('on', b === a)); $('#qtext').focus(); },
   'qprio': a => { ui.qprio = !ui.qprio; a.classList.toggle('on', ui.qprio); $('#qtext').focus(); },
   'qadd': quickAdd,
-  'migrate-all': () => { const t = today(); S.entries.filter(e => e.date && e.date < t && !e.parent && e.type === 'task' && e.status === 'open').forEach(e => migrateTo(e, t)); save(); toast('Pendências migradas para hoje.'); },
+  'migrate-all': () => { const t = today(), pd = pendencias(); if (pd.length > 1 && !confirm(`Migrar as ${pd.length} pendências para hoje? Cada uma fica marcada como migrada (>) no dia de origem.`)) return; pd.forEach(e => migrateTo(e, t)); save(); toast('Pendências migradas para hoje.'); },
+  'pd': (a, ev) => {
+    const e = byId(a.closest('.prow').dataset.id); if (!e) return;
+    const k = a.dataset.k, t = today();
+    if (k === 'hoje'){ migrateTo(e, t); save(); toast('Migrada para hoje.'); }
+    else if (k === 'util'){ const d = nextBusiness(t); migrateTo(e, d, true); save(); toast('Agendada para ' + longDate(d).toLowerCase() + '.'); }
+    else if (k === 'data') pickDate(v => { migrateTo(e, v, v > t); save(); toast((v > t ? 'Agendada para ' : 'Migrada para ') + brDate(v) + '.'); }, t, ev);
+    else if (k === 'feito'){ completeEntry(e); save(); toast('Concluída.'); }
+    else if (k === 'cancelar'){ e.status = 'cancelled'; save(); toast('Cancelada.'); }
+    else if (k === 'excluir'){ if ((subtree(e).length || confirm(`Excluir "${semFmt(e.text)}"?`)) && deleteEntry(e)) save(); }
+    else if (k === 'ver'){ ui.date = e.date; ui.keepDate = true; go('hoje'); const id = e.id; setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1600); } }, 80); }
+  },
   'cal-day': a => { ui.date = a.dataset.d; ui.keepDate = true; go('hoje'); },
   'm-prev': () => { ui.month = addMonths(ui.month, -1); render(); },
   'm-next': () => { ui.month = addMonths(ui.month, 1); render(); },
@@ -6255,6 +6302,7 @@ const ACT = {
   'sino': (a, ev) => { ev.stopPropagation(); if (CEL){ go('avisos'); if (CLOUD.user){ notifPuxar(); ambPuxar(); } return; } NT.aberto ? sinoFechar() : sinoAbrir(); },
   'nt-todas': () => { marcarLidas([...avisosDoDia().filter(x => x.conta).map(x => x.id), ...NT.itens.filter(n => !n.lida).map(n => 'srv:' + n.id)]); notifRpc('lidas').then(notifAplicar).catch(() => {}); },
   'nt-dia': (a, ev) => { marcarLidas([a.dataset.nid]); sinoFechar(); ui.date = today(); go('hoje'); const id = a.dataset.eid; if (id) setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1600); } }, 60); },
+  'nt-pend': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('pendencias'); },
   'nt-ponto': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('ponto'); },
   'nt-versao': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('novidades'); },
   'go-novidades': () => go('novidades'),

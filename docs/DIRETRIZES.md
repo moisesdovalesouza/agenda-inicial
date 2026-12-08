@@ -138,6 +138,14 @@ Valem para o app inteiro.
 - Os itens que mudam de lugar deslizam até o lugar novo, como os registros.
 - Testes em `testes/teste_listas.py`.
 
+### Pendências (decisão do Moisés, 08/12)
+- **Nada é migrado sozinho.** A tarefa aberta de um dia que passou fica no dia dela, sem aparecer na lista de hoje.
+- **Aviso:** o sininho ("N pendências de dias anteriores", uma vez por dia) e um aviso em Hoje com o botão "Resolver" levam à página **Pendências** (também na barra lateral e no Menu, com a contagem, só quando houver).
+- **Na página, cada pendência tem a sua decisão:** migrar para hoje, para o próximo dia útil ou para outra data (agendar), concluir, cancelar, excluir ou ver no dia. "Migrar todas para hoje" pede confirmação.
+- **Migrar sempre deixa rastro:** o original fica com ">" (migrada) ou "<" (agendada) e a data de destino; os itens de dentro em aberto vão juntos.
+- No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
+- Testes em `testes/teste_pendencias.py`.
+
 ### Todas as agendas
 - Junta hoje, pendentes, próximos 7 dias, cadernos e listas de todas as agendas (pessoal e ambientes), com o nome da agenda ao lado.
 - **Ambiente ainda não aberto no aparelho:** aparece pela **cópia da nuvem**, só para consulta (guardada à parte em `agendaInicial.previa@<id>`, sem o texto dos cadernos), com o aviso e o botão "Abrir". A agenda de verdade só é criada no aparelho quando aberta; tocar num item abre a agenda dele e espera a primeira sincronização.
