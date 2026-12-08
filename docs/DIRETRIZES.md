@@ -133,6 +133,7 @@ Valem para o app inteiro.
 ### Listas
 - Itens com caixa de seleção, até 5 níveis; concluir um item conclui os subitens.
 - **No computador:** o texto se edita direto. Enter cria o próximo, Tab / Shift+Tab mudam o nível, **Alt ↑ / Alt ↓** trocam o item de lugar com o irmão (levando os subitens) e **Alt ← / Alt →** mudam o nível. As ferramentas da lista ficam na barra de cima.
+- **No celular, editar o texto do item é tocar e segurar** (450 ms), como nos registros (decisão do Moisés, 08/12); um toque rápido não abre o teclado. O "Editar o texto" do ⋯ também vale.
 - **No celular:** cada item tem o **⋯** à direita, que abre uma folha com Editar o texto, Concluir/Reabrir, Adicionar subitem, Recolher/Mostrar subitens, **Subir / Descer** e **Voltar um nível / Virar subitem** (lado a lado, em dois pares) e Excluir. O que não vale para o item fica apagado, sem sumir, para os botões não mudarem de lugar.
 - As ações da lista inteira (ocultar e limpar concluídos, levar para hoje, PDF, excluir) ficam no **⋯ do alto** no celular.
 - Os itens que mudam de lugar deslizam até o lugar novo, como os registros.

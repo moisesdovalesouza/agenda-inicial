@@ -381,6 +381,7 @@ html.cel .check .tog{top:11px}
 html.cel .check .lmob{display:grid;place-items:center;align-self:start;width:36px;height:24px;margin-right:-8px;border:0;background:none;color:var(--faint);-webkit-tap-highlight-color:transparent}
 html.cel .check .lmob svg{width:18px;height:18px}
 html.cel .check.segurando{background:var(--hover)}
+html.cel .check .txt[contenteditable="false"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .title-edit{outline:none;border:0;background:transparent;font-family:var(--serif);font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-.015em;width:100%;padding:0;margin:0}
 
 /* ---------- Toast / misc ---------- */
@@ -1059,7 +1060,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.36.0';    // versão do programa
+const APP_RELEASE = '1.36.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1884,22 +1885,30 @@ function dobrar(e, o = {}){
 }
 /* Tocar e segurar (telas de toque) abre a edição; o foco é dado ao soltar, para o teclado do celular abrir. */
 const SEGURA = { t: null, tx: null, x: 0, y: 0, armado: false, suprimir: false };
+/* Itens de lista: no celular o texto só fica editável depois de tocar e segurar (como os registros). */
+function liEditar(el){
+  if (el.contentEditable !== 'true') el.contentEditable = 'true';
+  el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+}
+document.addEventListener('focusout', ev => { const t = ev.target; if (CEL && t && t.hasAttribute && t.hasAttribute('data-li-edit')) setTimeout(() => { if (document.activeElement !== t) t.contentEditable = 'false'; }, 0); });
+const seguraAlvo = t => { const tx = t.closest && t.closest('#main .entry[data-id] > .txt, #main .check[data-iid] > .txt'); if (!tx) return null; return (tx.closest('.check') ? tx.isContentEditable : $('.t', tx).isContentEditable) ? null : tx; };
 document.addEventListener('pointerdown', ev => {
   if (ev.pointerType === 'mouse') return;
-  const tx = ev.target.closest('#main .entry[data-id] > .txt'); if (!tx || $('.t', tx).isContentEditable) return;
+  const tx = seguraAlvo(ev.target); if (!tx) return;
   clearTimeout(SEGURA.t); Object.assign(SEGURA, { tx, x: ev.clientX, y: ev.clientY, armado: false });
-  SEGURA.t = setTimeout(() => { SEGURA.armado = true; tx.closest('.entry').classList.add('segurando'); try { navigator.vibrate && navigator.vibrate(8); } catch(_){} }, 450);
+  SEGURA.t = setTimeout(() => { SEGURA.armado = true; tx.closest('.entry, .check').classList.add('segurando'); try { navigator.vibrate && navigator.vibrate(8); } catch(_){} }, 450);
 });
 document.addEventListener('pointermove', ev => { if (SEGURA.tx && !SEGURA.armado && Math.hypot(ev.clientX - SEGURA.x, ev.clientY - SEGURA.y) > 8){ clearTimeout(SEGURA.t); SEGURA.tx = null; } });
-document.addEventListener('pointercancel', () => { clearTimeout(SEGURA.t); if (SEGURA.tx) SEGURA.tx.closest('.entry').classList.remove('segurando'); SEGURA.tx = null; SEGURA.armado = false; });
+document.addEventListener('pointercancel', () => { clearTimeout(SEGURA.t); if (SEGURA.tx) SEGURA.tx.closest('.entry, .check').classList.remove('segurando'); SEGURA.tx = null; SEGURA.armado = false; });
 document.addEventListener('pointerup', ev => {
   clearTimeout(SEGURA.t); const tx = SEGURA.tx; SEGURA.tx = null;
   if (!tx || !SEGURA.armado) return;
   SEGURA.armado = false; SEGURA.suprimir = true; setTimeout(() => { SEGURA.suprimir = false; }, 400);
-  tx.closest('.entry').classList.remove('segurando'); ev.preventDefault();
+  tx.closest('.entry, .check').classList.remove('segurando'); ev.preventDefault();
+  if (tx.closest('.check')){ liEditar(tx); setTimeout(() => { if (document.activeElement === tx) liEditar(tx); }, 60); return; }   // depois do toque, o cursor vai para o fim (sem palavra selecionada)
   ACT['e-edit'](tx, { target: tx });
 });
-document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('#main .entry[data-id] > .txt') && !ev.target.closest('[contenteditable="true"]')) ev.preventDefault(); });
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('#main .entry[data-id] > .txt, #main .check[data-iid] > .txt') && !ev.target.closest('[contenteditable="true"]')) ev.preventDefault(); });
 document.addEventListener('dblclick', ev => {
   const tx = ev.target.closest && ev.target.closest('#main .entry[data-id] > .txt'); if (!tx || $('.t', tx).isContentEditable || ev.target.closest('[data-act="e-time"]')) return;
   ev.preventDefault(); try { getSelection().removeAllRanges(); } catch(_){}
@@ -2184,7 +2193,7 @@ function render(withG = true){
   notasFormatadas();
   if (ui.view === 'arquivos' && $('#fres')) buscaArquivosTela();
   main.scrollTop = st;
-  if (ui.focusItem){ const el = $(`.check[data-iid="${ui.focusItem}"] .txt`); ui.focusItem = null; if (el){ el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } }
+  if (ui.focusItem){ const el = $(`.check[data-iid="${ui.focusItem}"] .txt`); ui.focusItem = null; if (el) liEditar(el); }
   if (ui.subFor && $('#subtext') && ui.focusSub){ ui.focusSub = false; $('#subtext').focus(); }
   $$('textarea.autosize', main).forEach(autosize);
   if (ui.view === 'caderno') nbMount();
@@ -2450,7 +2459,7 @@ VIEWS.lista = () => {
     if (ui.hideDone && it.done) return '';
     const sub = items.slice(i + 1, listRange(items, i));
     const pr = sub.length ? `<span class="tag ${sub.every(x => x.done) ? '' : 'acc'}" title="Subitens concluídos">${sub.filter(x => x.done).length}/${sub.length}</span>` : '';
-    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="true" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
+    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
   }).join('');
   return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
@@ -6185,8 +6194,7 @@ const ACT = {
   'li-mover': a => { const { items, idx } = liPos(a); if (idx >= 0 && liMover(items, idx, +a.dataset.d)) save(); },
   'li-editar': a => {
     const { it } = liPos(a); if (!it) return;
-    const el = $(`#main .check[data-iid="${it.id}"] .txt`); if (!el) return;
-    el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r);
+    const el = $(`#main .check[data-iid="${it.id}"] .txt`); if (el) liEditar(el);
   },
   /* Celular: ações de um item da lista, numa folha (as mesmas do computador, mais mover e mudar de nível). */
   'li-folha': (a, ev) => {

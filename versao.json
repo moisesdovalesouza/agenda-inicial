@@ -1,10 +1,17 @@
 {
- "version": "1.36.0",
+ "version": "1.36.1",
  "date": "2026-12-08",
  "notes": [
-  "Pendências sem migração automática: as tarefas abertas de dias anteriores ficam no dia delas. Um aviso no sininho e em Hoje leva à nova página Pendências, onde você escolhe para cada uma: migrar para hoje, para o próximo dia útil ou outra data, concluir, cancelar, excluir ou ver no dia. Ao migrar, o dia de origem fica marcado com >"
+  "Listas no celular editam como os registros: toque e segure o texto do item para editar. Um toque rápido não abre mais o teclado sem querer"
  ],
  "historico": [
+  {
+   "version": "1.36.1",
+   "date": "2026-12-08",
+   "notes": [
+    "Listas no celular editam como os registros: toque e segure o texto do item para editar. Um toque rápido não abre mais o teclado sem querer"
+   ]
+  },
   {
    "version": "1.36.0",
    "date": "2026-12-08",

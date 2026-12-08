@@ -97,6 +97,20 @@ async def main():
                 ok(await pg.evaluate("document.activeElement.closest('.check')?.dataset.iid") == 'c', 'cel: Editar dá o foco ao texto')
                 ok(await pg.locator('#barrafmt').is_visible(), 'cel: barra de formatação aparece ao editar')
                 await pg.evaluate("document.activeElement.blur()"); await pg.wait_for_timeout(300)
+                # tocar e segurar para editar (como os registros); um toque curto não edita
+                cdp = await ctx.new_cdp_session(pg)
+                bx = await pg.locator('#main .check[data-iid="b"] .txt').bounding_box()
+                pt = [{'x': bx['x'] + 10, 'y': bx['y'] + bx['height'] / 2}]
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt}); await pg.wait_for_timeout(80)
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
+                ok(await pg.evaluate("!document.activeElement.closest('.check')"), 'cel: toque curto no item não abre a edição')
+                ok(await pg.evaluate("document.querySelector('#main .check[data-iid=\"b\"] .txt').contentEditable") == 'false', 'cel: texto do item não editável sem segurar')
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': pt}); await pg.wait_for_timeout(600)
+                await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(300)
+                ok(await pg.evaluate("document.activeElement.closest('.check')?.dataset.iid") == 'b', 'cel: tocar e segurar abre a edição do item')
+                await pg.keyboard.type(' preto'); await pg.evaluate("document.activeElement.blur()"); await pg.wait_for_timeout(300)
+                ok(await pg.evaluate("curList().items.find(x => x.id === 'b').text") == 'Feijão preto', 'cel: texto salvo depois de editar')
+                ok(await pg.evaluate("document.querySelector('#main .check[data-iid=\"b\"] .txt').contentEditable") == 'false', 'cel: volta a não editável ao sair')
                 # folha da lista
                 await pg.locator('.topbar [data-act="list-folha"]').tap(); await pg.wait_for_timeout(400)
                 ok(await pg.locator('#folha [data-alvo="li-clear"]').is_enabled(), 'cel: Limpar concluídos disponível')
