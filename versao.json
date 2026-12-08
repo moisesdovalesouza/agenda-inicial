@@ -1,10 +1,17 @@
 {
- "version": "1.34.3",
- "date": "2026-12-03",
+ "version": "1.35.0",
+ "date": "2026-12-08",
  "notes": [
-  "Permissões do Pacote Inicial: em Configurações, cada assistente pode receber uma autorização separada para ler os detalhes dos seus compromissos pessoais sincronizados, quando esse acesso estiver disponível."
+  "Todas as agendas mostra também os ambientes ainda não abertos no aparelho: o que está na nuvem aparece como cópia só para consulta, com o botão para abrir a agenda e editar"
  ],
  "historico": [
+  {
+   "version": "1.35.0",
+   "date": "2026-12-08",
+   "notes": [
+    "Todas as agendas mostra também os ambientes ainda não abertos no aparelho: o que está na nuvem aparece como cópia só para consulta, com o botão para abrir a agenda e editar"
+   ]
+  },
   {
    "version": "1.34.3",
    "date": "2026-12-03",

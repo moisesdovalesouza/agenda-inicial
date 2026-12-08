@@ -1049,7 +1049,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.34.3';    // versão do programa
+const APP_RELEASE = '1.35.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3380,6 +3380,7 @@ async function trocarAmbiente(id, levar = false){
   if (FS.state === 'granted') await syncFromDisk();
   render(); closeMenu();
   if (CLOUD.user) cloudSync(true);
+  previaApagar(id);
   const a = ambAtual(); toast(id ? `Ambiente ${a ? a.nome : ''}` : 'Agenda pessoal');
 }
 /* Quando outro aparelho levou a agenda pessoal para um ambiente, este segue junto (uma vez). */
@@ -3881,8 +3882,60 @@ function agendasLocais(){
   const out = [{ id: '', nome: 'Pessoal', dados: AMB_ATUAL === '' ? S : null }];
   for (const a of AMB.lista) out.push({ id: a.id, nome: a.nome, dados: a.id === AMB_ATUAL ? S : null });
   for (const g of out) if (!g.dados){ try { g.dados = JSON.parse(localStorage.getItem(lsKey(g.id)) || 'null'); } catch(e){} }
+  for (const g of out) if (!g.dados){ const p = previaLer(g.id); if (p){ g.dados = p; g.previa = true; } }
   return out;
 }
+/* Prévia das agendas ainda não abertas neste aparelho: cópia só para ler, buscada na nuvem
+   (direto ou pela ponte) e guardada à parte (agendaInicial.previa@<id>). A agenda de verdade
+   só é criada no aparelho quando for aberta; aí a sincronização normal assume. */
+const PREVIA = { busca: {}, mem: {} };
+const previaKey = a => 'agendaInicial.previa@' + (a || 'pessoal');
+function previaLer(a){
+  if (PREVIA.mem[a]) return PREVIA.mem[a];
+  try { const p = JSON.parse(localStorage.getItem(previaKey(a)) || 'null'); if (p && Array.isArray(p.entries)) return (PREVIA.mem[a] = p); } catch(e){}
+  return null;
+}
+function previaMontar(linhas){
+  const d = { entries: [], lists: [], files: [], em: Date.now() };
+  for (const r of linhas){
+    if (r.excluido || !r.dados) continue;
+    if (r.tipo === 'registro') d.entries.push(r.dados);
+    else if (r.tipo === 'lista') d.lists.push(Object.assign({ items: [] }, r.dados));
+    else if (r.tipo === 'caderno'){ const { md, ...resto } = r.dados; d.files.push(Object.assign(resto, { kind: 'caderno' })); }
+  }
+  return d;
+}
+async function previaBuscar(a){
+  const st = PREVIA.busca[a];
+  if (!CLOUD.user || (st && !(st.erro && Date.now() - st.erro > 60000))) return;
+  if (!navigator.onLine){ PREVIA.busca[a] = { erro: Date.now() }; return; }
+  PREVIA.busca[a] = 'buscando';
+  const pref = ambPref(a), tipos = ['registro', 'lista', 'caderno'], linhas = [];
+  try {
+    if (CLOUD.via === 'ponte'){
+      let desde = '1970-01-01T00:00:00Z';
+      for (let i = 0; i < 200; i++){
+        const d = await ponte('ler', { desde, limite: 500 }), its = d.itens || [];
+        for (const r of its) if (tipos.includes(r.tipo) && (pref ? r.id.startsWith(pref) : !r.id.includes('~'))) linhas.push(r);
+        if (its.length < 500) break;
+        desde = its[its.length - 1].atualizado;
+      }
+    } else {
+      const sb = await cloudClient();
+      for (let i = 0; i < 200; i++){
+        let q = sb.from('agendainicial_itens').select('tipo,id,dados,excluido').in('tipo', tipos).eq('excluido', false).order('id').range(i * 1000, i * 1000 + 999);
+        q = pref ? q.like('id', pref + '%') : q.not('id', 'like', '%~%');
+        const { data, error } = await q; if (error) throw error;
+        linhas.push(...data); if (data.length < 1000) break;
+      }
+    }
+    const p = previaMontar(linhas);
+    PREVIA.mem[a] = p; PREVIA.busca[a] = 'ok';
+    try { localStorage.setItem(previaKey(a), JSON.stringify(p)); } catch(e){}
+  } catch(e){ PREVIA.busca[a] = { erro: Date.now() }; console.warn('Prévia da agenda', e); }
+  if (ui.view === 'todas') renderBg();
+}
+function previaApagar(a){ delete PREVIA.mem[a]; delete PREVIA.busca[a]; try { localStorage.removeItem(previaKey(a)); } catch(e){} }
 VIEWS.todas = () => {
   const ags = agendasLocais(), t = today(), filtro = ui.todasFiltro || 'todas';
   const vis = ags.filter(g => g.dados && (filtro === 'todas' || filtro === (g.id || 'pessoal')));
@@ -3894,14 +3947,18 @@ VIEWS.todas = () => {
   const prox = ent(e => e.date && e.date > t && e.date <= addDays(t, 7)).sort((a, b) => a.e.date.localeCompare(b.e.date) || cmpLegado(a.e, b.e));
   const cads = vis.flatMap(g => g.dados.files.filter(f => f.kind === 'caderno').map(f => ({ g, f }))).sort((a, b) => (b.f.updatedAt || b.f.addedAt) - (a.f.updatedAt || a.f.addedAt)).slice(0, 8);
   const lsts = vis.flatMap(g => g.dados.lists.map(l => ({ g, l })));
-  const faltam = ags.filter(g => !g.dados);
+  const previas = ags.filter(g => g.previa), faltam = ags.filter(g => !g.dados);
+  for (const g of [...previas, ...faltam]) setTimeout(() => previaBuscar(g.id), 0);
+  const buscando = faltam.filter(g => CLOUD.user && !(PREVIA.busca[g.id] || {}).erro);
+  const nomes = l => l.map(g => esc(g.nome)).join(', ');
   let dAnt = '';
   const proxHtml = prox.map(({ g, e }) => { const h = e.date !== dAnt ? `<div class="tdia">${longDate(e.date)}</div>` : ''; dAnt = e.date; return h + linha(g, e); }).join('');
   return topbar('Todas as agendas') + `<div class="page todas">
     <div class="kicker">Visão geral</div><h1 class="title">Todas as agendas</h1>
-    <p class="sub">O que está em cada agenda, junto, com o nome da agenda ao lado. Clique em um item para abrir na agenda dele.</p>
+    <p class="sub">O que está em cada agenda, junto, com o nome da agenda ao lado. ${CEL ? 'Toque' : 'Clique'} em um item para abrir na agenda dele.</p>
     <div class="seg tfiltro"><button class="${filtro === 'todas' ? 'on' : ''}" data-act="todas-filtro" data-k="todas">Todas</button>${ags.map(g => `<button class="${filtro === (g.id || 'pessoal') ? 'on' : ''}" data-act="todas-filtro" data-k="${g.id || 'pessoal'}">${esc(g.nome)}</button>`).join('')}</div>
-    ${faltam.length ? `<div class="banner"><div><b>${faltam.map(g => esc(g.nome)).join(', ')}</b><span class="muted">Ainda não ${faltam.length === 1 ? 'foi aberta' : 'foram abertas'} neste aparelho. Abra uma vez para entrar aqui.</span></div><div class="tools">${faltam.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
+    ${previas.length ? `<div class="banner info"><div><b>${nomes(previas)}: cópia da nuvem</b><span class="muted">Só para consulta. Abra uma vez neste aparelho para editar e receber as mudanças na hora.</span></div><div class="tools">${previas.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
+    ${faltam.length ? `<div class="banner"><div><b>${nomes(faltam)}</b><span class="muted">${buscando.length === faltam.length ? 'Buscando na nuvem…' : `Ainda não ${faltam.length === 1 ? 'foi aberta' : 'foram abertas'} neste aparelho${CLOUD.user ? ' e a nuvem não respondeu' : ''}. Abra uma vez para entrar aqui.`}</span></div><div class="tools">${faltam.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Hoje</h2></div>${hoje.map(x => linha(x.g, x.e)).join('') || '<div class="empty">Nada registrado hoje.</div>'}</div>
     ${pend.length ? `<div class="sec"><div class="sec-h"><h2>Pendentes dos últimos 30 dias</h2></div>${pend.map(x => linha(x.g, x.e)).join('')}</div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Próximos 7 dias</h2></div>${proxHtml || '<div class="empty">Nada marcado.</div>'}</div>
@@ -5870,7 +5927,11 @@ const ACT = {
   'todas-filtro': a => { ui.todasFiltro = a.dataset.k; render(false); },
   'todas-abrir': async a => {
     const amb = a.dataset.amb || '';
-    if (amb !== AMB_ATUAL) await trocarAmbiente(amb);
+    if (amb !== AMB_ATUAL){
+      const previa = !localStorage.getItem(lsKey(amb));
+      await trocarAmbiente(amb);
+      if (previa){ await nuvemParada(); previaApagar(amb); }   // primeira abertura: espera a agenda chegar da nuvem
+    }
     if (a.dataset.nb) return nbOpen(a.dataset.nb);
     if (a.dataset.lista){ ui.listId = a.dataset.lista; ui.view = 'lista'; return render(); }
     ui.date = a.dataset.d || today(); ui.keepDate = true; go('hoje');

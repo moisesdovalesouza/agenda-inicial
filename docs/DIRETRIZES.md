@@ -138,6 +138,12 @@ Valem para o app inteiro.
 - Os itens que mudam de lugar deslizam até o lugar novo, como os registros.
 - Testes em `testes/teste_listas.py`.
 
+### Todas as agendas
+- Junta hoje, pendentes, próximos 7 dias, cadernos e listas de todas as agendas (pessoal e ambientes), com o nome da agenda ao lado.
+- **Ambiente ainda não aberto no aparelho:** aparece pela **cópia da nuvem**, só para consulta (guardada à parte em `agendaInicial.previa@<id>`, sem o texto dos cadernos), com o aviso e o botão "Abrir". A agenda de verdade só é criada no aparelho quando aberta; tocar num item abre a agenda dele e espera a primeira sincronização.
+- A cópia é renovada a cada abertura do app (ou a cada minuto, se a nuvem falhar) e apagada quando o ambiente é aberto.
+- Testes em `testes/teste_todas.py`.
+
 ## 5. Arquivos
 
 - **Clicar no nome abre o arquivo direto no programa do computador** (protocolo `agendainicial://`).
