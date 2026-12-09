@@ -148,16 +148,16 @@ Valem para o app inteiro.
 - No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
 - Testes em `testes/teste_pendencias.py`.
 
-### Todas as agendas
-- Junta hoje, pendentes, próximos 7 dias, cadernos e listas de todas as agendas (pessoal e ambientes), com o nome da agenda ao lado.
-- **Sem limitação de edição (decisão do Moisés, 08/12):** tocar/clicar num registro abre a janela de edição ali mesmo (texto, tipo, agenda, data, horário, concluído, prioridade, excluir, "Abrir na agenda"); o símbolo conclui e reabre. A mudança vale na agenda de onde o registro veio (`editarEm`).
-- **Criar:** o registro rápido de Todas as agendas tem a escolha da agenda (Pessoal sempre presente; vem marcada a última usada, `agendaInicial.ultimaAgenda`). Escritórios aparecem desativados até a etapa 2 da integração com o Termo.
-- **Mudar de agenda:** o registro e os subregistros saem de uma e entram na outra.
-- **Agenda que não é a aberta:** a mudança vai para a cópia deste aparelho (ou a cópia da nuvem) e a linha segue para a nuvem pela fila `agendaInicial.filaOutras`, reenviada a cada sincronização.
-- **Ambiente ainda não aberto no aparelho:** aparece pela **cópia da nuvem** (guardada à parte em `agendaInicial.previa@<id>`, sem o texto dos cadernos), com o aviso e o botão "Abrir". A agenda de verdade só é criada no aparelho quando aberta.
-- Os itens dos escritórios do Termo entram também (última leitura, só leitura), com o nome do escritório ao lado.
-- A cópia é renovada a cada abertura do app (ou a cada minuto, se a nuvem falhar) e apagada quando o ambiente é aberto.
-- Testes em `testes/teste_todas.py`.
+### Todas as agendas (modo, decisão do Moisés em 09/12)
+- **Não é uma página: é um modo**, escolhido no seletor de agendas ("Todas as agendas"). Com ele ligado, todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos, Arquivos, Tags) juntam a pessoal e os ambientes, e cada registro principal leva um **selo discreto** com o nome da agenda. Escolher uma agenda no seletor desliga o modo. O modo fica lembrado no aparelho (`agendaInicial.todas`).
+- **Tudo funciona como numa agenda só:** editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio.
+  - subitem e cópia migrada ficam na agenda do registro de origem;
+  - item arrastado para dentro de um registro de outra agenda passa para a agenda dele;
+  - registro novo: vai para a agenda escolhida no registro rápido (Pessoal sempre presente; vem marcada a última usada, `agendaInicial.ultimaAgenda`) ou, ao criar com Enter a partir de um registro, para a agenda dele.
+- **Como é feito:** `S` vira uma agenda composta com os mesmos objetos de cada agenda (`TODAS.tag` diz de quem é cada um). No `save()`, `todasDistribuir()` devolve a cada agenda o que é dela: a aberta salva e sincroniza como sempre (`dadosReais()`); as outras gravam a cópia deste aparelho (ou a cópia da nuvem, se ainda não foram abertas aqui) e mandam o que mudou pela fila `agendaInicial.filaOutras`.
+- **Sincronização com o modo ligado:** a nuvem muda os objetos no lugar; o que chega depois da última montagem continua na agenda; o que a nuvem apaga não volta. Cadernos e arquivos de outra agenda abrem na própria agenda (o modo é desligado), para nunca enviar caderno sem o texto.
+- Agenda de ambiente ainda não aberta no aparelho entra pela cópia da nuvem (`agendaInicial.previa@<id>`).
+- Testes em `testes/teste_modo_todas.py`.
 
 ## 5. Arquivos
 

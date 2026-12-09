@@ -1,12 +1,21 @@
 {
- "version": "1.39.0",
+ "version": "1.40.0",
  "date": "2026-12-09",
  "notes": [
-  "Correção importante: registros não somem mais sozinhos. Quando a agenda era trocada por inteiro (pela cópia da pasta Documentos vinda de outro computador ou por outra janela da agenda aberta com uma versão antiga), o que faltava nela era apagado também na nuvem e nos outros aparelhos. Agora só é apagado o que você apaga; o resto volta da nuvem sozinho",
-  "Recuperar registros apagados: em Configurações › Dados e arquivos. Mostra a Lixeira deste aparelho (o que foi apagado nos últimos 30 dias) e, no computador com a pasta autorizada, as cópias diárias dos últimos 21 dias. Marque o que quer de volta",
-  "Com a nuvem ligada, a pasta Documentos passa a ser só cópia: ela não substitui mais a agenda"
+  "Todas as agendas agora é um modo: escolha \"Todas as agendas\" no seletor e todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos) passam a mostrar a agenda pessoal e os ambientes juntos, com um selo discreto do nome da agenda em cada registro",
+  "Tudo funciona como numa agenda só: editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio; subitens e cópias migradas ficam na agenda do registro de origem",
+  "Ao criar no modo, escolha a agenda acima do registro rápido (vem marcada a última usada). Para voltar a uma agenda só, escolha-a no seletor"
  ],
  "historico": [
+  {
+   "version": "1.40.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Todas as agendas agora é um modo: escolha \"Todas as agendas\" no seletor e todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos) passam a mostrar a agenda pessoal e os ambientes juntos, com um selo discreto do nome da agenda em cada registro",
+    "Tudo funciona como numa agenda só: editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio; subitens e cópias migradas ficam na agenda do registro de origem",
+    "Ao criar no modo, escolha a agenda acima do registro rápido (vem marcada a última usada). Para voltar a uma agenda só, escolha-a no seletor"
+   ]
+  },
   {
    "version": "1.39.0",
    "date": "2026-12-09",

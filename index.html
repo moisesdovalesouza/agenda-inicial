@@ -731,6 +731,7 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
 .recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
 .recrow.sub{padding-left:var(--s5)}.recrow .rt small{color:var(--muted);margin-right:6px}.recrow:last-child{border-bottom:0}
@@ -1079,7 +1080,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.39.0';    // versão do programa
+const APP_RELEASE = '1.40.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1231,9 +1232,10 @@ function migrate(s){
 }
 let saveTimer = null;
 function save(renderAfter = true){
+  if (TODAS.on) todasDistribuir();
   registrarApagados();
-  S.updatedAt = Date.now();
-  try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
+  const D = dadosReais(); D.updatedAt = Date.now();
+  try { localStorage.setItem(lsKey(), JSON.stringify(D)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 500);
   if (typeof cloudSchedule === 'function') cloudSchedule();
   if (renderAfter) render();
@@ -1322,7 +1324,7 @@ async function importOldFolder(){
       }
     }
     try { await copy(await old.getDirectoryHandle('arquivos'), 'arquivos'); } catch(e){}
-    S = migrate(data); marcarBase(); resetHolidayCache(); save();
+    todasSair(); S = migrate(data); marcarBase(); resetHolidayCache(); save();
     toast(`Agenda anterior importada: ${S.entries.length} registros e ${n} arquivo(s).`, 5000);
   } catch(e){ if (e.name !== 'AbortError') toast('Importação não concluída: ' + e.message); }
 }
@@ -1361,13 +1363,13 @@ async function writeDisk(){
   try {
     const dir = await dirAt('dados');
     const fh = await dir.getFileHandle(dadosArq(), { create: true });
-    const w = await fh.createWritable(); await w.write(JSON.stringify(S, null, 1)); await w.close();
+    const w = await fh.createWritable(); await w.write(JSON.stringify(dadosReais(), null, 1)); await w.close();
     FS.lastWrite = (await fh.getFile()).lastModified;
     const k = 'agendaInicial.lastBackup' + (AMB_ATUAL ? '@' + AMB_ATUAL : '');
     if (localStorage.getItem(k) !== today()){
       const b = await dirAt('dados/backups');
       const bh = await b.getFileHandle(`${AMB_ATUAL ? 'ambiente-' + AMB_ATUAL : 'agenda'}-${today()}.json`, { create: true });
-      const bw = await bh.createWritable(); await bw.write(JSON.stringify(S)); await bw.close();
+      const bw = await bh.createWritable(); await bw.write(JSON.stringify(dadosReais())); await bw.close();
       localStorage.setItem(k, today());
     }
   } catch(e){
@@ -2111,6 +2113,7 @@ function entryRow(e, opt = {}){
   if (opt.showDate && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
   if ((e.status === 'migrated' || e.status === 'scheduled') && e.to) meta.push(`<span>→ ${shortDate(e.to)}</span>`);
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
+  if (TODAS.on && !depth) meta.push(seloAgenda(e));
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
   const dica = lista ? (e.type === 'caixa' ? 'Item de lista: clique para marcar ou desmarcar' : 'Item de lista numerada') + ' · arraste para mudar de posição' : (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
@@ -2187,7 +2190,7 @@ function renderSideDesk(){
       <div class="mark">${ICON_SVG}</div>
       <div><b>Agenda Inicial</b><small>v${APP_RELEASE}</small></div>
     </div>
-    <button class="ambsel" data-act="amb-menu" title="Trocar de ambiente de trabalho">${(a => a ? `${I.team}<span><b>${esc(a.nome)}</b>${esc(setorNome(a, a.setor_id) ? ' · ' + setorNome(a, a.setor_id) : '')}</span>` : `${I.user}<span><b>Agenda pessoal</b>${esc(S.profile.empresa ? ' · ' + S.profile.empresa : '')}</span>`)(ambAtual())}${AMB.convites.length ? `<span class="cnt acc">${AMB.convites.length}</span>` : ''}<svg class="dd" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
+    <button class="ambsel" data-act="amb-menu" title="Trocar de ambiente de trabalho">${TODAS.on ? `${I.layers}<span><b>Todas as agendas</b></span>` : (a => a ? `${I.team}<span><b>${esc(a.nome)}</b>${esc(setorNome(a, a.setor_id) ? ' · ' + setorNome(a, a.setor_id) : '')}</span>` : `${I.user}<span><b>Agenda pessoal</b>${esc(S.profile.empresa ? ' · ' + S.profile.empresa : '')}</span>`)(ambAtual())}${AMB.convites.length ? `<span class="cnt acc">${AMB.convites.length}</span>` : ''}<svg class="dd" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
     ${S.settings.logo ? `<div class="logo-wide"><img src="${S.settings.logo}" alt="Logo"></div>` : ''}
     <nav class="nav">
       ${nav('hoje','today','Hoje', openToday ? `<span class="cnt">${openToday}</span>` : '')}
@@ -2198,7 +2201,6 @@ function renderSideDesk(){
       ${(n => n ? nav('pendencias','migrate','Pendências', `<span class="cnt">${n}</span>`) : '')(pendencias().length)}
       ${nav('ponto','ponto','Ponto', p.pending ? '<span class="pill">pendente</span>' : '')}
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
-      ${AMB.lista.length ? nav('todas','layers','Todas as agendas') : ''}
       ${AMB_ATUAL || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
       ${ESC.lista.length ? `<div class="grp">Escritórios</div>${ESC.lista.map(x => `<a class="${ui.view === 'escritorio' && ui.escId === x.id ? 'on' : ''}" data-act="esc-ir" data-id="${x.id}">${I.escritorio}<span>${esc(x.nome)}</span></a>`).join('')}` : ''}
       <div class="grp">Listas</div>
@@ -2216,6 +2218,7 @@ function renderSideDesk(){
 }
 function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="btn ghost icon mob-menu" data-act="side-toggle" title="Menu" aria-label="Abrir o menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="crumbs" style="flex:1"><span class="cr-pre">Agenda / </span><b>${crumb}</b></div><div class="tools">${tools}${sinoBtn()}</div></div>`; }
 function render(withG = true){
+  if (TODAS.on && TODAS.dirty) todasRecompor();
   if (DRAG.ativo){ DRAG.pend = DRAG.pend || withG ? true : false; DRAG.pendR = true; return; }
   applyTheme(); renderSide();
   const v = VIEWS[ui.view] || VIEWS.hoje;
@@ -2275,7 +2278,7 @@ function loadGForView(){
   else if (ui.view === 'futuro'){ gLoad(today(), addDays(today(), 60)); }
 }
 function autosize(t){ t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, 120) + 'px'; }
-function go(v){ if (ui.view === 'caderno' && NB.dirty) nbSave(); nbPopClose(); ui.view = v; if (v === 'hoje' && !ui.keepDate) ui.date = today(); ui.keepDate = false; render(); $('#main').scrollTop = 0; }
+function go(v){ if (v === 'todas'){ todasEntrar(); v = ui.view === 'todas' || ui.view === 'escritorio' ? 'hoje' : ui.view; } if (ui.view === 'caderno' && NB.dirty) nbSave(); nbPopClose(); ui.view = v; if (v === 'hoje' && !ui.keepDate) ui.date = today(); ui.keepDate = false; render(); $('#main').scrollTop = 0; }
 
 /* ---------------- Visões ---------------- */
 const VIEWS = {};
@@ -3366,6 +3369,7 @@ function ambAplicar(e){
   AMB.lista = e.ambientes || []; AMB.convites = e.convites_para_mim || []; AMB.eu = e.eu || null; AMB.carregado = true;
   setTimeout(sinoAtualizar, 0);
   try { localStorage.setItem('agendaInicial.ambientes', JSON.stringify({ lista: AMB.lista, convites: AMB.convites, eu: AMB.eu })); } catch(_){}
+  if (TODAS.on){ const ids = Object.keys(TODAS.dados).join(); todasCarregarOutras(); if (Object.keys(TODAS.dados).join() !== ids) TODAS.dirty = true; }
   if (AMB_ATUAL && !AMB.lista.some(a => a.id === AMB_ATUAL)){ toast('Você não faz mais parte desse ambiente. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); return; }
   const a = ambAtual();
   if (a){ const P = S.profile, st = setorNome(a, a.setor_id); if (P.empresa !== a.nome || (P.setor || '') !== st || (a.cargo && P.cargo !== a.cargo)){ P.empresa = a.nome; P.setor = st; if (a.cargo) P.cargo = a.cargo; save(false); } }
@@ -3405,6 +3409,7 @@ function mesclarAgendas(base, extra){
   return base;
 }
 async function trocarAmbiente(id, levar = false){
+  todasSair();
   if (id === AMB_ATUAL) return;
   if (ui.view === 'caderno' && NB.dirty) nbSave();
   clearTimeout(saveTimer); await writeDisk(); await nuvemParada();
@@ -3467,9 +3472,9 @@ function ambMenu(btn){
   const it = (act, extra, ic, t, sub, on) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}><span class="ic">${ic}</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><span class="kb">${on ? I.check : ''}</span></div>`;
   let h = '<div class="h">Ambientes de trabalho</div>';
   if (!CLOUD.user) h += `<div class="it" data-act="go" data-v="config"><span class="ic">${I.user}</span><span>Entre com o Google<small>Para criar ambientes e convidar colegas</small></span><span></span></div>`;
-  if (AMB.lista.length) h += it('go', 'data-v="todas"', I.layers, 'Todas as agendas', 'Tudo junto, com o nome de cada agenda', ui.view === 'todas');
-  h += it('amb-ir', 'data-id=""', I.user, 'Agenda pessoal', 'Só sua, fora de qualquer empresa', !AMB_ATUAL);
-  for (const a of AMB.lista) h += it('amb-ir', `data-id="${a.id}"`, I.team, esc(a.nome), esc([FUNCOES[a.funcao], setorNome(a, a.setor_id)].filter(Boolean).join(' · ')), a.id === AMB_ATUAL);
+  if (AMB.lista.length) h += it('todas-on', '', I.layers, 'Todas as agendas', 'Todas as telas juntam tudo, com o selo da agenda', TODAS.on);
+  h += it('amb-ir', 'data-id=""', I.user, 'Agenda pessoal', 'Só sua, fora de qualquer empresa', !AMB_ATUAL && !TODAS.on);
+  for (const a of AMB.lista) h += it('amb-ir', `data-id="${a.id}"`, I.team, esc(a.nome), esc([FUNCOES[a.funcao], setorNome(a, a.setor_id)].filter(Boolean).join(' · ')), a.id === AMB_ATUAL && !TODAS.on);
   if (ESC.lista.length) h += '<div class="sep"></div><div class="h">Escritórios · Termo Inicial</div>' + ESC.lista.map(x => it('esc-ir', `data-id="${x.id}"`, I.escritorio, esc(x.nome), x.gestor ? 'Tudo do escritório' : 'O que é seu, mais audiências e reuniões', ui.view === 'escritorio' && ui.escId === x.id)).join('');
   if (AMB.convites.length) h += '<div class="sep"></div><div class="h">Convites para você</div>' + AMB.convites.map(c => it('conv-abrir', `data-id="${c.id}"`, I.mail, esc(c.ambiente), esc(`${FUNCOES[c.funcao]}${c.setor ? ' · ' + c.setor : ''} · de ${c.por ? c.por.nome : ''}`))).join('');
   if (CLOUD.user) h += '<div class="sep"></div>' + it('amb-criar', '', I.plus, 'Criar ambiente…', 'Uma empresa ou equipe, com setores e convites');
@@ -4002,45 +4007,104 @@ async function previaBuscar(a){
     PREVIA.mem[a] = p; PREVIA.busca[a] = 'ok';
     try { localStorage.setItem(previaKey(a), JSON.stringify(p)); } catch(e){}
   } catch(e){ PREVIA.busca[a] = { erro: Date.now() }; console.warn('Prévia da agenda', e); }
-  if (ui.view === 'todas') renderBg();
+  todasPreviaChegou(a);
 }
+/* ---------------- Modo "Todas as agendas" (1.40.0) ----------------
+   Não é uma página: com o modo ligado, todas as telas (Hoje, Calendário, Registro futuro, Listas, Cadernos, Pendências…)
+   mostram os registros de todas as agendas juntos, cada um com um selo discreto da agenda.
+   Como funciona: S passa a ser uma agenda "composta", com os MESMOS objetos de cada agenda (editar no lugar já muda a
+   agenda certa). Quem é de qual agenda fica em TODAS.tag. Ao salvar, os registros são devolvidos a cada agenda:
+   a aberta salva e sincroniza como sempre (dadosReais); as outras gravam a cópia deste aparelho e enviam à nuvem pela fila.
+   Os cadernos e arquivos de outra agenda abrem na própria agenda (o modo é desligado). */
+const TODAS_KEY = 'agendaInicial.todas';
+const TODAS = { on: false, real: null, comp: null, tag: new WeakMap(), removidos: new WeakSet(), vistos: new Set(), refs: {}, dados: {}, previa: {}, nomes: {}, hashes: {}, dirty: false, contexto: null };
+const dadosReais = () => TODAS.on ? TODAS.real : S;
+const agDe = o => TODAS.on ? TODAS.tag.get(o) : AMB_ATUAL;
+const nomeAgenda = a => a ? ((AMB.lista.find(x => x.id === a) || {}).nome || 'Ambiente') : 'Pessoal';
+function hashesDe(D){ const m = new Map(); for (const e of D.entries || []) m.set('registro:' + e.id, hashStr(JSON.stringify(clean(e)))); for (const l of D.lists || []) m.set('lista:' + l.id, hashStr(JSON.stringify(clean(l)))); return m; }
+function todasCarregarOutras(){
+  TODAS.dados = {}; TODAS.previa = {}; TODAS.nomes = { [AMB_ATUAL]: nomeAgenda(AMB_ATUAL) };
+  for (const g of agendasLocais()){
+    TODAS.nomes[g.id] = g.nome;
+    if (g.id === AMB_ATUAL) continue;
+    if (g.dados){ TODAS.dados[g.id] = g.dados; TODAS.previa[g.id] = !!g.previa; for (const k of ['entries', 'lists', 'files']) if (!Array.isArray(g.dados[k])) g.dados[k] = []; }
+    else previaBuscar(g.id);
+  }
+}
+function todasRecompor(){
+  const R = TODAS.real, C = TODAS.comp;
+  for (const k of Object.keys(C)) delete C[k];
+  Object.assign(C, R);
+  C.entries = []; C.lists = []; C.files = [];
+  const junta = (a, D) => { for (const k of ['entries', 'lists', 'files']) for (const o of D[k] || []){ TODAS.tag.set(o, a); C[k].push(o); } };
+  junta(AMB_ATUAL, R);
+  for (const [a, D] of Object.entries(TODAS.dados)){ junta(a, D); TODAS.hashes[a] = hashesDe(D); }
+  TODAS.vistos = new Set(['entries', 'lists', 'files'].flatMap(k => R[k].map(o => k + ':' + o.id)));
+  TODAS.refs = {}; for (const k of Object.keys(C)) TODAS.refs[k] = C[k];
+  TODAS.dirty = false;
+}
+function todasEntrar(){
+  if (TODAS.on){ return; }
+  TODAS.real = S; TODAS.comp = {}; TODAS.on = true;
+  todasCarregarOutras(); todasRecompor(); S = TODAS.comp;
+  try { localStorage.setItem(TODAS_KEY, '1'); } catch(e){}
+}
+function todasSair(){
+  if (!TODAS.on) return;
+  S = TODAS.real; TODAS.on = false; TODAS.real = null; TODAS.comp = null; TODAS.contexto = null;
+  try { localStorage.removeItem(TODAS_KEY); } catch(e){}
+}
+/* Prévia nova de outra agenda (nuvem): entra no modo na próxima tela. */
+function todasPreviaChegou(a){ if (!TODAS.on || a === AMB_ATUAL) return; const p = previaLer(a); if (p){ TODAS.dados[a] = p; TODAS.previa[a] = true; TODAS.dirty = true; renderBg(); } }
+/* Devolve a cada agenda o que é dela (chamado pelo save() com o modo ligado). */
+function todasDistribuir(){
+  const C = TODAS.comp, R = TODAS.real, alvo = TODAS.contexto != null ? TODAS.contexto : qAgenda();
+  const porId = new Map(C.entries.map(e => [e.id, e]));
+  const dono = (e, n = 0) => { let t = TODAS.tag.get(e); if (t !== undefined) return t; const p = (e.parent && porId.get(e.parent)) || (e.from && porId.get(e.from)); t = p && p !== e && n < 20 ? dono(p, n + 1) : alvo; TODAS.tag.set(e, t); return t; };
+  C.entries.forEach(e => dono(e));
+  // item dentro de registro de outra agenda vai junto com ele (ex.: arrastado para dentro)
+  for (let volta = 0, mudou = true; mudou && volta < 8; volta++){ mudou = false; for (const e of C.entries){ const p = e.parent && porId.get(e.parent); if (p && TODAS.tag.get(p) !== TODAS.tag.get(e)){ TODAS.tag.set(e, TODAS.tag.get(p)); mudou = true; } } }
+  for (const l of C.lists) if (!TODAS.tag.has(l)) TODAS.tag.set(l, alvo);
+  for (const f of C.files) if (!TODAS.tag.has(f)){ const e = (f.entries || []).map(id => porId.get(id)).find(Boolean); TODAS.tag.set(f, e ? TODAS.tag.get(e) : AMB_ATUAL); }
+  // campos da agenda aberta (perfil, ajustes, dias…): só volta o que foi trocado aqui; o que a nuvem trocou fica
+  for (const k of Object.keys(C)) if (!['entries', 'lists', 'files'].includes(k) && C[k] !== TODAS.refs[k]){ R[k] = C[k]; TODAS.refs[k] = C[k]; }
+  const de = (k, a) => C[k].filter(o => TODAS.tag.get(o) === a && !TODAS.removidos.has(o));
+  for (const k of ['entries', 'lists', 'files']){
+    const naComp = new Set(C[k].map(o => o.id));
+    // chegou da nuvem depois da última montagem (ainda não está na composta): continua na agenda
+    const chegou = R[k].filter(o => !naComp.has(o.id) && !TODAS.vistos.has(k + ':' + o.id));
+    R[k] = de(k, AMB_ATUAL).concat(chegou);
+    for (const o of chegou){ TODAS.tag.set(o, AMB_ATUAL); C[k].push(o); }
+  }
+  for (const k of ['entries', 'lists', 'files']) C[k] = C[k].filter(o => !TODAS.removidos.has(o));
+  TODAS.vistos = new Set(['entries', 'lists', 'files'].flatMap(k => R[k].map(o => k + ':' + o.id)));
+  for (const [a, D] of Object.entries(TODAS.dados)){
+    for (const k of ['entries', 'lists', 'files']) D[k] = de(k, a);
+    todasGravarOutra(a, D);
+  }
+}
+function todasGravarOutra(a, D){
+  const antes = TODAS.hashes[a] || new Map(), depois = hashesDe(D), agora = Date.now(), linhas = [];
+  const obj = new Map(); for (const e of D.entries) obj.set('registro:' + e.id, e); for (const l of D.lists) obj.set('lista:' + l.id, l);
+  for (const [k, h] of depois) if (antes.get(k) !== h){ const i = k.indexOf(':'); linhas.push({ tipo: k.slice(0, i), id: k.slice(i + 1), dados: clean(obj.get(k)), excluido: false, alterado_em: agora }); }
+  for (const k of antes.keys()) if (!depois.has(k)){ const i = k.indexOf(':'); linhas.push({ tipo: k.slice(0, i), id: k.slice(i + 1), dados: {}, excluido: true, alterado_em: agora }); }
+  if (!linhas.length) return;
+  TODAS.hashes[a] = depois; D.updatedAt = agora;
+  try { localStorage.setItem(TODAS.previa[a] ? previaKey(a) : lsKey(a), JSON.stringify(D)); } catch(e){}
+  if (TODAS.previa[a]) PREVIA.mem[a] = D;
+  filaOutras(a, linhas);
+}
+/* Caderno ou arquivo de outra agenda: abre na própria agenda. */
+function todasAbrirNaAgenda(o){
+  if (!TODAS.on) return false;
+  const a = TODAS.tag.get(o); if (a === undefined || a === AMB_ATUAL) return false;
+  const id = o.id; todasSair();
+  trocarAmbiente(a).then(() => { const f = (S.files || []).find(x => x.id === id); if (f) (f.kind === 'caderno' ? nbOpen(f.id) : abrirArquivo(f)); });
+  toast('Aberto na agenda ' + nomeAgenda(a) + '.');
+  return true;
+}
+const seloAgenda = o => TODAS.on && agDe(o) !== undefined ? `<span class="agselo" title="Agenda ${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}">${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}</span>` : '';
 function previaApagar(a){ delete PREVIA.mem[a]; delete PREVIA.busca[a]; try { localStorage.removeItem(previaKey(a)); } catch(e){} }
-VIEWS.todas = () => {
-  const ags = agendasLocais(), t = today(), filtro = ui.todasFiltro || 'todas';
-  const vis = ags.filter(g => g.dados && (filtro === 'todas' || filtro === (g.id || 'pessoal')));
-  const rot = g => `<span class="tag agrot ${g.id ? '' : 'pes'}">${esc(g.nome)}</span>`;
-  const linha = (g, e) => `<div class="trow${e.status === 'done' ? ' feito' : ''}" data-act="todas-ed" data-amb="${g.id}" data-eid="${e.id}"><span class="tb" data-act="todas-bul" title="${e.type === 'task' || e.type === 'event' ? (e.status === 'done' ? 'Reabrir' : 'Concluir') : ''}">${bulletSvg(e)}</span><span class="tt">${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}</span>${rot(g)}</div>`;
-  const ent = f => vis.flatMap(g => g.dados.entries.filter(e => !e.parent && f(e)).map(e => ({ g, e })));
-  // Escritórios do Termo: só leitura aqui (a última leitura de cada um), com o nome do escritório ao lado.
-  const escs = ESC.lista.filter(x => filtro === 'todas' || filtro === 'esc:' + x.id).map(x => ({ x, d: ESC.dados[escChave(x.id, 'padrao')] })).filter(o => o.d);
-  const escIt = f => escs.flatMap(({ x, d }) => d.itens.filter(f).map(i => ({ x, i })));
-  const linhaEsc = ({ x, i }) => `<div class="trow escrow" data-act="todas-esc" data-esc="${x.id}" data-k="${esc(i.chave)}"><span class="tb">${bulletSvg({ type: ESC_TIPO_REG(i.tipo), status: 'open' })}</span><span class="tt">${i.hora ? `<span class="time">${i.hora}</span>` : ''}<b class="esctp">${esc(i.rotulo || i.tipo)}</b> ${esc(i.texto)}</span><span class="tag agrot">${esc(x.nome)}</span></div>`;
-  const hoje = ent(e => e.date === t).sort((a, b) => cmpLegado(a.e, b.e));
-  const pend = ent(e => e.date && e.date < t && e.date >= addDays(t, -30) && e.type === 'task' && e.status === 'open').sort((a, b) => b.e.date.localeCompare(a.e.date));
-  const prox = ent(e => e.date && e.date > t && e.date <= addDays(t, 7)).sort((a, b) => a.e.date.localeCompare(b.e.date) || cmpLegado(a.e, b.e));
-  const cads = vis.flatMap(g => g.dados.files.filter(f => f.kind === 'caderno').map(f => ({ g, f }))).sort((a, b) => (b.f.updatedAt || b.f.addedAt) - (a.f.updatedAt || a.f.addedAt)).slice(0, 8);
-  const lsts = vis.flatMap(g => g.dados.lists.map(l => ({ g, l })));
-  const previas = ags.filter(g => g.previa), faltam = ags.filter(g => !g.dados);
-  for (const g of [...previas, ...faltam]) setTimeout(() => previaBuscar(g.id), 0);
-  const buscando = faltam.filter(g => CLOUD.user && !(PREVIA.busca[g.id] || {}).erro);
-  const nomes = l => l.map(g => esc(g.nome)).join(', ');
-  let dAnt = '';
-  const proxTodos = prox.map(o => ({ d: o.e.date, h: linha(o.g, o.e) })).concat(escIt(i => i.data > t && i.data <= addDays(t, 7)).map(o => ({ d: o.i.data, h: linhaEsc(o) }))).sort((a, b) => a.d.localeCompare(b.d));
-  const proxHtml = proxTodos.map(({ d, h }) => { const c = d !== dAnt ? `<div class="tdia">${longDate(d)}</div>` : ''; dAnt = d; return c + h; }).join('');
-  return topbar('Todas as agendas') + `<div class="page todas">
-    <div class="kicker">Visão geral</div><h1 class="title">Todas as agendas</h1>
-    <p class="sub">O que está em cada agenda, junto, com o nome da agenda ao lado. ${CEL ? 'Toque' : 'Clique'} num registro para editar ali mesmo; ao criar, escolha de qual agenda ele é.</p>
-    <div class="seg tfiltro"><button class="${filtro === 'todas' ? 'on' : ''}" data-act="todas-filtro" data-k="todas">Todas</button>${ags.map(g => `<button class="${filtro === (g.id || 'pessoal') ? 'on' : ''}" data-act="todas-filtro" data-k="${g.id || 'pessoal'}">${esc(g.nome)}</button>`).join('')}${ESC.lista.map(x => `<button class="${filtro === 'esc:' + x.id ? 'on' : ''}" data-act="todas-filtro" data-k="esc:${x.id}">${esc(x.nome)}</button>`).join('')}</div>
-    ${previas.length ? `<div class="banner info"><div><b>${nomes(previas)}: cópia da nuvem</b><span class="muted">O que você mudar aqui vai direto para a nuvem. Abra uma vez neste aparelho para ter tudo (listas, cadernos, arquivos) e receber as mudanças na hora.</span></div><div class="tools">${previas.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
-    ${faltam.length ? `<div class="banner"><div><b>${nomes(faltam)}</b><span class="muted">${buscando.length === faltam.length ? 'Buscando na nuvem…' : `Ainda não ${faltam.length === 1 ? 'foi aberta' : 'foram abertas'} neste aparelho${CLOUD.user ? ' e a nuvem não respondeu' : ''}. Abra uma vez para entrar aqui.`}</span></div><div class="tools">${faltam.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
-    ${CEL ? '' : qlogHtml()}
-    <div class="sec"><div class="sec-h"><h2>Hoje</h2></div>${hoje.map(x => linha(x.g, x.e)).join('') + escIt(i => i.data === t).map(linhaEsc).join('') || '<div class="empty">Nada registrado hoje.</div>'}</div>
-    ${pend.length || escIt(i => i.data < t).length ? `<div class="sec"><div class="sec-h"><h2>Pendentes dos últimos 30 dias</h2></div>${pend.map(x => linha(x.g, x.e)).join('')}${escIt(i => i.data < t).map(linhaEsc).join('')}</div>` : ''}
-    <div class="sec"><div class="sec-h"><h2>Próximos 7 dias</h2></div>${proxHtml || '<div class="empty">Nada marcado.</div>'}</div>
-    ${cads.length ? `<div class="sec"><div class="sec-h"><h2>Cadernos recentes</h2></div>${cads.map(({ g, f }) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-nb="${f.id}"><span class="tb">${I.notebook}</span><span class="tt">${esc(f.title || f.name)}</span>${rot(g)}</div>`).join('')}</div>` : ''}
-    ${lsts.length ? `<div class="sec"><div class="sec-h"><h2>Listas</h2></div>${lsts.map(({ g, l }) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-lista="${l.id}"><span class="tb">${I.list}</span><span class="tt">${esc(l.title || 'Sem título')} <small class="muted">· ${l.items.filter(i => !i.done).length} em aberto</small></span>${rot(g)}</div>`).join('')}</div>` : ''}
-  </div>`;
-};
 
 /* Todas as agendas, editável: cada registro é mudado na agenda de onde veio, e o novo vai para a agenda escolhida.
    A agenda aberta muda direto; as outras mudam na cópia deste aparelho (ou na cópia da nuvem) e o registro vai à nuvem
@@ -4090,11 +4154,11 @@ async function filaEnviar(){
   finally { filaOcupada = false; }
 }
 /* Escolha da agenda no registro rápido de "Todas as agendas": a pessoal sempre está; vem marcada a última usada. */
-function qAgenda(){ if (ui.qAg === undefined){ try { ui.qAg = localStorage.getItem(ULT_AG_KEY) || ''; } catch(e){ ui.qAg = ''; } } if (!agendasLocais().some(g => g.id === ui.qAg)) ui.qAg = ''; return ui.qAg; }
+function qAgenda(){ if (ui.qAg === undefined){ try { ui.qAg = localStorage.getItem(ULT_AG_KEY) || ''; } catch(e){ ui.qAg = ''; } } if (ui.qAg && !AMB.lista.some(g => g.id === ui.qAg)) ui.qAg = ''; return ui.qAg; }
 function qAgendaHtml(){
-  if (ui.view !== 'todas') return '';
+  if (!TODAS.on) return '';
   const atual = qAgenda();
-  return `<div class="qag"><span class="muted small">Agenda</span><div class="seg">${agendasLocais().map(g => `<button class="${g.id === atual ? 'on' : ''}" data-act="q-ag" data-id="${g.id}">${esc(g.nome)}</button>`).join('')}${ESC.lista.map(x => `<button disabled title="Criar no escritório chega na próxima etapa">${esc(x.nome)}</button>`).join('')}</div></div>`;
+  return `<div class="qag"><span class="muted small">Agenda</span><div class="seg">${[{ id: '', nome: 'Pessoal' }, ...AMB.lista].map(g => `<button class="${g.id === atual ? 'on' : ''}" data-act="q-ag" data-id="${g.id}">${esc(g.nome)}</button>`).join('')}</div></div>`;
 }
 function todasEditar(a, id){
   const g = agDados(a), e = g && g.d.entries.find(x => x.id === id); if (!e) return;
@@ -4346,6 +4410,7 @@ function barraFmt(){
   }
   b.hidden = false; document.body.classList.add('escrevendo');
 }
+document.addEventListener('focusin', ev => { if (!TODAS.on) return; const li = ev.target.closest && ev.target.closest('.entry[data-id]'); if (li){ const e = byId(li.dataset.id); if (e && TODAS.tag.has(e)) TODAS.contexto = TODAS.tag.get(e); } else if (ev.target.id === 'qtext') TODAS.contexto = null; });
 document.addEventListener('focusin', () => setTimeout(barraFmt, 50));
 document.addEventListener('focusout', () => setTimeout(barraFmt, 80));
 if (window.visualViewport){ visualViewport.addEventListener('resize', barraFmt); visualViewport.addEventListener('scroll', barraFmt); }
@@ -4419,6 +4484,7 @@ function baixarAtivador(){
 }
 /* Clicar num arquivo: abre no programa do computador; sem a ativação, pergunta numa janela. */
 function abrirArquivo(f, lista){
+  if (todasAbrirNaAgenda(f)) return;
   const leitor = () => { const l = lista && lista.length ? lista : [f]; openViewer(l, Math.max(0, l.findIndex(x => x.id === f.id))); };
   if (!f) return;
   if (f.kind === 'caderno') return nbOpen(f.id);
@@ -4658,7 +4724,7 @@ function recupAplicar(){
   toast(`${n} ${n === 1 ? 'item recuperado' : 'itens recuperados'}.`);
 }
 function cloudItems(){
-  const m = new Map();
+  const S = dadosReais(), m = new Map();
   for (const e of S.entries) m.set('registro:' + e.id, e);
   for (const l of S.lists) m.set('lista:' + l.id, l);
   for (const f of S.files) m.set((f.kind === 'caderno' ? 'caderno:' : 'arquivo:') + f.id, f);
@@ -4731,8 +4797,9 @@ async function ponteGerar(){
 }
 function cloudSchedule(delay = 2500){ if (!CLOUD.user) return; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(() => cloudSync(), delay); }
 function applyRow(r){
+  const S = dadosReais(); if (TODAS.on) TODAS.dirty = true;
   const del = r.excluido, d = r.dados || {};
-  const upsert = (arr, key = 'id') => { const i = arr.findIndex(x => x[key] === r.id); if (del){ if (i >= 0) arr.splice(i, 1); } else if (i >= 0){ const keep = {}; for (const k of DEVICE_FIELDS) if (arr[i][k] !== undefined) keep[k] = arr[i][k]; arr[i] = Object.assign(d, keep); } else arr.push(d); };
+  const upsert = (arr, key = 'id') => { const i = arr.findIndex(x => x[key] === r.id); if (del){ if (i >= 0){ if (TODAS.on) TODAS.removidos.add(arr[i]); arr.splice(i, 1); } } else if (i >= 0){ const keep = {}; for (const k of DEVICE_FIELDS) if (arr[i][k] !== undefined) keep[k] = arr[i][k]; if (TODAS.on){ const o = arr[i]; for (const k of Object.keys(o)) delete o[k]; Object.assign(o, d, keep); } else arr[i] = Object.assign(d, keep); } else arr.push(d); };   // no modo Todas, muda no lugar (a agenda composta usa o mesmo objeto)
   switch (r.tipo){
     case 'registro': upsert(S.entries); break;
     case 'lista':
@@ -4811,7 +4878,7 @@ async function cloudSync(full){
       SYNC.pulled = from;
       if (bruto.length < 500) break;
     }
-    if (changed){ marcarBase(); try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
+    if (changed){ marcarBase(); try { localStorage.setItem(lsKey(), JSON.stringify(dadosReais())); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
     // 2. enviar o que mudou aqui (inclui exclusões)
     const items = cloudItems(), now = Date.now(), up = [];
     for (const [key, obj] of items){
@@ -5695,7 +5762,7 @@ async function nbCreate(title, linkEntryId){
   S.files.push(f); save(false);
   return f;
 }
-function nbOpen(id){ ui.nbId = id; ui.nbHtml = null; ui.view = 'caderno'; render(); $('#main').scrollTop = 0; nbLoad(id); }
+function nbOpen(id){ { const f = nbById(id); if (f && todasAbrirNaAgenda(f)) return; } ui.nbId = id; ui.nbHtml = null; ui.view = 'caderno'; render(); $('#main').scrollTop = 0; nbLoad(id); }
 async function nbLoad(id){
   const f = nbById(id); if (!f) return;
   try {
@@ -6223,17 +6290,9 @@ function quickAdd(){
   const raw = inp.value; if (!raw.trim()) return;
   const q = parseQuick(raw);
   const type = q.type || ui.qtype, time = q.time || $('#qtime').value || '';
-  const novo = { type, text: q.text, date: ui.view === 'todas' ? today() : ui.date, time, prio: q.prio || ui.qprio };
-  if (ui.view === 'todas'){
-    const a = qAgenda(); try { localStorage.setItem(ULT_AG_KEY, a); } catch(_){}
-    const e = editarEm(a, () => addEntry(novo)); if (!e) return;
-    inp.value = ''; $('#qtime').value = ''; ui.qprio = false;
-    toast(`Registrado em ${esc((agendasLocais().find(g => g.id === a) || {}).nome || 'Pessoal')}.`);
-    if (a === AMB_ATUAL && $('#qg') && $('#qg').checked && type === 'event') gPush(e);
-    if (CEL && $("#folha")) fecharFolha();
-    setTimeout(() => $('#qtext') && $('#qtext').focus(), 0); return;
-  }
+  const novo = { type, text: q.text, date: ui.date, time, prio: q.prio || ui.qprio };
   const e = addEntry(novo);
+  if (TODAS.on){ const a = qAgenda(); TODAS.tag.set(e, a); TODAS.contexto = null; try { localStorage.setItem(ULT_AG_KEY, a); } catch(_){} if (!CEL || !$('#folha')) toast('Registrado em ' + nomeAgenda(a) + '.'); }
   inp.value = ''; $('#qtime').value = ''; ui.qprio = false; $$('[data-act="qprio"]').forEach(b => b.classList.remove('on'));
   if (CEL && $('#folha')) toast(e.date === today() ? 'Registrado em Hoje.' : `Registrado em ${shortDate(e.date)}.`);
   const push = $('#qg') && $('#qg').checked && type === 'event';
@@ -6626,7 +6685,8 @@ const ACT = {
   'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
   'nt-permitir': async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto: os avisos aparecem também fora da agenda.' : 'Os avisos continuam só aqui no sininho.'); } catch(e){} if (NT.aberto) sinoDesenhar(); },
   'amb-menu': (a, ev) => { ev.stopPropagation(); if ($('#fmenu.ambmenu')){ closeMenu(); return; } ambMenu(a); if (CLOUD.user) ambPuxar(); },
-  'amb-ir': a => { closeMenu(); if (ui.view === 'todas') ui.view = 'hoje'; trocarAmbiente(a.dataset.id || '').then(() => { if (a.closest('.eqamb')){ ui.view = 'equipe'; render(); } }); },
+  'todas-on': () => { closeMenu(); if (ui.view === 'escritorio') ui.view = 'hoje'; todasEntrar(); render(); },
+  'amb-ir': a => { closeMenu(); if (ui.view === 'todas' || ui.view === 'escritorio') ui.view = 'hoje'; if (TODAS.on && (a.dataset.id || '') === AMB_ATUAL){ todasSair(); render(); return; } trocarAmbiente(a.dataset.id || '').then(() => { if (a.closest('.eqamb')){ ui.view = 'equipe'; render(); } }); },
   'amb-levar': async a => {
     const x = AMB.lista.find(k => k.id === a.dataset.id); if (!x) return;
     if (!confirm(`Levar a agenda pessoal para ${x.nome}?\n\nRegistros, listas, cadernos, arquivos e anotações desta agenda passam para o ambiente e se juntam ao que já estiver lá. A agenda pessoal fica vazia, e os outros aparelhos seguem a mudança sozinhos.`)) return;
@@ -6924,7 +6984,7 @@ document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev
 document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d){ ev.preventDefault(); d.classList.remove('over'); uploadFiles(ev.dataTransfer.files); } });
 $('#main').addEventListener('scroll', () => { const tb = $('.topbar'); tb && tb.classList.toggle('scrolled', $('#main').scrollTop > 4); });
 window.addEventListener('beforeunload', () => { if (NB.dirty) nbSave(); });
-window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue){ S = migrate(JSON.parse(ev.newValue)); SYNC = lerSync(); marcarBase(); render(false); } });
+window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue){ const tinha = TODAS.on; todasSair(); S = migrate(JSON.parse(ev.newValue)); SYNC = lerSync(); marcarBase(); if (tinha) todasEntrar(); render(false); } });
 // Virada do dia com a agenda aberta
 setInterval(() => { if (ui._today !== today()){ const was = ui._today; ui._today = today(); if (was && ui.view === 'hoje' && ui.date === was && !editando()){ ui.date = today(); } renderBg(); } }, 60000);
 
@@ -6940,6 +7000,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   ui._today = today();
   { const h = location.hash.slice(1); if (['hoje','cal','futuro','cadernos','arquivos','ponto','perfil','config'].includes(h)) ui.view = h; }
   marcarBase();
+  try { if (localStorage.getItem(TODAS_KEY) === '1' && AMB.lista.length) todasEntrar(); } catch(e){}
   { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ ui.escId = m[1]; ui.escPessoa = 'padrao'; ui.escTipo = ''; ui.view = 'escritorio'; history.replaceState(null, '', location.pathname + location.search); } }
   if (location.hash.startsWith('#ver=')){
     const path = decodeURIComponent(location.hash.slice(5)); V.only = true;
