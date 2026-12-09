@@ -726,6 +726,14 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.escfiltros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.escfiltros .seg button{height:32px}.escsel{width:auto;max-width:240px;height:32px}
+.escrow .tt{line-height:20px;padding:6px 0}.escrow .esctp{font-weight:600;margin-right:2px}
+.escrow .escdem{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.escrow.alerta .tb,.escrow.alerta .esctp{color:var(--accent-strong)}
+.escfer{color:var(--accent-strong);font-weight:500}
+.esckv{margin:var(--s2) 0 var(--s4)}.esckv dd{white-space:pre-wrap;margin:0}
+html.cel .esckv{grid-template-columns:1fr;gap:0}html.cel .esckv dt{margin-top:var(--s2)}
 
 /* ---------- Pesquisa em arquivos ---------- */
 input[type="search"]::-webkit-search-cancel-button{filter:grayscale(1) opacity(.55);cursor:pointer}
@@ -1103,6 +1111,7 @@ const I = {
   layers:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5l5.5 3L8 8.5l-5.5-3z"/><path d="M2.5 8.2L8 11.2l5.5-3M2.5 10.9L8 13.9l5.5-3"/></svg>',
   menu:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>',
   bell:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>',
+  escritorio:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="11" height="8.5" rx="1"/><path d="M6 5V3.5h4V5M2.5 9h11"/></svg>',
   team:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.2c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6"/><circle cx="11.4" cy="6.2" r="1.8"/><path d="M11.2 9.7c1.6.1 2.7 1.1 3 3"/></svg>',
   dots:'<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg>',
   info:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.8v.1" stroke-linecap="round"/></svg>',
@@ -2162,6 +2171,7 @@ function renderSideDesk(){
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
       ${AMB.lista.length ? nav('todas','layers','Todas as agendas') : ''}
       ${AMB_ATUAL || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
+      ${ESC.lista.length ? `<div class="grp">Escritórios</div>${ESC.lista.map(x => `<a class="${ui.view === 'escritorio' && ui.escId === x.id ? 'on' : ''}" data-act="esc-ir" data-id="${x.id}">${I.escritorio}<span>${esc(x.nome)}</span></a>`).join('')}` : ''}
       <div class="grp">Listas</div>
       ${S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
       <a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>
@@ -3432,6 +3442,7 @@ function ambMenu(btn){
   if (AMB.lista.length) h += it('go', 'data-v="todas"', I.layers, 'Todas as agendas', 'Tudo junto, com o nome de cada agenda', ui.view === 'todas');
   h += it('amb-ir', 'data-id=""', I.user, 'Agenda pessoal', 'Só sua, fora de qualquer empresa', !AMB_ATUAL);
   for (const a of AMB.lista) h += it('amb-ir', `data-id="${a.id}"`, I.team, esc(a.nome), esc([FUNCOES[a.funcao], setorNome(a, a.setor_id)].filter(Boolean).join(' · ')), a.id === AMB_ATUAL);
+  if (ESC.lista.length) h += '<div class="sep"></div><div class="h">Escritórios · Termo Inicial</div>' + ESC.lista.map(x => it('esc-ir', `data-id="${x.id}"`, I.escritorio, esc(x.nome), x.gestor ? 'Tudo do escritório' : 'O que é seu, mais audiências e reuniões', ui.view === 'escritorio' && ui.escId === x.id)).join('');
   if (AMB.convites.length) h += '<div class="sep"></div><div class="h">Convites para você</div>' + AMB.convites.map(c => it('conv-abrir', `data-id="${c.id}"`, I.mail, esc(c.ambiente), esc(`${FUNCOES[c.funcao]}${c.setor ? ' · ' + c.setor : ''} · de ${c.por ? c.por.nome : ''}`))).join('');
   if (CLOUD.user) h += '<div class="sep"></div>' + it('amb-criar', '', I.plus, 'Criar ambiente…', 'Uma empresa ou equipe, com setores e convites');
   el.innerHTML = h;
@@ -4012,6 +4023,93 @@ VIEWS.todas = () => {
   </div>`;
 };
 
+/* ---------------- Pacote Inicial · agendas dos escritórios (Termo Inicial) ----------------
+   Etapa 1, só leitura. Os itens continuam no Termo: aqui só se mostram (nada vai para a agenda pessoal nem para a nuvem
+   da Agenda). A lista de escritórios e a última leitura de cada um ficam neste aparelho para abrir sem internet.
+   Configuração pronta (no Termo): proprietário e sócios veem tudo; os demais, o que é seu mais audiências e reuniões. */
+const TERMO_ESC = 'https://termoinicial.vercel.app/api/agenda-inicial/escritorio';
+const ESC = { lista: [], dados: {}, busca: {}, carregado: false };
+const ESC_KEY = 'agendaInicial.escritorios';
+(() => { try { const c = JSON.parse(localStorage.getItem(ESC_KEY) || 'null'); if (c){ ESC.lista = c.lista || []; ESC.dados = c.dados || {}; } } catch(e){} })();
+function escGuardar(){ try { localStorage.setItem(ESC_KEY, JSON.stringify({ lista: ESC.lista, dados: ESC.dados })); } catch(e){} }
+const escAtual = () => ESC.lista.find(x => x.id === ui.escId) || null;
+const escChave = (id, p) => id + '|' + (p || 'padrao');
+async function escPedir(corpo){
+  if (!CLOUD.user) throw new Error('entre com a conta Google');
+  if (CLOUD.via === 'ponte') throw new Error('nesta rede o Termo Inicial não abre; a agenda do escritório fica com a última leitura');
+  const sb = await cloudClient(), { data } = await sb.auth.getSession();
+  const r = await fetch(TERMO_ESC, { method: 'POST', headers: { authorization: `Bearer ${data.session ? data.session.access_token : ''}`, 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.erro || 'o Termo Inicial não respondeu');
+  return j;
+}
+/* Depois do login: quais escritórios a pessoa tem no Termo (uma vez por abertura). */
+async function escPuxar(){
+  if (!CLOUD.user || CLOUD.via === 'ponte' || ESC.carregado) return;
+  try {
+    const j = await escPedir({}); ESC.carregado = true;
+    const ids = new Set(j.escritorios.map(e => e.id));
+    for (const k of Object.keys(ESC.dados)) if (!ids.has(k.split('|')[0])) delete ESC.dados[k];
+    ESC.lista = j.escritorios; escGuardar(); renderSide();
+    if (ui.view === 'escritorio') renderBg();
+  } catch(e){ console.warn('Escritórios do Termo', e); }
+}
+async function escBuscar(forcar = false){
+  const id = ui.escId, k = escChave(id, ui.escPessoa), st = ESC.busca[k];
+  if (!id || st === 'buscando') return;
+  const d = ESC.dados[k];
+  if (!forcar && d && d.em > Date.now() - 5 * 60e3) return;
+  ESC.busca[k] = 'buscando'; if (forcar) renderBg();
+  try {
+    const t = today(), j = await escPedir({ escritorio: id, pessoa: ui.escPessoa || 'padrao', de: t, ate: addDays(t, 60) });
+    ESC.dados[k] = { itens: j.itens, membros: j.membros, calendario: j.calendario, hoje: j.hoje, eu: j.eu, em: Date.now() };
+    const i = ESC.lista.findIndex(x => x.id === id); if (i >= 0) ESC.lista[i] = j.escritorio;
+    ESC.busca[k] = 'ok'; escGuardar();
+  } catch(e){ ESC.busca[k] = { erro: e.message || String(e) }; }
+  if (ui.view === 'escritorio') renderBg();
+}
+function escAbrir(id){ ui.escId = id; ui.escPessoa = 'padrao'; ui.escTipo = ''; closeMenu(); go('escritorio'); }
+const ESC_TIPO_REG = t => t === 'Audiência' || t === 'Reunião' ? 'event' : ['Prazo', 'Prazo interno', 'Ato a fazer', 'Tarefa', 'Revisão'].includes(t) ? 'task' : 'note';
+VIEWS.escritorio = () => {
+  const e = escAtual();
+  if (!e) return topbar('Escritório') + `<div class="page"><div class="kicker">Termo Inicial</div><h1 class="title">Escritório</h1><div class="empty">${CLOUD.user ? 'Este escritório não está entre os seus no Termo Inicial.' : 'Entre com a conta Google para ver as agendas dos seus escritórios.'}</div></div>`;
+  const k = escChave(e.id, ui.escPessoa), d = ESC.dados[k], st = ESC.busca[k], t = today();
+  setTimeout(() => escBuscar(), 0);
+  const tipos = d ? [...new Set(d.itens.map(i => i.tipo))] : [];
+  const its = d ? d.itens.filter(i => !ui.escTipo || i.tipo === ui.escTipo) : [];
+  const atras = its.filter(i => i.data < t), hoje = its.filter(i => i.data === t), prox = its.filter(i => i.data > t);
+  const fer = {}; for (const c of (d && d.calendario) || []) for (let x = c.data < t ? t : c.data; x <= (c.ate || c.data) && x <= addDays(t, 60); x = addDays(x, 1)) (fer[x] = fer[x] || []).push(c.nome);
+  const mostrarQuem = ui.escPessoa === 'todos' || (ui.escPessoa === 'padrao' && e.gestor);
+  const linha = i => `<div class="trow escrow${i.alerta && i.data <= t ? ' alerta' : ''}" data-act="esc-item" data-k="${esc(i.chave)}"><span class="tb">${bulletSvg({ type: ESC_TIPO_REG(i.tipo), status: 'open' })}</span><span class="tt">${i.hora ? `<span class="time">${i.hora}</span>` : ''}<b class="esctp">${esc(i.rotulo || i.tipo)}</b> ${esc(i.texto)}${i.detalhe ? ` <small class="muted">· ${esc(i.detalhe)}</small>` : ''}${i.demanda ? `<small class="escdem">${esc(i.demanda)}</small>` : ''}</span>${mostrarQuem && i.quem ? `<span class="tag agrot pes">${esc(i.quem.split(' ')[0])}</span>` : '<span></span>'}</div>`;
+  let dAnt = '';
+  const proxHtml = prox.map(i => { const h = i.data !== dAnt ? `<div class="tdia">${longDate(i.data)}${fer[i.data] ? ` · <span class="escfer">${esc(fer[i.data].join(', '))}</span>` : ''}</div>` : ''; dAnt = i.data; return h + linha(i); }).join('');
+  const pessoas = [['padrao', e.gestor ? 'Tudo' : 'Padrão'], ['eu', 'Meus'], ...(e.gestor ? [] : [['todos', 'Todos']])];
+  const outro = ui.escPessoa && !['padrao', 'eu', 'todos'].includes(ui.escPessoa);
+  const membros = (d && d.membros) || [];
+  const quando = d ? new Date(d.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  return topbar(esc(e.nome), `<button class="btn icon ghost" data-act="esc-atualizar" title="Buscar de novo no Termo Inicial">${I.sync}</button>${CEL ? '' : `<a class="btn" href="https://termoinicial.vercel.app/escritorio/abrir?e=${e.id}&para=%2Fagenda" target="_blank" rel="noopener">Abrir no Termo</a>`}`) + `<div class="page todas escpag">
+    <div class="kicker">Escritório · Termo Inicial</div><h1 class="title">${esc(e.nome)}</h1>
+    <p class="sub">${e.gestor ? 'Tudo do escritório' : 'O que está com você, mais as audiências e reuniões do escritório'}, até ${longDate(addDays(t, 60)).toLowerCase()}. ${CEL ? 'Toque' : 'Clique'} num item para ver os detalhes.</p>
+    <div class="escfiltros"><div class="seg">${pessoas.map(([v, n]) => `<button class="${(ui.escPessoa || 'padrao') === v ? 'on' : ''}" data-act="esc-pessoa" data-k="${v}">${n}</button>`).join('')}</div>
+      ${membros.length > 1 ? `<select class="inp escsel" id="esc-membro"><option value="">Pessoa…</option>${membros.map(m => `<option value="${m.id}" ${ui.escPessoa === m.id ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select>` : ''}
+      ${tipos.length > 1 ? `<select class="inp escsel" id="esc-tipo"><option value="">Todos os tipos</option>${tipos.map(x => `<option ${ui.escTipo === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
+      ${outro ? `<button class="btn ghost" data-act="esc-pessoa" data-k="padrao">${I.x}Limpar</button>` : ''}</div>
+    ${st && st.erro ? `<div class="banner"><div><b>Não consegui buscar no Termo Inicial</b><span class="muted">${esc(st.erro)}${d ? ` Mostrando a leitura de ${quando}.` : ''}</span></div><div class="tools"><button class="btn" data-act="esc-atualizar">Tentar de novo</button></div></div>` : ''}
+    ${!d ? `<div class="empty">${st === 'buscando' || !st ? 'Buscando no Termo Inicial…' : 'Sem leitura guardada neste aparelho.'}</div>` : `
+    ${atras.length ? `<div class="sec"><div class="sec-h"><h2>Atrasados</h2></div>${atras.map(linha).join('')}</div>` : ''}
+    <div class="sec"><div class="sec-h"><h2>Hoje${fer[t] ? ` <small class="escfer">· ${esc(fer[t].join(', '))}</small>` : ''}</h2></div>${hoje.map(linha).join('') || '<div class="empty">Nada para hoje.</div>'}</div>
+    <div class="sec"><div class="sec-h"><h2>Próximos</h2></div>${proxHtml || '<div class="empty">Nada marcado.</div>'}</div>
+    <p class="hint">Lido no Termo Inicial ${st === 'buscando' ? 'agora (atualizando…)' : 'em ' + quando}. Para mudar algo, abra o item no Termo.</p>`}
+  </div>`;
+};
+function escItemModal(chave){
+  const d = ESC.dados[escChave(ui.escId, ui.escPessoa)], i = d && d.itens.find(x => x.chave === chave);
+  if (!i) return;
+  const linhas = [['Data', longDate(i.data) + (i.hora ? ', ' + i.hora : '')], ...(i.info || []).filter(([r]) => r !== 'Quando' || !i.hora), ['Demanda', i.demanda], ['Clientes', i.clientes]].filter(x => x[1]);
+  modal(`<div class="kicker">${esc(i.rotulo || i.tipo)}</div><h3>${esc(i.texto)}</h3>
+    <dl class="kv esckv">${linhas.map(([r, v]) => `<dt>${esc(r)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="tools"><button class="btn" data-act="m-close">Fechar</button>${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">Entrar na sala</a>` : ''}<a class="btn primary" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Termo</a></div>`);
+}
+
 /* ---------------- Pesquisa em arquivos ----------------
    Em três etapas, para não fazer esperar: 1) nome e título, 2) informações (tags, pasta, registros, cadernos,
    marcações e comentários), 3) conteúdo, lido em segundo plano. Cada achado entra no fim da lista; a ordem
@@ -4545,7 +4643,7 @@ async function cloudSync(full){
       for (const r of chunk) SYNC.sent[r._k] = r._h;
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -5969,6 +6067,10 @@ const ACT = {
   'cxw-fim': () => cxwFechar(),
   'tut-foto': async () => { await fotoTrocar(); const espera = setInterval(() => { if (S.profile.foto && $('.tfoto')){ $('.tfoto').innerHTML = `<img src="${S.profile.foto}" alt="">`; clearInterval(espera); } }, 300); setTimeout(() => clearInterval(espera), 60000); },
   'tut-teste': () => { const v = ($('#tu-teste').value || '').trim(); if (!v) return; const q = parseQuick(v); const e = addEntry({ type: q.time ? 'event' : 'task', text: q.text, date: today(), time: q.time || '', prio: false }); save(false); $('#tu-teste').value = ''; $('#tu-ok').innerHTML = `Pronto: ${bulletSvg(e)} ${e.time ? e.time + ' ' : ''}${fmtTexto(esc(semFmt(e.text)))} — está na página de hoje.`; },
+  'esc-ir': a => escAbrir(a.dataset.id),
+  'esc-pessoa': a => { ui.escPessoa = a.dataset.k; render(false); },
+  'esc-atualizar': () => escBuscar(true),
+  'esc-item': a => escItemModal(a.dataset.k),
   'todas-filtro': a => { ui.todasFiltro = a.dataset.k; render(false); },
   'todas-abrir': async a => {
     const amb = a.dataset.amb || '';
@@ -6574,6 +6676,8 @@ document.addEventListener('change', async ev => {
   const t = ev.target;
   if (t.id === 'fpick'){ await uploadFiles(t.files, t.dataset.link || '', t.dataset.entry || ''); t.value = ''; }
   if (t.id === 'pk-date'){ linkPicker(t.dataset.fid, t.value); }
+  if (t.id === 'esc-membro'){ ui.escPessoa = t.value || 'padrao'; render(false); return; }
+  if (t.id === 'esc-tipo'){ ui.escTipo = t.value; render(false); return; }
   if (t.id === 'g-cal-sel'){
     if (t.value === '__nova'){ try { const c = await gCriarAgenda('Agenda Inicial'); S.google.calId = c.id; S.google.calName = c.nome; toast('Agenda "Agenda Inicial" criada no Google.'); } catch(e){ toast('Google Agenda: ' + e.message); } }
     else { const c = (G.cals || []).find(x => x.id === t.value); S.google.calId = t.value; if (c) S.google.calName = c.nome; }
@@ -6628,6 +6732,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
 (async function start(){
   ui._today = today();
   { const h = location.hash.slice(1); if (['hoje','cal','futuro','cadernos','arquivos','ponto','perfil','config'].includes(h)) ui.view = h; }
+  { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ ui.escId = m[1]; ui.escPessoa = 'padrao'; ui.escTipo = ''; ui.view = 'escritorio'; history.replaceState(null, '', location.pathname + location.search); } }
   if (location.hash.startsWith('#ver=')){
     const path = decodeURIComponent(location.hash.slice(5)); V.only = true;
     document.body.classList.add('vonly'); applyTheme(); document.title = path.split('/').pop() + ' · Agenda Inicial';

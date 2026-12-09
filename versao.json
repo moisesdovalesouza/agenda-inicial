@@ -1,10 +1,23 @@
 {
- "version": "1.36.1",
- "date": "2026-12-08",
+ "version": "1.37.0",
+ "date": "2026-12-09",
  "notes": [
-  "Listas no celular editam como os registros: toque e segure o texto do item para editar. Um toque rápido não abre mais o teclado sem querer"
+  "Agendas dos escritórios do Termo Inicial: cada escritório de que você faz parte aparece no menu de agendas e na barra lateral, com prazos, tarefas, atos, revisões, audiências e reuniões trazidos do Termo",
+  "Configuração já pronta: proprietário e sócios veem tudo do escritório; os demais, o que está com eles mais as audiências e reuniões. Dá para filtrar por Meus, por pessoa e por tipo",
+  "Cada item abre com os campos do Termo (prazo fatal, responsável, participantes, pauta, demanda, clientes), o link da sala e o botão Abrir no Termo. Os feriados do escritório aparecem nos dias",
+  "A agenda pessoal não muda: nada do escritório é copiado para ela. A última leitura fica no aparelho para abrir sem internet"
  ],
  "historico": [
+  {
+   "version": "1.37.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Agendas dos escritórios do Termo Inicial: cada escritório de que você faz parte aparece no menu de agendas e na barra lateral, com prazos, tarefas, atos, revisões, audiências e reuniões trazidos do Termo",
+    "Configuração já pronta: proprietário e sócios veem tudo do escritório; os demais, o que está com eles mais as audiências e reuniões. Dá para filtrar por Meus, por pessoa e por tipo",
+    "Cada item abre com os campos do Termo (prazo fatal, responsável, participantes, pauta, demanda, clientes), o link da sala e o botão Abrir no Termo. Os feriados do escritório aparecem nos dias",
+    "A agenda pessoal não muda: nada do escritório é copiado para ela. A última leitura fica no aparelho para abrir sem internet"
+   ]
+  },
   {
    "version": "1.36.1",
    "date": "2026-12-08",
