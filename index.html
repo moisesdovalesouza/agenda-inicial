@@ -293,6 +293,11 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .fcell .entries{flex:1}
 .fcell .entry{grid-template-columns:28px 24px minmax(0,1fr) auto}
 .fcell .d{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:6px}
+.fcell .fmais{align-self:flex-start;margin-top:var(--s1);font-size:12px;padding:0 var(--s1);height:24px;color:var(--muted)}
+.futpop .entries{max-height:60vh;overflow:auto;margin:0 0 var(--s3)}
+.futpop .entry{grid-template-columns:28px 24px minmax(0,1fr) auto}
+.futpop .d{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:6px}
+.futpop h3 small{font-family:var(--font);font-weight:400;font-size:12px;color:var(--muted);margin-left:var(--s1)}
 .fadd{display:grid;grid-template-columns:72px 1fr;gap:var(--s1);margin-top:var(--s2)}
 
 /* ---------- Tables ---------- */
@@ -1098,7 +1103,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.44.0';    // versão do programa
+const APP_RELEASE = '1.44.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2447,6 +2452,7 @@ function render(withG = true){
   }
   if (withG) loadGForView();
   if (ui.cxw) cxwAtualizar();
+  futPopAtualizar();
 }
 /* Transições (diretriz: curtas, discretas, só para mostrar o que mudou de lugar; nada de quique ou exagero).
    Linhas que mudam de posição deslizam até o lugar novo; linhas novas surgem com um leve esmaecer. */
@@ -2607,15 +2613,36 @@ VIEWS.cal = () => {
   </div>`;
 };
 
+/* Registro futuro: cada mês mostra no máximo FUT_MAX itens; o restante abre num popup com a lista completa,
+   que continua funcional (concluir, editar, migrar) e se atualiza a cada mudança. */
+const FUT_MAX = 5;
+function futItens(mk){
+  const t = today();
+  return S.entries.filter(e => e.month === mk && !e.parent && e.status !== 'migrated' && e.status !== 'scheduled' && (e.date ? (e.date >= t && (e.type !== 'note')) : true))
+    .sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || '') || a.createdAt - b.createdAt);
+}
+const futRow = e => entryRow(e, { prefix: e.date ? `<span class="d">${pad(parse(e.date).getDate())}</span>` : '' });
+function futPopHtml(mk){
+  const es = futItens(mk);
+  return `<div class="futpop" data-mes="${mk}"><div class="kicker">Registro futuro</div><h3>${monthName(mk)} <small>${es.length} ${es.length === 1 ? 'item' : 'itens'}</small></h3>
+    <ul class="entries">${es.map(futRow).join('') || '<li class="empty">Sem registros.</li>'}</ul>
+    <div class="tools"><button class="btn" data-act="m-close">Fechar</button></div></div>`;
+}
+function futPopAtualizar(){
+  const p = $('#modalbox .futpop'); if (!p || $('#modal').hidden) return;
+  const ul = p.querySelector('.entries'), sc = ul.scrollTop, es = futItens(p.dataset.mes);
+  ul.innerHTML = es.map(futRow).join('') || '<li class="empty">Sem registros.</li>'; ul.scrollTop = sc;
+  const sm = p.querySelector('h3 small'); if (sm) sm.textContent = `${es.length} ${es.length === 1 ? 'item' : 'itens'}`;
+}
 VIEWS.futuro = () => {
   const base = today().slice(0,7), t = today();
   const months = Array.from({ length: 6 }, (_, i) => addMonths(base, i));
   const block = mk => {
-    const es = S.entries.filter(e => e.month === mk && !e.parent && e.status !== 'migrated' && e.status !== 'scheduled' && (e.date ? (e.date >= t && (e.type !== 'note')) : true))
-      .sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || '') || a.createdAt - b.createdAt);
+    const es = futItens(mk), mostra = es.slice(0, FUT_MAX), resto = es.length - mostra.length;
     const fbd = firstBusinessDay(mk);
     return `<div class="fcell"><h3>${monthName(mk)}<small>ponto: ${shortDate(fbd)}</small></h3>
-      <ul class="entries">${es.map(e => entryRow(e, { prefix: e.date ? `<span class="d">${pad(parse(e.date).getDate())}</span>` : '' })).join('') || '<li class="empty">Sem registros.</li>'}</ul>
+      <ul class="entries">${mostra.map(futRow).join('') || '<li class="empty">Sem registros.</li>'}</ul>
+      ${resto > 0 ? `<button class="btn ghost fmais" data-act="fut-mais" data-mes="${mk}">Ver todos (${es.length})</button>` : ''}
       <div class="fadd"><select class="inp" data-fday="${mk}" title="Dia (opcional)"><option value="">Dia</option>${Array.from({ length: new Date(+mk.slice(0,4), +mk.slice(5,7), 0).getDate() }, (_, i) => `<option>${i+1}</option>`).join('')}</select><input class="inp" data-fadd="${mk}" placeholder="Adicionar… (Enter)"></div>
     </div>`;
   };
@@ -6911,6 +6938,7 @@ const ACT = {
   'm-prev': () => { ui.month = addMonths(ui.month, -1); render(); },
   'm-next': () => { ui.month = addMonths(ui.month, 1); render(); },
   'm-today': () => { ui.month = today().slice(0,7); render(); },
+  'fut-mais': a => modal(futPopHtml(a.dataset.mes)),
   'g-refresh': () => { resetG(); render(); toast('Atualizando do Google…'); },
   'attach-day': () => { const p = $('#fpick'); p.dataset.link = ui.date; p.dataset.entry = ''; p.click(); },
   'e-attach': a => { ui.att = null; attachPicker(a.closest('.entry').dataset.id); },

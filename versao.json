@@ -1,12 +1,17 @@
 {
- "version": "1.44.0",
+ "version": "1.44.1",
  "date": "2026-12-09",
  "notes": [
-  "Projetos: novo menu na barra lateral. Um projeto tem início, Dia D opcional (sem ele, fica em curso), descrição, vínculos com cadernos, listas, arquivos e itens do registro futuro, e passos com data",
-  "Cada passo aparece no dia dele, com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D é aceito, com aviso",
-  "Na lista de projetos: os com Dia D pelo prazo, com quanto falta, o progresso e o próximo passo; os em curso à parte; os concluídos no fim. No Hoje, uma faixa discreta mostra os projetos da semana"
+  "Registro futuro mais limpo: cada mês mostra até 5 itens; o botão Ver todos abre a lista completa numa janela, onde dá para concluir, editar e migrar normalmente."
  ],
  "historico": [
+  {
+   "version": "1.44.1",
+   "date": "2026-12-09",
+   "notes": [
+    "Registro futuro mais limpo: cada mês mostra até 5 itens; o botão Ver todos abre a lista completa numa janela, onde dá para concluir, editar e migrar normalmente."
+   ]
+  },
   {
    "version": "1.44.0",
    "date": "2026-12-09",
