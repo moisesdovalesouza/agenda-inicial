@@ -1,10 +1,17 @@
 {
- "version": "1.44.1",
+ "version": "1.45.0",
  "date": "2026-12-09",
  "notes": [
-  "Registro futuro mais limpo: cada mês mostra até 5 itens; o botão Ver todos abre a lista completa numa janela, onde dá para concluir, editar e migrar normalmente."
+  "A Agenda agora abre dentro do Termo Inicial: o menu dela vai para a barra lateral do Termo, o tema acompanha o do Termo e os links de prazos e processos abrem no próprio Termo. Fora do Termo nada muda."
  ],
  "historico": [
+  {
+   "version": "1.45.0",
+   "date": "2026-12-09",
+   "notes": [
+    "A Agenda agora abre dentro do Termo Inicial: o menu dela vai para a barra lateral do Termo, o tema acompanha o do Termo e os links de prazos e processos abrem no próprio Termo. Fora do Termo nada muda."
+   ]
+  },
   {
    "version": "1.44.1",
    "date": "2026-12-09",

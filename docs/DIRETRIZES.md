@@ -253,3 +253,11 @@ Valem para o app inteiro.
   - migração em `supabase/`, testada no PGlite com as do Termo Inicial;
   - nunca aplicar sozinho: o Moisés aplica.
 - **Registro das decisões:** novas regras vêm para este arquivo. O andamento e o plano ficam em `claude/agenda-inicial-planejamento.md`, no projeto do claude.ai.
+
+## Modo embutido (dentro do Termo Inicial) — 1.45.0
+- O Termo serve a Agenda no próprio endereço (`/apps/agenda-inicial/index.html?embutido=1`) e a mostra numa moldura, com o menu dela na barra lateral do Termo ("‹ AGENDA INICIAL").
+- `EMB` só vale com `?embutido=1` **e** dentro de uma moldura; aberta direto, nada muda. Sem service worker no modo embutido.
+- A Agenda esconde a barra lateral e as abas do celular e manda ao Termo (`fonte: 'pacote-app'`): `pronto`, `menu` (só quando muda; ids `v:<tela>`, `l:<lista>`, `a:<ação>` — amb-menu, list-new, m-novo), `local` (`#tela` ou `#escritorio=<id>&v=<tela>`, para o "abrir fora") e `abrir-no-termo` (links para termoinicial.vercel.app, menos /api).
+- Recebe do Termo (`fonte: 'termo'`, só da janela-mãe e da mesma origem): `tema` (não é gravado nas configurações), `ir` e `contexto` (escritório em uso).
+- Login: o Google não abre em moldura; `cloudLogin` abre uma janela (`?embutido=1&login=1`) que entra, guarda a sessão (mesma origem) e fecha; a moldura recarrega. Uma vez por computador.
+- Pasta Documentos e notificações precisam ser autorizadas de novo dentro do Termo (outro endereço para o navegador).

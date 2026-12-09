@@ -596,6 +596,10 @@ html.cel .vzip th:first-child,html.cel .vzip td:first-child{padding-left:var(--s
 
 /* =================== Layout de celular (html.cel) — inspirado no Notion no celular =================== */
 .tabbar{display:none}
+/* Modo embutido (aberta dentro do Termo Inicial, ?embutido=1): a navegação fica na barra lateral do Termo. */
+html.emb .app{display:block}html.emb .side,html.emb .tabbar,html.emb .topbar .mob-menu{display:none!important}
+html.emb .main{height:100vh;height:100dvh;padding-bottom:0}html.emb .topbar{padding-left:var(--s4)}
+html.emb.cel .topbar{padding-left:var(--s2)}
 .emob{display:none}
 html.cel .app{display:block}
 html.cel .side{display:none}
@@ -1103,7 +1107,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.44.1';    // versão do programa
+const APP_RELEASE = '1.45.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1277,6 +1281,14 @@ function calcCel(){
   return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
 }
 let CEL = calcCel();
+/* Modo embutido (09/12/2026): a Agenda aberta dentro do Termo Inicial (mesma origem, /apps/agenda-inicial/).
+   Esconde a própria navegação, manda o menu para a barra lateral do Termo e obedece a ela. Fora do Termo nada muda.
+   EMB_LOGIN: janela do login com o Google (o Google não abre dentro da moldura), que fecha sozinha ao entrar. */
+const EMB_Q = new URLSearchParams(location.search);
+const EMB = EMB_Q.has('embutido') && window.parent !== window;
+const EMB_LOGIN = EMB_Q.has('embutido') && EMB_Q.has('login') && !!window.opener;
+const EMB_EST = { tema: null, menu: '', local: '' };
+if (EMB) document.documentElement.classList.add('emb');
 const FONTE_KEY = 'agendaInicial.fonte';
 function aplicarFonte(){ let z = 1; try { z = +localStorage.getItem(FONTE_KEY) || 1; } catch(e){} document.body ? document.body.style.zoom = z === 1 ? '' : z : null; }
 document.addEventListener('DOMContentLoaded', aplicarFonte);
@@ -2344,7 +2356,7 @@ function gRow(ev, showDate){
 
 /* ---------------- Interface: estrutura ---------------- */
 function themeIcon(){ return S.settings.theme === 'dark' ? I.moon : S.settings.theme === 'light' ? I.sun : I.auto; }
-function applyTheme(){ document.documentElement.dataset.theme = S.settings.theme || 'auto'; }
+function applyTheme(){ document.documentElement.dataset.theme = (EMB && EMB_EST.tema) || S.settings.theme || 'auto'; }
 function logoHTML(){
   if (S.settings.logo && S.settings.logoWide) return '';
   return S.settings.logo ? `<img src="${S.settings.logo}" alt="Logo">` : '<span>C</span>';
@@ -2374,6 +2386,7 @@ function storageLine(){
   return '<a href="#" data-act="fs-connect"><span class="dot warn"></span>Autorizar pasta Documentos</a>';
 }
 function renderSide(){
+  if (EMB){ embMenu(); return; }
   renderSideDesk();
   if (!CEL) return;
   ui.sideHtml = $('#side').innerHTML; $('#side').innerHTML = '';
@@ -5159,7 +5172,17 @@ async function cloudLogin(){
   if (!navigator.onLine) return toast('Sem internet agora. Tente de novo quando a conexão voltar.');
   try {
     const sb = await cloudClient();
-    const back = location.origin + location.pathname;
+    const back = location.origin + location.pathname + (EMB ? '?embutido=1&login=1' : '');
+    if (EMB){
+      // O Google não abre dentro da moldura: o login vai numa janela própria, que volta para cá e fecha sozinha.
+      const jan = window.open('about:blank', 'agenda-login', 'width=520,height=680');
+      const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, skipBrowserRedirect: true } });
+      if (error){ if (jan) jan.close(); throw error; }
+      if (!jan){ toast('O navegador bloqueou a janela do login. Libere as janelas deste site e tente de novo.', 7000); return; }
+      jan.location.href = data.url;
+      const t = setInterval(() => { if (jan.closed){ clearInterval(t); embAposLogin(); } }, 600);
+      return;
+    }
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
     if (error) throw error;
   } catch(e){ toast('Não foi possível entrar: ' + e.message, 6000); }
@@ -7424,20 +7447,78 @@ window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue
 // Virada do dia com a agenda aberta
 setInterval(() => { if (ui._today !== today()){ const was = ui._today; ui._today = today(); if (was && ui.view === 'hoje' && ui.date === was && !editando()){ ui.date = today(); } renderBg(); } }, 60000);
 
+/* ---------------- Modo embutido no Termo Inicial ---------------- */
+const VIEWS_HASH = ['hoje','cal','futuro','projetos','cadernos','arquivos','pendencias','ponto','tags','equipe','avisos','perfil','config'];
+function embAvisar(m){ if (EMB) try { window.parent.postMessage(Object.assign({ fonte: 'pacote-app' }, m), location.origin); } catch(e){} }
+/* Menu da barra lateral do Termo: os mesmos itens e contagens da barra lateral da Agenda. Só manda quando muda. */
+function embMenu(){
+  const v = ui.view, n = x => x || undefined;
+  const it = (id, rotulo, contagem, ativo) => ({ id, rotulo, contagem: n(contagem), ativo: !!ativo });
+  const vi = (vv, rotulo, c) => it('v:' + vv, rotulo, c, v === vv);
+  const amb = TODAS.on ? 'Todas as agendas' : ehEscAg(AMB_ATUAL) ? escNome(AMB_ATUAL) : (a => a ? a.nome : 'Agenda pessoal')(ambAtual());
+  const pend = pendencias().length, aviso = sinoContagem();
+  const principal = [it('a:amb-menu', '⇄ ' + amb, AMB.convites.length, false)];
+  if (CEL) principal.push(it('a:m-novo', '+ Novo registro'));
+  principal.push(vi('hoje', 'Hoje', S.entries.filter(e => e.date === today() && e.type === 'task' && e.status === 'open').length),
+    vi('cal', 'Calendário'), vi('futuro', 'Registro futuro'),
+    vi('projetos', 'Projetos', projetos().filter(p => p.status !== 'done').length),
+    vi('cadernos', 'Cadernos', notebooks().length), vi('arquivos', 'Arquivos', arquivos().length));
+  if (pend) principal.push(vi('pendencias', 'Pendências', pend));
+  if (CEL) principal.push(vi('avisos', 'Avisos', aviso));
+  principal.push(vi('ponto', 'Ponto'), vi('tags', 'Tags', todasTags().length));
+  if ((AMB_ATUAL && !ehEscAg(AMB_ATUAL)) || AMB.lista.length) principal.push(vi('equipe', 'Equipe', (a => a ? a.membros.length : 0)(ambAtual())));
+  const listas = S.lists.map(l => it('l:' + l.id, l.title || 'Sem título', l.items.filter(i => !i.done).length, v === 'lista' && ui.listId === l.id));
+  listas.push(it('a:list-new', '+ Nova lista'));
+  const grupos = [{ itens: principal }, { titulo: 'Listas', itens: listas }, { titulo: 'Sistema', itens: [vi('perfil', 'Perfil e PDFs'), vi('config', 'Configurações')] }];
+  const j = JSON.stringify(grupos); if (j !== EMB_EST.menu){ EMB_EST.menu = j; embAvisar({ tipo: 'menu', grupos }); }
+  const local = '#' + (ehEscAg(AMB_ATUAL) && !TODAS.on ? 'escritorio=' + escDeAg(AMB_ATUAL) + (VIEWS_HASH.includes(v) ? '&v=' + v : '') : (VIEWS_HASH.includes(v) ? v : 'hoje'));
+  if (local !== EMB_EST.local){ EMB_EST.local = local; embAvisar({ tipo: 'local', hash: local }); }
+}
+/* Clique no menu do Termo. Ações (a:) recebem um elemento de mentira, como se viessem de um botão da Agenda. */
+function embIr(id){
+  const [tp, ...r] = String(id).split(':'), val = r.join(':');
+  if (tp === 'v' && VIEWS_HASH.includes(val)) go(val);
+  else if (tp === 'l' && S.lists.some(l => l.id === val)){ ui.listId = val; go('lista'); }
+  else if (tp === 'a' && ['amb-menu', 'list-new', 'm-novo'].includes(val)){
+    const a = document.createElement('button'); a.dataset.act = val;
+    if (val === 'amb-menu'){ a.style.cssText = 'position:fixed;left:8px;top:8px;width:1px;height:1px;opacity:0'; document.body.appendChild(a); setTimeout(() => a.remove(), 50); }
+    ACT[val](a, { stopPropagation(){}, preventDefault(){} });
+  }
+}
+function embAposLogin(){
+  // O login aconteceu na outra janela (mesma origem): a sessão já está guardada; basta ler de novo.
+  CLOUD.sb = null; location.reload();
+}
+if (EMB){
+  window.addEventListener('message', ev => {
+    if (ev.origin !== location.origin || ev.source !== window.parent) return;
+    const m = ev.data; if (!m || m.fonte !== 'termo') return;
+    if (m.tipo === 'tema' && ['light', 'dark', 'auto'].includes(m.tema)){ EMB_EST.tema = m.tema; applyTheme(); }
+    else if (m.tipo === 'ir' && typeof m.id === 'string') embIr(m.id);
+    else if (m.tipo === 'contexto' && typeof m.escritorio === 'string' && /^[0-9a-f-]{36}$/.test(m.escritorio) && !TODAS.on && m.escritorio !== EMB_EST.escInicial && AMB_ATUAL !== ESC_PREF + m.escritorio) escAbrir(m.escritorio);
+  });
+  // Links para o Termo (prazos, processos, configurações) abrem no próprio Termo, sem aba nova.
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href^="https://termoinicial.vercel.app/"]'); if (!a) return;
+    const u = new URL(a.href); if (u.pathname.startsWith('/api/')) return;
+    ev.preventDefault(); ev.stopPropagation(); embAvisar({ tipo: 'abrir-no-termo', caminho: u.pathname + u.search });
+  }, true);
+}
+
 /* ---------------- Início ---------------- */
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window._bip = e; renderSide(); if (ui.view === 'config') render(false); });
 window.addEventListener('appinstalled', () => { window._bip = null; try { localStorage.setItem(INST_KEY, '1'); } catch(e){} renderSide(); toast('Agenda Inicial instalada. Ela agora abre como aplicativo, com ícone próprio.', 5000); });
-if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
+if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !EMB_Q.has('embutido')){
   navigator.serviceWorker.register('sw.js').catch(() => {});
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && UP.newer){ reloaded = true; location.reload(); } });
 }
 (async function start(){
   ui._today = today();
-  { const h = location.hash.slice(1); if (['hoje','cal','futuro','cadernos','arquivos','ponto','perfil','config'].includes(h)) ui.view = h; }
+  { const h = location.hash.slice(1); if (VIEWS_HASH.includes(h)) ui.view = h; }
   marcarBase();
   try { if (localStorage.getItem(TODAS_KEY) === '1' && AMB.lista.length) todasEntrar(); } catch(e){}
-  { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ history.replaceState(null, '', location.pathname + location.search); setTimeout(() => escAbrir(m[1]), 0); } }
+  { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})(?:&v=([a-z]+))?$/); if (m){ EMB_EST.escInicial = m[1]; if (m[2] && VIEWS_HASH.includes(m[2])) ui.view = m[2]; history.replaceState(null, '', location.pathname + location.search); setTimeout(() => escAbrir(m[1]), 0); } }
   if (location.hash.startsWith('#ver=')){
     const path = decodeURIComponent(location.hash.slice(5)); V.only = true;
     document.body.classList.add('vonly'); applyTheme(); document.title = path.split('/').pop() + ' · Agenda Inicial';
@@ -7456,6 +7537,8 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   setTimeout(() => checkUpdate(), 1500);
   setInterval(() => checkUpdate(), 6 * 3600 * 1000);
   if (!contaConhecida()) mostrarPortao(); else { if (SYNC.user) marcarConta({ id: SYNC.user }); setTimeout(talvezTutorial, 1500); setTimeout(talvezConexoes, 4000); }
+  if (EMB_LOGIN){ try { const sb = await cloudClient(); const { data } = await sb.auth.getSession(); if (data && data.session){ document.body.innerHTML = '<p style="font:14px sans-serif;padding:24px">Pronto. Pode fechar esta janela.</p>'; setTimeout(() => window.close(), 300); return; } } catch(e){ console.warn(e); } }
+  if (EMB) embAvisar({ tipo: 'pronto' });
   if (ponteChave() && !localStorage.getItem('agendaInicial.sessao') && SYNC.user){ CLOUD.via = 'ponte'; CLOUD.user = { id: SYNC.user, email: 'conectada pela ponte do Google' }; cloudSync(); }
   else if (/^https?:$/.test(location.protocol) && (localStorage.getItem('agendaInicial.sessao') || /[?&]code=/.test(location.search))){
     try { const sb = await cloudClient(); const { data } = await sb.auth.getSession(); if (data && data.session && !CLOUD.user){ CLOUD.user = data.session.user; SYNC.user = CLOUD.user.id; saveSync(); marcarConta(CLOUD.user); fecharPortao(); cloudSync(true); cxwRetomar(); } else if (!(data && data.session) && !CLOUD.user && !ponteChave() && !localStorage.getItem(CONTA_KEY)) mostrarPortao(); } catch(e){ console.warn(e); }

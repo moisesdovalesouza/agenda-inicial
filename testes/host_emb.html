@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Termo falso</title>
+<!-- Simula o Termo Inicial para o teste do modo embutido (testes/teste_embutido.py). -->
+<style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style>
+<iframe id="f" src="../index.html?embutido=1"></iframe>
+<script>
+window.msgs = [];
+const f = document.getElementById('f');
+addEventListener('message', ev => {
+  if (ev.source !== f.contentWindow || !ev.data || ev.data.fonte !== 'pacote-app') return;
+  window.msgs.push(ev.data);
+  if (ev.data.tipo === 'pronto') f.contentWindow.postMessage({ fonte: 'termo', tipo: 'tema', tema: window.TEMA || 'dark' }, location.origin);
+});
+window.enviar = m => f.contentWindow.postMessage(Object.assign({ fonte: 'termo' }, m), location.origin);
+</script>
