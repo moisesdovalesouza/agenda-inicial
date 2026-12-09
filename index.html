@@ -58,10 +58,11 @@ a{color:inherit}
 .nav{padding:var(--s2) var(--s2);overflow:auto;flex:1}
 .nav>*+*{margin-top:1px}
 .nav .grp{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;height:var(--row);display:flex;align-items:flex-end;padding:0 var(--s2) 6px;margin-top:var(--s3)}
-.nav a{display:grid;grid-template-columns:20px 1fr auto;gap:var(--s2);align-items:center;height:var(--row);padding:0 var(--s2);font-size:14px;border-radius:var(--r);text-decoration:none;color:var(--text);cursor:pointer;user-select:none}
+.nav a{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;height:var(--row);padding:0 var(--s2);font-size:14px;border-radius:var(--r);text-decoration:none;color:var(--text);cursor:pointer;user-select:none}
 .nav a:hover{background:var(--hover)}
 .nav a.on{background:var(--hover);font-weight:600}
 .nav a svg{width:16px;height:16px;color:var(--muted)}
+.nav a>span:not(.pill):not(.cnt){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav a .pill{font-size:11px;padding:0 6px;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font-weight:600;line-height:18px}
 .nav a .cnt{font-size:11px;color:var(--faint)}
 .side-foot{border-top:1px solid var(--border);padding:var(--s3) var(--edge);font-size:var(--fs-s);color:var(--muted)}
@@ -1080,7 +1081,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.40.0';    // versão do programa
+const APP_RELEASE = '1.40.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2202,9 +2203,9 @@ function renderSideDesk(){
       ${nav('ponto','ponto','Ponto', p.pending ? '<span class="pill">pendente</span>' : '')}
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
       ${AMB_ATUAL || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
-      ${ESC.lista.length ? `<div class="grp">Escritórios</div>${ESC.lista.map(x => `<a class="${ui.view === 'escritorio' && ui.escId === x.id ? 'on' : ''}" data-act="esc-ir" data-id="${x.id}">${I.escritorio}<span>${esc(x.nome)}</span></a>`).join('')}` : ''}
+      ${ESC.lista.length ? `<div class="grp">Escritórios</div>${ESC.lista.map(x => `<a class="${ui.view === 'escritorio' && ui.escId === x.id ? 'on' : ''}" data-act="esc-ir" data-id="${x.id}" title="${esc(x.nome)}">${I.escritorio}<span>${esc(x.nome)}</span></a>`).join('')}` : ''}
       <div class="grp">Listas</div>
-      ${S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
+      ${S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
       <a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>
       <div class="grp">Sistema</div>
       ${nav('perfil','user','Perfil e PDFs')}

@@ -1,12 +1,17 @@
 {
- "version": "1.40.0",
+ "version": "1.40.1",
  "date": "2026-12-09",
  "notes": [
-  "Todas as agendas agora é um modo: escolha \"Todas as agendas\" no seletor e todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos) passam a mostrar a agenda pessoal e os ambientes juntos, com um selo discreto do nome da agenda em cada registro",
-  "Tudo funciona como numa agenda só: editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio; subitens e cópias migradas ficam na agenda do registro de origem",
-  "Ao criar no modo, escolha a agenda acima do registro rápido (vem marcada a última usada). Para voltar a uma agenda só, escolha-a no seletor"
+  "Barra lateral: nomes longos de escritórios e listas ficam numa linha só, terminando em reticências (o nome inteiro aparece ao passar o mouse), sem encavalar um no outro"
  ],
  "historico": [
+  {
+   "version": "1.40.1",
+   "date": "2026-12-09",
+   "notes": [
+    "Barra lateral: nomes longos de escritórios e listas ficam numa linha só, terminando em reticências (o nome inteiro aparece ao passar o mouse), sem encavalar um no outro"
+   ]
+  },
   {
    "version": "1.40.0",
    "date": "2026-12-09",
