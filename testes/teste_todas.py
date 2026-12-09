@@ -19,9 +19,10 @@ MONTA = """(() => {
     { tipo: 'lista', id: 'amb1~l1', excluido: false, dados: { id: 'l1', title: 'Material', items: [{ id: 'i', text: 'Papel', done: false }] } },
     { tipo: 'caderno', id: 'amb1~c1', excluido: false, dados: { id: 'c1', kind: 'caderno', title: 'Atas', md: '# longo', addedAt: 1 } },
   ];
-  window.__filtros = [];
+  window.__filtros = []; window.__up = [];
   const q = { _f: [], in(){ return this; }, eq(){ return this; }, order(){ return this; }, range(){ return this; },
     select(){ return this; }, like(c, v){ window.__filtros.push('like ' + v); return this; }, not(c, o, v){ window.__filtros.push('not ' + v); return this; },
+    upsert(rows){ window.__up.push(...rows); return Promise.resolve({ error: null }); },
     then(res){ return Promise.resolve({ data: window.__filtros.some(f => f === 'like amb1~%') ? linhas : [], error: null }).then(res); } };
   CLOUD.sb = { from(){ window.__filtros = []; return Object.create(q); } };
   CLOUD.user = { id: 'u-teste', email: 'teste@exemplo.com' }; CLOUD.busy = true;   // sem sincronização de verdade no teste
@@ -42,6 +43,31 @@ async def roda(pg, nome, erros):
     p = await pg.evaluate("JSON.parse(localStorage.getItem('agendaInicial.previa@amb1'))")
     ok(p and len(p['entries']) == 2 and all('md' not in f for f in p['files']), f'{nome}: prévia guardada sem o texto dos cadernos')
     ok(await pg.evaluate("!localStorage.getItem(lsKey('amb1'))"), f'{nome}: a agenda do ambiente não é criada sem abrir')
+    # editar e criar em qualquer agenda
+    await pg.locator('.trow[data-eid="r2"] [data-act="todas-bul"]').click(); await pg.wait_for_timeout(400)
+    up = await pg.evaluate("window.__up")
+    ok(any(r['id']=='amb1~r2' and r['dados'].get('status')=='done' for r in up), f'{nome}: concluir na Todas vai para a nuvem do ambiente')
+    ok(await pg.evaluate("previaLer('amb1').entries.find(e=>e.id==='r2').status")=='done', f'{nome}: cópia do ambiente atualizada')
+    await pg.locator('.trow[data-eid="r1"] .tt').click(); await pg.wait_for_timeout(400)
+    ok(await pg.locator('#te-texto').count()==1, f'{nome}: abrir edita ali mesmo')
+    await pg.fill('#te-texto', 'Reunião da equipe (sala 2)'); await pg.locator('[data-act="te-salvar"]').click(); await pg.wait_for_timeout(400)
+    ok('Reunião da equipe (sala 2)' in await pg.inner_text('#main'), f'{nome}: texto editado aparece')
+    ok(any(r['id']=='amb1~r1' and 'sala 2' in r['dados'].get('text','') for r in await pg.evaluate("window.__up")), f'{nome}: edição enviada ao ambiente')
+    # criar escolhendo a agenda
+    if 'cel' in nome:
+        await pg.evaluate("ACT['m-novo']()"); await pg.wait_for_timeout(500)
+    ok(await pg.locator('.qag [data-act="q-ag"]').count()==2, f'{nome}: escolha da agenda (pessoal e ambiente) ao criar')
+    await pg.locator('.qag [data-act="q-ag"][data-id="amb1"]').click()
+    await pg.fill('#qtext', 'Novo no ambiente'); await pg.press('#qtext', 'Enter'); await pg.wait_for_timeout(500)
+    ok(await pg.evaluate("previaLer('amb1').entries.some(e=>e.text==='Novo no ambiente') && !S.entries.some(e=>e.text==='Novo no ambiente')"), f'{nome}: novo registro criado na agenda escolhida')
+    ok(await pg.evaluate("localStorage.getItem('agendaInicial.ultimaAgenda')")=='amb1', f'{nome}: lembra a última agenda escolhida')
+    await pg.evaluate("closeModal(); fecharFolha(); ui.qAg=''; render(false)"); await pg.wait_for_timeout(400)
+    # mudar de agenda
+    await pg.locator('.trow[data-eid="r1"] .tt').click(); await pg.wait_for_timeout(400)
+    await pg.select_option('#te-ag', ''); await pg.locator('[data-act="te-salvar"]').click(); await pg.wait_for_timeout(400)
+    ok(await pg.evaluate("S.entries.some(e=>e.id==='r1') && !previaLer('amb1').entries.some(e=>e.id==='r1')"), f'{nome}: registro levado do ambiente para a pessoal')
+    ok(any(r['id']=='amb1~r1' and r['excluido'] for r in await pg.evaluate("window.__up")), f'{nome}: saída registrada na nuvem do ambiente')
+    await pg.screenshot(path=f"{SAIDA}/todas-edit-{nome.replace(' ','-')}.png")
     ok(not erros, f'{nome}: sem erros {erros[:2]}')
 async def main():
     os.makedirs(SAIDA, exist_ok=True)

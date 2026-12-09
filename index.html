@@ -726,6 +726,9 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.trow.feito .tt{color:var(--muted);text-decoration:line-through}.trow .tb[data-act]{cursor:pointer;height:32px}.trow .tb[data-act]:hover{color:var(--accent-strong)}
+.qag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.qag .seg{flex-wrap:wrap}.qag .seg button{height:28px}.qag .seg button[disabled]{opacity:.45;cursor:default}
+.todas .qlog{margin-bottom:8px}
 .escfiltros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
 .escfiltros .seg button{height:32px}.escsel{width:auto;max-width:240px;height:32px}
 .escrow .tt{line-height:20px;padding:6px 0}.escrow .esctp{font-weight:600;margin-right:2px}
@@ -3996,8 +3999,12 @@ VIEWS.todas = () => {
   const ags = agendasLocais(), t = today(), filtro = ui.todasFiltro || 'todas';
   const vis = ags.filter(g => g.dados && (filtro === 'todas' || filtro === (g.id || 'pessoal')));
   const rot = g => `<span class="tag agrot ${g.id ? '' : 'pes'}">${esc(g.nome)}</span>`;
-  const linha = (g, e) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-eid="${e.id}" data-d="${e.date || ''}"><span class="tb">${bulletSvg(e)}</span><span class="tt">${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}</span>${rot(g)}</div>`;
+  const linha = (g, e) => `<div class="trow${e.status === 'done' ? ' feito' : ''}" data-act="todas-ed" data-amb="${g.id}" data-eid="${e.id}"><span class="tb" data-act="todas-bul" title="${e.type === 'task' || e.type === 'event' ? (e.status === 'done' ? 'Reabrir' : 'Concluir') : ''}">${bulletSvg(e)}</span><span class="tt">${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}</span>${rot(g)}</div>`;
   const ent = f => vis.flatMap(g => g.dados.entries.filter(e => !e.parent && f(e)).map(e => ({ g, e })));
+  // Escritórios do Termo: só leitura aqui (a última leitura de cada um), com o nome do escritório ao lado.
+  const escs = ESC.lista.filter(x => filtro === 'todas' || filtro === 'esc:' + x.id).map(x => ({ x, d: ESC.dados[escChave(x.id, 'padrao')] })).filter(o => o.d);
+  const escIt = f => escs.flatMap(({ x, d }) => d.itens.filter(f).map(i => ({ x, i })));
+  const linhaEsc = ({ x, i }) => `<div class="trow escrow" data-act="todas-esc" data-esc="${x.id}" data-k="${esc(i.chave)}"><span class="tb">${bulletSvg({ type: ESC_TIPO_REG(i.tipo), status: 'open' })}</span><span class="tt">${i.hora ? `<span class="time">${i.hora}</span>` : ''}<b class="esctp">${esc(i.rotulo || i.tipo)}</b> ${esc(i.texto)}</span><span class="tag agrot">${esc(x.nome)}</span></div>`;
   const hoje = ent(e => e.date === t).sort((a, b) => cmpLegado(a.e, b.e));
   const pend = ent(e => e.date && e.date < t && e.date >= addDays(t, -30) && e.type === 'task' && e.status === 'open').sort((a, b) => b.e.date.localeCompare(a.e.date));
   const prox = ent(e => e.date && e.date > t && e.date <= addDays(t, 7)).sort((a, b) => a.e.date.localeCompare(b.e.date) || cmpLegado(a.e, b.e));
@@ -4008,20 +4015,120 @@ VIEWS.todas = () => {
   const buscando = faltam.filter(g => CLOUD.user && !(PREVIA.busca[g.id] || {}).erro);
   const nomes = l => l.map(g => esc(g.nome)).join(', ');
   let dAnt = '';
-  const proxHtml = prox.map(({ g, e }) => { const h = e.date !== dAnt ? `<div class="tdia">${longDate(e.date)}</div>` : ''; dAnt = e.date; return h + linha(g, e); }).join('');
+  const proxTodos = prox.map(o => ({ d: o.e.date, h: linha(o.g, o.e) })).concat(escIt(i => i.data > t && i.data <= addDays(t, 7)).map(o => ({ d: o.i.data, h: linhaEsc(o) }))).sort((a, b) => a.d.localeCompare(b.d));
+  const proxHtml = proxTodos.map(({ d, h }) => { const c = d !== dAnt ? `<div class="tdia">${longDate(d)}</div>` : ''; dAnt = d; return c + h; }).join('');
   return topbar('Todas as agendas') + `<div class="page todas">
     <div class="kicker">Visão geral</div><h1 class="title">Todas as agendas</h1>
-    <p class="sub">O que está em cada agenda, junto, com o nome da agenda ao lado. ${CEL ? 'Toque' : 'Clique'} em um item para abrir na agenda dele.</p>
-    <div class="seg tfiltro"><button class="${filtro === 'todas' ? 'on' : ''}" data-act="todas-filtro" data-k="todas">Todas</button>${ags.map(g => `<button class="${filtro === (g.id || 'pessoal') ? 'on' : ''}" data-act="todas-filtro" data-k="${g.id || 'pessoal'}">${esc(g.nome)}</button>`).join('')}</div>
-    ${previas.length ? `<div class="banner info"><div><b>${nomes(previas)}: cópia da nuvem</b><span class="muted">Só para consulta. Abra uma vez neste aparelho para editar e receber as mudanças na hora.</span></div><div class="tools">${previas.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
+    <p class="sub">O que está em cada agenda, junto, com o nome da agenda ao lado. ${CEL ? 'Toque' : 'Clique'} num registro para editar ali mesmo; ao criar, escolha de qual agenda ele é.</p>
+    <div class="seg tfiltro"><button class="${filtro === 'todas' ? 'on' : ''}" data-act="todas-filtro" data-k="todas">Todas</button>${ags.map(g => `<button class="${filtro === (g.id || 'pessoal') ? 'on' : ''}" data-act="todas-filtro" data-k="${g.id || 'pessoal'}">${esc(g.nome)}</button>`).join('')}${ESC.lista.map(x => `<button class="${filtro === 'esc:' + x.id ? 'on' : ''}" data-act="todas-filtro" data-k="esc:${x.id}">${esc(x.nome)}</button>`).join('')}</div>
+    ${previas.length ? `<div class="banner info"><div><b>${nomes(previas)}: cópia da nuvem</b><span class="muted">O que você mudar aqui vai direto para a nuvem. Abra uma vez neste aparelho para ter tudo (listas, cadernos, arquivos) e receber as mudanças na hora.</span></div><div class="tools">${previas.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
     ${faltam.length ? `<div class="banner"><div><b>${nomes(faltam)}</b><span class="muted">${buscando.length === faltam.length ? 'Buscando na nuvem…' : `Ainda não ${faltam.length === 1 ? 'foi aberta' : 'foram abertas'} neste aparelho${CLOUD.user ? ' e a nuvem não respondeu' : ''}. Abra uma vez para entrar aqui.`}</span></div><div class="tools">${faltam.map(g => `<button class="btn" data-act="amb-ir" data-id="${g.id}">Abrir ${esc(g.nome)}</button>`).join('')}</div></div>` : ''}
-    <div class="sec"><div class="sec-h"><h2>Hoje</h2></div>${hoje.map(x => linha(x.g, x.e)).join('') || '<div class="empty">Nada registrado hoje.</div>'}</div>
-    ${pend.length ? `<div class="sec"><div class="sec-h"><h2>Pendentes dos últimos 30 dias</h2></div>${pend.map(x => linha(x.g, x.e)).join('')}</div>` : ''}
+    ${CEL ? '' : qlogHtml()}
+    <div class="sec"><div class="sec-h"><h2>Hoje</h2></div>${hoje.map(x => linha(x.g, x.e)).join('') + escIt(i => i.data === t).map(linhaEsc).join('') || '<div class="empty">Nada registrado hoje.</div>'}</div>
+    ${pend.length || escIt(i => i.data < t).length ? `<div class="sec"><div class="sec-h"><h2>Pendentes dos últimos 30 dias</h2></div>${pend.map(x => linha(x.g, x.e)).join('')}${escIt(i => i.data < t).map(linhaEsc).join('')}</div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Próximos 7 dias</h2></div>${proxHtml || '<div class="empty">Nada marcado.</div>'}</div>
     ${cads.length ? `<div class="sec"><div class="sec-h"><h2>Cadernos recentes</h2></div>${cads.map(({ g, f }) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-nb="${f.id}"><span class="tb">${I.notebook}</span><span class="tt">${esc(f.title || f.name)}</span>${rot(g)}</div>`).join('')}</div>` : ''}
     ${lsts.length ? `<div class="sec"><div class="sec-h"><h2>Listas</h2></div>${lsts.map(({ g, l }) => `<div class="trow" data-act="todas-abrir" data-amb="${g.id}" data-lista="${l.id}"><span class="tb">${I.list}</span><span class="tt">${esc(l.title || 'Sem título')} <small class="muted">· ${l.items.filter(i => !i.done).length} em aberto</small></span>${rot(g)}</div>`).join('')}</div>` : ''}
   </div>`;
 };
+
+/* Todas as agendas, editável: cada registro é mudado na agenda de onde veio, e o novo vai para a agenda escolhida.
+   A agenda aberta muda direto; as outras mudam na cópia deste aparelho (ou na cópia da nuvem) e o registro vai à nuvem
+   na hora, por uma fila que tenta de novo quando a conexão volta. */
+const ULT_AG_KEY = 'agendaInicial.ultimaAgenda', FILA_KEY = 'agendaInicial.filaOutras';
+function agDados(a){
+  if (a === AMB_ATUAL) return { d: S, tipo: 'atual' };
+  try { const d = JSON.parse(localStorage.getItem(lsKey(a)) || 'null'); if (d && Array.isArray(d.entries)) return { d, tipo: 'local' }; } catch(e){}
+  const p = previaLer(a); return p ? { d: p, tipo: 'previa' } : null;
+}
+const regHashes = d => new Map(d.entries.map(e => [e.id, hashStr(JSON.stringify(clean(e)))]));
+/* Roda fn com S apontando para a agenda `a` (fn é síncrona e não salva nem desenha), grava e envia o que mudou. */
+function editarEm(a, fn){
+  const g = agDados(a);
+  if (!g){ toast('Essa agenda ainda não chegou neste aparelho. Tente de novo em instantes.'); return null; }
+  if (g.tipo === 'atual'){ const r = fn(); save(false); renderBg(); return r; }
+  if (!Array.isArray(g.d.files)) g.d.files = [];
+  const antes = regHashes(g.d), velho = S; let r;
+  S = g.d; try { r = fn(); } finally { S = velho; }
+  const depois = regHashes(g.d), agora = Date.now(), linhas = [];
+  for (const e of g.d.entries) if (antes.get(e.id) !== depois.get(e.id)) linhas.push({ tipo: 'registro', id: e.id, dados: clean(e), excluido: false, alterado_em: agora });
+  for (const id of antes.keys()) if (!depois.has(id)) linhas.push({ tipo: 'registro', id, dados: {}, excluido: true, alterado_em: agora });
+  g.d.updatedAt = agora;
+  try { localStorage.setItem(g.tipo === 'local' ? lsKey(a) : previaKey(a), JSON.stringify(g.d)); } catch(e){}
+  if (g.tipo === 'previa') PREVIA.mem[a] = g.d;
+  if (linhas.length) filaOutras(a, linhas);
+  renderBg(); return r;
+}
+const filaLer = () => { try { return JSON.parse(localStorage.getItem(FILA_KEY) || '[]'); } catch(e){ return []; } };
+function filaOutras(a, linhas){
+  const f = filaLer();
+  for (const r of linhas){ const n = Object.assign({}, r, { id: ambPref(a) + r.id }), i = f.findIndex(x => x.tipo === n.tipo && x.id === n.id); if (i >= 0) f[i] = n; else f.push(n); }
+  try { localStorage.setItem(FILA_KEY, JSON.stringify(f)); } catch(e){}
+  filaEnviar();
+}
+let filaOcupada = false;
+async function filaEnviar(){
+  if (!CLOUD.user || filaOcupada || !navigator.onLine) return;
+  const f = filaLer(); if (!f.length) return;
+  filaOcupada = true;
+  try {
+    if (CLOUD.via === 'ponte') await ponte('gravar', { itens: f });
+    else { const { error } = await (await cloudClient()).from('agendainicial_itens').upsert(f, { onConflict: 'usuario,tipo,id' }); if (error) throw error; }
+    const resto = filaLer().filter(x => !f.some(y => y.tipo === x.tipo && y.id === x.id && y.alterado_em === x.alterado_em));
+    try { localStorage.setItem(FILA_KEY, JSON.stringify(resto)); } catch(e){}
+  } catch(e){ console.warn('Envio para outra agenda', e); }
+  finally { filaOcupada = false; }
+}
+/* Escolha da agenda no registro rápido de "Todas as agendas": a pessoal sempre está; vem marcada a última usada. */
+function qAgenda(){ if (ui.qAg === undefined){ try { ui.qAg = localStorage.getItem(ULT_AG_KEY) || ''; } catch(e){ ui.qAg = ''; } } if (!agendasLocais().some(g => g.id === ui.qAg)) ui.qAg = ''; return ui.qAg; }
+function qAgendaHtml(){
+  if (ui.view !== 'todas') return '';
+  const atual = qAgenda();
+  return `<div class="qag"><span class="muted small">Agenda</span><div class="seg">${agendasLocais().map(g => `<button class="${g.id === atual ? 'on' : ''}" data-act="q-ag" data-id="${g.id}">${esc(g.nome)}</button>`).join('')}${ESC.lista.map(x => `<button disabled title="Criar no escritório chega na próxima etapa">${esc(x.nome)}</button>`).join('')}</div></div>`;
+}
+function todasEditar(a, id){
+  const g = agDados(a), e = g && g.d.entries.find(x => x.id === id); if (!e) return;
+  const nome = (agendasLocais().find(x => x.id === a) || {}).nome || 'Agenda';
+  const tipos = [['task', 'Tarefa'], ['event', 'Evento'], ['note', 'Nota']];
+  const kidsN = g.d.entries.filter(x => x.parent === e.id).length;
+  modal(`<div class="tedit-m" data-amb="${a}" data-eid="${e.id}"><div class="kicker">${esc(nome)}</div><h3>Editar registro</h3>
+    <div class="mform">
+      <label>Texto<textarea class="inp" id="te-texto" rows="3">${esc(e.text || '')}</textarea></label>
+      <div class="dupla"><label>Tipo<select class="inp" id="te-tipo">${tipos.map(([k, n]) => `<option value="${k}" ${e.type === k ? 'selected' : ''}>${n}</option>`).join('')}${tipos.some(([k]) => k === e.type) ? '' : `<option value="${e.type}" selected>${esc(NOME_TIPO[e.type] || e.type)}</option>`}</select></label>
+        <label>Agenda<select class="inp" id="te-ag">${agendasLocais().map(x => `<option value="${x.id}" ${x.id === a ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label></div>
+      <div class="dupla"><label>Data<input class="inp" type="date" id="te-data" value="${e.date || ''}"></label><label>Horário<input class="inp" type="time" id="te-hora" value="${e.time || ''}"></label></div>
+      <label class="chk"><input type="checkbox" id="te-feito" ${e.status === 'done' ? 'checked' : ''}><span>Concluído</span></label>
+      <label class="chk"><input type="checkbox" id="te-prio" ${e.prio ? 'checked' : ''}><span>Prioridade</span></label>
+      ${kidsN ? `<p class="hint">Tem ${kidsN} subregistro${kidsN > 1 ? 's' : ''}: para mexer neles, abra na agenda.</p>` : ''}
+    </div>
+    <div class="tools"><button class="btn danger" data-act="te-excluir">Excluir</button><span style="flex:1"></span><button class="btn" data-act="todas-abrir" data-amb="${a}" data-eid="${e.id}" data-d="${e.date || ''}">Abrir na agenda</button><button class="btn primary" data-act="te-salvar">Salvar</button></div></div>`);
+  setTimeout(() => $('#te-texto') && $('#te-texto').focus(), 30);
+}
+function todasSalvar(){
+  const box = $('.tedit-m'); if (!box) return;
+  const a = box.dataset.amb, id = box.dataset.eid, para = $('#te-ag').value;
+  const texto = $('#te-texto').value.trim(); if (!texto) return toast('Escreva o texto do registro.');
+  const v = { text: texto, type: $('#te-tipo').value, date: $('#te-data').value || null, time: $('#te-hora').value || '', prio: $('#te-prio').checked, feito: $('#te-feito').checked };
+  const aplicar = e => { e.text = v.text; e.type = v.type; e.date = v.date; e.month = v.date ? v.date.slice(0, 7) : e.month; e.time = v.time; e.prio = v.prio;
+    if (v.feito && e.status === 'open') e.status = 'done'; else if (!v.feito && e.status === 'done') e.status = 'open'; };
+  if (para === a){ editarEm(a, () => { const e = byId(id); if (e) aplicar(e); }); }
+  else {
+    // Mudar de agenda: o registro e os subregistros saem de uma e entram na outra.
+    const levados = editarEm(a, () => { const e = byId(id); if (!e) return null; const ids = new Set([e.id, ...subtree(e).map(x => x.id)]); const sai = S.entries.filter(x => ids.has(x.id)); S.entries = S.entries.filter(x => !ids.has(x.id)); return JSON.parse(JSON.stringify(sai)); });
+    if (levados && levados.length){ const raiz = levados.find(x => x.id === id); aplicar(raiz); raiz.parent = ''; delete raiz.ord; editarEm(para, () => { S.entries.push(...levados); }); toast('Registro levado para ' + ((agendasLocais().find(x => x.id === para) || {}).nome || 'a outra agenda') + '.'); }
+  }
+  closeModal();
+}
+function todasExcluir(){
+  const box = $('.tedit-m'); if (!box) return;
+  const a = box.dataset.amb, id = box.dataset.eid;
+  if (!confirm('Excluir este registro?')) return;
+  editarEm(a, () => { const e = byId(id); if (!e) return; const ids = new Set([e.id, ...subtree(e).map(x => x.id)]); S.entries = S.entries.filter(x => !ids.has(x.id)); for (const f of S.files || []) f.entries = (f.entries || []).filter(x => !ids.has(x)); });
+  closeModal();
+}
+function todasBullet(a, id){
+  editarEm(a, () => { const e = byId(id); if (!e) return; if (e.type === 'caixa'){ e.check = !e.check; return; } if (e.type === 'task' || e.type === 'event') e.status = e.status === 'open' ? 'done' : e.status === 'done' ? 'open' : e.status; });
+}
 
 /* ---------------- Pacote Inicial · agendas dos escritórios (Termo Inicial) ----------------
    Etapa 1, só leitura. Os itens continuam no Termo: aqui só se mostram (nada vai para a agenda pessoal nem para a nuvem
@@ -4203,7 +4310,7 @@ function buscaArquivosTela(){
 
 /* Celular: o sistema não deixa um site pôr opções no menu de copiar/colar. Como no Notion, uma barra
    fica logo acima do teclado enquanto se escreve, com negrito, itálico, tachado e marca-texto. */
-const ehEditavelFmt = t => t && t.id !== 'nbdoc' && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
+const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
@@ -4643,7 +4750,7 @@ async function cloudSync(full){
       for (const r of chunk) SYNC.sent[r._k] = r._h;
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -6015,7 +6122,7 @@ function nextBusiness(s){ let d = addDays(s, 1); while (!isBusiness(d)) d = addD
 /* ---------------- Ações ---------------- */
 const DICA_REG = () => `O tipo e a prioridade ficam nos botões à esquerda. Começar com <span class="kbd">14h</span> ou <span class="kbd">14:30</span> já põe o horário. Ex.: <i>14h Reunião com a GECOT</i>. Formatação: selecione um trecho e escolha negrito, itálico, tachado ou marca-texto na barrinha que aparece (<span class="kbd">Ctrl+B</span> e <span class="kbd">Ctrl+I</span> também valem). Para editar, dê <b>duplo clique</b> no texto ou use o lápis no quadro de ações (no celular, <b>toque e segure</b>); um clique abre ou fecha os itens de dentro. A prioridade se marca no quadro de ações e leva o registro para o topo. Para citar um evento, um arquivo ou um caderno, digite <span class="kbd">@</span> e o nome. O relógio no quadro de ações define data, horário e término, e cria o evento no calendário. Clique no símbolo para concluir; arraste-o para mudar a ordem ou o nível, ou use o botão ${'<span class="kbd">⋯</span>'} do registro para mudar o tipo. <span class="kbd">Alt ↑</span> / <span class="kbd">Alt ↓</span> movem o registro ao editar o texto. Para itens dentro de qualquer registro, use o botão ${'<span class="kbd">↳</span>'} do registro ou <span class="kbd">Tab</span> / <span class="kbd">Shift+Tab</span> (ou <span class="kbd">Alt →</span> / <span class="kbd">Alt ←</span>) ao editar o texto (até ${MAXSUB} níveis). <span class="kbd">Enter</span> no fim do texto abre um registro novo logo abaixo, no mesmo nível e do mesmo tipo; <span class="kbd">Enter</span> num registro vazio volta um nível.`;
 const dicaBtn = html => `<span class="dica"><button type="button" class="btn icon ghost" data-act="dica" aria-label="Dicas de uso">${I.info}</button><span class="dicapop" role="tooltip">${html}</span></span>`;
-function qlogHtml(){ return `    <div>
+function qlogHtml(){ return `    <div>${qAgendaHtml()}
       <div class="qlog">
         <div class="typebtns">
           <button data-act="qtype" data-t="task" class="${ui.qtype === 'task' ? 'on' : ''}" title="Tarefa">${bulletSvg({ type: 'task', status: 'open' })}</button>
@@ -6035,7 +6142,17 @@ function quickAdd(){
   const raw = inp.value; if (!raw.trim()) return;
   const q = parseQuick(raw);
   const type = q.type || ui.qtype, time = q.time || $('#qtime').value || '';
-  const e = addEntry({ type, text: q.text, date: ui.date, time, prio: q.prio || ui.qprio });
+  const novo = { type, text: q.text, date: ui.view === 'todas' ? today() : ui.date, time, prio: q.prio || ui.qprio };
+  if (ui.view === 'todas'){
+    const a = qAgenda(); try { localStorage.setItem(ULT_AG_KEY, a); } catch(_){}
+    const e = editarEm(a, () => addEntry(novo)); if (!e) return;
+    inp.value = ''; $('#qtime').value = ''; ui.qprio = false;
+    toast(`Registrado em ${esc((agendasLocais().find(g => g.id === a) || {}).nome || 'Pessoal')}.`);
+    if (a === AMB_ATUAL && $('#qg') && $('#qg').checked && type === 'event') gPush(e);
+    if (CEL && $("#folha")) fecharFolha();
+    setTimeout(() => $('#qtext') && $('#qtext').focus(), 0); return;
+  }
+  const e = addEntry(novo);
   inp.value = ''; $('#qtime').value = ''; ui.qprio = false; $$('[data-act="qprio"]').forEach(b => b.classList.remove('on'));
   if (CEL && $('#folha')) toast(e.date === today() ? 'Registrado em Hoje.' : `Registrado em ${shortDate(e.date)}.`);
   const push = $('#qg') && $('#qg').checked && type === 'event';
@@ -6071,8 +6188,15 @@ const ACT = {
   'esc-pessoa': a => { ui.escPessoa = a.dataset.k; render(false); },
   'esc-atualizar': () => escBuscar(true),
   'esc-item': a => escItemModal(a.dataset.k),
+  'todas-ed': (a, ev) => { if (ev && ev.target.closest('[data-act="todas-bul"]')) return; todasEditar(a.dataset.amb || '', a.dataset.eid); },
+  'todas-bul': a => { const r = a.closest('.trow'); todasBullet(r.dataset.amb || '', r.dataset.eid); },
+  'te-salvar': () => todasSalvar(),
+  'te-excluir': () => todasExcluir(),
+  'q-ag': a => { ui.qAg = a.dataset.id || ''; try { localStorage.setItem(ULT_AG_KEY, ui.qAg); } catch(_){} $$('.qag [data-act="q-ag"]').forEach(b => b.classList.toggle('on', b === a)); $('#qtext') && $('#qtext').focus(); },
+  'todas-esc': a => { ui.escId = a.dataset.esc; ui.escPessoa = 'padrao'; escItemModal(a.dataset.k); },
   'todas-filtro': a => { ui.todasFiltro = a.dataset.k; render(false); },
   'todas-abrir': async a => {
+    if (a.closest('#modal')) closeModal();
     const amb = a.dataset.amb || '';
     if (amb !== AMB_ATUAL){
       const previa = !localStorage.getItem(lsKey(amb));
