@@ -732,6 +732,20 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.pjcard{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:var(--s2);align-items:center;min-height:48px;padding:var(--s2) 0;border-bottom:1px solid var(--border);cursor:pointer}
+.pjcard:hover .pjt b{color:var(--accent-strong)}.pjcard .pjb{color:var(--accent-strong);display:grid;place-items:center}.pjcard .pjb svg,.pjchip svg{width:16px;height:16px}
+.pjt{min-width:0}.pjt b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjt small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjm{display:flex;gap:6px;align-items:center}
+.pjhead{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin:0 0 var(--s4);color:var(--muted);font-size:13px}.pjhead b{color:var(--text);font-weight:600}
+.pjbar{display:inline-block;width:120px;height:4px;border-radius:2px;background:var(--border);overflow:hidden}.pjbar i{display:block;height:100%;background:var(--accent)}
+.pjadd{display:grid;grid-template-columns:auto minmax(0,1fr) 150px;gap:var(--s2);align-items:center;margin:0 0 var(--s3)}
+html.cel .pjadd{grid-template-columns:auto minmax(0,1fr);}html.cel .pjadd #pj-data{grid-column:1/-1}
+.pjfim{margin-top:var(--s5);display:flex;gap:var(--s2)}
+.pjfaixa{display:flex;flex-wrap:wrap;gap:6px var(--s2);align-items:center;margin:0 0 var(--s3)}
+.pjchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;max-width:100%}
+.pjchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.pjchip small{color:var(--muted)}.pjchip svg{color:var(--accent-strong)}
+.entry.projeto .tmtp{font-weight:600;margin-right:2px;color:var(--accent-strong)}
+.vinc{max-height:50vh;overflow:auto}.vgrp{margin:0 0 var(--s3)}.vgrp b{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
 .entry.contexto{opacity:.55;cursor:pointer}.entry.contexto:hover{opacity:.8}.entry.contexto .t{font-style:normal}
 .pctx{color:var(--faint);font-size:12px}
 .entry.termo .tmtp{font-weight:600;margin-right:2px}.entry.termo .tmref{color:var(--faint);font-size:12px}
@@ -1084,7 +1098,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.43.0';    // versão do programa
+const APP_RELEASE = '1.44.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1137,6 +1151,7 @@ const I = {
   cloud:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4.5 12.5h7.2a2.8 2.8 0 00.4-5.6A4 4 0 004.4 6a3.3 3.3 0 00.1 6.5z"/></svg>',
   today:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/><rect x="5" y="8.5" width="2.5" height="2.5" fill="currentColor" stroke="none"/></svg>',
   cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3M5.5 9h1M9.5 9h1M5.5 11.5h1M9.5 11.5h1"/></svg>',
+  projeto:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5L13.5 8 8 13.5 2.5 8z"/></svg>',
   future:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4h12M2 8h12M2 12h7"/><path d="M11 10.5l2 1.5-2 1.5"/></svg>',
   list:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 4h8M6 8h8M6 12h8"/><path d="M2 4l1 1 1.5-2M2 8l1 1 1.5-2" /><circle cx="3" cy="12" r=".9" fill="currentColor"/></svg>',
   files:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4.5V13h12V5.5H8L6.5 3.5H2z"/></svg>',
@@ -1764,10 +1779,12 @@ const BSVG = {
   scheduled: '<path d="M11.6 8H4.4M7.2 5.2L4.4 8l2.8 2.8"/>',
   caixa: '<rect x="3.4" y="3.4" width="9.2" height="9.2" rx="1" stroke-width="1.3"/>',
   caixaOk: '<rect x="3.4" y="3.4" width="9.2" height="9.2" rx="1" stroke-width="1.3"/><path d="M5.6 8.1l1.7 1.7 3.2-3.6" stroke-width="1.3"/>',
+  projeto: '<path d="M8 2.8L13.2 8 8 13.2 2.8 8z" stroke-width="1.4"/>',
+  projetoDone: '<path d="M8 2.8L13.2 8 8 13.2 2.8 8z" stroke-width="1.4"/><path d="M8 5.8L10.2 8 8 10.2 5.8 8z" fill="currentColor" stroke="none"/>',
   numerado: '<text x="8" y="11.2" font-size="10" font-weight="600" font-family="inherit" text-anchor="middle" fill="currentColor" stroke="none">1.</text>'
 };
 function bulletSvg(e){
-  const k = e.type === 'caixa' ? (e.check ? 'caixaOk' : 'caixa') : e.type === 'numerado' ? 'numerado' : e.status === 'done' ? (e.type === 'event' ? 'eventDone' : e.type === 'note' ? 'note' : 'done') : e.status === 'migrated' ? 'migrated' : e.status === 'scheduled' ? 'scheduled' : (BSVG[e.type] ? e.type : 'task');
+  const k = e.type === 'caixa' ? (e.check ? 'caixaOk' : 'caixa') : e.type === 'numerado' ? 'numerado' : e.status === 'done' ? (e.type === 'event' ? 'eventDone' : e.type === 'note' ? 'note' : e.type === 'projeto' ? 'projetoDone' : 'done') : e.status === 'migrated' ? 'migrated' : e.status === 'scheduled' ? 'scheduled' : (BSVG[e.type] ? e.type : 'task');
   return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BSVG[k]}</svg>`;
 }
 const PRIO_SVG = '<svg viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M4 .8v6.4M1.2 2.4l5.6 3.2M6.8 2.4L1.2 5.6"/></svg>';
@@ -1789,6 +1806,7 @@ let _seq = 0;
 function addEntry(o){
   const par = o.parent ? byId(o.parent) : null;
   const e = Object.assign({ id: uid(), type: 'task', text: '', date: par ? par.date : null, month: null, time: '', status: 'open', prio: false, gId: '', parent: '', createdAt: Date.now() + (_seq++ % 1000) / 1000 }, o);
+  if (par && par.type === 'projeto' && !o.date){ e.date = ui.view === 'hoje' ? ui.date : today(); if (e.date !== par.date) e.dataPropria = true; }
   if (e.date) e.month = e.date.slice(0,7);
   if (e.ord == null && (e.parent || e.date)){
     const g = e.parent ? kids(e.parent) : entriesOn(e.date);
@@ -1844,7 +1862,7 @@ function progressOf(e){
    Um subregistro pode ter a sua data (pelo Quando; as tarefas do Termo ligadas a um item já vêm com a delas).
    No dia dele, o registro principal aparece esmaecido por cima (só leitura; clicar leva ao dia do principal) e,
    embaixo, só o que é daquele dia. No dia do principal, todos os subregistros aparecem, com a data ao lado. */
-function foraDoDiaDoPai(x){ const p = x.parent && byId(x.parent); return !!(p && x.date && p.date && p.date !== x.date); }
+function foraDoDiaDoPai(x){ const p = x.parent && byId(x.parent); return !!(p && x.date && (p.date || p.type === 'projeto') && p.date !== x.date); }
 function contextosDoDia(d){
   const alvos = S.entries.filter(x => x.date === d && foraDoDiaDoPai(x) && !['migrated', 'scheduled'].includes(x.status));
   if (!alvos.length) return '';
@@ -1852,7 +1870,7 @@ function contextosDoDia(d){
   const grupos = new Map();
   for (const x of alvos){ const r = raiz(x); if (r.date === d) continue; if (!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(x); }
   let h = '';
-  const linhaCtx = (e, depth) => `<li class="entry contexto ${e.type}" data-ctx="${e.id}" data-act="ctx-ir" style="--d:${depth}" title="Registro principal${e.date ? ' (' + shortDate(e.date) + ')' : ''}: clique para ir ao dia dele"><span class="sig"></span><span class="bul">${marcador(e)}</span><span class="txt"><span class="t">${e.termo ? `${esc(e.termo.item.rotulo && !normTxt(e.text).startsWith(normTxt(e.termo.item.rotulo)) ? e.termo.item.rotulo + ' ' : '')}${esc(e.text)}` : fmtRico(e.text)}</span></span><span class="meta">${e.date ? `<span>→ ${shortDate(e.date)}</span>` : ''}${TODAS.on ? seloAgenda(e) : ''}</span></li>`;
+  const linhaCtx = (e, depth) => `<li class="entry contexto ${e.type}" data-ctx="${e.id}" data-act="ctx-ir" style="--d:${depth}" title="Registro principal${e.date ? ' (' + shortDate(e.date) + ')' : ''}: clique para ir ao dia dele"><span class="sig"></span><span class="bul">${marcador(e)}</span><span class="txt"><span class="t">${e.termo ? `${esc(e.termo.item.rotulo && !normTxt(e.text).startsWith(normTxt(e.termo.item.rotulo)) ? e.termo.item.rotulo + ' ' : '')}${esc(e.text)}` : fmtRico(e.text)}</span></span><span class="meta">${e.type === 'projeto' ? `<span>Projeto · ${esc(projFalta(e))}</span>` : e.date ? `<span>→ ${shortDate(e.date)}</span>` : ''}${TODAS.on ? seloAgenda(e) : ''}</span></li>`;
   for (const [r, xs] of grupos){
     const feitos = new Set([r.id]);
     h += linhaCtx(r, 0);
@@ -1863,6 +1881,139 @@ function contextosDoDia(d){
     }
   }
   return h;
+}
+/* ---------------- Projetos (1.44.0) ----------------
+   Um projeto é um registro principal (type 'projeto') com início (e.inicio), Dia D opcional (e.date = Dia D; sem ele,
+   "em curso"), descrição (e.desc) e vínculos (e.vinculos: cadernos, listas, arquivos, itens do registro futuro).
+   Os subregistros têm data própria e aparecem nos seus dias com o projeto por cima (contextosDoDia).
+   Sincroniza como qualquer registro; funciona em todas as agendas e no modo Todas as agendas. */
+const projetos = () => S.entries.filter(e => e.type === 'projeto' && !e.parent);
+function projProgresso(p){ const ts = subtree(p).filter(x => x.type === 'task' && !['migrated', 'scheduled', 'cancelled'].includes(x.status)); return { feitos: ts.filter(x => x.status === 'done').length, total: ts.length }; }
+function projProximo(p){ const t = today(); return subtree(p).filter(x => x.status === 'open' && x.type !== 'note' && x.date && x.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))[0] || null; }
+function projFalta(p){
+  if (!p.date) return 'em curso';
+  const n = Math.round((parse(p.date) - parse(today())) / 864e5);
+  return p.status === 'done' ? 'concluído' : n > 1 ? `faltam ${n} dias` : n === 1 ? 'Dia D amanhã' : n === 0 ? 'Dia D hoje' : `atrasado ${-n} ${n === -1 ? 'dia' : 'dias'}`;
+}
+function projetoRow(e, opt, cls, depth){
+  const pr = projProgresso(e), nk = kids(e.id).length;
+  const meta = [`<span class="tag acc">${esc(projFalta(e))}</span>`];
+  if (pr.total) meta.push(`<span class="tag">${pr.feitos}/${pr.total}</span>`);
+  if (TODAS.on && !depth) meta.push(seloAgenda(e));
+  return `<li class="${cls} projeto" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
+    <span class="sig">${e.prio ? PRIO_SVG : ''}</span><span class="bul" data-act="proj-abrir" data-id="${e.id}" title="Abrir o projeto">${bulletSvg(e)}</span>
+    <span class="txt" data-act="e-txt"><b class="tmtp">Projeto</b> <span class="t">${fmtRico(e.text)}</span></span>
+    <span class="meta">${meta.join('')}</span>
+    <span class="acts"><button data-act="e-sub" title="Adicionar um passo dentro">${I.subtask}</button><button data-act="proj-abrir" data-id="${e.id}" title="Abrir o projeto">${I.open}</button></span>${CEL ? `<button class="emob" data-act="proj-abrir" data-id="${e.id}" aria-label="Abrir o projeto">${I.dots}</button>` : ''}
+  </li>`;
+}
+function abrirProjeto(id){ ui.projId = id; closeModal(); closeMenu(); go('projeto'); }
+function projModal(p){
+  const novo = !p;
+  modal(`<div class="projm" data-id="${p ? p.id : ''}"><div class="kicker">${novo ? 'Novo' : 'Editar'}</div><h3>Projeto</h3>
+    <div class="mform"><label>Nome<input class="inp" id="pj-nome" maxlength="160" value="${esc(p ? semFmt(p.text) : '')}" placeholder="Ex.: Mudança do escritório"></label>
+      <div class="dupla"><label>Início<input class="inp" type="date" id="pj-ini" value="${p ? (p.inicio || '') : today()}"></label>
+      <label>Dia D <small class="muted">opcional</small><input class="inp" type="date" id="pj-fim" value="${p && p.date ? p.date : ''}"></label></div>
+      <p class="hint">Sem Dia D, o projeto fica "em curso" e os passos vão surgindo quando for preciso.${novo && TODAS.on ? ` Vai para a agenda ${esc(nomeAgenda(qAgenda()))}.` : ''}</p></div>
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="pj-ok">${novo ? 'Criar projeto' : 'Salvar'}</button></div></div>`);
+  setTimeout(() => $('#pj-nome') && $('#pj-nome').focus(), 30);
+}
+function projSalvar(){
+  const box = $('.projm'); if (!box) return;
+  const nome = $('#pj-nome').value.trim(), ini = $('#pj-ini').value || today(), fim = $('#pj-fim').value || null;
+  if (nome.length < 2) return toast('Dê um nome ao projeto.');
+  if (fim && fim < ini) return toast('O Dia D precisa ser depois do início.');
+  let p = box.dataset.id && byId(box.dataset.id);
+  if (p){ p.text = nome; p.inicio = ini; if ((p.date || null) !== fim){ if (fim) moverData(p, fim); else { p.date = null; p.month = null; } } }
+  else { p = addEntry({ type: 'projeto', text: nome, date: fim, inicio: ini, vinculos: [] }); if (!fim) p.month = null; if (TODAS.on){ TODAS.tag.set(p, qAgenda()); } }
+  const depois = fim ? subtree(p).filter(x => x.date && x.date > fim).length : 0;
+  closeModal(); save(false); abrirProjeto(p.id);
+  if (depois) toast(`Atenção: ${depois} ${depois === 1 ? 'passo está' : 'passos estão'} depois do Dia D.`);
+}
+/* Vínculos: cadernos, listas, arquivos e itens do registro futuro. */
+const PJV_TIPOS = [['caderno', 'Cadernos'], ['lista', 'Listas'], ['arquivo', 'Arquivos'], ['futuro', 'Registro futuro']];
+function projVincItens(t){
+  if (t === 'caderno') return notebooks().map(f => ({ id: f.id, nome: f.title || f.name }));
+  if (t === 'lista') return S.lists.map(l => ({ id: l.id, nome: l.title || 'Sem título' }));
+  if (t === 'arquivo') return arquivos().map(f => ({ id: f.id, nome: f.name }));
+  return S.entries.filter(e => e.month && !e.date && !e.parent && e.type !== 'projeto').map(e => ({ id: e.id, nome: `${monthName(e.month)}: ${semFmt(e.text)}` }));
+}
+function projVincNome(v){ const x = projVincItens(v.t).find(i => i.id === v.id); return x ? x.nome : null; }
+function projVincModal(p){
+  const tem = new Set((p.vinculos || []).map(v => v.t + ':' + v.id));
+  modal(`<div class="pjvm" data-id="${p.id}"><div class="kicker">${esc(semFmt(p.text))}</div><h3>Vincular ao projeto</h3>
+    <div class="vinc">${PJV_TIPOS.map(([t, n]) => { const its = projVincItens(t); return its.length ? `<div class="vgrp"><b>${n}</b>${its.map(i => `<label class="chk"><input type="checkbox" data-t="${t}" data-id="${i.id}" ${tem.has(t + ':' + i.id) ? 'checked' : ''}><span>${esc(i.nome)}</span></label>`).join('')}</div>` : ''; }).join('') || '<div class="empty">Nada para vincular ainda: crie um caderno, uma lista ou um item no registro futuro.</div>'}</div>
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="pjv-ok">Salvar</button></div></div>`);
+}
+function projVincSalvar(){
+  const box = $('.pjvm'), p = box && byId(box.dataset.id); if (!p) return closeModal();
+  p.vinculos = $$('.pjvm input:checked').map(c => ({ t: c.dataset.t, id: c.dataset.id }));
+  closeModal(); save();
+}
+function projVincAbrir(t, id){
+  if (t === 'caderno') return nbOpen(id);
+  if (t === 'lista'){ ui.listId = id; ui.view = 'lista'; return render(); }
+  if (t === 'arquivo'){ const f = S.files.find(x => x.id === id); if (f) return abrirArquivo(f); return; }
+  go('futuro');
+}
+const viewProjetos = () => {
+  const ps = projetos(), t = today();
+  const abertos = ps.filter(p => p.status !== 'done');
+  const comPrazo = abertos.filter(p => p.date).sort((a, b) => a.date.localeCompare(b.date));
+  const emCurso = abertos.filter(p => !p.date).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const feitos = ps.filter(p => p.status === 'done');
+  const card = p => { const pr = projProgresso(p), nx = projProximo(p); return `<div class="pjcard" data-act="proj-abrir" data-id="${p.id}">
+    <span class="pjb">${bulletSvg(p)}</span>
+    <span class="pjt"><b>${fmtRico(p.text)}</b><small>${p.inicio ? 'Desde ' + shortDate(p.inicio) : ''}${p.date ? ' · Dia D ' + shortDate(p.date) : ''}${nx ? ` · próximo: ${esc(semFmt(nx.text))} (${shortDate(nx.date)})` : ''}</small></span>
+    <span class="pjm">${TODAS.on ? seloAgenda(p) : ''}${pr.total ? `<span class="tag">${pr.feitos}/${pr.total}</span>` : ''}<span class="tag ${p.date && p.date < t && p.status !== 'done' ? 'acc' : ''}">${esc(projFalta(p))}</span></span></div>`; };
+  const sec = (tit, l, vazio) => `<div class="sec"><div class="sec-h"><h2>${tit}</h2></div>${l.map(card).join('') || `<div class="empty">${vazio}</div>`}</div>`;
+  return topbar('Projetos', `<button class="btn primary" data-act="pj-novo">${I.plus}Novo projeto</button>`) + `<div class="page projp">
+    <div class="kicker">${TODAS.on ? 'Todas as agendas' : esc(nomeAgenda(AMB_ATUAL))}</div><h1 class="title">Projetos</h1>
+    <p class="sub">Projetos com Dia D vêm pelo prazo; sem Dia D, ficam em curso. Os passos de cada um aparecem nos seus dias, com o projeto por cima.</p>
+    ${sec('Com Dia D', comPrazo, 'Nenhum projeto com prazo.')}
+    ${sec('Em curso', emCurso, 'Nenhum projeto em curso.')}
+    ${feitos.length ? sec('Concluídos', feitos, '') : ''}
+  </div>`;
+};
+const viewProjeto = () => {
+  const p = byId(ui.projId);
+  if (!p || p.type !== 'projeto') return topbar('Projeto') + '<div class="page"><div class="empty">Projeto não encontrado.</div></div>';
+  const pr = projProgresso(p), t = today(), pct = pr.total ? Math.round(100 * pr.feitos / pr.total) : 0;
+  const filhos = sortEntries(kids(p.id)).sort((a, b) => ((a.date || '9999') + (a.time || '')).localeCompare((b.date || '9999') + (b.time || '')));
+  let dAnt = null;
+  const linha = filhos.map(k => { const d = k.date || ''; const h = d !== dAnt ? `<div class="tdia">${d ? longDate(d) + (d === t ? ' · hoje' : d < t ? ' · passou' : '') + (p.date && d > p.date ? ' · depois do Dia D' : '') : 'Sem data'}</div>` : ''; dAnt = d; return h + `<ul class="entries">${renderTree(k, {}, 0)}</ul>`; }).join('');
+  const vinc = (p.vinculos || []).map(v => ({ v, n: projVincNome(v) })).filter(x => x.n);
+  return topbar(esc(semFmt(p.text)), `<button class="btn" data-act="pj-editar" data-id="${p.id}">${I.pen}Editar</button>`) + `<div class="page projp">
+    <div class="kicker">Projeto${TODAS.on ? ' · ' + esc(TODAS.nomes[agDe(p)] || '') : ''}</div><h1 class="title">${fmtRico(p.text)}</h1>
+    <div class="pjhead"><span>Início <b>${p.inicio ? shortDate(p.inicio) : '—'}</b></span><span>Dia D <b>${p.date ? shortDate(p.date) : 'em curso'}</b></span><span class="tag ${p.date && p.date < t && p.status !== 'done' ? 'acc' : ''}">${esc(projFalta(p))}</span>
+      ${pr.total ? `<span class="pjbar" title="${pr.feitos} de ${pr.total} tarefas concluídas"><i style="width:${pct}%"></i></span><span class="muted">${pr.feitos}/${pr.total}</span>` : ''}</div>
+    <div class="sec"><div class="sec-h"><h2>Vínculos</h2><div class="tools"><button class="btn ghost" data-act="pjv-abrir" data-id="${p.id}">${I.clip}Vincular</button></div></div>
+      ${vinc.length ? `<div class="refs">${vinc.map(({ v, n }) => `<a href="#" class="fchip" data-act="pjv-ir" data-t="${v.t}" data-vid="${v.id}">${esc(n)}</a>`).join('')}</div>` : '<div class="empty">Cadernos, listas, arquivos e itens do registro futuro ligados a este projeto aparecem aqui.</div>'}</div>
+    <div class="sec"><div class="sec-h"><h2>Descrição</h2></div><textarea class="notes autosize" id="pj-desc" data-id="${p.id}" placeholder="Objetivo, contexto, combinados…">${esc(p.desc || '')}</textarea></div>
+    <div class="sec"><div class="sec-h"><h2>Passos</h2></div>
+      <div class="pjadd"><span class="typebtns">${[['task', 'Tarefa'], ['event', 'Evento'], ['note', 'Nota']].map(([k, n]) => `<button data-act="pj-tipo" data-t="${k}" class="${(ui.pjTipo || 'task') === k ? 'on' : ''}" title="${n}">${bulletSvg({ type: k, status: 'open' })}</button>`).join('')}</span><input class="inp" id="pj-passo" placeholder="Novo passo · Enter adiciona" autocomplete="off"><input class="inp" type="date" id="pj-data" value="${ui.pjData || t}" title="Data do passo"></div>
+      ${linha || '<div class="empty">Nenhum passo ainda. Registre o primeiro acima: ele aparece no dia dele, com o projeto por cima.</div>'}
+    </div>
+    <div class="tools pjfim">${p.status === 'done' ? `<button class="btn" data-act="pj-reabrir" data-id="${p.id}">Reabrir o projeto</button>` : `<button class="btn" data-act="pj-concluir" data-id="${p.id}">${I.check}Concluir o projeto</button>`}<button class="btn danger" data-act="pj-excluir" data-id="${p.id}">${I.trash}Excluir</button></div>
+  </div>`;
+};
+function projPasso(){
+  const p = byId(ui.projId), inp = $('#pj-passo'); if (!p || !inp) return;
+  const v = inp.value.trim(); if (!v) return;
+  const d = $('#pj-data').value || today(); ui.pjData = d;
+  const e = addEntry({ type: ui.pjTipo || 'task', text: v, parent: p.id, date: d });
+  e.dataPropria = d !== p.date; if (!e.dataPropria) delete e.dataPropria;
+  inp.value = ''; save();
+  if (p.date && d > p.date) toast('Atenção: este passo fica depois do Dia D do projeto.');
+  setTimeout(() => $('#pj-passo') && $('#pj-passo').focus(), 0);
+}
+/* Faixa discreta no Hoje: Dia D nos próximos 7 dias (ou atrasado) e projetos em curso com passo para o dia. */
+function faixaProjetos(d){
+  if (d !== today()) return '';
+  const ate = addDays(d, 7);
+  const ps = projetos().filter(p => p.status !== 'done' && ((p.date && p.date <= ate) || (!p.date && subtree(p).some(x => x.date === d && x.status === 'open'))));
+  if (!ps.length) return '';
+  return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}</div>`;
 }
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
@@ -2125,6 +2276,7 @@ function entryRow(e, opt = {}){
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
   if (e.termo) return termoRow(e, opt, cls, depth);
+  if (e.type === 'projeto') return projetoRow(e, opt, cls, depth);
   const acts = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen]];
   if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
   if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
@@ -2247,6 +2399,7 @@ function renderSideDesk(){
       ${nav('hoje','today','Hoje', openToday ? `<span class="cnt">${openToday}</span>` : '')}
       ${nav('cal','cal','Calendário')}
       ${nav('futuro','future','Registro futuro')}
+      ${nav('projetos','projeto','Projetos', (n => n ? `<span class="cnt">${n}</span>` : '')(projetos().filter(p => p.status !== 'done').length))}
       ${nav('cadernos','notebook','Cadernos', notebooks().length ? `<span class="cnt">${notebooks().length}</span>` : '')}
       ${nav('arquivos','files','Arquivos', (n => n ? `<span class="cnt">${n}</span>` : '')(arquivos().length))}
       ${(n => n ? nav('pendencias','migrate','Pendências', `<span class="cnt">${n}</span>`) : '')(pendencias().length)}
@@ -2333,6 +2486,8 @@ function go(v){ if (v === 'todas'){ todasEntrar(); v = ui.view === 'todas' || ui
 
 /* ---------------- Visões ---------------- */
 const VIEWS = {};
+VIEWS.projetos = () => viewProjetos();
+VIEWS.projeto = () => viewProjeto();
 
 VIEWS.hoje = () => {
   const d = ui.date, isToday = d === today(), hol = holidayName(d), wd = parse(d).getDay();
@@ -2370,6 +2525,7 @@ VIEWS.hoje = () => {
     ${CEL ? '' : qlogHtml()}
 
     <div class="sec">
+      ${faixaProjetos(ui.date)}
       <div class="sec-h"><h2>Registro do dia</h2><div class="tools">${(ps => ps.length ? `<button class="btn icon ghost" data-act="fold-all" title="${ps.some(x => !x.collapsed) ? 'Recolher todos os itens dentro' : 'Expandir tudo'}">${ps.some(x => !x.collapsed) ? I.foldall : I.unfoldall}</button>` : '')(S.entries.filter(x => x.date === d && kids(x.id).length))}${gOn() ? `<button class="btn ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}Atualizar</button>` : ''}</div></div>
       <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${list.map(e => renderTree(e)).join('')}${contextosDoDia(ui.date)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
       ${!list.length && !gl.length && !contextosDoDia(ui.date) ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
@@ -6451,7 +6607,7 @@ function quandoAplicar(){
   let alvo = e; const msg = [];
   if (data && data !== e.date && e.parent){   // subregistro: ganha data própria e continua ligado ao principal
     const p = byId(e.parent); moverData(e, data); e.dataPropria = !!(p && p.date !== data); if (!e.dataPropria) delete e.dataPropria;
-    if (p && p.tipo === 'projeto' && p.fim && data > p.fim) msg.push('Atenção: depois do Dia D do projeto.');
+    if (p && p.type === 'projeto' && p.date && data > p.date) msg.push('Atenção: depois do Dia D do projeto.');
     msg.push((e.dataPropria ? 'Data própria: ' : 'De volta ao dia do principal: ') + brDate(data) + '.');
   }
   else if (data && data !== e.date && !e.parent){
@@ -6876,7 +7032,18 @@ const ACT = {
   'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.termo) return escBullet(e); if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
   'tm-editar': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escEditarModal(e); },
   'tme-ok': () => escEditarSalvar(),
-  'ctx-ir': a => { const e = byId(a.dataset.ctx); if (e && e.date){ ui.date = e.date; ui.keepDate = true; go('hoje'); const id = e.id; setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1200); } }, 80); } },
+  'proj-abrir': a => abrirProjeto(a.dataset.id || a.closest('.entry').dataset.id),
+  'pj-novo': () => projModal(null),
+  'pj-editar': a => projModal(byId(a.dataset.id)),
+  'pj-ok': () => projSalvar(),
+  'pj-tipo': a => { ui.pjTipo = a.dataset.t; $$('.pjadd [data-act="pj-tipo"]').forEach(b => b.classList.toggle('on', b === a)); $('#pj-passo') && $('#pj-passo').focus(); },
+  'pj-concluir': a => { const p = byId(a.dataset.id); if (p){ p.status = 'done'; save(); toast('Projeto concluído.'); } },
+  'pj-reabrir': a => { const p = byId(a.dataset.id); if (p){ p.status = 'open'; save(); } },
+  'pj-excluir': a => { const p = byId(a.dataset.id); if (p && confirm(`Excluir o projeto "${semFmt(p.text)}"${kids(p.id).length ? ' e os passos dele' : ''}?`) && deleteEntry(p)){ save(false); go('projetos'); } },
+  'pjv-abrir': a => projVincModal(byId(a.dataset.id)),
+  'pjv-ok': () => projVincSalvar(),
+  'pjv-ir': (a, ev) => { ev && ev.preventDefault && ev.preventDefault(); projVincAbrir(a.dataset.t, a.dataset.vid); },
+  'ctx-ir': a => { const e = byId(a.dataset.ctx); if (e && e.type === 'projeto') return abrirProjeto(e.id); if (e && e.date){ ui.date = e.date; ui.keepDate = true; go('hoje'); const id = e.id; setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1200); } }, 80); } },
   'tm-abrir': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) window.open(e.termo.item.href, '_blank', 'noopener'); },
   'tm-info': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escInfo(e); },
   'tm-nota-ok': async a => { const e = byId(a.dataset.id); if (!e || !e.termo) return; const nota = ($('#tm-nota') || {}).value || ''; if (e.termo.item.acao.tipo === 'prazo' && !nota.trim()) return toast('Anote como foi cumprido (ex.: petição protocolada em …).'); closeModal(); e.status = 'done'; render(false); await escAgir(e, e.termo.item.acao.tipo === 'prazo' ? 'prazo-cumprir' : 'revisao', { nota }); },
@@ -7182,6 +7349,7 @@ document.addEventListener('change', async ev => {
   const t = ev.target;
   if (t.id === 'fpick'){ await uploadFiles(t.files, t.dataset.link || '', t.dataset.entry || ''); t.value = ''; }
   if (t.id === 'pk-date'){ linkPicker(t.dataset.fid, t.value); }
+  if (t.id === 'pj-desc'){ const p = byId(t.dataset.id); if (p){ p.desc = t.value; save(false); } return; }
   if (t.id === 'esc-membro'){ ui.escPessoa = t.value || 'padrao'; render(false); return; }
   if (t.id === 'esc-tipo'){ ui.escTipo = t.value; render(false); return; }
   if (t.id === 'g-cal-sel'){
@@ -7223,6 +7391,7 @@ document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev
 document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d){ ev.preventDefault(); d.classList.remove('over'); uploadFiles(ev.dataTransfer.files); } });
 $('#main').addEventListener('scroll', () => { const tb = $('.topbar'); tb && tb.classList.toggle('scrolled', $('#main').scrollTop > 4); });
 window.addEventListener('beforeunload', () => { if (NB.dirty) nbSave(); });
+document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'pj-passo' && ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); projPasso(); } });
 window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue){ const tinha = TODAS.on; todasSair(); S = migrate(JSON.parse(ev.newValue)); SYNC = lerSync(); marcarBase(); if (tinha) todasEntrar(); render(false); } });
 // Virada do dia com a agenda aberta
 setInterval(() => { if (ui._today !== today()){ const was = ui._today; ui._today = today(); if (was && ui.view === 'hoje' && ui.date === was && !editando()){ ui.date = today(); } renderBg(); } }, 60000);

@@ -1,12 +1,21 @@
 {
- "version": "1.43.0",
+ "version": "1.44.0",
  "date": "2026-12-09",
  "notes": [
-  "Subregistro com data própria: pelo Quando, um subregistro pode ficar em outro dia e continua ligado ao registro principal",
-  "No dia do subregistro, o registro principal aparece esmaecido por cima, com a data dele; clique nele para ir ao dia do principal. Vale também para o escritório: o preparo da audiência aparece no dia dele, com a audiência por cima",
-  "Pendências: subregistro vencido aparece com o principal à frente, e levar para hoje ou outra data só muda a data dele, sem tirar do principal"
+  "Projetos: novo menu na barra lateral. Um projeto tem início, Dia D opcional (sem ele, fica em curso), descrição, vínculos com cadernos, listas, arquivos e itens do registro futuro, e passos com data",
+  "Cada passo aparece no dia dele, com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D é aceito, com aviso",
+  "Na lista de projetos: os com Dia D pelo prazo, com quanto falta, o progresso e o próximo passo; os em curso à parte; os concluídos no fim. No Hoje, uma faixa discreta mostra os projetos da semana"
  ],
  "historico": [
+  {
+   "version": "1.44.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Projetos: novo menu na barra lateral. Um projeto tem início, Dia D opcional (sem ele, fica em curso), descrição, vínculos com cadernos, listas, arquivos e itens do registro futuro, e passos com data",
+    "Cada passo aparece no dia dele, com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D é aceito, com aviso",
+    "Na lista de projetos: os com Dia D pelo prazo, com quanto falta, o progresso e o próximo passo; os em curso à parte; os concluídos no fim. No Hoje, uma faixa discreta mostra os projetos da semana"
+   ]
+  },
   {
    "version": "1.43.0",
    "date": "2026-12-09",

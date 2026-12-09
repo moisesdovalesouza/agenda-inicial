@@ -156,6 +156,14 @@ Valem para o app inteiro.
 - **Pendências:** subregistro vencido entra, com o principal à frente ("Audiência ›"); levar para hoje, próximo dia útil ou outra data só muda a data própria (não migra nem tira do principal).
 - Testes em `testes/teste_contexto.py`.
 
+### Projetos (decisões do Moisés em 09/12)
+- **Projeto é um registro principal** (`type: 'projeto'`, símbolo ◇): nome, início (`e.inicio`, padrão: o dia em que foi criado), Dia D opcional (`e.date`; sem ele, "em curso"), descrição (`e.desc`) e vínculos (`e.vinculos`: cadernos, listas, arquivos, itens do registro futuro).
+- **Passos** são subregistros com data própria: aparecem nos seus dias com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D: avisa e aceita.
+- **Menu Projetos:** "Com Dia D" (pelo prazo, com "faltam N dias", progresso das tarefas e próximo passo), "Em curso" e "Concluídos". **Página do projeto:** início, Dia D, progresso, vínculos, descrição e passos por data, com o campo de passo novo (tipo, texto, data).
+- **Faixa discreta no Hoje:** projetos com Dia D nos próximos 7 dias (ou atrasados) e projetos em curso com passo para o dia.
+- Funcionam em todas as agendas e no modo Todas as agendas (com o selo). Testes em `testes/teste_projetos.py`.
+- Próximo: demandas do Termo como projetos do escritório (todas as que têm algo aberto); audiência com tarefas ligadas como projeto pequeno, com início na primeira tarefa ligada (normalmente avisar o cliente) e Dia D no compromisso.
+
 ### Todas as agendas (modo, decisão do Moisés em 09/12)
 - **Não é uma página: é um modo**, escolhido no seletor de agendas ("Todas as agendas"). Com ele ligado, todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos, Arquivos, Tags) juntam a pessoal e os ambientes, e cada registro principal leva um **selo discreto** com o nome da agenda. Escolher uma agenda no seletor desliga o modo. O modo fica lembrado no aparelho (`agendaInicial.todas`).
 - **Tudo funciona como numa agenda só:** editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio.
