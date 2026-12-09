@@ -731,6 +731,9 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
+.recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
+.recrow.sub{padding-left:var(--s5)}.recrow .rt small{color:var(--muted);margin-right:6px}.recrow:last-child{border-bottom:0}
 .trow.feito .tt{color:var(--muted);text-decoration:line-through}.trow .tb[data-act]{cursor:pointer;height:32px}.trow .tb[data-act]:hover{color:var(--accent-strong)}
 .qag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.qag .seg{flex-wrap:wrap}.qag .seg button{height:28px}.qag .seg button[disabled]{opacity:.45;cursor:default}
 .todas .qlog{margin-bottom:8px}
@@ -1076,7 +1079,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.38.3';    // versão do programa
+const APP_RELEASE = '1.39.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1228,6 +1231,7 @@ function migrate(s){
 }
 let saveTimer = null;
 function save(renderAfter = true){
+  registrarApagados();
   S.updatedAt = Date.now();
   try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 500);
@@ -1318,7 +1322,7 @@ async function importOldFolder(){
       }
     }
     try { await copy(await old.getDirectoryHandle('arquivos'), 'arquivos'); } catch(e){}
-    S = migrate(data); resetHolidayCache(); save();
+    S = migrate(data); marcarBase(); resetHolidayCache(); save();
     toast(`Agenda anterior importada: ${S.entries.length} registros e ${n} arquivo(s).`, 5000);
   } catch(e){ if (e.name !== 'AbortError') toast('Importação não concluída: ' + e.message); }
 }
@@ -1346,7 +1350,7 @@ async function syncFromDisk(isFirst = false){
     let disk = null, lm = 0;
     try { const fh = await dir.getFileHandle(dadosArq()); const f = await fh.getFile(); lm = f.lastModified; disk = JSON.parse(await f.text()); } catch(e){}
     if (disk && !SYNC.user && (disk.updatedAt || 0) > (S.updatedAt || 0)){   // com a nuvem ligada, a nuvem é a referência; a pasta é só cópia
-      S = migrate(disk); localStorage.setItem(lsKey(), JSON.stringify(S)); FS.lastWrite = lm;
+      S = migrate(disk); marcarBase(); localStorage.setItem(lsKey(), JSON.stringify(S)); FS.lastWrite = lm;
     } else {
       await writeDisk();
     }
@@ -1378,7 +1382,7 @@ async function checkDiskChanged(){
     const f = await fh.getFile();
     if (f.lastModified > FS.lastWrite + 1000){
       const disk = JSON.parse(await f.text());
-      if ((disk.updatedAt || 0) > (S.updatedAt || 0)){ S = migrate(disk); localStorage.setItem(lsKey(), JSON.stringify(S)); FS.lastWrite = f.lastModified; render(); toast('Agenda atualizada a partir da pasta.'); }
+      if (!SYNC.user && !CLOUD.user && (disk.updatedAt || 0) > (S.updatedAt || 0)){ S = migrate(disk); marcarBase(); localStorage.setItem(lsKey(), JSON.stringify(S)); FS.lastWrite = f.lastModified; render(); toast('Agenda atualizada a partir da pasta.'); }
     }
   } catch(e){}
 }
@@ -2762,6 +2766,7 @@ VIEWS.config = () => {
         ${fsSupported ? `<button class="btn" data-act="import-old" title="Traz os registros e anexos da pasta Agenda Cagece">Trazer dados da agenda anterior</button>` : ''}
         <button class="btn" data-act="export">Exportar cópia (.json)</button>
         <button class="btn" data-act="import">Importar cópia</button>
+        <button class="btn" data-act="recup" title="Lixeira deste aparelho e cópias diárias da pasta">Recuperar registros apagados</button>
       </div>
     </div>
 
@@ -3405,10 +3410,12 @@ async function trocarAmbiente(id, levar = false){
   clearTimeout(saveTimer); await writeDisk(); await nuvemParada();
   const origem = AMB_ATUAL, atual = S;
   if (levar){
+    const levados = [...cloudItems().keys()].filter(k => !k.startsWith('ajuste:'));
     const vazio = DEFAULT();
     vazio.profile = JSON.parse(JSON.stringify(atual.profile)); vazio.settings = Object.assign({}, atual.settings, { movidoPara: id });
     vazio.google = JSON.parse(JSON.stringify(atual.google)); vazio.updatedAt = Date.now();
-    S = migrate(vazio); try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} await writeDisk();
+    S = migrate(vazio); SYNC.apagados = SYNC.apagados || {}; for (const k of levados) SYNC.apagados[k] = Date.now(); saveSync(); marcarBase();
+    try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} await writeDisk();
     if (CLOUD.user){ await cloudSync(); await nuvemParada(); }          // a origem envia as exclusões e o aviso de mudança
   }
   AMB_ATUAL = id; try { localStorage.setItem(AMB_KEY, id); } catch(e){}
@@ -3416,11 +3423,11 @@ async function trocarAmbiente(id, levar = false){
   if (levar){
     /* Se o ambiente já tem agenda neste aparelho, junta as duas (nada do ambiente é perdido). */
     const ja = localStorage.getItem(lsKey());
-    S = ja ? mesclarAgendas(load(), atual) : atual;
+    S = ja ? mesclarAgendas(load(), atual) : atual; marcarBase();
     delete S.settings.movidoPara; S.updatedAt = Date.now(); try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){}
   }
   else {
-    S = load();
+    S = load(); marcarBase();
     if (!origem && id){ const novo = !localStorage.getItem(lsKey()) ; if (novo){ S.profile = JSON.parse(JSON.stringify(atual.profile)); const keep = {}; for (const k of [...DEVICE_SETTINGS, 'theme', 'logo', 'logoWide']) if (atual.settings[k] !== undefined) keep[k] = atual.settings[k]; Object.assign(S.settings, keep); } }
   }
   if (id) ambAplicar({ ambientes: AMB.lista, convites_para_mim: AMB.convites, eu: AMB.eu });
@@ -4585,6 +4592,71 @@ let SYNC = lerSync();
 const saveSync = () => { try { localStorage.setItem(syncKey(), JSON.stringify(SYNC)); } catch(e){} };
 function hashStr(str){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 const clean = o => JSON.parse(JSON.stringify(o, (k, v) => DEVICE_FIELDS.has(k) ? undefined : v));
+/* ---------------- Proteção contra perda de registros (1.39.0) ----------------
+   Só é apagado na nuvem o que foi apagado por uma ação da pessoa neste aparelho (diário SYNC.apagados).
+   Se a agenda for trocada por inteiro (pasta, outra aba, importação), o que faltar não é apagado: volta da nuvem.
+   O que é apagado vai para a Lixeira deste aparelho (30 dias), de onde dá para recuperar. */
+let BASE_ITENS = null;
+const LIXO_KEY = (a = AMB_ATUAL) => 'agendaInicial.lixeira' + (a ? '@' + a : '');
+function marcarBase(){ BASE_ITENS = cloudItems(); }
+function lixoLer(a){ try { return JSON.parse(localStorage.getItem(LIXO_KEY(a)) || '[]'); } catch(e){ return []; } }
+function lixoGuardar(itens){
+  if (!itens.length) return;
+  const limite = Date.now() - 30 * 864e5, l = lixoLer().filter(x => x.em > limite && !itens.some(i => i.key === x.key));
+  const novo = itens.concat(l).slice(0, 800);
+  for (let n = novo.length; n > 0; n = Math.floor(n * 0.7)){ try { localStorage.setItem(LIXO_KEY(), JSON.stringify(novo.slice(0, n))); return; } catch(e){} }
+}
+function registrarApagados(){
+  if (!BASE_ITENS) return marcarBase();
+  const agora = cloudItems(), lixo = [];
+  for (const [k, o] of BASE_ITENS) if (!agora.has(k)){
+    (SYNC.apagados = SYNC.apagados || {})[k] = Date.now();
+    if (/^(registro|lista|caderno|arquivo):/.test(k)) lixo.push({ key: k, em: Date.now(), dados: clean(o) });
+  }
+  BASE_ITENS = agora;
+  if (lixo.length){ lixoGuardar(lixo); saveSync(); }
+}
+/* Recuperar registros apagados: a Lixeira deste aparelho e, no computador com a pasta, as cópias diárias (dados/backups). */
+const RECUP = { itens: [] };
+async function recupAbrir(){
+  const presentes = new Set(cloudItems().keys()), achados = new Map();
+  for (const x of lixoLer()) if (!presentes.has(x.key) && !achados.has(x.key)) achados.set(x.key, { key: x.key, dados: x.dados, origem: 'Lixeira', em: x.em });
+  if (FS.state === 'granted'){
+    try {
+      const dir = await dirAt('dados/backups', false), pre = AMB_ATUAL ? `ambiente-${AMB_ATUAL}-` : 'agenda-', arqs = [];
+      for await (const [name, h] of dir.entries()) if (h.kind === 'file' && name.startsWith(pre) && /\d{4}-\d{2}-\d{2}\.json$/.test(name)) arqs.push([name, h]);
+      arqs.sort((a, b) => b[0].localeCompare(a[0]));
+      for (const [name, h] of arqs.slice(0, 21)){
+        try {
+          const d = JSON.parse(await (await h.getFile()).text()), dia = name.match(/(\d{4}-\d{2}-\d{2})\.json$/)[1];
+          for (const e of d.entries || []){ const k = 'registro:' + e.id; if (!presentes.has(k) && !achados.has(k)) achados.set(k, { key: k, dados: e, origem: 'Cópia de ' + brDate(dia), em: Date.parse(dia) }); }
+          for (const l of d.lists || []){ const k = 'lista:' + l.id; if (!presentes.has(k) && !achados.has(k)) achados.set(k, { key: k, dados: l, origem: 'Cópia de ' + brDate(dia), em: Date.parse(dia) }); }
+        } catch(e){}
+      }
+    } catch(e){}
+  }
+  RECUP.itens = [...achados.values()].filter(x => x.key.startsWith('registro:') || x.key.startsWith('lista:'))
+    .sort((a, b) => ((b.dados.date || '') + (b.dados.time || '')).localeCompare((a.dados.date || '') + (a.dados.time || '')));
+  const ids = new Set(RECUP.itens.map(x => x.dados.id));
+  const linha = (x, i) => { const d = x.dados, lista = x.key.startsWith('lista:'), sub = d.parent && ids.has(d.parent);
+    return `<label class="chk recrow${sub ? ' sub' : ''}"><input type="checkbox" data-i="${i}" ${sub ? '' : 'checked'}><span>${lista ? I.list : bulletSvg(d)}</span><span class="rt">${d.date ? `<small>${shortDate(d.date)}${d.time ? ' ' + d.time : ''}</small>` : ''}${esc(semFmt(lista ? d.name || d.nome || 'Lista' : d.text || '(sem texto)'))}</span><small class="muted">${esc(x.origem)}</small></label>`; };
+  modal(`<div class="kicker">Dados</div><h3>Recuperar registros apagados</h3>
+    ${RECUP.itens.length ? `<p class="muted small">Registros que estão ${FS.state === 'granted' ? 'na Lixeira deste aparelho ou nas cópias diárias da pasta' : 'na Lixeira deste aparelho'} e não estão mais na agenda. Marque os que quer de volta; eles voltam também para os outros aparelhos.</p>
+    <div class="recup">${RECUP.itens.map(linha).join('')}</div>` : `<div class="empty">Nada para recuperar ${FS.state === 'granted' ? 'na Lixeira nem nas cópias da pasta' : 'na Lixeira deste aparelho'}.${FS.state !== 'granted' && fsSupported ? ' No computador com a pasta Documentos autorizada, as cópias diárias também entram aqui.' : ''}</div>`}
+    <div class="tools"><button class="btn" data-act="m-close">Fechar</button>${RECUP.itens.length ? '<button class="btn primary" data-act="recup-ok">Recuperar marcados</button>' : ''}</div>`);
+}
+function recupAplicar(){
+  const marcados = $$('.recup input:checked').map(c => RECUP.itens[+c.dataset.i]).filter(Boolean);
+  if (!marcados.length) return toast('Marque o que quer recuperar.');
+  const ids = new Set(S.entries.map(e => e.id)); let n = 0;
+  for (const x of marcados.filter(x => x.key.startsWith('lista:'))){ if (!S.lists.some(l => l.id === x.dados.id)){ S.lists.push(JSON.parse(JSON.stringify(x.dados))); n++; } }
+  const regs = marcados.filter(x => x.key.startsWith('registro:')).map(x => JSON.parse(JSON.stringify(x.dados)));
+  const volta = new Set(regs.map(e => e.id));
+  for (const e of regs){ if (ids.has(e.id)) continue; if (e.parent && !ids.has(e.parent) && !volta.has(e.parent)) e.parent = ''; S.entries.push(e); ids.add(e.id); n++; }
+  if (SYNC.apagados) for (const x of marcados) delete SYNC.apagados[x.key];
+  saveSync(); marcarBase(); save(); closeModal();
+  toast(`${n} ${n === 1 ? 'item recuperado' : 'itens recuperados'}.`);
+}
 function cloudItems(){
   const m = new Map();
   for (const e of S.entries) m.set('registro:' + e.id, e);
@@ -4739,18 +4811,23 @@ async function cloudSync(full){
       SYNC.pulled = from;
       if (bruto.length < 500) break;
     }
-    if (changed){ try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
+    if (changed){ marcarBase(); try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
     // 2. enviar o que mudou aqui (inclui exclusões)
     const items = cloudItems(), now = Date.now(), up = [];
     for (const [key, obj] of items){
       const h = hashStr(JSON.stringify(clean(obj)));
       if (SYNC.sent[key] !== h){ const [tipo, ...rest] = key.split(':'); up.push({ tipo, id: rest.join(':'), dados: clean(obj), excluido: false, alterado_em: now, _h: h, _k: key }); }
     }
-    for (const key of Object.keys(SYNC.sent)) if (!items.has(key) && SYNC.sent[key] !== '×'){ const [tipo, ...rest] = key.split(':'); up.push({ tipo, id: rest.join(':'), dados: {}, excluido: true, alterado_em: now, _h: '×', _k: key }); }
+    let repuxar = false;
+    for (const key of Object.keys(SYNC.sent)) if (!items.has(key) && SYNC.sent[key] !== '×'){
+      if (SYNC.apagados && SYNC.apagados[key]){ const [tipo, ...rest] = key.split(':'); up.push({ tipo, id: rest.join(':'), dados: {}, excluido: true, alterado_em: now, _h: '×', _k: key }); }
+      else { delete SYNC.sent[key]; repuxar = true; }   // sumiu sem a pessoa apagar (agenda trocada por inteiro): não apaga na nuvem; volta na próxima leitura
+    }
+    if (repuxar){ SYNC.pulled = '1970-01-01T00:00:00Z'; CLOUD.repuxar = true; console.warn('Sincronização: registros ausentes sem exclusão; buscando de novo na nuvem.'); }
     for (let i = 0; i < up.length; i += 200){
       const chunk = up.slice(i, i + 200);
       await gravar(chunk.map(({ _h, _k, ...row }) => row));
-      for (const r of chunk) SYNC.sent[r._k] = r._h;
+      for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
     grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
@@ -4765,6 +4842,7 @@ async function cloudSync(full){
   } finally {
     CLOUD.busy = false; renderSide();
     if (CLOUD.again){ CLOUD.again = false; cloudSchedule(800); }
+    if (CLOUD.repuxar){ CLOUD.repuxar = false; setTimeout(() => cloudSync(), 50); }
   }
 }
 function cloudLine(){
@@ -6499,6 +6577,8 @@ const ACT = {
   'logo-del': () => { S.settings.logo = ''; save(); },
   'hol-add': () => { const d = $('#hol-date').value, n = $('#hol-name').value.trim(); if (!d) return; S.settings.extraHolidays.push({ date: d, name: n || 'Feriado' }); S.settings.extraHolidays.sort((a,b) => a.date.localeCompare(b.date)); resetHolidayCache(); save(); },
   'hol-del': a => { S.settings.extraHolidays.splice(+a.dataset.i, 1); resetHolidayCache(); save(); },
+  'recup': () => recupAbrir(),
+  'recup-ok': () => recupAplicar(),
   'export': () => { const b = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `agenda-cagece-${today()}.json`; a.click(); },
   'import': () => $('#importpick').click(),
 
@@ -6844,7 +6924,7 @@ document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev
 document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d){ ev.preventDefault(); d.classList.remove('over'); uploadFiles(ev.dataTransfer.files); } });
 $('#main').addEventListener('scroll', () => { const tb = $('.topbar'); tb && tb.classList.toggle('scrolled', $('#main').scrollTop > 4); });
 window.addEventListener('beforeunload', () => { if (NB.dirty) nbSave(); });
-window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue){ S = migrate(JSON.parse(ev.newValue)); render(false); } });
+window.addEventListener('storage', ev => { if (ev.key === lsKey() && ev.newValue){ S = migrate(JSON.parse(ev.newValue)); SYNC = lerSync(); marcarBase(); render(false); } });
 // Virada do dia com a agenda aberta
 setInterval(() => { if (ui._today !== today()){ const was = ui._today; ui._today = today(); if (was && ui.view === 'hoje' && ui.date === was && !editando()){ ui.date = today(); } renderBg(); } }, 60000);
 
@@ -6859,6 +6939,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
 (async function start(){
   ui._today = today();
   { const h = location.hash.slice(1); if (['hoje','cal','futuro','cadernos','arquivos','ponto','perfil','config'].includes(h)) ui.view = h; }
+  marcarBase();
   { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ ui.escId = m[1]; ui.escPessoa = 'padrao'; ui.escTipo = ''; ui.view = 'escritorio'; history.replaceState(null, '', location.pathname + location.search); } }
   if (location.hash.startsWith('#ver=')){
     const path = decodeURIComponent(location.hash.slice(5)); V.only = true;

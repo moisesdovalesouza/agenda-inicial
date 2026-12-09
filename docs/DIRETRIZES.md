@@ -199,7 +199,16 @@ Valem para o app inteiro.
 - **Tutorial em aparelho novo:** espera a primeira sincronização (até 30 s; sem internet ou com erro, segue), porque a marca "tutorial feito" vem da nuvem. Não reabre se já estiver na tela. Teste em `testes/teste_aparelho_novo.py`.
 - **Conexão nova entra nessa lista** (definição `CX` no código), com situação, botão e, se preciso, o detalhe.
 
-## 7. Como trabalhar
+## 7. Proteção dos dados (decisão de 09/12, depois da perda de registros migrados)
+
+- **Só se apaga na nuvem o que a pessoa apagou.** Cada exclusão feita por uma ação neste aparelho entra no diário `SYNC.apagados` (comparando a agenda entre um `save()` e outro). Na sincronização, o que sumiu da agenda **sem** estar no diário não é apagado: sai de `SYNC.sent` e a agenda é lida de novo da nuvem inteira, e o registro volta.
+- **Trocas da agenda inteira não apagam nada:** cópia da pasta (Documentos sincronizado entre computadores), outra aba ou janela gravando uma versão mais antiga, importação. Depois de cada troca, `marcarBase()`.
+- **Com a nuvem ligada, a pasta é só cópia:** a agenda nunca é substituída pelo arquivo da pasta (antes, `checkDiskChanged` substituía e a sincronização apagava na nuvem o que faltava no arquivo; foi a causa provável da perda de 08–09/12).
+- **Lixeira:** o que é apagado fica 30 dias neste aparelho (`agendaInicial.lixeira[@ambiente]`). Configurações › Dados e arquivos › **Recuperar registros apagados** mostra a Lixeira e, no computador com a pasta, as cópias diárias (`dados/backups`) dos últimos 21 dias; o recuperado volta também para os outros aparelhos.
+- "Levar para o ambiente" marca de propósito tudo o que sai da agenda de origem como apagado.
+- Testes em `testes/teste_perda.py`.
+
+## 8. Como trabalhar
 
 - **Antes de cada etapa grande,** explicar de forma esquematizada e esperar a aprovação. Para ajustes pedidos diretamente, fazer.
 - **Testar antes de publicar** ("teste antes, teste antes"):
