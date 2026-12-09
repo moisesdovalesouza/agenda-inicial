@@ -1,13 +1,17 @@
 {
- "version": "1.38.0",
+ "version": "1.38.1",
  "date": "2026-12-09",
  "notes": [
-  "Todas as agendas agora edita: toque ou clique num registro para mudar texto, tipo, data, horário, prioridade ou concluir, ali mesmo, na agenda de onde ele veio. O símbolo conclui e reabre",
-  "Ao criar em Todas as agendas, escolha de qual agenda é o registro (Pessoal ou um ambiente). Vem marcada a última que você usou",
-  "Dá para levar um registro (com os subregistros) de uma agenda para outra pela própria janela de edição",
-  "Os itens dos escritórios do Termo também aparecem em Todas as agendas, com o nome do escritório ao lado"
+  "Rodapé da barra lateral mais enxuto: foto pequena e nome numa linha (o e-mail e a matrícula aparecem ao passar o mouse), e a situação da pasta, da nuvem e do Google numa linha só. Quando algo precisa de atenção, o aviso aparece com o botão"
  ],
  "historico": [
+  {
+   "version": "1.38.1",
+   "date": "2026-12-09",
+   "notes": [
+    "Rodapé da barra lateral mais enxuto: foto pequena e nome numa linha (o e-mail e a matrícula aparecem ao passar o mouse), e a situação da pasta, da nuvem e do Google numa linha só. Quando algo precisa de atenção, o aviso aparece com o botão"
+   ]
+  },
   {
    "version": "1.38.0",
    "date": "2026-12-09",
