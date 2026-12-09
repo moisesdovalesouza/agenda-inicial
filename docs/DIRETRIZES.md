@@ -148,6 +148,14 @@ Valem para o app inteiro.
 - No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
 - Testes em `testes/teste_pendencias.py`.
 
+### Subregistro com data própria (decisão do Moisés em 09/12)
+- Um subregistro pode ter a sua data pelo **Quando** (agora disponível em qualquer registro aberto). Continua ligado ao principal (`e.dataPropria`).
+- **No dia do subregistro:** o principal aparece **esmaecido por cima** (só leitura; clicar leva ao dia dele), com "→ data", e embaixo só o que é daquele dia (`contextosDoDia`). Vale para registros da Agenda e do Termo (ex.: o preparo da audiência no dia dele, com a audiência por cima).
+- **No dia do principal:** todos os subregistros, com a data própria ao lado.
+- Mover o principal leva junto os subregistros sem data própria; os que têm data própria ficam.
+- **Pendências:** subregistro vencido entra, com o principal à frente ("Audiência ›"); levar para hoje, próximo dia útil ou outra data só muda a data própria (não migra nem tira do principal).
+- Testes em `testes/teste_contexto.py`.
+
 ### Todas as agendas (modo, decisão do Moisés em 09/12)
 - **Não é uma página: é um modo**, escolhido no seletor de agendas ("Todas as agendas"). Com ele ligado, todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos, Arquivos, Tags) juntam a pessoal e os ambientes, e cada registro principal leva um **selo discreto** com o nome da agenda. Escolher uma agenda no seletor desliga o modo. O modo fica lembrado no aparelho (`agendaInicial.todas`).
 - **Tudo funciona como numa agenda só:** editar, concluir, migrar, subitens, arrastar e excluir. Cada mudança vai para a agenda de onde o registro veio.

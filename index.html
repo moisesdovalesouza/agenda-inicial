@@ -732,6 +732,8 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.entry.contexto{opacity:.55;cursor:pointer}.entry.contexto:hover{opacity:.8}.entry.contexto .t{font-style:normal}
+.pctx{color:var(--faint);font-size:12px}
 .entry.termo .tmtp{font-weight:600;margin-right:2px}.entry.termo .tmref{color:var(--faint);font-size:12px}
 .agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
@@ -1082,7 +1084,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.42.0';    // versão do programa
+const APP_RELEASE = '1.43.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1838,6 +1840,30 @@ function progressOf(e){
   const s = subtree(e).filter(x => x.type === 'task' && !['cancelled','migrated','scheduled'].includes(x.status));
   return s.length ? { done: s.filter(x => x.status === 'done').length, total: s.length } : null;
 }
+/* ---------------- Subregistro com data própria e o principal como contexto (1.43.0) ----------------
+   Um subregistro pode ter a sua data (pelo Quando; as tarefas do Termo ligadas a um item já vêm com a delas).
+   No dia dele, o registro principal aparece esmaecido por cima (só leitura; clicar leva ao dia do principal) e,
+   embaixo, só o que é daquele dia. No dia do principal, todos os subregistros aparecem, com a data ao lado. */
+function foraDoDiaDoPai(x){ const p = x.parent && byId(x.parent); return !!(p && x.date && p.date && p.date !== x.date); }
+function contextosDoDia(d){
+  const alvos = S.entries.filter(x => x.date === d && foraDoDiaDoPai(x) && !['migrated', 'scheduled'].includes(x.status));
+  if (!alvos.length) return '';
+  const raiz = x => { let r = x, n = 0; while (r.parent && byId(r.parent) && n++ < 10) r = byId(r.parent); return r; };
+  const grupos = new Map();
+  for (const x of alvos){ const r = raiz(x); if (r.date === d) continue; if (!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(x); }
+  let h = '';
+  const linhaCtx = (e, depth) => `<li class="entry contexto ${e.type}" data-ctx="${e.id}" data-act="ctx-ir" style="--d:${depth}" title="Registro principal${e.date ? ' (' + shortDate(e.date) + ')' : ''}: clique para ir ao dia dele"><span class="sig"></span><span class="bul">${marcador(e)}</span><span class="txt"><span class="t">${e.termo ? `${esc(e.termo.item.rotulo && !normTxt(e.text).startsWith(normTxt(e.termo.item.rotulo)) ? e.termo.item.rotulo + ' ' : '')}${esc(e.text)}` : fmtRico(e.text)}</span></span><span class="meta">${e.date ? `<span>→ ${shortDate(e.date)}</span>` : ''}${TODAS.on ? seloAgenda(e) : ''}</span></li>`;
+  for (const [r, xs] of grupos){
+    const feitos = new Set([r.id]);
+    h += linhaCtx(r, 0);
+    for (const x of sortEntries(xs)){
+      const cad = []; let p = byId(x.parent); while (p && p !== r){ cad.unshift(p); p = byId(p.parent); }
+      cad.forEach((a, i) => { if (!feitos.has(a.id)){ feitos.add(a.id); h += linhaCtx(a, i + 1); } });
+      h += renderTree(x, {}, cad.length + 1);
+    }
+  }
+  return h;
+}
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
   if (!e.collapsed) for (const k of kids(e.id)) h += renderTree(k, {}, depth + 1);
@@ -2105,7 +2131,7 @@ function entryRow(e, opt = {}){
   if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) acts.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask]);
   if (e.type === 'event') acts.push(['evento', 'Abrir a página do evento', I.open]);
   if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate]);
-  if ((!depth || e.type === 'event') && e.status === 'open') acts.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock]);
+  if (e.status === 'open') acts.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock]);
   if (e.status === 'open' && e.date) acts.push(['attach','Anexar arquivo a esta tarefa',I.clip]);
   acts.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star], ['tag','Classificar com tag',I.hash]);
   if (e.date) acts.push(['mais','Tipo, posição e nível',I.dots]);
@@ -2116,7 +2142,7 @@ function entryRow(e, opt = {}){
   const pr = progressOf(e);
   if (pr) meta.push(`<span class="tag ${pr.done === pr.total ? '' : 'acc'}" title="Subtarefas concluídas">${pr.done}/${pr.total}</span>`);
   { const ks = kids(e.id).filter(x => x.type === 'caixa'); if (ks.length){ const m = ks.filter(x => x.check).length; meta.push(`<span class="tag" title="Itens marcados na lista">${CAIXA_SVG(m === ks.length)} ${m}/${ks.length}</span>`); } }
-  if (opt.showDate && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
+  if ((opt.showDate || (depth && foraDoDiaDoPai(e) && !(ui.view === 'hoje' && e.date === ui.date))) && e.date) meta.push(`<span title="Data própria deste subregistro">${shortDate(e.date)}</span>`);
   if ((e.status === 'migrated' || e.status === 'scheduled') && e.to) meta.push(`<span>→ ${shortDate(e.to)}</span>`);
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
@@ -2345,8 +2371,8 @@ VIEWS.hoje = () => {
 
     <div class="sec">
       <div class="sec-h"><h2>Registro do dia</h2><div class="tools">${(ps => ps.length ? `<button class="btn icon ghost" data-act="fold-all" title="${ps.some(x => !x.collapsed) ? 'Recolher todos os itens dentro' : 'Expandir tudo'}">${ps.some(x => !x.collapsed) ? I.foldall : I.unfoldall}</button>` : '')(S.entries.filter(x => x.date === d && kids(x.id).length))}${gOn() ? `<button class="btn ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}Atualizar</button>` : ''}</div></div>
-      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${list.map(e => renderTree(e)).join('')}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
-      ${!list.length && !gl.length ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
+      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${list.map(e => renderTree(e)).join('')}${contextosDoDia(ui.date)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
+      ${!list.length && !gl.length && !contextosDoDia(ui.date) ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
 
     ${pend.length ? `<div class="banner"><div><b>${pend.length} ${pend.length === 1 ? 'pendência' : 'pendências'} de dias anteriores</b><span class="muted">Continuam no dia de origem. Escolha o que fazer com cada uma: migrar, agendar, concluir, cancelar ou excluir.</span></div><div class="tools"><button class="btn" data-act="go" data-v="pendencias">Resolver</button></div></div>` : ''}
@@ -3955,7 +3981,7 @@ function tutSalvarPerfil(){
 /* ---------------- Pendências ----------------
    Nada é migrado sozinho: a tarefa aberta fica no dia dela. O sininho e o aviso em Hoje levam a esta página,
    onde cada pendência recebe uma decisão (migrar deixa o ">" no dia de origem, como sempre). */
-const pendencias = () => sortEntries(S.entries.filter(e => e.date && e.date < today() && !e.parent && e.type === 'task' && e.status === 'open' && !e.termo));
+const pendencias = () => sortEntries(S.entries.filter(e => e.date && e.date < today() && (!e.parent || foraDoDiaDoPai(e)) && e.type === 'task' && e.status === 'open' && !e.termo));
 VIEWS.pendencias = () => {
   const pd = pendencias().sort((a, b) => b.date.localeCompare(a.date)), t = today(), amanha = nextBusiness(t);
   const bt = (k, ic, txt, tit, curto) => { txt = txt || (CEL ? curto : ''); return `<button class="btn ${txt ? '' : 'icon '}ghost" data-act="pd" data-k="${k}" title="${tit}" aria-label="${tit}">${ic}${txt}</button>`; };
@@ -3965,7 +3991,7 @@ VIEWS.pendencias = () => {
     const h = e.date !== dAnt ? `<div class="tdia">${longDate(e.date)}</div>` : ''; dAnt = e.date;
     return h + `<div class="prow" data-id="${e.id}">
       <span class="tb">${bulletSvg(e)}</span>
-      <span class="tt">${e.prio ? '<b class="lp">*</b> ' : ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${n ? ` <small class="muted">· ${n} ${n === 1 ? 'item dentro' : 'itens dentro'}</small>` : ''}</span>
+      <span class="tt">${e.parent && byId(e.parent) ? `<small class="pctx">${esc(semFmt(byId(e.parent).text))} ›</small> ` : ''}${e.prio ? '<b class="lp">*</b> ' : ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${n ? ` <small class="muted">· ${n} ${n === 1 ? 'item dentro' : 'itens dentro'}</small>` : ''}</span>
       <span class="pacts">${bt('hoje', I.migrate, 'Hoje', 'Migrar para hoje (fica o > no dia de origem)')}${bt('util', I.right, '', 'Migrar para o próximo dia útil (' + shortDate(amanha) + ')', shortDate(amanha))}${bt('data', I.sched, '', 'Agendar para outra data', 'Data')}${bt('feito', I.check, '', 'Marcar como concluída', 'Concluir')}${bt('cancelar', I.strike, '', 'Cancelar (fica riscada)', 'Cancelar')}${bt('excluir', I.trash, '', 'Excluir', 'Excluir')}${bt('ver', I.open, '', 'Ver no dia', 'Ver')}</span>
     </div>`;
   }).join('');
@@ -6395,11 +6421,11 @@ function pickDate(cb, initial, ev){
   try { dp.showPicker(); } catch(e){ const v = prompt('Data (AAAA-MM-DD):', initial || today()); if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) cb(v); }
 }
 /* Quando: data, início, término e data de término num lugar só; daqui também se cria o evento no calendário. */
-function moverData(e, d){ if (!d || d === e.date) return; e.date = d; e.month = d.slice(0, 7); for (const x of subtree(e)){ x.date = d; x.month = e.month; } for (const x of [e, ...subtree(e)]) moveFiles(x.id, x.id, d); if (e.dataFim && e.dataFim <= d) delete e.dataFim; }
+function moverData(e, d){ if (!d || d === e.date) return; e.date = d; e.month = d.slice(0, 7); const fixos = new Set(); for (const x of subtree(e)){ if (x.dataPropria || fixos.has(x.parent)){ fixos.add(x.id); continue; } x.date = d; x.month = e.month; } for (const x of [e, ...subtree(e)]) moveFiles(x.id, x.id, d); if (e.dataFim && e.dataFim <= d) delete e.dataFim; }
 function quandoAbrir(e, btn){
   closeMenu(); fecharFolha();
   const sub = !!e.parent, html = `<div class="h">Quando</div><div class="qdo">
-    ${sub ? '' : `<label><span>Data</span><input type="date" id="qd-data" class="inp" value="${e.date || today()}"></label>`}
+    <label><span>Data</span><input type="date" id="qd-data" class="inp" value="${e.date || today()}"></label>
     <label><span>Início</span><input type="time" id="qd-ini" class="inp" value="${e.time || ''}"></label>
     <label id="qd-l-fim" ${e.end ? '' : 'hidden'}><span>Término</span><input type="time" id="qd-fim" class="inp" value="${e.end || ''}"></label>
     <label id="qd-l-dfim" ${e.dataFim ? '' : 'hidden'}><span>Data de término</span><input type="date" id="qd-dfim" class="inp" value="${e.dataFim || ''}"></label>
@@ -6423,7 +6449,12 @@ function quandoAplicar(){
   if (fim && !ini) return toast('Informe o início antes do término.');
   closeMenu(); fecharFolha();
   let alvo = e; const msg = [];
-  if (data && data !== e.date && !e.parent){
+  if (data && data !== e.date && e.parent){   // subregistro: ganha data própria e continua ligado ao principal
+    const p = byId(e.parent); moverData(e, data); e.dataPropria = !!(p && p.date !== data); if (!e.dataPropria) delete e.dataPropria;
+    if (p && p.tipo === 'projeto' && p.fim && data > p.fim) msg.push('Atenção: depois do Dia D do projeto.');
+    msg.push((e.dataPropria ? 'Data própria: ' : 'De volta ao dia do principal: ') + brDate(data) + '.');
+  }
+  else if (data && data !== e.date && !e.parent){
     if (!e.date || e.type === 'event' || criar){ moverData(e, data); msg.push('Movido para ' + brDate(data) + '.'); }
     else { alvo = migrateTo(e, data, true); msg.push('Agendado para ' + brDate(data) + '.'); }
   }
@@ -6707,6 +6738,11 @@ const ACT = {
   'pd': (a, ev) => {
     const e = byId(a.closest('.prow').dataset.id); if (!e) return;
     const k = a.dataset.k, t = today();
+    if (e.parent && ['hoje', 'util', 'data'].includes(k)){   // subregistro: muda a data própria, sem sair do principal
+      const mover = v => { const p = byId(e.parent); moverData(e, v); e.dataPropria = !!(p && p.date !== v); if (!e.dataPropria) delete e.dataPropria; save(); toast('Passou para ' + brDate(v) + '.'); };
+      if (k === 'hoje') mover(t); else if (k === 'util') mover(nextBusiness(t)); else pickDate(mover, t, ev);
+      return;
+    }
     if (k === 'hoje'){ migrateTo(e, t); save(); toast('Migrada para hoje.'); }
     else if (k === 'util'){ const d = nextBusiness(t); migrateTo(e, d, true); save(); toast('Agendada para ' + longDate(d).toLowerCase() + '.'); }
     else if (k === 'data') pickDate(v => { migrateTo(e, v, v > t); save(); toast((v > t ? 'Agendada para ' : 'Migrada para ') + brDate(v) + '.'); }, t, ev);
@@ -6840,6 +6876,7 @@ const ACT = {
   'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.termo) return escBullet(e); if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
   'tm-editar': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escEditarModal(e); },
   'tme-ok': () => escEditarSalvar(),
+  'ctx-ir': a => { const e = byId(a.dataset.ctx); if (e && e.date){ ui.date = e.date; ui.keepDate = true; go('hoje'); const id = e.id; setTimeout(() => { const li = $(`.entry[data-id="${id}"]`); if (li){ li.scrollIntoView({ block: 'center' }); li.classList.add('pisca'); setTimeout(() => li.classList.remove('pisca'), 1200); } }, 80); } },
   'tm-abrir': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) window.open(e.termo.item.href, '_blank', 'noopener'); },
   'tm-info': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escInfo(e); },
   'tm-nota-ok': async a => { const e = byId(a.dataset.id); if (!e || !e.termo) return; const nota = ($('#tm-nota') || {}).value || ''; if (e.termo.item.acao.tipo === 'prazo' && !nota.trim()) return toast('Anote como foi cumprido (ex.: petição protocolada em …).'); closeModal(); e.status = 'done'; render(false); await escAgir(e, e.termo.item.acao.tipo === 'prazo' ? 'prazo-cumprir' : 'revisao', { nota }); },

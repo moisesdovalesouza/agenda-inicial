@@ -1,13 +1,21 @@
 {
- "version": "1.42.0",
+ "version": "1.43.0",
  "date": "2026-12-09",
  "notes": [
-  "Editar no Termo pela agenda: o lápis de um item do escritório (ou duplo clique no título) muda e salva no Termo o título, a data, o responsável, a prioridade e a descrição da tarefa; data, hora, local, link e pauta de reuniões; data, hora, local e link de audiências; e o responsável do prazo",
-  "Subregistros seus dentro dos itens do Termo: pelo botão de adicionar dentro, com tudo o que a agenda tem (@, arquivos, cadernos, listas). Ficam só na agenda, não vão ao Termo",
-  "Organização automática: tarefas da mesma demanda que preparam uma audiência ou reunião (preparar, comunicar o cliente, confirmar…) aparecem dentro dela; peças (petição, contestação, réplica, recurso) dentro do prazo",
-  "Os itens do Termo e os subregistros que vêm de lá não mudam de lugar nem de nível"
+  "Subregistro com data própria: pelo Quando, um subregistro pode ficar em outro dia e continua ligado ao registro principal",
+  "No dia do subregistro, o registro principal aparece esmaecido por cima, com a data dele; clique nele para ir ao dia do principal. Vale também para o escritório: o preparo da audiência aparece no dia dele, com a audiência por cima",
+  "Pendências: subregistro vencido aparece com o principal à frente, e levar para hoje ou outra data só muda a data dele, sem tirar do principal"
  ],
  "historico": [
+  {
+   "version": "1.43.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Subregistro com data própria: pelo Quando, um subregistro pode ficar em outro dia e continua ligado ao registro principal",
+    "No dia do subregistro, o registro principal aparece esmaecido por cima, com a data dele; clique nele para ir ao dia do principal. Vale também para o escritório: o preparo da audiência aparece no dia dele, com a audiência por cima",
+    "Pendências: subregistro vencido aparece com o principal à frente, e levar para hoje ou outra data só muda a data dele, sem tirar do principal"
+   ]
+  },
   {
    "version": "1.42.0",
    "date": "2026-12-09",
