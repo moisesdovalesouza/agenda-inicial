@@ -1082,7 +1082,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.41.0';    // versão do programa
+const APP_RELEASE = '1.42.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1944,6 +1944,7 @@ document.addEventListener('dblclick', ev => {
 const irmaosDe = e => e.parent ? kids(e.parent) : entriesOn(e.date);
 /* Move o registro (com tudo o que está dentro) para baixo de "pai" (ou para o dia), na posição "indice" entre os irmãos. */
 function moverEntrada(e, paiId, indice, quieto){
+  if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
   const pai = paiId ? byId(paiId) : null;
   if (pai && (pai === e || subtree(e).includes(pai))) return false;
   if ((pai ? depthOf(pai) + 1 : 0) + heightOf(e) > MAXSUB){ if (!quieto) toast(`O limite é de ${MAXSUB} níveis abaixo do item principal.`); return false; }
@@ -1959,11 +1960,13 @@ function moverEntrada(e, paiId, indice, quieto){
   save(); return true;
 }
 function moverVertical(e, dir){
+  if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
   const g = irmaosDe(e), i = g.indexOf(e), j = i + dir;
   if (j < 0 || j >= g.length){ toast(dir < 0 ? 'Já é o primeiro deste nível.' : 'Já é o último deste nível.'); return false; }
   return moverEntrada(e, e.parent, j);
 }
 function indentEntry(e, dir){
+  if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
   if (dir > 0){
     const sibs = irmaosDe(e), prev = sibs[sibs.indexOf(e) - 1];
     if (!prev){ toast('Não há item acima para ficar dentro dele.'); return false; }
@@ -2139,11 +2142,11 @@ function termoRow(e, opt, cls, depth){
   if (i.alerta && i.tipo === 'Prazo') meta.push('<span class="tag acc" title="Prazo fatal">fatal</span>');
   if (TODAS.on && !depth) meta.push(seloAgenda(e)); else if (!depth) meta.push(`<span class="agselo" title="Item do Termo Inicial">Termo</span>`);
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
-  const acts = [['tm-info', 'Detalhes do Termo', I.open], ['tm-abrir', 'Abrir no Termo Inicial', I.right], ['e-sub', 'Adicionar uma nota ou passo seu dentro (fica só na sua agenda)', I.subtask]];
+  const acts = [['e-sub', 'Adicionar um subregistro seu dentro (fica só na sua agenda)', I.subtask], ...(escEditavel(e) ? [['tm-editar', 'Editar no Termo (salva lá)', I.pen]] : []), ['tm-info', 'Detalhes do Termo', I.open], ['tm-abrir', 'Abrir no Termo Inicial', I.right]];
   return `<li class="${cls} termo" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span>
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
-    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}<span class="t">${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}${esc(e.text)}${ref ? ` <span class="tmref">· ${esc(ref)}</span>` : ''}</span></span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}<span class="t">${esc(e.text)}</span>${ref ? ` <span class="tmref">· ${esc(ref)}</span>` : ''}</span>
     <span class="meta">${meta.join('')}</span>
     <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
   </li>`;
@@ -4219,6 +4222,82 @@ function escInfo(e){
     <dl class="kv esckv">${linhas.map(([r, v]) => `<dt>${esc(r)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="tools"><button class="btn" data-act="m-close">Fechar</button>${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">Entrar na sala</a>` : ''}<a class="btn primary" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Termo</a></div>`);
 }
+/* Edição dos itens do Termo pela Agenda (etapa 3): o que dá para mudar sem mexer em cálculos do Termo vai para lá,
+   pela mesma regra das telas do Termo (a rota confere antes se o item ainda está como foi visto).
+   Tarefa: título, data, responsável, prioridade, descrição. Reunião: assunto, data, hora, local, link, participantes,
+   pauta. Audiência: data, hora, local, link. Prazo: responsável (as datas são calculadas no Termo). */
+const ESC_PRIO = [['normal', 'Normal'], ['prioridade', 'Prioridade'], ['urgente', 'Urgente'], ['urgentissimo', 'Urgentíssimo']];
+function escEditavel(e){
+  const i = e.termo.item, a = i.acao;
+  if (a && a.tipo === 'tarefa') return { item: 'tarefa', id: a.id, titulo: true };
+  if (a && a.tipo === 'prazo') return { item: 'prazo', id: a.id };
+  if (i.tipo === 'Reunião' && /^m/.test(i.chave)) return { item: 'reuniao', id: i.chave.slice(1), titulo: true };
+  if (i.tipo === 'Audiência' && /^a/.test(i.chave)) return { item: 'audiencia', id: i.chave.slice(1) };
+  return null;
+}
+const escInfoDe = (i, rotulo) => ((i.info || []).find(([r]) => r === rotulo) || [])[1] || '';
+async function escEditar(e, campos){
+  const ed = escEditavel(e), i = e.termo.item;
+  if (!ed) return false;
+  if (CLOUD.via === 'ponte'){ toast('Nesta rede o Termo Inicial não abre: as edições do escritório ficam para fora dela.'); return false; }
+  try {
+    const j = await escPedir({ escritorio: escDeAg(e.termo.ag), acao: { tipo: 'editar', id: ed.id, processo: i.processo, data: i.data, hora: i.hora || undefined, texto: ed.titulo ? i.texto : undefined, campos: Object.assign({ item: ed.item }, campos) } });
+    toast(j.aviso || 'Salvo no Termo.');
+    return true;
+  } catch(err){ toast(err.message || String(err), 5000); return false; }
+  finally { await escBuscarAgendas(true); }
+}
+function escEditarModal(e){
+  const ed = escEditavel(e), i = e.termo.item; if (!ed) return escInfo(e);
+  const d = ESC.dados[escChave(escDeAg(e.termo.ag), 'padrao')] || {}, membros = d.membros || [];
+  const quem = (i.quem || '').trim(), selResp = `<label>Responsável<select class="inp" id="tme-resp"><option value="">—</option>${membros.map(m => `<option value="${m.id}" ${m.nome === quem ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select></label>`;
+  let corpo = '';
+  if (ed.item === 'tarefa'){
+    const pr = (ESC_PRIO.find(([, n]) => n === escInfoDe(i, 'Prioridade')) || ESC_PRIO[0])[0];
+    corpo = `<label>Título<input class="inp" id="tme-titulo" value="${esc(i.texto)}" maxlength="160"></label>
+      <div class="dupla"><label>Data<input class="inp" type="date" id="tme-data" value="${i.data}"></label><label>Prioridade<select class="inp" id="tme-prio">${ESC_PRIO.map(([k, n]) => `<option value="${k}" ${k === pr ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+      ${selResp}<label>Descrição<textarea class="inp" id="tme-desc" rows="3">${esc(escInfoDe(i, 'Descrição'))}</textarea></label>`;
+  } else if (ed.item === 'prazo'){
+    corpo = `<p class="muted small">As datas do prazo são calculadas no Termo. Aqui dá para trocar o responsável.</p>${selResp}`;
+  } else {
+    const reuniao = ed.item === 'reuniao';
+    corpo = `${reuniao ? `<label>Assunto<input class="inp" id="tme-titulo" value="${esc(i.texto)}" maxlength="160"></label>` : ''}
+      <div class="dupla"><label>Data<input class="inp" type="date" id="tme-data" value="${i.data}"></label><label>Hora<input class="inp" type="time" id="tme-hora" value="${i.hora || ''}"></label></div>
+      <label>Local<input class="inp" id="tme-local" value="${esc(escInfoDe(i, 'Local'))}"></label>
+      <label>Link da sala<input class="inp" id="tme-link" value="${esc(i.link || '')}" placeholder="https://"></label>
+      ${reuniao ? `<label>Participantes<input class="inp" id="tme-part" value="${esc(escInfoDe(i, 'Participantes'))}"></label><label>Pauta<textarea class="inp" id="tme-pauta" rows="3">${esc(escInfoDe(i, 'Pauta'))}</textarea></label>` : ''}`;
+  }
+  modal(`<div class="tme" data-id="${e.id}"><div class="kicker">${esc(escNome(e.termo.ag))} · ${esc(i.rotulo || i.tipo)} · Termo Inicial</div><h3>Editar no Termo</h3>
+    <div class="mform">${corpo}</div>
+    <p class="hint">Salva direto no Termo Inicial. O que você cria dentro do item (notas, passos, arquivos) fica só na sua agenda.</p>
+    <div class="tools"><a class="btn" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Termo</a><span style="flex:1"></span><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="tme-ok">Salvar no Termo</button></div></div>`);
+}
+async function escEditarSalvar(){
+  const box = $('.tme'); if (!box) return;
+  const e = byId(box.dataset.id); if (!e || !e.termo) return closeModal();
+  const ed = escEditavel(e), i = e.termo.item, v = id => { const x = $('#' + id); return x ? x.value : undefined; }, c = {};
+  const muda = (k, novo, antigo) => { if (novo !== undefined && novo !== antigo) c[k] = novo; };
+  muda('titulo', v('tme-titulo') !== undefined ? v('tme-titulo').trim() : undefined, i.texto);
+  muda('data', v('tme-data'), i.data); muda('hora', v('tme-hora'), i.hora || '');
+  if (ed.item === 'tarefa'){ muda('prioridade', v('tme-prio'), (ESC_PRIO.find(([, n]) => n === escInfoDe(i, 'Prioridade')) || ESC_PRIO[0])[0]); muda('descricao', v('tme-desc'), escInfoDe(i, 'Descrição')); }
+  if ($('#tme-resp')){ const m = ((ESC.dados[escChave(escDeAg(e.termo.ag), 'padrao')] || {}).membros || []).find(x => x.nome === (i.quem || '').trim()); muda('responsavel', v('tme-resp'), m ? m.id : ''); }
+  if (ed.item === 'reuniao' || ed.item === 'audiencia'){ muda('local', v('tme-local'), escInfoDe(i, 'Local')); muda('link', v('tme-link'), i.link || ''); }
+  if (ed.item === 'reuniao'){ muda('participantes', v('tme-part'), escInfoDe(i, 'Participantes')); muda('pauta', v('tme-pauta'), escInfoDe(i, 'Pauta')); }
+  if ('titulo' in c && c.titulo.length < 2) return toast('Dê um título.');
+  closeModal();
+  if (!Object.keys(c).length) return;
+  await escEditar(e, c);
+}
+/* Título editado ali mesmo (duplo clique ou tocar e segurar): tarefa e reunião. Só o texto; nada de níveis. */
+function escEditarTitulo(li, e){
+  const t = $('.t', li); if (!t || t.isContentEditable) return;
+  t.textContent = e.text; t.contentEditable = 'true'; li.classList.add('editando'); t.focus();
+  const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  const fim = salvar => { t.onblur = null; t.onkeydown = null; t.contentEditable = 'false'; li.classList.remove('editando'); const v = t.textContent.replace(/\s+/g, ' ').trim();
+    if (salvar && v.length >= 2 && v !== e.text){ e.text = v; render(false); escEditar(e, { titulo: v }); } else render(false); };
+  t.onkeydown = k => { if (k.key === 'Enter'){ k.preventDefault(); fim(true); } else if (k.key === 'Escape'){ k.preventDefault(); fim(false); } else if (k.key === 'Tab' || (k.altKey && k.key.startsWith('Arrow'))) k.preventDefault(); };
+  t.onblur = () => fim(true);
+}
 function previaApagar(a){ delete PREVIA.mem[a]; delete PREVIA.busca[a]; try { localStorage.removeItem(previaKey(a)); } catch(e){} }
 
 /* Todas as agendas, editável: cada registro é mudado na agenda de onde veio, e o novo vai para a agenda escolhida.
@@ -4500,7 +4579,7 @@ function buscaArquivosTela(){
 
 /* Celular: o sistema não deixa um site pôr opções no menu de copiar/colar. Como no Notion, uma barra
    fica logo acima do teclado enquanto se escreve, com negrito, itálico, tachado e marca-texto. */
-const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
+const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && !(t.closest && t.closest('.tme, .entry.termo')) && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
@@ -6759,6 +6838,8 @@ const ACT = {
 
   /* entradas */
   'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.termo) return escBullet(e); if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
+  'tm-editar': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escEditarModal(e); },
+  'tme-ok': () => escEditarSalvar(),
   'tm-abrir': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) window.open(e.termo.item.href, '_blank', 'noopener'); },
   'tm-info': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escInfo(e); },
   'tm-nota-ok': async a => { const e = byId(a.dataset.id); if (!e || !e.termo) return; const nota = ($('#tm-nota') || {}).value || ''; if (e.termo.item.acao.tipo === 'prazo' && !nota.trim()) return toast('Anote como foi cumprido (ex.: petição protocolada em …).'); closeModal(); e.status = 'done'; render(false); await escAgir(e, e.termo.item.acao.tipo === 'prazo' ? 'prazo-cumprir' : 'revisao', { nota }); },
@@ -6789,7 +6870,7 @@ const ACT = {
   'e-folha': (a, ev) => {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
-    if (e.termo) return escInfo(e);
+    if (e.termo) return escEditavel(e) ? escEditarModal(e) : escInfo(e);
     const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
     const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
     folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
@@ -6912,7 +6993,7 @@ const ACT = {
   'ev-del': () => { const e = byId(ui.evento); if (!e) return; if (!confirm(`Excluir o evento "${semFmt(e.text)}"?`)) return; if (deleteEntry(e)){ save(false); ACT['ev-voltar'](); } },
   'cal-soev': () => { S.settings.calSoEventos = !S.settings.calSoEventos; save(); },
   'e-edit': (a, ev) => {
-    { const li = a.closest && a.closest('.entry[data-id]'), e = li && byId(li.dataset.id); if (e && e.termo) return escInfo(e); }
+    { const li = a.closest && a.closest('.entry[data-id]'), e = li && byId(li.dataset.id); if (e && e.termo){ const ed = escEditavel(e); return ed && ed.titulo && CLOUD.via !== 'ponte' ? escEditarTitulo(li, e) : ed ? escEditarModal(e) : escInfo(e); } }
     if (DRAG.suprimir) return;
     if (ev.target.closest('[data-act="e-time"]')) return ACT['e-quando'](a);
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;

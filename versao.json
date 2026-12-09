@@ -1,13 +1,23 @@
 {
- "version": "1.41.0",
+ "version": "1.42.0",
  "date": "2026-12-09",
  "notes": [
-  "Escritórios do Termo Inicial como agendas: escolha o escritório no seletor (ou use Todas as agendas). Prazos, tarefas, audiências, reuniões e revisões do Termo aparecem como registros, com o tipo à frente e o número do processo e o cliente ao lado",
-  "O símbolo age no Termo: conclui a tarefa, cumpre o prazo (pede a anotação de como foi cumprido) e registra a revisão. Se o item mudou no Termo nesse meio tempo, nada é gravado e a agenda avisa e mostra a versão atual",
-  "Tarefas do Termo ligadas a uma audiência, reunião ou prazo (como preparar a audiência ou comunicar o cliente) aparecem dentro dele, como subregistros",
-  "Tudo o que você criar no escritório (subregistros, notas, listas, cadernos, arquivos, @) fica só na Agenda, sem mexer no Termo"
+  "Editar no Termo pela agenda: o lápis de um item do escritório (ou duplo clique no título) muda e salva no Termo o título, a data, o responsável, a prioridade e a descrição da tarefa; data, hora, local, link e pauta de reuniões; data, hora, local e link de audiências; e o responsável do prazo",
+  "Subregistros seus dentro dos itens do Termo: pelo botão de adicionar dentro, com tudo o que a agenda tem (@, arquivos, cadernos, listas). Ficam só na agenda, não vão ao Termo",
+  "Organização automática: tarefas da mesma demanda que preparam uma audiência ou reunião (preparar, comunicar o cliente, confirmar…) aparecem dentro dela; peças (petição, contestação, réplica, recurso) dentro do prazo",
+  "Os itens do Termo e os subregistros que vêm de lá não mudam de lugar nem de nível"
  ],
  "historico": [
+  {
+   "version": "1.42.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Editar no Termo pela agenda: o lápis de um item do escritório (ou duplo clique no título) muda e salva no Termo o título, a data, o responsável, a prioridade e a descrição da tarefa; data, hora, local, link e pauta de reuniões; data, hora, local e link de audiências; e o responsável do prazo",
+    "Subregistros seus dentro dos itens do Termo: pelo botão de adicionar dentro, com tudo o que a agenda tem (@, arquivos, cadernos, listas). Ficam só na agenda, não vão ao Termo",
+    "Organização automática: tarefas da mesma demanda que preparam uma audiência ou reunião (preparar, comunicar o cliente, confirmar…) aparecem dentro dela; peças (petição, contestação, réplica, recurso) dentro do prazo",
+    "Os itens do Termo e os subregistros que vêm de lá não mudam de lugar nem de nível"
+   ]
+  },
   {
    "version": "1.41.0",
    "date": "2026-12-09",

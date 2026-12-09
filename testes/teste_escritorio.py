@@ -27,17 +27,25 @@ async def caso(b, largura, tema):
     cel = largura < 600; tag = f'{"cel" if cel else "pc"}-{tema}'
     ctx = await b.new_context(viewport={'width': largura, 'height': 844 if cel else 900}, user_agent=IPH if cel else None, color_scheme=tema, has_touch=cel, is_mobile=cel)
     await ctx.add_init_script("localStorage.setItem('agendaInicial.conta','teste');")
-    est = {'concluida': False, 'conflito': False}; pedidos = []
+    est = {'concluida': False, 'conflito': False, 'titulo': None}; pedidos = []
     async def rota(route):
         c = json.loads(route.request.post_data or '{}'); pedidos.append(c)
         if 'escritorio' not in c: r = {'ok': True, 'escritorios': [{'id': E1, 'nome': 'Vale Souza Advocacia', 'cor': None, 'funcao': 'dono', 'gestor': True}]}
         elif c.get('acao'):
             a = c['acao']
             if est['conflito']: r = {'ok': False, 'conflito': True, 'erro': 'Este item mudou no Termo Inicial depois da última leitura.'}
+            elif a['tipo'] == 'editar':
+                c = a['campos']
+                if c['item'] == 'tarefa' and 'titulo' in c: est['titulo'] = c['titulo']
+                r = {'ok': True}
             else:
                 if a['tipo'] == 'tarefa-concluir': est['concluida'] = True
                 r = {'ok': True}
-        else: r = {'ok': True, 'escritorio': {'id': E1, 'nome': 'Vale Souza Advocacia', 'cor': None, 'funcao': 'dono', 'gestor': True}, 'itens': itens(est['concluida']), 'membros': [], 'calendario': [], 'hoje': dia(0), 'eu': 'u1'}
+        else:
+          its = itens(est['concluida'])
+          for x in its:
+            if x['chave'] == 't' + T1 and est['titulo']: x['texto'] = est['titulo']
+          r = {'ok': True, 'escritorio': {'id': E1, 'nome': 'Vale Souza Advocacia', 'cor': None, 'funcao': 'dono', 'gestor': True}, 'itens': its, 'membros': [{'id': 'u1', 'nome': 'Moisés'}, {'id': 'u2', 'nome': 'Ana'}], 'calendario': [], 'hoje': dia(0), 'eu': 'u1'}
         await route.fulfill(status=200, content_type='application/json', body=json.dumps(r), headers={'access-control-allow-origin': '*'})
     await ctx.route('https://termoinicial.vercel.app/api/agenda-inicial/escritorio', rota)
     pg = await ctx.new_page(); erros = []
@@ -61,6 +69,27 @@ async def caso(b, largura, tema):
     st = await pg.locator(f'.entry[data-id="tm_{E1}_tprep"]').get_attribute('style') if await pg.locator(f'.entry[data-id="tm_{E1}_tprep"]').count() else ''
     ok('--d:1' in (st or ''), f'{tag}: tarefa ligada à audiência aparece dentro dela')
     ok(await pg.evaluate("!pendencias().some(e => e.text === 'Preparar a audiência')"), f'{tag}: e não vira pendência da agenda')
+    # subregistro seu dentro de um item do Termo, pelo botão (fica só na agenda)
+    await pg.evaluate(f"ACT['e-sub']($('.entry[data-id=\"tm_{E1}_a1\"] .bul'))"); await pg.wait_for_timeout(300)
+    await pg.fill('#subtext', 'Separar documentos para a audiência'); await pg.press('#subtext', 'Enter'); await pg.wait_for_timeout(400)
+    ok(await pg.evaluate(f"S.entries.some(e => e.text === 'Separar documentos para a audiência' && e.parent === 'tm_{E1}_a1' && !e.termo)"), f'{tag}: subregistro criado dentro da audiência')
+    ok(not any((p.get('acao') or {}).get('tipo') for p in pedidos if 'Separar' in json.dumps(p)), f'{tag}: subregistro não vai ao Termo')
+    await pg.evaluate("ui.subFor = null; render(false)")
+    # editar no Termo pela janela: título e data da tarefa
+    await pg.evaluate(f"escEditarModal(byId('tm_{E1}_t{T1}'))"); await pg.wait_for_timeout(300)
+    await pg.fill('#tme-titulo', 'Minutar a réplica completa'); await pg.fill('#tme-data', dia(2))
+    await pg.screenshot(path=SH + f'esc-editar-{tag}.png')
+    await pg.locator('[data-act="tme-ok"]').click(); await pg.wait_for_timeout(900)
+    ed = [p['acao'] for p in pedidos if (p.get('acao') or {}).get('tipo') == 'editar']
+    ok(ed and ed[-1]['campos'] == {'item': 'tarefa', 'titulo': 'Minutar a réplica completa', 'data': dia(2)} and ed[-1]['texto'] == 'Minutar réplica', f'{tag}: edição vai ao Termo só com o que mudou, conferindo o título visto')
+    est['titulo'] = None
+    # audiência: hora
+    await pg.evaluate(f"escEditarModal(byId('tm_{E1}_a1'))"); await pg.wait_for_timeout(300)
+    await pg.fill('#tme-hora', '10:15'); await pg.locator('[data-act="tme-ok"]').click(); await pg.wait_for_timeout(800)
+    ed = [p['acao'] for p in pedidos if (p.get('acao') or {}).get('tipo') == 'editar']
+    ok(ed[-1]['campos'] == {'item': 'audiencia', 'hora': '10:15'} and ed[-1]['hora'] == '09:30', f'{tag}: hora da audiência vai ao Termo')
+    # hierarquia do Termo não muda
+    ok(await pg.evaluate(f"!indentEntry(byId('tm_{E1}_tprep'), -1) && byId('tm_{E1}_tprep').parent === 'tm_{E1}_a1'"), f'{tag}: subregistro do Termo não sai do item')
     # concluir tarefa pelo símbolo
     li = f'.entry[data-id="tm_{E1}_t{T1}"] .bul'
     await pg.locator(li).click(); await pg.wait_for_timeout(900)
