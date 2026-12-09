@@ -1107,7 +1107,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.45.0';    // versão do programa
+const APP_RELEASE = '1.45.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2512,7 +2512,8 @@ VIEWS.hoje = () => {
   const d = ui.date, isToday = d === today(), hol = holidayName(d), wd = parse(d).getDay();
   const p = pontoInfo();
   const list = entriesOn(d), gl = gEvents(d);
-  const pend = isToday ? sortEntries(S.entries.filter(e => e.date && e.date < d && !e.parent && e.type === 'task' && e.status === 'open')) : [];
+  // Mesma regra da página Pendências (inclui subregistros com data própria; deixa de fora os itens do Termo, que se resolvem lá).
+  const pend = isToday ? pendencias() : [];
   const files = dayFiles(d);
   const notes = (S.days[d] && S.days[d].notes) || '';
   const isFbd = d === firstBusinessDay(d.slice(0,7));

@@ -55,6 +55,13 @@ async def main():
                     ok(await pg.evaluate(f"({st})('p5')") == 'scheduled', f'{nome}: próximo dia útil (agendada)')
                     ok('Nenhuma pendência' in await pg.inner_text('#main'), f'{nome}: página vazia ao fim')
                     ok(not await pg.evaluate("avisosDoDia().some(a => a.id.startsWith('pend:'))"), f'{nome}: aviso some do sininho')
+                # Item do Termo vencido (prazo injetado no escritório) não entra no aviso de Hoje: resolve-se no Termo.
+                await pg.evaluate("go('hoje')"); await pg.wait_for_timeout(200)
+                antes = await pg.evaluate("pendencias().length")
+                await pg.evaluate("(() => { const d = new Date(Date.now() - 2*864e5).toISOString().slice(0,10); S.entries.push({ id: 'tx', text: 'Prazo do Termo', type: 'task', status: 'open', date: d, month: d.slice(0,7), createdAt: 1, termo: { ag: 'x', item: {} } }); render(); })()"); await pg.wait_for_timeout(200)
+                tb = await pg.locator('.banner [data-v="pendencias"]').count()
+                ok(tb == (1 if antes else 0), f'{nome}: aviso de Hoje segue a página Pendências (itens do Termo fora)')
+                await pg.evaluate("S.entries = S.entries.filter(e => e.id !== 'tx'); render()")
                 ok(not erros, f'{nome}: sem erros {erros[:2]}')
                 await ctx.close()
         await b.close()

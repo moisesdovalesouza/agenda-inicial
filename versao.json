@@ -1,10 +1,17 @@
 {
- "version": "1.45.0",
+ "version": "1.45.1",
  "date": "2026-12-09",
  "notes": [
-  "A Agenda agora abre dentro do Termo Inicial: o menu dela vai para a barra lateral do Termo, o tema acompanha o do Termo e os links de prazos e processos abrem no próprio Termo. Fora do Termo nada muda."
+  "Corrigido: o aviso de pendências em Hoje podia contar prazos do Termo Inicial (que se resolvem lá) e o botão Resolver abria a página sem nada. Agora o aviso conta exatamente o que aparece em Pendências."
  ],
  "historico": [
+  {
+   "version": "1.45.1",
+   "date": "2026-12-09",
+   "notes": [
+    "Corrigido: o aviso de pendências em Hoje podia contar prazos do Termo Inicial (que se resolvem lá) e o botão Resolver abria a página sem nada. Agora o aviso conta exatamente o que aparece em Pendências."
+   ]
+  },
   {
    "version": "1.45.0",
    "date": "2026-12-09",
