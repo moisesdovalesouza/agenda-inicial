@@ -1,10 +1,17 @@
 {
- "version": "1.38.1",
+ "version": "1.38.2",
  "date": "2026-12-09",
  "notes": [
-  "Rodapé da barra lateral mais enxuto: foto pequena e nome numa linha (o e-mail e a matrícula aparecem ao passar o mouse), e a situação da pasta, da nuvem e do Google numa linha só. Quando algo precisa de atenção, o aviso aparece com o botão"
+  "Rodapé da barra lateral: a foto continua no tamanho de antes, com o nome e a situação (pasta, nuvem, Google) ao lado, numa linha curta"
  ],
  "historico": [
+  {
+   "version": "1.38.2",
+   "date": "2026-12-09",
+   "notes": [
+    "Rodapé da barra lateral: a foto continua no tamanho de antes, com o nome e a situação (pasta, nuvem, Google) ao lado, numa linha curta"
+   ]
+  },
   {
    "version": "1.38.1",
    "date": "2026-12-09",

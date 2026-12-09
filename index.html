@@ -66,12 +66,13 @@ a{color:inherit}
 .nav a .cnt{font-size:11px;color:var(--faint)}
 .side-foot{border-top:1px solid var(--border);padding:var(--s3) var(--edge);font-size:var(--fs-s);color:var(--muted)}
 .side-foot .who b{display:block;color:var(--text);font-size:13px}
-.side-foot .who{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:var(--s2);align-items:center;cursor:pointer}
-.side-foot .who img,.side-foot .who .ini{width:24px;height:24px;border-radius:var(--r);object-fit:cover}
-.side-foot .who .ini{display:grid;place-items:center;background:var(--bg2);font-size:10px;font-weight:600;color:var(--muted)}
-.side-foot .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side-foot .situ{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:var(--s2);line-height:18px}
-.side-foot .situ>*{white-space:nowrap}
+.side-foot .who{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:var(--s3);align-items:center;cursor:pointer}
+.side-foot .who img,.side-foot .who .ini{width:48px;height:60px;border-radius:var(--r);object-fit:cover}
+.side-foot .who .ini{display:grid;place-items:center;background:var(--bg2);font-size:14px;font-weight:600;color:var(--muted)}
+.side-foot .who .btn{align-self:start}
+.side-foot .who b{line-height:18px}
+.side-foot .situ{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;line-height:18px}
+.side-foot .situ>*{min-width:0;overflow-wrap:anywhere}
 .side-foot .who-t{min-width:0;overflow-wrap:anywhere}
 .avatar.foto{background:var(--bg2);overflow:hidden;padding:0;height:70px;border-bottom:0}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1075,7 +1076,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.38.1';    // versão do programa
+const APP_RELEASE = '1.38.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2139,7 +2140,9 @@ function situacaoLinha(){
   const it = [];
   if (FS.state === 'granted') it.push(['ok', 'Pasta', 'Salvo em Documentos\\' + FS.root.name]);
   else if (FS.state === 'unsupported' && CLOUD.user) it.push(['ok', 'Aparelho', 'Salvo neste aparelho e na nuvem']);
-  else it.push(['warn', '', '', storageLine()]);
+  else if (FS.state === 'prompt') it.push(['warn', 'Pasta', 'O acesso à pasta volta sozinho no primeiro clique']);
+  else if (FS.state === 'unsupported') it.push(['warn', 'Só neste navegador', 'Use o Chrome ou o Edge para gravar no computador']);
+  else it.push(['warn', '', '', '<a href="#" data-act="fs-connect" title="Autorizar a pasta Documentos"><span class="dot warn"></span>Autorizar pasta</a>']);
   if (CLOUD.user){
     const t = CLOUD.last ? new Date(CLOUD.last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
     const m = { ok: ['ok', 'Nuvem', `Sincronizado${t ? ' às ' + t : ''} · ${CLOUD.user.email || ''}`], sync: ['warn', 'Nuvem…', 'Sincronizando'], offline: ['warn', 'Sem internet', 'Guarda para enviar depois'], erro: ['err', 'Nuvem: ' + (CLOUD.error || 'erro'), CLOUD.error || ''], off: ['', 'Nuvem', ''] }[CLOUD.state] || ['', 'Nuvem', ''];
@@ -2204,8 +2207,7 @@ function renderSideDesk(){
     ${UP.newer ? `<div class="install"><button class="btn primary" data-act="up-check">Nova versão ${esc(UP.newer.version)} · recarregar</button></div>` : ''}
     ${mostrarInstalar() ? `<div class="install"><button class="btn" data-act="pwa-install" title="Instala a agenda como aplicativo, com ícone próprio e janela sem a barra do navegador">${I.dl}Instalar como aplicativo</button></div>` : ''}
     <div class="side-foot">
-      <div class="who" data-act="go" data-v="perfil" title="${esc(['Abrir o perfil', S.profile.email, S.profile.matricula && 'Mat. ' + S.profile.matricula].filter(Boolean).join(' · '))}">${S.profile.foto ? `<img src="${esc(S.profile.foto)}" alt="">` : `<span class="ini">${esc(iniciais(S.profile.name))}</span>`}<b>${esc(S.profile.name || 'Complete o seu perfil')}</b><button class="btn icon ghost" data-act="theme" title="Tema: ${S.settings.theme === 'auto' ? 'automático' : S.settings.theme === 'dark' ? 'escuro' : 'claro'}">${themeIcon()}</button></div>
-      ${situacaoLinha()}
+      <div class="who" data-act="go" data-v="perfil" title="${esc(['Abrir o perfil', S.profile.email, S.profile.matricula && 'Mat. ' + S.profile.matricula].filter(Boolean).join(' · '))}">${S.profile.foto ? `<img src="${esc(S.profile.foto)}" alt="">` : `<span class="ini">${esc(iniciais(S.profile.name))}</span>`}<span class="who-t"><b>${esc(S.profile.name || 'Complete o seu perfil')}</b>${situacaoLinha()}</span><button class="btn icon ghost" data-act="theme" title="Tema: ${S.settings.theme === 'auto' ? 'automático' : S.settings.theme === 'dark' ? 'escuro' : 'claro'}">${themeIcon()}</button></div>
     </div>`;
 }
 function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="btn ghost icon mob-menu" data-act="side-toggle" title="Menu" aria-label="Abrir o menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="crumbs" style="flex:1"><span class="cr-pre">Agenda / </span><b>${crumb}</b></div><div class="tools">${tools}${sinoBtn()}</div></div>`; }
