@@ -1,10 +1,19 @@
 {
- "version": "1.38.2",
+ "version": "1.38.3",
  "date": "2026-12-09",
  "notes": [
-  "Rodapé da barra lateral: a foto continua no tamanho de antes, com o nome e a situação (pasta, nuvem, Google) ao lado, numa linha curta"
+  "Avisos sem marcas de formatação: no sininho, em Avisos e nas notificações do sistema, o texto aparece limpo (sem os asteriscos do negrito ou os sinais do marca-texto), e a tarefa com horário mostra o símbolo de tarefa",
+  "Rodapé da barra lateral: a situação (pasta, nuvem, Google) usa a largura toda embaixo do nome e não quebra mais no meio; o quadro da foto aparece com borda quando ainda não há foto"
  ],
  "historico": [
+  {
+   "version": "1.38.3",
+   "date": "2026-12-09",
+   "notes": [
+    "Avisos sem marcas de formatação: no sininho, em Avisos e nas notificações do sistema, o texto aparece limpo (sem os asteriscos do negrito ou os sinais do marca-texto), e a tarefa com horário mostra o símbolo de tarefa",
+    "Rodapé da barra lateral: a situação (pasta, nuvem, Google) usa a largura toda embaixo do nome e não quebra mais no meio; o quadro da foto aparece com borda quando ainda não há foto"
+   ]
+  },
   {
    "version": "1.38.2",
    "date": "2026-12-09",

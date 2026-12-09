@@ -65,15 +65,15 @@ a{color:inherit}
 .nav a .pill{font-size:11px;padding:0 6px;border-radius:var(--r);background:var(--accent);color:var(--on-accent);font-weight:600;line-height:18px}
 .nav a .cnt{font-size:11px;color:var(--faint)}
 .side-foot{border-top:1px solid var(--border);padding:var(--s3) var(--edge);font-size:var(--fs-s);color:var(--muted)}
-.side-foot .who b{display:block;color:var(--text);font-size:13px}
-.side-foot .who{display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:var(--s3);align-items:center;cursor:pointer}
-.side-foot .who img,.side-foot .who .ini{width:48px;height:60px;border-radius:var(--r);object-fit:cover}
-.side-foot .who .ini{display:grid;place-items:center;background:var(--bg2);font-size:14px;font-weight:600;color:var(--muted)}
-.side-foot .who .btn{align-self:start}
-.side-foot .who b{line-height:18px}
-.side-foot .situ{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;line-height:18px}
+.side-foot .who b{display:block;color:var(--text);font-size:13px;line-height:18px;grid-area:n;min-width:0;overflow-wrap:anywhere}
+/* foto à esquerda; nome e tema na primeira linha; a situação usa a largura toda embaixo (não quebra "Autorizar pasta") */
+.side-foot .who{display:grid;grid-template-columns:48px minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:"f . ." "f n b" "f s s" "f . .";column-gap:var(--s3);align-items:center;cursor:pointer}
+.side-foot .who img,.side-foot .who .ini{grid-area:f;width:48px;height:60px;border-radius:var(--r);object-fit:cover}
+.side-foot .who .ini{display:grid;place-items:center;background:var(--bg2);border:1px solid var(--border);box-sizing:border-box;font-size:14px;font-weight:600;color:var(--muted)}
+.side-foot .who .btn{grid-area:b;margin:-4px -4px -4px 0}
+.side-foot .situ{grid-area:s;display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;line-height:18px;min-width:0}
 .side-foot .situ>*{min-width:0;overflow-wrap:anywhere}
-.side-foot .who-t{min-width:0;overflow-wrap:anywhere}
+.side-foot .who-t{display:contents}
 .avatar.foto{background:var(--bg2);overflow:hidden;padding:0;height:70px;border-bottom:0}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .avatar.troca{cursor:pointer;position:relative}
@@ -1076,7 +1076,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.38.2';    // versão do programa
+const APP_RELEASE = '1.38.3';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3625,7 +3625,7 @@ function quandoTexto(diff){ if (diff > 59) return `em ${Math.floor(diff / 60)} h
 function avisosDoDia(){
   const d = today(), agora = agoraMin(), out = [];
   const comp = S.entries.filter(e => e.date === d && e.time && !['cancelled', 'migrated', 'scheduled'].includes(e.status) && !(e.type === 'task' && e.status === 'done'))
-    .map(e => ({ id: `evt:${e.id}:${d}`, ic: 'event', titulo: e.text, hora: e.time, act: 'nt-dia', eid: e.id }))
+    .map(e => ({ id: `evt:${e.id}:${d}`, ic: 'event', titulo: semFmt(e.text), hora: e.time, act: 'nt-dia', eid: e.id, tipo: e.type }))
     .concat(gOn() ? gEvents(d).filter(ev => ev.start).map(ev => ({ id: `g:${ev.id}:${d}`, ic: 'event', titulo: ev.title, hora: ev.start, act: 'nt-dia', g: 1 })) : []);
   for (const c of comp.sort((a, b) => a.hora.localeCompare(b.hora))){
     const diff = minutosDe(c.hora) - agora;
@@ -3634,7 +3634,7 @@ function avisosDoDia(){
   }
   const ini = parse(d).getTime();
   const plan = S.entries.filter(e => e.date === d && !e.parent && e.createdAt < ini && e.status === 'open' && e.type !== 'note');
-  if (plan.length) out.push({ id: `futuro:${d}`, grupo: 'hoje', ic: 'futuro', titulo: `${plan.length} ${plan.length === 1 ? 'item planejado chega' : 'itens planejados chegam'} hoje`, texto: plan.slice(0, 3).map(e => e.text).join(' · ') + (plan.length > 3 ? ' …' : ''), act: 'nt-dia', conta: true });
+  if (plan.length) out.push({ id: `futuro:${d}`, grupo: 'hoje', ic: 'futuro', titulo: `${plan.length} ${plan.length === 1 ? 'item planejado chega' : 'itens planejados chegam'} hoje`, texto: plan.slice(0, 3).map(e => semFmt(e.text)).join(' · ') + (plan.length > 3 ? ' …' : ''), act: 'nt-dia', conta: true });
   const pd = pendencias();
   if (pd.length) out.push({ id: `pend:${d}`, grupo: 'hoje', ic: 'pend', titulo: `${pd.length} ${pd.length === 1 ? 'pendência' : 'pendências'} de dias anteriores`, texto: 'Escolha o que fazer: migrar, agendar, concluir, cancelar ou excluir', act: 'nt-pend', conta: true });
   const p = pontoInfo();
@@ -3659,21 +3659,6 @@ function tempoAtras(t){ const m = Math.round((Date.now() - new Date(t).getTime()
 function sinoDesenhar(){
   let el = $('#npop');
   if (!el){ el = document.createElement('div'); el.id = 'npop'; el.className = 'npop'; document.body.appendChild(el); }
-  const lidas = conjunto(NT_LIDAS), dia = avisosDoDia();
-  const item = (o) => `<div class="ni${o.lida ? '' : ' nova'}${o.urgente ? ' urg' : ''}" ${o.act ? `data-act="${o.act}"` : ''} data-nid="${esc(o.id)}" ${o.eid ? `data-eid="${o.eid}"` : ''} ${o.amb ? `data-amb="${o.amb}"` : ''}>
-    <span class="nic">${o.de ? fotoPessoa(o.de, 'pfoto p24') : (NT_ICONE[o.ic] || (() => I.bell))()}</span>
-    <span class="nc"><b>${esc(o.titulo)}</b>${o.texto ? `<small>${esc(o.texto)}</small>` : ''}${o.extra || ''}</span>
-    <span class="nt">${esc(o.quando || '')}</span></div>`;
-  const conv = AMB.convites.map(c => `<div class="ni nova convite" data-cid="${c.id}" data-tok="">
-    <span class="nic">${c.por ? fotoPessoa(c.por, 'pfoto p24') : I.mail}</span>
-    <span class="nc"><b>Convite para ${esc(c.ambiente)}</b><small>${esc(c.por ? c.por.nome : 'Alguém')} convidou você como ${FUNCOES[c.funcao]}${c.setor ? ' · ' + esc(c.setor) : ''}</small>
-      <span class="nacts"><button class="btn mini" data-act="conv-recusar">Recusar</button><button class="btn mini primary" data-act="conv-aceitar">Aceitar</button></span></span>
-    <span class="nt"></span></div>`).join('');
-  const hoje = dia.filter(a => a.grupo === 'hoje').map(a => item(Object.assign({}, a, { lida: !a.conta || lidas.has(a.id) })));
-  const srv = NT.itens.map(n => item({ id: 'srv:' + n.id, ic: n.tipo, titulo: n.titulo, texto: n.texto, de: n.de, quando: tempoAtras(n.criado_em), lida: n.lida, act: 'nt-srv', amb: n.ambiente_id || '' }));
-  const app = dia.filter(a => a.grupo === 'agenda').map(a => item(Object.assign({}, a, { lida: lidas.has(a.id) })));
-  const sec = (t, arr) => arr.length ? `<div class="nh">${t}</div>${arr.join('')}` : '';
-  const perm = 'Notification' in window && Notification.permission === 'default';
   el.innerHTML = sinoConteudo();
   const b = $$('.sino').find(x => x.offsetParent);
   if (b){ const r = b.getBoundingClientRect(); el.style.top = (r.bottom + 6) + 'px'; el.style.right = Math.max(8, innerWidth - r.right) + 'px'; }
@@ -3681,7 +3666,7 @@ function sinoDesenhar(){
 function sinoConteudo(){
   const lidas = conjunto(NT_LIDAS), dia = avisosDoDia();
   const item = (o) => `<div class="ni${o.lida ? '' : ' nova'}${o.urgente ? ' urg' : ''}" ${o.act ? `data-act="${o.act}"` : ''} data-nid="${esc(o.id)}" ${o.eid ? `data-eid="${o.eid}"` : ''} ${o.amb ? `data-amb="${o.amb}"` : ''}>
-    <span class="nic">${o.de ? fotoPessoa(o.de, 'pfoto p24') : (NT_ICONE[o.ic] || (() => I.bell))()}</span>
+    <span class="nic">${o.de ? fotoPessoa(o.de, 'pfoto p24') : o.tipo ? bulletSvg({ type: o.tipo, status: 'open' }) : (NT_ICONE[o.ic] || (() => I.bell))()}</span>
     <span class="nc"><b>${esc(o.titulo)}</b>${o.texto ? `<small>${esc(o.texto)}</small>` : ''}${o.extra || ''}</span>
     <span class="nt">${esc(o.quando || '')}</span></div>`;
   const conv = AMB.convites.map(c => `<div class="ni nova convite" data-cid="${c.id}" data-tok="">
@@ -4279,7 +4264,7 @@ async function textoDoArquivo(f){
 }
 function infoDoArquivo(f){
   const tk = f.kind === 'caderno' ? 'caderno' : 'arquivo';
-  const regs = (f.entries || []).map(byId).filter(Boolean).map(e => e.text);
+  const regs = (f.entries || []).map(byId).filter(Boolean).map(e => semFmt(e.text));
   const cads = S.files.filter(x => x.kind === 'caderno' && (f.cadernos || []).includes(x.id)).map(x => x.title);
   const marcas = (f.marcas || []).flatMap(m => [m.texto || '', m.comentario || '']);
   return [['pasta', f.path], ...tagsDe(tk, f).map(t => ['tag', '#' + t]), ['texto', f.preview || ''], ...regs.map(r => ['registro', r]), ...cads.map(c => ['caderno', c]), ...marcas.map(m => ['marcação', m]), ['data', f.link ? brDate(f.link) : '']].filter(x => x[1]);

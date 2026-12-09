@@ -82,6 +82,7 @@ Valem para o app inteiro.
   - No computador: barrinha flutuante ao selecionar, além de Ctrl+B e Ctrl+I.
   - No celular: barra acima do teclado.
   - O Google Agenda recebe o texto sem as marcas.
+  - Fora da lista de registros (sininho, Avisos, notificações do sistema, avisos rápidos e trechos da pesquisa), o texto vai **limpo, sem as marcas** (`semFmt`), com o símbolo do tipo do registro. Teste em `testes/teste_textos.py`.
 
 ### Prioridade
 - Marca-se e tira-se **só pelo quadro de ações** (☆). O asterisco ao lado do registro apenas indica.
