@@ -149,7 +149,12 @@ Valem para o app inteiro.
 
 ### Todas as agendas
 - Junta hoje, pendentes, próximos 7 dias, cadernos e listas de todas as agendas (pessoal e ambientes), com o nome da agenda ao lado.
-- **Ambiente ainda não aberto no aparelho:** aparece pela **cópia da nuvem**, só para consulta (guardada à parte em `agendaInicial.previa@<id>`, sem o texto dos cadernos), com o aviso e o botão "Abrir". A agenda de verdade só é criada no aparelho quando aberta; tocar num item abre a agenda dele e espera a primeira sincronização.
+- **Sem limitação de edição (decisão do Moisés, 08/12):** tocar/clicar num registro abre a janela de edição ali mesmo (texto, tipo, agenda, data, horário, concluído, prioridade, excluir, "Abrir na agenda"); o símbolo conclui e reabre. A mudança vale na agenda de onde o registro veio (`editarEm`).
+- **Criar:** o registro rápido de Todas as agendas tem a escolha da agenda (Pessoal sempre presente; vem marcada a última usada, `agendaInicial.ultimaAgenda`). Escritórios aparecem desativados até a etapa 2 da integração com o Termo.
+- **Mudar de agenda:** o registro e os subregistros saem de uma e entram na outra.
+- **Agenda que não é a aberta:** a mudança vai para a cópia deste aparelho (ou a cópia da nuvem) e a linha segue para a nuvem pela fila `agendaInicial.filaOutras`, reenviada a cada sincronização.
+- **Ambiente ainda não aberto no aparelho:** aparece pela **cópia da nuvem** (guardada à parte em `agendaInicial.previa@<id>`, sem o texto dos cadernos), com o aviso e o botão "Abrir". A agenda de verdade só é criada no aparelho quando aberta.
+- Os itens dos escritórios do Termo entram também (última leitura, só leitura), com o nome do escritório ao lado.
 - A cópia é renovada a cada abertura do app (ou a cada minuto, se a nuvem falhar) e apagada quando o ambiente é aberto.
 - Testes em `testes/teste_todas.py`.
 
