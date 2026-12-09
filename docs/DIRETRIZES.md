@@ -159,6 +159,16 @@ Valem para o app inteiro.
 - Agenda de ambiente ainda não aberta no aparelho entra pela cópia da nuvem (`agendaInicial.previa@<id>`).
 - Testes em `testes/teste_modo_todas.py`.
 
+### Escritórios do Termo Inicial (etapa 2, decisões do Moisés em 09/12)
+- **Cada escritório é uma agenda** (id `esc_<id>`), escolhida no seletor como a pessoal e os ambientes, e entra no modo "Todas as agendas" com o selo do escritório. A página-espelho de antes saiu.
+- **O registro principal é o do Termo:** prazos, tarefas, audiências, reuniões, revisões, atos, medidas e recebimentos entram como registros, com o tipo à frente e, discretos, o número do processo e o cliente. Só existem na memória (`e.termo`): nunca são gravados nem enviados à nuvem da Agenda (`jsonAgenda`, `cloudItems`).
+- **Tarefas do Termo ligadas a um item** (preparar audiência, comunicar ao cliente…) aparecem como subregistros dele, com a data própria ao lado.
+- **A Agenda é um organizador autônomo:** subregistros, notas, listas, cadernos, arquivos, @ e tudo o mais que você criar no escritório ficam só na Agenda (sincronizados como num ambiente), sem criar nada no Termo. Se o item do Termo sai (concluído), o que estava dentro dele fica no dia.
+- **Ações que vão ao Termo:** o símbolo conclui a tarefa, cumpre o prazo (pede a anotação, como no Termo) e registra a revisão; audiências e reuniões abrem os detalhes. A rota usa a mesma regra das telas do Termo (`src/lib/acoes`) e confere antes se o item ainda está como foi visto; se mudou, nada é gravado, a Agenda avisa e relê. Depois de cada ação, relê o escritório.
+- Configuração pronta: proprietário e sócios veem tudo; os demais, o que é seu mais as audiências e reuniões. Itens do Termo não entram nas Pendências da Agenda.
+- Na rede da Cagece o Termo não abre: fica a última leitura, sem ações (decisão: a Cagece não é escritório).
+- Testes em `testes/teste_escritorio.py` (Agenda) e `route.test.ts` da rota (Termo).
+
 ## 5. Arquivos
 
 - **Clicar no nome abre o arquivo direto no programa do computador** (protocolo `agendainicial://`).

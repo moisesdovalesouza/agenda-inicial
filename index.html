@@ -732,6 +732,7 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tag.agrot{font-size:11px;border-color:var(--accent);color:var(--accent-strong)}
 .tag.agrot.pes{border-color:var(--border);color:var(--muted)}
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.entry.termo .tmtp{font-weight:600;margin-right:2px}.entry.termo .tmref{color:var(--faint);font-size:12px}
 .agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
 .recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
@@ -1081,7 +1082,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.40.1';    // versão do programa
+const APP_RELEASE = '1.41.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1236,7 +1237,7 @@ function save(renderAfter = true){
   if (TODAS.on) todasDistribuir();
   registrarApagados();
   const D = dadosReais(); D.updatedAt = Date.now();
-  try { localStorage.setItem(lsKey(), JSON.stringify(D)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
+  try { localStorage.setItem(lsKey(), jsonAgenda(D)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 500);
   if (typeof cloudSchedule === 'function') cloudSchedule();
   if (renderAfter) render();
@@ -1364,13 +1365,13 @@ async function writeDisk(){
   try {
     const dir = await dirAt('dados');
     const fh = await dir.getFileHandle(dadosArq(), { create: true });
-    const w = await fh.createWritable(); await w.write(JSON.stringify(dadosReais(), null, 1)); await w.close();
+    const w = await fh.createWritable(); await w.write(jsonAgenda(dadosReais(), 1)); await w.close();
     FS.lastWrite = (await fh.getFile()).lastModified;
     const k = 'agendaInicial.lastBackup' + (AMB_ATUAL ? '@' + AMB_ATUAL : '');
     if (localStorage.getItem(k) !== today()){
       const b = await dirAt('dados/backups');
       const bh = await b.getFileHandle(`${AMB_ATUAL ? 'ambiente-' + AMB_ATUAL : 'agenda'}-${today()}.json`, { create: true });
-      const bw = await bh.createWritable(); await bw.write(JSON.stringify(dadosReais())); await bw.close();
+      const bw = await bh.createWritable(); await bw.write(jsonAgenda(dadosReais())); await bw.close();
       localStorage.setItem(k, today());
     }
   } catch(e){
@@ -2003,7 +2004,7 @@ function menuEntrada(btn, e){
 const DRAG = { e: null, li: null, ini: null, alvo: null, linha: null, suprimir: false };
 document.addEventListener('pointerdown', ev => {
   const b = ev.target.closest('.entry[data-id] .bul'); if (!b || ev.button !== 0) return;
-  const li = b.closest('.entry'), e = byId(li.dataset.id); if (!e || !e.date) return;
+  const li = b.closest('.entry'), e = byId(li.dataset.id); if (!e || !e.date || e.termo) return;
   DRAG.e = e; DRAG.li = li; DRAG.ini = { x: ev.clientX, y: ev.clientY }; DRAG.ativo = false; DRAG.alvo = null;
 });
 document.addEventListener('pointermove', ev => {
@@ -2094,6 +2095,7 @@ function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
+  if (e.termo) return termoRow(e, opt, cls, depth);
   const acts = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen]];
   if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
   if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
@@ -2125,6 +2127,25 @@ function entryRow(e, opt = {}){
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length || chipsEvento(e) ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${chipsEvento(e)}${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
     <span class="acts">${acts.map(([a,t,ic]) => `<button data-act="e-${a}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
+  </li>`;
+}
+/* Item do Termo como registro: o tipo à frente, o número do processo e o cliente discretos; ações do Termo. */
+function termoRow(e, opt, cls, depth){
+  const i = e.termo.item, a = i.acao, nk = kids(e.id).length;
+  const ref = [escNumero(i), i.clientes].filter(Boolean).join(' · ');
+  const dica = a && a.tipo === 'tarefa' ? 'Tarefa do Termo: clique para concluir' : a && a.tipo === 'prazo' ? 'Prazo do Termo: clique para cumprir' : a && a.tipo === 'revisao' ? 'Revisão do Termo: clique para registrar' : 'Item do Termo: clique para ver os detalhes';
+  const meta = [];
+  if ((opt.showDate || (depth && e.parent && (byId(e.parent) || {}).date !== e.date)) && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
+  if (i.alerta && i.tipo === 'Prazo') meta.push('<span class="tag acc" title="Prazo fatal">fatal</span>');
+  if (TODAS.on && !depth) meta.push(seloAgenda(e)); else if (!depth) meta.push(`<span class="agselo" title="Item do Termo Inicial">Termo</span>`);
+  if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
+  const acts = [['tm-info', 'Detalhes do Termo', I.open], ['tm-abrir', 'Abrir no Termo Inicial', I.right], ['e-sub', 'Adicionar uma nota ou passo seu dentro (fica só na sua agenda)', I.subtask]];
+  return `<li class="${cls} termo" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
+    <span class="sig">${e.prio ? PRIO_SVG : ''}</span>
+    <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}<span class="t">${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}${esc(e.text)}${ref ? ` <span class="tmref">· ${esc(ref)}</span>` : ''}</span></span>
+    <span class="meta">${meta.join('')}</span>
+    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
   </li>`;
 }
 function gRow(ev, showDate){
@@ -2191,7 +2212,7 @@ function renderSideDesk(){
       <div class="mark">${ICON_SVG}</div>
       <div><b>Agenda Inicial</b><small>v${APP_RELEASE}</small></div>
     </div>
-    <button class="ambsel" data-act="amb-menu" title="Trocar de ambiente de trabalho">${TODAS.on ? `${I.layers}<span><b>Todas as agendas</b></span>` : (a => a ? `${I.team}<span><b>${esc(a.nome)}</b>${esc(setorNome(a, a.setor_id) ? ' · ' + setorNome(a, a.setor_id) : '')}</span>` : `${I.user}<span><b>Agenda pessoal</b>${esc(S.profile.empresa ? ' · ' + S.profile.empresa : '')}</span>`)(ambAtual())}${AMB.convites.length ? `<span class="cnt acc">${AMB.convites.length}</span>` : ''}<svg class="dd" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
+    <button class="ambsel" data-act="amb-menu" title="Trocar de ambiente de trabalho">${TODAS.on ? `${I.layers}<span><b>Todas as agendas</b></span>` : ehEscAg(AMB_ATUAL) ? `${I.escritorio}<span><b>${esc(escNome(AMB_ATUAL))}</b> · Termo</span>` : (a => a ? `${I.team}<span><b>${esc(a.nome)}</b>${esc(setorNome(a, a.setor_id) ? ' · ' + setorNome(a, a.setor_id) : '')}</span>` : `${I.user}<span><b>Agenda pessoal</b>${esc(S.profile.empresa ? ' · ' + S.profile.empresa : '')}</span>`)(ambAtual())}${AMB.convites.length ? `<span class="cnt acc">${AMB.convites.length}</span>` : ''}<svg class="dd" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
     ${S.settings.logo ? `<div class="logo-wide"><img src="${S.settings.logo}" alt="Logo"></div>` : ''}
     <nav class="nav">
       ${nav('hoje','today','Hoje', openToday ? `<span class="cnt">${openToday}</span>` : '')}
@@ -2202,8 +2223,7 @@ function renderSideDesk(){
       ${(n => n ? nav('pendencias','migrate','Pendências', `<span class="cnt">${n}</span>`) : '')(pendencias().length)}
       ${nav('ponto','ponto','Ponto', p.pending ? '<span class="pill">pendente</span>' : '')}
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
-      ${AMB_ATUAL || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
-      ${ESC.lista.length ? `<div class="grp">Escritórios</div>${ESC.lista.map(x => `<a class="${ui.view === 'escritorio' && ui.escId === x.id ? 'on' : ''}" data-act="esc-ir" data-id="${x.id}" title="${esc(x.nome)}">${I.escritorio}<span>${esc(x.nome)}</span></a>`).join('')}` : ''}
+      ${(AMB_ATUAL && !ehEscAg(AMB_ATUAL)) || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
       <div class="grp">Listas</div>
       ${S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
       <a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>
@@ -2220,6 +2240,7 @@ function renderSideDesk(){
 function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="btn ghost icon mob-menu" data-act="side-toggle" title="Menu" aria-label="Abrir o menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="crumbs" style="flex:1"><span class="cr-pre">Agenda / </span><b>${crumb}</b></div><div class="tools">${tools}${sinoBtn()}</div></div>`; }
 function render(withG = true){
   if (TODAS.on && TODAS.dirty) todasRecompor();
+  if (ESC.lista.length){ escInjetar(); if (escAgendasNaTela().length && CLOUD.user) setTimeout(escBuscarAgendas, 0); }
   if (DRAG.ativo){ DRAG.pend = DRAG.pend || withG ? true : false; DRAG.pendR = true; return; }
   applyTheme(); renderSide();
   const v = VIEWS[ui.view] || VIEWS.hoje;
@@ -3371,7 +3392,7 @@ function ambAplicar(e){
   setTimeout(sinoAtualizar, 0);
   try { localStorage.setItem('agendaInicial.ambientes', JSON.stringify({ lista: AMB.lista, convites: AMB.convites, eu: AMB.eu })); } catch(_){}
   if (TODAS.on){ const ids = Object.keys(TODAS.dados).join(); todasCarregarOutras(); if (Object.keys(TODAS.dados).join() !== ids) TODAS.dirty = true; }
-  if (AMB_ATUAL && !AMB.lista.some(a => a.id === AMB_ATUAL)){ toast('Você não faz mais parte desse ambiente. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); return; }
+  if (AMB_ATUAL && !ehEscAg(AMB_ATUAL) && !AMB.lista.some(a => a.id === AMB_ATUAL)){ toast('Você não faz mais parte desse ambiente. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); return; }
   const a = ambAtual();
   if (a){ const P = S.profile, st = setorNome(a, a.setor_id); if (P.empresa !== a.nome || (P.setor || '') !== st || (a.cargo && P.cargo !== a.cargo)){ P.empresa = a.nome; P.setor = st; if (a.cargo) P.cargo = a.cargo; save(false); } }
 }
@@ -3438,13 +3459,13 @@ async function trocarAmbiente(id, levar = false){
   }
   if (id) ambAplicar({ ambientes: AMB.lista, convites_para_mim: AMB.convites, eu: AMB.eu });
   else if (S.profile.empresa && AMB.lista.some(a => a.nome === S.profile.empresa) && origem){ /* volta ao pessoal: mantém o que estava */ }
-  try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){}
+  try { localStorage.setItem(lsKey(), jsonAgenda(S)); } catch(e){}
   ui.view = ['equipe'].includes(ui.view) && !id ? 'hoje' : ui.view; ui.date = today();
   if (FS.state === 'granted') await syncFromDisk();
   render(); closeMenu();
   if (CLOUD.user) cloudSync(true);
   previaApagar(id);
-  const a = ambAtual(); toast(id ? `Ambiente ${a ? a.nome : ''}` : 'Agenda pessoal');
+  const a = ambAtual(); toast(ehEscAg(id) ? `${escNome(id)} · Termo Inicial` : id ? `Ambiente ${a ? a.nome : ''}` : 'Agenda pessoal');
 }
 /* Quando outro aparelho levou a agenda pessoal para um ambiente, este segue junto (uma vez). */
 async function ambSeguirMudanca(){
@@ -3473,10 +3494,10 @@ function ambMenu(btn){
   const it = (act, extra, ic, t, sub, on) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}><span class="ic">${ic}</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><span class="kb">${on ? I.check : ''}</span></div>`;
   let h = '<div class="h">Ambientes de trabalho</div>';
   if (!CLOUD.user) h += `<div class="it" data-act="go" data-v="config"><span class="ic">${I.user}</span><span>Entre com o Google<small>Para criar ambientes e convidar colegas</small></span><span></span></div>`;
-  if (AMB.lista.length) h += it('todas-on', '', I.layers, 'Todas as agendas', 'Todas as telas juntam tudo, com o selo da agenda', TODAS.on);
+  if (AMB.lista.length || ESC.lista.length) h += it('todas-on', '', I.layers, 'Todas as agendas', 'Todas as telas juntam tudo, com o selo da agenda', TODAS.on);
   h += it('amb-ir', 'data-id=""', I.user, 'Agenda pessoal', 'Só sua, fora de qualquer empresa', !AMB_ATUAL && !TODAS.on);
   for (const a of AMB.lista) h += it('amb-ir', `data-id="${a.id}"`, I.team, esc(a.nome), esc([FUNCOES[a.funcao], setorNome(a, a.setor_id)].filter(Boolean).join(' · ')), a.id === AMB_ATUAL && !TODAS.on);
-  if (ESC.lista.length) h += '<div class="sep"></div><div class="h">Escritórios · Termo Inicial</div>' + ESC.lista.map(x => it('esc-ir', `data-id="${x.id}"`, I.escritorio, esc(x.nome), x.gestor ? 'Tudo do escritório' : 'O que é seu, mais audiências e reuniões', ui.view === 'escritorio' && ui.escId === x.id)).join('');
+  if (ESC.lista.length) h += '<div class="sep"></div><div class="h">Escritórios · Termo Inicial</div>' + ESC.lista.map(x => it('esc-ir', `data-id="${x.id}"`, I.escritorio, esc(x.nome), x.gestor ? 'Tudo do escritório, do Termo' : 'O que é seu e os compromissos, do Termo', AMB_ATUAL === escAgenda(x.id) && !TODAS.on)).join('');
   if (AMB.convites.length) h += '<div class="sep"></div><div class="h">Convites para você</div>' + AMB.convites.map(c => it('conv-abrir', `data-id="${c.id}"`, I.mail, esc(c.ambiente), esc(`${FUNCOES[c.funcao]}${c.setor ? ' · ' + c.setor : ''} · de ${c.por ? c.por.nome : ''}`))).join('');
   if (CLOUD.user) h += '<div class="sep"></div>' + it('amb-criar', '', I.plus, 'Criar ambiente…', 'Uma empresa ou equipe, com setores e convites');
   el.innerHTML = h;
@@ -3931,7 +3952,7 @@ function tutSalvarPerfil(){
 /* ---------------- Pendências ----------------
    Nada é migrado sozinho: a tarefa aberta fica no dia dela. O sininho e o aviso em Hoje levam a esta página,
    onde cada pendência recebe uma decisão (migrar deixa o ">" no dia de origem, como sempre). */
-const pendencias = () => sortEntries(S.entries.filter(e => e.date && e.date < today() && !e.parent && e.type === 'task' && e.status === 'open'));
+const pendencias = () => sortEntries(S.entries.filter(e => e.date && e.date < today() && !e.parent && e.type === 'task' && e.status === 'open' && !e.termo));
 VIEWS.pendencias = () => {
   const pd = pendencias().sort((a, b) => b.date.localeCompare(a.date)), t = today(), amanha = nextBusiness(t);
   const bt = (k, ic, txt, tit, curto) => { txt = txt || (CEL ? curto : ''); return `<button class="btn ${txt ? '' : 'icon '}ghost" data-act="pd" data-k="${k}" title="${tit}" aria-label="${tit}">${ic}${txt}</button>`; };
@@ -3956,6 +3977,7 @@ VIEWS.pendencias = () => {
 function agendasLocais(){
   const out = [{ id: '', nome: 'Pessoal', dados: AMB_ATUAL === '' ? S : null }];
   for (const a of AMB.lista) out.push({ id: a.id, nome: a.nome, dados: a.id === AMB_ATUAL ? S : null });
+  for (const x of ESC.lista) out.push({ id: escAgenda(x.id), nome: x.nome, dados: escAgenda(x.id) === AMB_ATUAL ? S : null, escritorio: true });
   for (const g of out) if (!g.dados){ try { g.dados = JSON.parse(localStorage.getItem(lsKey(g.id)) || 'null'); } catch(e){} }
   for (const g of out) if (!g.dados){ const p = previaLer(g.id); if (p){ g.dados = p; g.previa = true; } }
   return out;
@@ -4020,16 +4042,18 @@ async function previaBuscar(a){
 const TODAS_KEY = 'agendaInicial.todas';
 const TODAS = { on: false, real: null, comp: null, tag: new WeakMap(), removidos: new WeakSet(), vistos: new Set(), refs: {}, dados: {}, previa: {}, nomes: {}, hashes: {}, dirty: false, contexto: null };
 const dadosReais = () => TODAS.on ? TODAS.real : S;
+/* JSON da agenda para gravar: sem os itens do Termo (só existem na memória). */
+const jsonAgenda = (D, esp) => JSON.stringify(D, (k, v) => k === 'entries' && Array.isArray(v) ? v.filter(e => !e.termo) : v, esp);
 const agDe = o => TODAS.on ? TODAS.tag.get(o) : AMB_ATUAL;
-const nomeAgenda = a => a ? ((AMB.lista.find(x => x.id === a) || {}).nome || 'Ambiente') : 'Pessoal';
-function hashesDe(D){ const m = new Map(); for (const e of D.entries || []) m.set('registro:' + e.id, hashStr(JSON.stringify(clean(e)))); for (const l of D.lists || []) m.set('lista:' + l.id, hashStr(JSON.stringify(clean(l)))); return m; }
+const nomeAgenda = a => ehEscAg(a) ? escNome(a) : a ? ((AMB.lista.find(x => x.id === a) || {}).nome || 'Ambiente') : 'Pessoal';
+function hashesDe(D){ const m = new Map(); for (const e of D.entries || []) if (!e.termo) m.set('registro:' + e.id, hashStr(JSON.stringify(clean(e)))); for (const l of D.lists || []) m.set('lista:' + l.id, hashStr(JSON.stringify(clean(l)))); return m; }
 function todasCarregarOutras(){
   TODAS.dados = {}; TODAS.previa = {}; TODAS.nomes = { [AMB_ATUAL]: nomeAgenda(AMB_ATUAL) };
   for (const g of agendasLocais()){
     TODAS.nomes[g.id] = g.nome;
     if (g.id === AMB_ATUAL) continue;
     if (g.dados){ TODAS.dados[g.id] = g.dados; TODAS.previa[g.id] = !!g.previa; for (const k of ['entries', 'lists', 'files']) if (!Array.isArray(g.dados[k])) g.dados[k] = []; }
-    else previaBuscar(g.id);
+    else { previaBuscar(g.id); if (ehEscAg(g.id)){ TODAS.dados[g.id] = { entries: [], lists: [], files: [] }; TODAS.previa[g.id] = true; } }
   }
 }
 function todasRecompor(){
@@ -4047,7 +4071,7 @@ function todasRecompor(){
 function todasEntrar(){
   if (TODAS.on){ return; }
   TODAS.real = S; TODAS.comp = {}; TODAS.on = true;
-  todasCarregarOutras(); todasRecompor(); S = TODAS.comp;
+  todasCarregarOutras(); todasRecompor(); S = TODAS.comp; ESC.inj.arr = null;
   try { localStorage.setItem(TODAS_KEY, '1'); } catch(e){}
 }
 function todasSair(){
@@ -4086,12 +4110,12 @@ function todasDistribuir(){
 }
 function todasGravarOutra(a, D){
   const antes = TODAS.hashes[a] || new Map(), depois = hashesDe(D), agora = Date.now(), linhas = [];
-  const obj = new Map(); for (const e of D.entries) obj.set('registro:' + e.id, e); for (const l of D.lists) obj.set('lista:' + l.id, l);
+  const obj = new Map(); for (const e of D.entries) if (!e.termo) obj.set('registro:' + e.id, e); for (const l of D.lists) obj.set('lista:' + l.id, l);
   for (const [k, h] of depois) if (antes.get(k) !== h){ const i = k.indexOf(':'); linhas.push({ tipo: k.slice(0, i), id: k.slice(i + 1), dados: clean(obj.get(k)), excluido: false, alterado_em: agora }); }
   for (const k of antes.keys()) if (!depois.has(k)){ const i = k.indexOf(':'); linhas.push({ tipo: k.slice(0, i), id: k.slice(i + 1), dados: {}, excluido: true, alterado_em: agora }); }
   if (!linhas.length) return;
   TODAS.hashes[a] = depois; D.updatedAt = agora;
-  try { localStorage.setItem(TODAS.previa[a] ? previaKey(a) : lsKey(a), JSON.stringify(D)); } catch(e){}
+  try { localStorage.setItem(TODAS.previa[a] ? previaKey(a) : lsKey(a), jsonAgenda(D)); } catch(e){}
   if (TODAS.previa[a]) PREVIA.mem[a] = D;
   filaOutras(a, linhas);
 }
@@ -4105,6 +4129,96 @@ function todasAbrirNaAgenda(o){
   return true;
 }
 const seloAgenda = o => TODAS.on && agDe(o) !== undefined ? `<span class="agselo" title="Agenda ${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}">${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}</span>` : '';
+/* ---------------- Escritório como agenda própria (etapa 2 da integração com o Termo Inicial) ----------------
+   Cada escritório do Termo vira uma agenda (id "esc_<id do escritório>"), escolhida no seletor como a pessoal e os
+   ambientes. As suas notas, listas e cadernos do escritório ficam nela (sincronizados como num ambiente). Os itens do
+   Termo (prazos, tarefas, audiências, reuniões, revisões…) entram como registros de verdade, mas só na memória
+   (marcados com e.termo): nunca são gravados nem enviados à nuvem da Agenda. O que se faz neles vai ao Termo pela rota
+   do escritório, que usa a mesma regra das telas do Termo e confere se o item ainda está como foi visto. */
+const ESC_PREF = 'esc_';
+const ehEscAg = a => typeof a === 'string' && a.startsWith(ESC_PREF);
+const escDeAg = a => ehEscAg(a) ? a.slice(ESC_PREF.length) : null;
+const escAgenda = id => ESC_PREF + id;
+const escNome = a => ((ESC.lista.find(x => x.id === escDeAg(a)) || {}).nome) || 'Escritório';
+/* Agendas de escritório que a tela mostra agora: a aberta, ou todas no modo "Todas as agendas". */
+function escAgendasNaTela(){ return TODAS.on ? ESC.lista.map(x => escAgenda(x.id)) : ehEscAg(AMB_ATUAL) ? [AMB_ATUAL] : []; }
+/* Título padronizado: o tipo à frente e, discretos depois do texto, o número do processo e o cliente. */
+function escNumero(i){ const d = (i.demanda || '').split(' · ')[0]; return /\d/.test(d) ? d : (i.demanda || '').split(' · ')[0] || ''; }
+function escRegistro(a, i){
+  return { id: 'tm_' + escDeAg(a) + '_' + i.chave, termo: { ag: a, item: i }, type: ESC_TIPO_REG(i.tipo), text: i.texto, date: i.data, month: i.data.slice(0, 7),
+    time: i.hora || '', status: 'open', prio: !!(i.alerta && (i.tipo === 'Prazo')), parent: '', gId: '', createdAt: 0 };
+}
+/* Põe os itens do Termo na agenda em memória (S). Só refaz quando muda a leitura do Termo ou a agenda montada. */
+function escInjetar(forcar){
+  const ags = escAgendasNaTela();
+  if (!forcar && ESC.inj.arr === S.entries && ESC.inj.ver === ESC.ver && ESC.inj.ags === ags.join()) return;
+  S.entries = S.entries.filter(e => !e.termo);
+  for (const a of ags){
+    const d = ESC.dados[escChave(escDeAg(a), 'padrao')]; if (!d) continue;
+    const chaves = new Set(d.itens.map(i => i.chave));
+    for (const i of d.itens){
+      const r = escRegistro(a, i);
+      // tarefa do Termo ligada a uma audiência, reunião, prazo ou ato (preparar audiência, comunicar ao cliente…): fica dentro dele
+      if (i.pai && chaves.has(i.pai)){ r.parent = 'tm_' + escDeAg(a) + '_' + i.pai; }
+      if (TODAS.on) TODAS.tag.set(r, a); S.entries.push(r);
+    }
+  }
+  // nota sua dentro de um item que saiu do Termo (concluído, cumprido): fica na agenda, no dia do item
+  const ids = new Set(S.entries.filter(e => e.termo).map(e => e.id)), lidos = new Set(ags.filter(a => ESC.busca[escChave(escDeAg(a), 'padrao')] === 'ok').map(escDeAg));
+  let solto = false;
+  for (const e of S.entries) if (e.parent && e.parent.startsWith('tm_') && !ids.has(e.parent) && lidos.has(e.parent.slice(3, 39))){ e.parent = ''; solto = true; }
+  ESC.inj = { arr: S.entries, ver: ESC.ver, ags: ags.join() };
+  if (solto) setTimeout(() => save(false), 0);
+}
+/* Busca no Termo os itens das agendas de escritório na tela (de 15 dias atrás a 6 meses à frente). */
+async function escBuscarAgendas(forcar){
+  let mudou = false;
+  for (const a of escAgendasNaTela()){
+    const id = escDeAg(a), k = escChave(id, 'padrao'), d = ESC.dados[k];
+    if (!forcar && d && d.em > Date.now() - 5 * 60e3) continue;
+    if (ESC.busca[k] === 'buscando') continue;
+    ESC.busca[k] = 'buscando';
+    try {
+      const t = today(), j = await escPedir({ escritorio: id, pessoa: 'padrao', de: addDays(t, -15), ate: addDays(t, 185) });
+      ESC.dados[k] = { itens: j.itens, membros: j.membros, calendario: j.calendario, hoje: j.hoje, eu: j.eu, em: Date.now() };
+      const n = ESC.lista.findIndex(x => x.id === id); if (n >= 0) ESC.lista[n] = j.escritorio;
+      ESC.busca[k] = 'ok'; escGuardar(); ESC.ver++; mudou = true;
+    } catch(e){ ESC.busca[k] = { erro: e.message || String(e) }; mudou = true; }
+  }
+  if (mudou) renderBg();
+}
+/* Ações num item do Termo. Volta a ler o escritório depois (o que aparece é o que está gravado lá). */
+async function escAgir(e, acao, extra = {}){
+  const i = e.termo.item, id = escDeAg(e.termo.ag);
+  try {
+    const j = await escPedir({ escritorio: id, acao: Object.assign({ tipo: acao, id: i.acao && i.acao.id, processo: i.processo, data: i.data }, extra) });
+    toast(j.aviso || ({ 'tarefa-concluir': 'Tarefa concluída no Termo.', 'prazo-cumprir': 'Prazo cumprido no Termo.', revisao: 'Revisão registrada no Termo.' })[acao] || 'Feito no Termo.');
+    return true;
+  } catch(err){ toast(err.message || String(err), 5000); return false; }
+  finally { await escBuscarAgendas(true); }
+}
+function escBullet(e){
+  const i = e.termo.item, a = i.acao;
+  if (CLOUD.via === 'ponte') return toast('Nesta rede o Termo Inicial não abre: as ações do escritório ficam para fora dela.');
+  if (a && a.tipo === 'tarefa'){ e.status = 'done'; render(false); escAgir(e, 'tarefa-concluir'); return; }
+  if (a && (a.tipo === 'prazo' || a.tipo === 'revisao')) return escNotaModal(e);
+  escInfo(e);
+}
+function escNotaModal(e){
+  const i = e.termo.item, prazo = i.acao.tipo === 'prazo';
+  modal(`<div class="kicker">${esc(escNome(e.termo.ag))} · ${esc(i.rotulo || i.tipo)}</div><h3>${prazo ? 'Cumprir o prazo' : 'Registrar revisão'}</h3>
+    <p class="muted small">${esc(i.texto)}${escNumero(i) ? ' · ' + esc(escNumero(i)) : ''}</p>
+    <div class="mform"><label>${prazo ? 'Como foi cumprido' : 'Anotação (opcional)'}<textarea class="inp" id="tm-nota" rows="3" placeholder="${prazo ? 'Ex.: petição protocolada em …' : 'O que foi visto na demanda'}"></textarea></label></div>
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="tm-nota-ok" data-id="${e.id}">${prazo ? 'Confirmar cumprimento' : 'Registrar revisão'}</button></div>`);
+  setTimeout(() => $('#tm-nota') && $('#tm-nota').focus(), 30);
+}
+function escInfo(e){
+  const i = e.termo.item;
+  const linhas = [['Data', longDate(i.data) + (i.hora ? ', ' + i.hora : '')], ...(i.info || []).filter(([r]) => r !== 'Quando' || !i.hora), ['Demanda', i.demanda], ['Clientes', i.clientes]].filter(x => x[1]);
+  modal(`<div class="kicker">${esc(escNome(e.termo.ag))} · ${esc(i.rotulo || i.tipo)}</div><h3>${esc(i.texto)}</h3>
+    <dl class="kv esckv">${linhas.map(([r, v]) => `<dt>${esc(r)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="tools"><button class="btn" data-act="m-close">Fechar</button>${i.link ? `<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener">Entrar na sala</a>` : ''}<a class="btn primary" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Termo</a></div>`);
+}
 function previaApagar(a){ delete PREVIA.mem[a]; delete PREVIA.busca[a]; try { localStorage.removeItem(previaKey(a)); } catch(e){} }
 
 /* Todas as agendas, editável: cada registro é mudado na agenda de onde veio, e o novo vai para a agenda escolhida.
@@ -4210,7 +4324,7 @@ function todasBullet(a, id){
    da Agenda). A lista de escritórios e a última leitura de cada um ficam neste aparelho para abrir sem internet.
    Configuração pronta (no Termo): proprietário e sócios veem tudo; os demais, o que é seu mais audiências e reuniões. */
 const TERMO_ESC = 'https://termoinicial.vercel.app/api/agenda-inicial/escritorio';
-const ESC = { lista: [], dados: {}, busca: {}, carregado: false };
+const ESC = { lista: [], dados: {}, busca: {}, carregado: false, ver: 0, inj: { arr: null, ver: -1 } };
 const ESC_KEY = 'agendaInicial.escritorios';
 (() => { try { const c = JSON.parse(localStorage.getItem(ESC_KEY) || 'null'); if (c){ ESC.lista = c.lista || []; ESC.dados = c.dados || {}; } } catch(e){} })();
 function escGuardar(){ try { localStorage.setItem(ESC_KEY, JSON.stringify({ lista: ESC.lista, dados: ESC.dados })); } catch(e){} }
@@ -4232,6 +4346,7 @@ async function escPuxar(){
     const ids = new Set(j.escritorios.map(e => e.id));
     for (const k of Object.keys(ESC.dados)) if (!ids.has(k.split('|')[0])) delete ESC.dados[k];
     ESC.lista = j.escritorios; escGuardar(); renderSide();
+    if (ehEscAg(AMB_ATUAL) && !ESC.lista.some(x => escAgenda(x.id) === AMB_ATUAL)){ toast('Você não faz mais parte desse escritório. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); }
     if (ui.view === 'escritorio') renderBg();
   } catch(e){ console.warn('Escritórios do Termo', e); }
 }
@@ -4249,7 +4364,7 @@ async function escBuscar(forcar = false){
   } catch(e){ ESC.busca[k] = { erro: e.message || String(e) }; }
   if (ui.view === 'escritorio') renderBg();
 }
-function escAbrir(id){ ui.escId = id; ui.escPessoa = 'padrao'; ui.escTipo = ''; closeMenu(); go('escritorio'); }
+function escAbrir(id){ closeMenu(); if (ui.view === 'escritorio') ui.view = 'hoje'; trocarAmbiente(escAgenda(id)).then(() => escBuscarAgendas(true)); }
 const ESC_TIPO_REG = t => t === 'Audiência' || t === 'Reunião' ? 'event' : ['Prazo', 'Prazo interno', 'Ato a fazer', 'Tarefa', 'Revisão'].includes(t) ? 'task' : 'note';
 VIEWS.escritorio = () => {
   const e = escAtual();
@@ -4385,7 +4500,7 @@ function buscaArquivosTela(){
 
 /* Celular: o sistema não deixa um site pôr opções no menu de copiar/colar. Como no Notion, uma barra
    fica logo acima do teclado enquanto se escreve, com negrito, itálico, tachado e marca-texto. */
-const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
+const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
@@ -4726,7 +4841,7 @@ function recupAplicar(){
 }
 function cloudItems(){
   const S = dadosReais(), m = new Map();
-  for (const e of S.entries) m.set('registro:' + e.id, e);
+  for (const e of S.entries) if (!e.termo) m.set('registro:' + e.id, e);
   for (const l of S.lists) m.set('lista:' + l.id, l);
   for (const f of S.files) m.set((f.kind === 'caderno' ? 'caderno:' : 'arquivo:') + f.id, f);
   for (const [d, v] of Object.entries(S.days)) m.set('dia:' + d, v);
@@ -4879,7 +4994,7 @@ async function cloudSync(full){
       SYNC.pulled = from;
       if (bruto.length < 500) break;
     }
-    if (changed){ marcarBase(); try { localStorage.setItem(lsKey(), JSON.stringify(dadosReais())); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
+    if (changed){ marcarBase(); try { localStorage.setItem(lsKey(), jsonAgenda(dadosReais())); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); writePulledNotebooks(); }
     // 2. enviar o que mudou aqui (inclui exclusões)
     const items = cloudItems(), now = Date.now(), up = [];
     for (const [key, obj] of items){
@@ -6643,7 +6758,10 @@ const ACT = {
   'import': () => $('#importpick').click(),
 
   /* entradas */
-  'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
+  'e-bullet': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (e.termo) return escBullet(e); if (e.type === 'caixa'){ e.check = !e.check; save(); return; } if (e.type === 'numerado') return; if (e.type === 'task' || e.type === 'event'){ if (e.status === 'open') completeEntry(e); else if (e.status === 'done') e.status = 'open'; else return; save(); } },
+  'tm-abrir': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) window.open(e.termo.item.href, '_blank', 'noopener'); },
+  'tm-info': a => { const e = byId(a.closest('.entry').dataset.id); if (e && e.termo) escInfo(e); },
+  'tm-nota-ok': async a => { const e = byId(a.dataset.id); if (!e || !e.termo) return; const nota = ($('#tm-nota') || {}).value || ''; if (e.termo.item.acao.tipo === 'prazo' && !nota.trim()) return toast('Anote como foi cumprido (ex.: petição protocolada em …).'); closeModal(); e.status = 'done'; render(false); await escAgir(e, e.termo.item.acao.tipo === 'prazo' ? 'prazo-cumprir' : 'revisao', { nota }); },
   'e-done': a => { const e = byId(a.closest('.entry').dataset.id); completeEntry(e); save(); },
   'e-reopen': a => { const e = byId(a.closest('.entry').dataset.id); e.status = 'open'; save(); },
   'm-novo': () => {
@@ -6671,6 +6789,7 @@ const ACT = {
   'e-folha': (a, ev) => {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
+    if (e.termo) return escInfo(e);
     const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
     const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
     folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
@@ -6793,6 +6912,7 @@ const ACT = {
   'ev-del': () => { const e = byId(ui.evento); if (!e) return; if (!confirm(`Excluir o evento "${semFmt(e.text)}"?`)) return; if (deleteEntry(e)){ save(false); ACT['ev-voltar'](); } },
   'cal-soev': () => { S.settings.calSoEventos = !S.settings.calSoEventos; save(); },
   'e-edit': (a, ev) => {
+    { const li = a.closest && a.closest('.entry[data-id]'), e = li && byId(li.dataset.id); if (e && e.termo) return escInfo(e); }
     if (DRAG.suprimir) return;
     if (ev.target.closest('[data-act="e-time"]')) return ACT['e-quando'](a);
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
@@ -7002,7 +7122,7 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
   { const h = location.hash.slice(1); if (['hoje','cal','futuro','cadernos','arquivos','ponto','perfil','config'].includes(h)) ui.view = h; }
   marcarBase();
   try { if (localStorage.getItem(TODAS_KEY) === '1' && AMB.lista.length) todasEntrar(); } catch(e){}
-  { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ ui.escId = m[1]; ui.escPessoa = 'padrao'; ui.escTipo = ''; ui.view = 'escritorio'; history.replaceState(null, '', location.pathname + location.search); } }
+  { const m = location.hash.match(/^#escritorio=([0-9a-f-]{36})$/); if (m){ history.replaceState(null, '', location.pathname + location.search); setTimeout(() => escAbrir(m[1]), 0); } }
   if (location.hash.startsWith('#ver=')){
     const path = decodeURIComponent(location.hash.slice(5)); V.only = true;
     document.body.classList.add('vonly'); applyTheme(); document.title = path.split('/').pop() + ' · Agenda Inicial';

@@ -1,10 +1,23 @@
 {
- "version": "1.40.1",
+ "version": "1.41.0",
  "date": "2026-12-09",
  "notes": [
-  "Barra lateral: nomes longos de escritórios e listas ficam numa linha só, terminando em reticências (o nome inteiro aparece ao passar o mouse), sem encavalar um no outro"
+  "Escritórios do Termo Inicial como agendas: escolha o escritório no seletor (ou use Todas as agendas). Prazos, tarefas, audiências, reuniões e revisões do Termo aparecem como registros, com o tipo à frente e o número do processo e o cliente ao lado",
+  "O símbolo age no Termo: conclui a tarefa, cumpre o prazo (pede a anotação de como foi cumprido) e registra a revisão. Se o item mudou no Termo nesse meio tempo, nada é gravado e a agenda avisa e mostra a versão atual",
+  "Tarefas do Termo ligadas a uma audiência, reunião ou prazo (como preparar a audiência ou comunicar o cliente) aparecem dentro dele, como subregistros",
+  "Tudo o que você criar no escritório (subregistros, notas, listas, cadernos, arquivos, @) fica só na Agenda, sem mexer no Termo"
  ],
  "historico": [
+  {
+   "version": "1.41.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Escritórios do Termo Inicial como agendas: escolha o escritório no seletor (ou use Todas as agendas). Prazos, tarefas, audiências, reuniões e revisões do Termo aparecem como registros, com o tipo à frente e o número do processo e o cliente ao lado",
+    "O símbolo age no Termo: conclui a tarefa, cumpre o prazo (pede a anotação de como foi cumprido) e registra a revisão. Se o item mudou no Termo nesse meio tempo, nada é gravado e a agenda avisa e mostra a versão atual",
+    "Tarefas do Termo ligadas a uma audiência, reunião ou prazo (como preparar a audiência ou comunicar o cliente) aparecem dentro dele, como subregistros",
+    "Tudo o que você criar no escritório (subregistros, notas, listas, cadernos, arquivos, @) fica só na Agenda, sem mexer no Termo"
+   ]
+  },
   {
    "version": "1.40.1",
    "date": "2026-12-09",
