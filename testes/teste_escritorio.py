@@ -75,6 +75,20 @@ async def caso(b, largura, tema):
     ok(await pg.evaluate(f"S.entries.some(e => e.text === 'Separar documentos para a audiência' && e.parent === 'tm_{E1}_a1' && !e.termo)"), f'{tag}: subregistro criado dentro da audiência')
     ok(not any((p.get('acao') or {}).get('tipo') for p in pedidos if 'Separar' in json.dumps(p)), f'{tag}: subregistro não vai ao Termo')
     await pg.evaluate("ui.subFor = null; render(false)")
+    # Projetos do Termo (1.46.0): audiência com tarefa ligada vira projeto (início na tarefa, Dia D na audiência); demanda aberta, em curso
+    tps = await pg.evaluate("termoProjetos().map(t => ({ id: t.id, tipo: t.tipo, inicio: t.inicio, date: t.date, n: tpPassos(t).length }))")
+    comp = [t for t in tps if t['tipo'] == 'comp']; dem = [t for t in tps if t['tipo'] == 'dem']
+    ok(len(comp) == 1 and comp[0]['inicio'] == dia(-1) and comp[0]['date'] == dia(0), f'{tag}: audiência com tarefa ligada vira projeto ({comp})')
+    ok(len(dem) == 1 and dem[0]['date'] is None, f'{tag}: demanda aberta vira projeto em curso ({dem})')
+    ok(await pg.locator('.pjfaixa [data-act="tproj-abrir"]').count() == 1, f'{tag}: faixa de projetos no Hoje mostra a audiência')
+    await pg.evaluate("go('projetos')"); await pg.wait_for_timeout(300)
+    ok(await pg.locator('.pjcard[data-act="tproj-abrir"]').count() == 2, f'{tag}: seção Do Termo Inicial em Projetos')
+    await pg.locator('.pjcard[data-act="tproj-abrir"]').first.click(); await pg.wait_for_timeout(300)
+    t2 = await pg.inner_text('#main')
+    ok('projeto do termo' in t2.lower() and 'Preparar a audiência' in t2 and 'Separar documentos para a audiência' in t2, f'{tag}: página do projeto com a tarefa ligada e o seu subregistro')
+    await pg.screenshot(path=SH + f'esc-tproj-{tag}.png', full_page=True)
+    ok(await pg.evaluate("!jsonAgenda(S).includes('tproj')"), f'{tag}: projeto do Termo não é gravado')
+    await pg.evaluate("go('hoje')"); await pg.wait_for_timeout(300)
     # editar no Termo pela janela: título e data da tarefa
     await pg.evaluate(f"escEditarModal(byId('tm_{E1}_t{T1}'))"); await pg.wait_for_timeout(300)
     await pg.fill('#tme-titulo', 'Minutar a réplica completa'); await pg.fill('#tme-data', dia(2))

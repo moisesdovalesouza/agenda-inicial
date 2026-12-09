@@ -1,10 +1,17 @@
 {
- "version": "1.45.1",
+ "version": "1.46.0",
  "date": "2026-12-09",
  "notes": [
-  "Corrigido: o aviso de pendências em Hoje podia contar prazos do Termo Inicial (que se resolvem lá) e o botão Resolver abria a página sem nada. Agora o aviso conta exatamente o que aparece em Pendências."
+  "Projetos do Termo: audiências e reuniões com tarefas ligadas viram projetos (começam na primeira tarefa, como avisar o cliente, e o Dia D é o compromisso), e as demandas com algo aberto aparecem como projetos em curso. Ficam em Projetos, na seção Do Termo Inicial, e na faixa de projetos do Hoje."
  ],
  "historico": [
+  {
+   "version": "1.46.0",
+   "date": "2026-12-09",
+   "notes": [
+    "Projetos do Termo: audiências e reuniões com tarefas ligadas viram projetos (começam na primeira tarefa, como avisar o cliente, e o Dia D é o compromisso), e as demandas com algo aberto aparecem como projetos em curso. Ficam em Projetos, na seção Do Termo Inicial, e na faixa de projetos do Hoje."
+   ]
+  },
   {
    "version": "1.45.1",
    "date": "2026-12-09",

@@ -261,3 +261,9 @@ Valem para o app inteiro.
 - Recebe do Termo (`fonte: 'termo'`, só da janela-mãe e da mesma origem): `tema` (não é gravado nas configurações), `ir` e `contexto` (escritório em uso).
 - Login: o Google não abre em moldura; `cloudLogin` abre uma janela (`?embutido=1&login=1`) que entra, guarda a sessão (mesma origem) e fecha; a moldura recarrega. Uma vez por computador.
 - Pasta Documentos e notificações precisam ser autorizadas de novo dentro do Termo (outro endereço para o navegador).
+
+## Projetos do Termo — 1.46.0
+- Montados na hora a partir dos itens do Termo na agenda do escritório (`termoProjetos()`), sem gravar nada.
+- **Compromisso** (audiência ou reunião) com tarefa do Termo ligada: Dia D = data do compromisso; início = data da primeira tarefa ligada (normalmente avisar o cliente).
+- **Demanda** com algo aberto: projeto em curso com os itens dela.
+- Aparecem em Projetos (seção "Do Termo Inicial"), na faixa de projetos do Hoje (compromissos com Dia D em 7 dias) e abrem na tela `tproj`, com "Abrir no Termo". Os seus subregistros dentro dos itens contam como passos; a hierarquia do Termo não muda.

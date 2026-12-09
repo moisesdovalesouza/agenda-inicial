@@ -1107,7 +1107,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.45.1';    // versão do programa
+const APP_RELEASE = '1.46.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1989,9 +1989,18 @@ const viewProjetos = () => {
     <p class="sub">Projetos com Dia D vêm pelo prazo; sem Dia D, ficam em curso. Os passos de cada um aparecem nos seus dias, com o projeto por cima.</p>
     ${sec('Com Dia D', comPrazo, 'Nenhum projeto com prazo.')}
     ${sec('Em curso', emCurso, 'Nenhum projeto em curso.')}
+    ${(tps => tps.length ? `<div class="sec"><div class="sec-h"><h2>Do Termo Inicial</h2></div><p class="sub small">Audiências e reuniões com tarefas ligadas (o Dia D é o compromisso; começa na primeira tarefa) e demandas com algo aberto.</p>${tps.map(tpCard).join('')}</div>` : '')(termoProjetos().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.inicio.localeCompare(b.inicio)))}
     ${feitos.length ? sec('Concluídos', feitos, '') : ''}
   </div>`;
 };
+function tpCard(tp){
+  const pr = tpProgresso(tp), nx = tpProximo(tp), t = today();
+  return `<div class="pjcard" data-act="tproj-abrir" data-id="${esc(tp.id)}">
+    <span class="pjb">${tp.tipo === 'comp' ? bulletSvg(tp.raiz) : bulletSvg({ type: 'projeto', status: 'open' })}</span>
+    <span class="pjt"><b>${tp.tipo === 'comp' ? fmtRico(tp.titulo) : esc(tp.titulo)}</b><small>Desde ${shortDate(tp.inicio)}${tp.date ? ' · Dia D ' + shortDate(tp.date) : ''}${nx ? ` · próximo: ${esc(semFmt(nx.text))} (${shortDate(nx.date)})` : ''}</small></span>
+    <span class="pjm">${TODAS.on || ESC_AGS_VARIAS() ? `<span class="tag">${esc(escNome(tp.ag))}</span>` : ''}${pr.abertos ? `<span class="tag">${pr.abertos} ${pr.abertos === 1 ? 'aberta' : 'abertas'}</span>` : ''}<span class="tag tmtag">Termo</span><span class="tag ${tp.date && tp.date < t ? 'acc' : ''}">${esc(tpFalta(tp))}</span></span></div>`;
+}
+const ESC_AGS_VARIAS = () => escAgendasNaTela().length > 1;
 const viewProjeto = () => {
   const p = byId(ui.projId);
   if (!p || p.type !== 'projeto') return topbar('Projeto') + '<div class="page"><div class="empty">Projeto não encontrado.</div></div>';
@@ -2029,8 +2038,10 @@ function faixaProjetos(d){
   if (d !== today()) return '';
   const ate = addDays(d, 7);
   const ps = projetos().filter(p => p.status !== 'done' && ((p.date && p.date <= ate) || (!p.date && subtree(p).some(x => x.date === d && x.status === 'open'))));
-  if (!ps.length) return '';
-  return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}</div>`;
+  // Do Termo: audiências e reuniões com tarefas ligadas e Dia D nos próximos 7 dias.
+  const tps = termoProjetos().filter(tp => tp.tipo === 'comp' && tp.date >= d && tp.date <= ate);
+  if (!ps.length && !tps.length) return '';
+  return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}${tps.sort((a, b) => a.date.localeCompare(b.date)).map(tp => `<a href="#" class="pjchip" data-act="tproj-abrir" data-id="${esc(tp.id)}">${bulletSvg(tp.raiz)}<span>${esc(semFmt(tp.titulo))}</span><small>${esc(tpFalta(tp))}</small></a>`).join('')}</div>`;
 }
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
@@ -2506,6 +2517,56 @@ function go(v){ if (v === 'todas'){ todasEntrar(); v = ui.view === 'todas' || ui
 /* ---------------- Visões ---------------- */
 const VIEWS = {};
 VIEWS.projetos = () => viewProjetos();
+/* Projetos do Termo (1.46.0): montados na hora a partir dos itens do Termo na agenda do escritório, sem gravar nada.
+   - Compromisso (audiência ou reunião) com tarefas do Termo ligadas: o Dia D é o compromisso e o início é a data da
+     primeira tarefa ligada (normalmente avisar o cliente).
+   - Demanda com algo aberto: projeto em curso, com os prazos, tarefas, compromissos e revisões dela.
+   Os seus subregistros dentro dos itens contam como passos. Não se edita a hierarquia: as ações vão ao Termo. */
+function termoProjetos(){
+  const tm = S.entries.filter(e => e.termo && e.status !== 'migrated');
+  const out = [];
+  for (const e of tm){
+    if (e.parent || !['Audiência', 'Reunião'].includes(e.termo.item.tipo)) continue;
+    const ks = subtree(e).filter(x => x !== e && x.date);
+    if (!ks.some(x => x.termo)) continue;
+    const inicio = ks.reduce((m, x) => x.date < m ? x.date : m, e.date);
+    out.push({ id: 'c:' + e.id, tipo: 'comp', raiz: e, titulo: e.text, inicio, date: e.date, ag: e.termo.ag, itens: [e] });
+  }
+  const dem = new Map();
+  for (const e of tm){
+    const i = e.termo.item; if (!i.processo || e.parent && byId(e.parent) && byId(e.parent).termo) continue;
+    const k = e.termo.ag + '|' + i.processo;
+    if (!dem.has(k)) dem.set(k, { id: 'd:' + k, tipo: 'dem', titulo: i.demanda || 'Demanda', inicio: e.date, date: null, ag: e.termo.ag, itens: [], href: i.href });
+    const d = dem.get(k); d.itens.push(e); if (e.date < d.inicio) d.inicio = e.date;
+  }
+  for (const d of dem.values()) if (d.itens.some(x => x.status === 'open')) out.push(d);
+  return out;
+}
+const tpPassos = tp => { const v = new Set(); const l = []; for (const r of tp.itens) for (const x of subtree(r)) if (!v.has(x.id)){ v.add(x.id); l.push(x); } return l; };
+function tpProgresso(tp){ const ts = tpPassos(tp).filter(x => x.type === 'task' && x !== tp.raiz); return { abertos: ts.filter(x => x.status === 'open').length, total: ts.length }; }
+function tpFalta(tp){ return tp.date ? projFalta({ date: tp.date, status: 'open' }) : 'em curso'; }
+function tpProximo(tp){ const t = today(); return tpPassos(tp).filter(x => x.status === 'open' && x.date && x.date >= t && x !== tp.raiz).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))[0] || null; }
+const viewTermoProjeto = () => {
+  const tp = termoProjetos().find(x => x.id === ui.tprojId);
+  if (!tp) return topbar('Projeto') + '<div class="page"><div class="empty">Este projeto do Termo não está mais aberto (os itens foram concluídos ou saíram do período lido).</div></div>';
+  const t = today(), pr = tpProgresso(tp);
+  const raizes = tp.tipo === 'comp' ? tpPassos(tp).filter(x => x !== tp.raiz && x.parent === tp.raiz.id) : tp.itens;
+  const ord = sortEntries(raizes.slice()).sort((a, b) => ((a.date || '9999') + (a.time || '')).localeCompare((b.date || '9999') + (b.time || '')));
+  let dAnt = null;
+  const linha = ord.map(k => { const d = k.date || ''; const h = d !== dAnt ? `<div class="tdia">${d ? longDate(d) + (d === t ? ' · hoje' : d < t ? ' · passou' : '') + (tp.date && d > tp.date ? ' · depois do Dia D' : '') : 'Sem data'}</div>` : ''; dAnt = d; return h + `<ul class="entries">${renderTree(k, {}, 0)}</ul>`; }).join('');
+  const href = tp.tipo === 'comp' ? tp.raiz.termo.item.href : tp.href;
+  return topbar(esc(semFmt(tp.titulo)), href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">Abrir no Termo</a>` : '') + `<div class="page projp">
+    <div class="kicker">Projeto do Termo · ${esc(escNome(tp.ag))}</div><h1 class="title">${tp.tipo === 'comp' ? fmtRico(tp.titulo) : esc(tp.titulo)}</h1>
+    <div class="pjhead"><span>Início <b>${shortDate(tp.inicio)}</b></span><span>Dia D <b>${tp.date ? shortDate(tp.date) + (tp.raiz && tp.raiz.time ? ' ' + tp.raiz.time : '') : 'em curso'}</b></span><span class="tag ${tp.date && tp.date < t ? 'acc' : ''}">${esc(tpFalta(tp))}</span>${pr.total ? `<span class="muted">${pr.abertos} ${pr.abertos === 1 ? 'tarefa aberta' : 'tarefas abertas'}</span>` : ''}</div>
+    ${tp.tipo === 'comp' ? `<div class="sec"><div class="sec-h"><h2>${esc(tp.raiz.termo.item.tipo)}</h2></div><ul class="entries">${entryRow(tp.raiz, { depth: 0 })}</ul></div>` : ''}
+    <div class="sec"><div class="sec-h"><h2>${tp.tipo === 'comp' ? 'Até o Dia D' : 'Itens da demanda'}</h2></div>
+      <p class="sub small">Vem do Termo Inicial: concluir e cumprir vão para lá. Dentro de cada item você pode registrar os seus subregistros e notas, que ficam só na Agenda.</p>
+      ${linha || '<div class="empty">Nada aberto.</div>'}
+    </div>
+  </div>`;
+};
+VIEWS.tproj = () => viewTermoProjeto();
+
 VIEWS.projeto = () => viewProjeto();
 
 VIEWS.hoje = () => {
@@ -6962,6 +7023,7 @@ const ACT = {
   'm-prev': () => { ui.month = addMonths(ui.month, -1); render(); },
   'm-next': () => { ui.month = addMonths(ui.month, 1); render(); },
   'm-today': () => { ui.month = today().slice(0,7); render(); },
+  'tproj-abrir': a => { ui.tprojId = a.dataset.id; closeModal(); go('tproj'); },
   'fut-mais': a => modal(futPopHtml(a.dataset.mes)),
   'g-refresh': () => { resetG(); render(); toast('Atualizando do Google…'); },
   'attach-day': () => { const p = $('#fpick'); p.dataset.link = ui.date; p.dataset.entry = ''; p.click(); },
