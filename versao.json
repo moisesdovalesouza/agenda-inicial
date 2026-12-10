@@ -1,10 +1,19 @@
 {
- "version": "1.46.0",
- "date": "2026-12-09",
+ "version": "1.46.1",
+ "date": "2026-12-10",
  "notes": [
-  "Projetos do Termo: audiências e reuniões com tarefas ligadas viram projetos (começam na primeira tarefa, como avisar o cliente, e o Dia D é o compromisso), e as demandas com algo aberto aparecem como projetos em curso. Ficam em Projetos, na seção Do Termo Inicial, e na faixa de projetos do Hoje."
+  "Título do evento e descrição do projeto formatados: o negrito, o itálico e o marca-texto aparecem como formatação; as marcas (** e ==) só voltam quando você clica para escrever.",
+  "Correções na tela: o nome de um projeto com formatação ficava quebrado em várias linhas na lista de Projetos, e no celular a pesquisa de Arquivos saía da tela."
  ],
  "historico": [
+  {
+   "version": "1.46.1",
+   "date": "2026-12-10",
+   "notes": [
+    "Título do evento e descrição do projeto formatados: o negrito, o itálico e o marca-texto aparecem como formatação; as marcas (** e ==) só voltam quando você clica para escrever.",
+    "Correções na tela: o nome de um projeto com formatação ficava quebrado em várias linhas na lista de Projetos, e no celular a pesquisa de Arquivos saía da tela."
+   ]
+  },
   {
    "version": "1.46.0",
    "date": "2026-12-09",

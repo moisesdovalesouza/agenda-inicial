@@ -83,6 +83,8 @@ Valem para o app inteiro.
   - No celular: barra acima do teclado.
   - O Google Agenda recebe o texto sem as marcas.
   - Fora da lista de registros (sininho, Avisos, notificações do sistema, avisos rápidos e trechos da pesquisa), o texto vai **limpo, sem as marcas** (`semFmt`), com o símbolo do tipo do registro. Teste em `testes/teste_textos.py`.
+  - **Campos de texto livre mostram a formatação na leitura e as marcas só ao escrever** (`notasFormatadas()`): anotações do dia, notas da lista, descrição do projeto e título do evento. Um clique (ou toque) abre o campo com as marcas; ao sair, volta formatado. Campo novo desse tipo entra na lista de `notasFormatadas()`. Teste em `testes/teste_revisao.py`.
+  - Na estrutura das telas, os seletores de estilo pegam só o filho direto (`.pjt>b`), para o `<b>` do negrito dentro do texto não herdar bloco ou corte de linha.
 
 ### Prioridade
 - Marca-se e tira-se **só pelo quadro de ações** (☆). O asterisco ao lado do registro apenas indica.

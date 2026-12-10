@@ -679,6 +679,10 @@ html[data-theme="dark"] mark,.dark mark{background:rgba(242,197,0,.3)}
 .sec:hover .lfim,html.cel .lfim{opacity:1}
 .lfim svg{width:12px;height:12px}
 .notas-vista{white-space:normal;cursor:text;min-height:120px}
+.evpage .evtit.notas-vista{min-height:0;white-space:normal;word-break:break-word}
+.evpage .evtit[hidden],.notes[hidden]{display:none}
+.arqh #fq{width:300px}
+html.cel .arqh{flex-wrap:wrap;row-gap:var(--s2)}html.cel .arqh .tools{flex:1 1 100%}html.cel .arqh #fq{width:100%}
 .notas-vista b{font-weight:600}
 
 /* ---------- Entrada (visual do Termo Inicial) ---------- */
@@ -743,7 +747,7 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .tdia{margin:16px 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
 .pjcard{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:var(--s2);align-items:center;min-height:48px;padding:var(--s2) 0;border-bottom:1px solid var(--border);cursor:pointer}
 .pjcard:hover .pjt b{color:var(--accent-strong)}.pjcard .pjb{color:var(--accent-strong);display:grid;place-items:center}.pjcard .pjb svg,.pjchip svg{width:16px;height:16px}
-.pjt{min-width:0}.pjt b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjt small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjt{min-width:0}.pjt>b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjt>small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pjm{display:flex;gap:6px;align-items:center}
 .pjhead{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin:0 0 var(--s4);color:var(--muted);font-size:13px}.pjhead b{color:var(--text);font-weight:600}
 .pjbar{display:inline-block;width:120px;height:4px;border-radius:2px;background:var(--border);overflow:hidden}.pjbar i{display:block;height:100%;background:var(--accent)}
@@ -1107,7 +1111,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.46.0';    // versão do programa
+const APP_RELEASE = '1.46.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2985,7 +2989,7 @@ VIEWS.arquivos = () => {
     <p class="sub">Tudo o que você envia é gravado em <b>arquivos/AAAA-MM/</b>, dentro da pasta Agenda Inicial.</p>
     ${FS.state !== 'granted' ? `<div class="banner info"><div><b>A pasta do sistema não está conectada</b><span class="muted">${FS.state === 'unsupported' ? (IS_MOBILE ? 'No celular dá para ver a lista e os vínculos; os arquivos em si ficam no computador.' : 'Abra a agenda no Chrome ou no Edge para enviar arquivos.') : 'Conecte para poder enviar e abrir arquivos.'}</span></div><div class="tools">${FS.state !== 'unsupported' ? `<button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button>` : ''}</div></div>` : ''}
     ${FS.state === 'unsupported' && !nuvemAtiva() ? '' : `<div class="drop" id="drop">Arraste arquivos para cá ou <a href="#" data-act="f-up">escolha no computador</a>.</div>`}
-    <div class="sec"><div class="sec-h"><h2>${(n => `${n} arquivo${n === 1 ? '' : 's'}`)(arquivos().length)}</h2><div class="tools"><input class="inp busca" id="fq" type="search" placeholder="Pesquisar nome, informações e conteúdo" value="${esc(ui.fq || '')}" style="width:300px" autocomplete="off"></div></div>
+    <div class="sec"><div class="sec-h arqh"><h2>${(n => `${n} arquivo${n === 1 ? '' : 's'}`)(arquivos().length)}</h2><div class="tools"><input class="inp busca" id="fq" type="search" placeholder="Pesquisar nome, informações e conteúdo" value="${esc(ui.fq || '')}" autocomplete="off"></div></div>
     ${q ? `<div class="fbusca-st" id="fst"></div><div id="fres"></div>` : files.length ? fileTable(files) : '<div class="empty">Nenhum arquivo.</div>'}</div>
   </div>`;
 };
@@ -4109,11 +4113,11 @@ document.addEventListener('focusin', ev => {
 });
 /* Anotações (do dia e das listas): mostradas formatadas; um clique volta ao texto para escrever. */
 function notasFormatadas(){
-  for (const ta of $$('textarea.notes[id="daynotes"], textarea.notes[id="lnotes"]')){
+  for (const ta of $$('textarea.notes[id="daynotes"], textarea.notes[id="lnotes"], textarea.notes[id="pj-desc"], input.evtit[id="ev-tit"]')){
     let v = ta.nextElementSibling;
     if (!v || !v.classList.contains('notas-vista')){ v = document.createElement('div'); v.className = ta.className.replace('autosize', '') + ' notas-vista'; v.dataset.act = 'notas-editar'; ta.after(v); }
     const val = ta.value;
-    v.innerHTML = fmtTexto(comTags(esc(val))).replace(/\n/g, '<br>');
+    v.innerHTML = (ta.id === 'pj-desc' || ta.id === 'ev-tit' ? fmtRico(val) : fmtTexto(comTags(esc(val)))).replace(/\n/g, '<br>');
     const mostra = !!val.trim() && document.activeElement !== ta;
     v.hidden = !mostra; ta.hidden = mostra;
     if (!ta.dataset.fmt){ ta.dataset.fmt = '1'; ta.addEventListener('blur', () => setTimeout(notasFormatadas, 0)); }
