@@ -239,6 +239,11 @@ Valem para o app inteiro.
 - "Levar para o ambiente" marca de propósito tudo o que sai da agenda de origem como apagado.
 - Testes em `testes/teste_perda.py`.
 
+### Equipe sem ambientes (decisão do Moisés em 10/12)
+- Na agenda pessoal, a página Equipe sem nenhum ambiente explica como começar e tem o botão **Criar ambiente** ali mesmo (sem conta: **Entrar com o Google**).
+- Convites recebidos aparecem na página, com **Ver convite**; com ambientes ou convites, o Criar ambiente vai para o alto da página.
+- Testes em `testes/teste_equipe.py`.
+
 ## 8. Como trabalhar
 
 - **Antes de cada etapa grande,** explicar de forma esquematizada e esperar a aprovação. Para ajustes pedidos diretamente, fazer.

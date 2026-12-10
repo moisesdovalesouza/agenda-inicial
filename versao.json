@@ -1,14 +1,17 @@
 {
- "version": "1.46.2",
+ "version": "1.47.0",
  "date": "2026-12-10",
  "notes": [
-  "Sincronização corrigida: perfil, ponto e ajustes eram reenviados sem parar e um aparelho apagava o que o outro tinha mudado; registros gravados ao mesmo tempo em outro aparelho podiam nunca chegar. Agora a agenda sincroniza a cada 30 segundos com a tela aberta.",
-  "Prioridade no topo também para passos de projeto (sobem no dia, logo abaixo dos prioritários) e para projetos, que podem ser marcados como prioridade.",
-  "Mover registros: um passo de projeto não muda mais de dia ao ser arrastado, e a posição respeita o bloco dos prioritários.",
-  "@ funciona também no registro rápido, nos subregistros, nos passos e na descrição do projeto.",
-  "Vínculos do projeto em linhas alinhadas, sem texto cortado."
+  "Equipe: quem ainda não está em nenhum ambiente vê o botão Criar ambiente na própria página (sem conta, Entrar com o Google), e os convites recebidos aparecem ali com Ver convite."
  ],
  "historico": [
+  {
+   "version": "1.47.0",
+   "date": "2026-12-10",
+   "notes": [
+    "Equipe: quem ainda não está em nenhum ambiente vê o botão Criar ambiente na própria página (sem conta, Entrar com o Google), e os convites recebidos aparecem ali com Ver convite."
+   ]
+  },
   {
    "version": "1.46.2",
    "date": "2026-12-10",

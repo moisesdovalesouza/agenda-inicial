@@ -679,6 +679,7 @@ html[data-theme="dark"] mark,.dark mark{background:rgba(242,197,0,.3)}
 .sec:hover .lfim,html.cel .lfim{opacity:1}
 .lfim svg{width:12px;height:12px}
 .notas-vista{white-space:normal;cursor:text;min-height:120px}
+.eqvazio{padding:var(--s3) 0}.eqvazio p{margin:0 0 var(--s1)}.eqvazio .btn{margin-top:var(--s2)}
 .evpage .evtit.notas-vista{min-height:0;white-space:normal;word-break:break-word}
 .evpage .evtit[hidden],.notes[hidden]{display:none}
 .arqh #fq{width:300px}
@@ -1118,7 +1119,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.46.2';    // versão do programa
+const APP_RELEASE = '1.47.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3895,10 +3896,13 @@ VIEWS.equipe = () => {
   const a = ambAtual();
   if (!a){
     const tem = S.entries.length || S.lists.length || arquivos().length || notebooks().length;
-    return topbar('Equipe') + `<div class="page"><div class="kicker">Equipe</div><h1 class="title">Seus ambientes</h1>
+    const criar = CLOUD.user ? `<button class="btn primary" data-act="amb-criar">${I.plus}Criar ambiente</button>` : `<button class="btn" data-act="go" data-v="config">${I.user}Entrar com o Google</button>`;
+    const convites = AMB.convites.length ? `<div class="sec"><div class="sec-h"><h2>Convites para você</h2></div><div class="eqlist">${AMB.convites.map(c => `<div class="eqamb"><span class="ic">${I.mail}</span><span class="nm"><b>${esc(c.ambiente)}</b><small>${esc(FUNCOES[c.funcao] + (c.setor ? ' · ' + c.setor : ''))}</small></span><span class="tools"><button class="btn primary" data-act="conv-abrir" data-id="${c.id}">Ver convite</button></span></div>`).join('')}</div></div>` : '';
+    const vazio = `<div class="eqvazio"><p>Você ainda não faz parte de nenhum ambiente.</p><p class="muted small">${CLOUD.user ? 'Crie um para a sua empresa ou equipe, com setores e convites para os colegas. Se alguém convidar você, o convite aparece aqui.' : 'Entre com a conta Google para criar um ambiente ou aceitar um convite.'}</p>${criar}</div>`;
+    return topbar('Equipe', (AMB.lista.length || AMB.convites.length) && CLOUD.user ? `<button class="btn primary" data-act="amb-criar">${I.plus}Criar ambiente</button>` : '') + `<div class="page"><div class="kicker">Equipe</div><h1 class="title">Seus ambientes</h1>
       <p class="sub">Você está na <b>agenda pessoal</b>. A equipe aparece dentro de cada ambiente de trabalho.</p>
       <div class="sec"><div class="eqlist">${AMB.lista.map(x => `<div class="eqamb"><span class="ic">${I.team}</span><span class="nm"><b>${esc(x.nome)}</b><small>${x.membros.length} pessoa${x.membros.length === 1 ? '' : 's'} · você é ${FUNCOES[x.funcao]}${setorNome(x, x.setor_id) ? ' · ' + esc(setorNome(x, x.setor_id)) : ''}</small></span>
-        <span class="tools">${tem ? `<button class="btn" data-act="amb-levar" data-id="${x.id}" title="Junta os registros, listas, cadernos e arquivos desta agenda pessoal aos do ambiente">Levar a agenda pessoal para cá</button>` : ''}<button class="btn primary" data-act="amb-ir" data-id="${x.id}">Abrir</button></span></div>`).join('') || '<div class="empty">Você ainda não faz parte de nenhum ambiente.</div>'}</div></div></div>`;
+        <span class="tools">${tem ? `<button class="btn" data-act="amb-levar" data-id="${x.id}" title="Junta os registros, listas, cadernos e arquivos desta agenda pessoal aos do ambiente">Levar a agenda pessoal para cá</button>` : ''}<button class="btn primary" data-act="amb-ir" data-id="${x.id}">Abrir</button></span></div>`).join('') || (AMB.convites.length ? '' : vazio)}</div></div>${convites}</div>`;
   }
   const gestor = posso(a, 'proprietario', 'gerente');
   const filtro = ui.eqSetor === undefined ? (a.setor_id || '') : ui.eqSetor;
