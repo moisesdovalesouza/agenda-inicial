@@ -1,11 +1,25 @@
 {
- "version": "1.46.1",
+ "version": "1.46.2",
  "date": "2026-12-10",
  "notes": [
-  "Título do evento e descrição do projeto formatados: o negrito, o itálico e o marca-texto aparecem como formatação; as marcas (** e ==) só voltam quando você clica para escrever.",
-  "Correções na tela: o nome de um projeto com formatação ficava quebrado em várias linhas na lista de Projetos, e no celular a pesquisa de Arquivos saía da tela."
+  "Sincronização corrigida: perfil, ponto e ajustes eram reenviados sem parar e um aparelho apagava o que o outro tinha mudado; registros gravados ao mesmo tempo em outro aparelho podiam nunca chegar. Agora a agenda sincroniza a cada 30 segundos com a tela aberta.",
+  "Prioridade no topo também para passos de projeto (sobem no dia, logo abaixo dos prioritários) e para projetos, que podem ser marcados como prioridade.",
+  "Mover registros: um passo de projeto não muda mais de dia ao ser arrastado, e a posição respeita o bloco dos prioritários.",
+  "@ funciona também no registro rápido, nos subregistros, nos passos e na descrição do projeto.",
+  "Vínculos do projeto em linhas alinhadas, sem texto cortado."
  ],
  "historico": [
+  {
+   "version": "1.46.2",
+   "date": "2026-12-10",
+   "notes": [
+    "Sincronização corrigida: perfil, ponto e ajustes eram reenviados sem parar e um aparelho apagava o que o outro tinha mudado; registros gravados ao mesmo tempo em outro aparelho podiam nunca chegar. Agora a agenda sincroniza a cada 30 segundos com a tela aberta.",
+    "Prioridade no topo também para passos de projeto (sobem no dia, logo abaixo dos prioritários) e para projetos, que podem ser marcados como prioridade.",
+    "Mover registros: um passo de projeto não muda mais de dia ao ser arrastado, e a posição respeita o bloco dos prioritários.",
+    "@ funciona também no registro rápido, nos subregistros, nos passos e na descrição do projeto.",
+    "Vínculos do projeto em linhas alinhadas, sem texto cortado."
+   ]
+  },
   {
    "version": "1.46.1",
    "date": "2026-12-10",

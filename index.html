@@ -755,6 +755,13 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 html.cel .pjadd{grid-template-columns:auto minmax(0,1fr);}html.cel .pjadd #pj-data{grid-column:1/-1}
 .pjfim{margin-top:var(--s5);display:flex;gap:var(--s2)}
 .pjfaixa{display:flex;flex-wrap:wrap;gap:6px var(--s2);align-items:center;margin:0 0 var(--s3)}
+.pjvinc{display:grid;grid-template-columns:1fr;gap:var(--s1)}
+.pjvi{display:grid;grid-template-columns:16px 104px minmax(0,1fr);align-items:center;gap:var(--s1);height:32px;padding:0 var(--s1);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;min-width:0}
+.pjvi:hover{border-color:var(--text)}.pjvi .ic{display:flex;color:var(--muted)}.pjvi .ic svg{width:14px;height:14px}
+.pjvi .k{color:var(--muted);font-size:12px;white-space:nowrap}.pjvi .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.cel .pjvinc{grid-template-columns:1fr}html.cel .pjvi{grid-template-columns:16px minmax(0,1fr)}html.cel .pjvi .k{display:none}
+.projp .entries .d{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:var(--s1)}
+.pjprio{display:inline-flex;width:8px;height:8px;margin-right:6px;color:var(--acc);vertical-align:1px}.pjprio svg{width:8px;height:8px}.pjchip.prio{border-color:var(--acc)}
 .pjchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;max-width:100%}
 .pjchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.pjchip small{color:var(--muted)}.pjchip svg{color:var(--accent-strong)}
 .entry.projeto .tmtp{font-weight:600;margin-right:2px;color:var(--accent-strong)}
@@ -1111,7 +1118,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.46.1';    // versão do programa
+const APP_RELEASE = '1.46.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1884,12 +1891,15 @@ function progressOf(e){
    No dia dele, o registro principal aparece esmaecido por cima (só leitura; clicar leva ao dia do principal) e,
    embaixo, só o que é daquele dia. No dia do principal, todos os subregistros aparecem, com a data ao lado. */
 function foraDoDiaDoPai(x){ const p = x.parent && byId(x.parent); return !!(p && x.date && (p.date || p.type === 'projeto') && p.date !== x.date); }
-function contextosDoDia(d){
-  const alvos = S.entries.filter(x => x.date === d && foraDoDiaDoPai(x) && !['migrated', 'scheduled'].includes(x.status));
+/* prio: true = só os grupos com algo prioritário em aberto (sobem para o topo do dia, logo após os prioritários);
+   false = só os outros; undefined = todos. */
+function contextosDoDia(d, prio){
+  let alvos = S.entries.filter(x => x.date === d && foraDoDiaDoPai(x) && !['migrated', 'scheduled'].includes(x.status));
   if (!alvos.length) return '';
   const raiz = x => { let r = x, n = 0; while (r.parent && byId(r.parent) && n++ < 10) r = byId(r.parent); return r; };
   const grupos = new Map();
   for (const x of alvos){ const r = raiz(x); if (r.date === d) continue; if (!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(x); }
+  if (prio !== undefined){ const tem = (r, xs) => (r.prio && r.status === 'open') || xs.some(x => x.prio && x.status === 'open'); for (const [r, xs] of [...grupos]) if (tem(r, xs) !== prio) grupos.delete(r); }
   let h = '';
   const linhaCtx = (e, depth) => `<li class="entry contexto ${e.type}" data-ctx="${e.id}" data-act="ctx-ir" style="--d:${depth}" title="Registro principal${e.date ? ' (' + shortDate(e.date) + ')' : ''}: clique para ir ao dia dele"><span class="sig"></span><span class="bul">${marcador(e)}</span><span class="txt"><span class="t">${e.termo ? `${esc(e.termo.item.rotulo && !normTxt(e.text).startsWith(normTxt(e.termo.item.rotulo)) ? e.termo.item.rotulo + ' ' : '')}${esc(e.text)}` : fmtRico(e.text)}</span></span><span class="meta">${e.type === 'projeto' ? `<span>Projeto · ${esc(projFalta(e))}</span>` : e.date ? `<span>→ ${shortDate(e.date)}</span>` : ''}${TODAS.on ? seloAgenda(e) : ''}</span></li>`;
   for (const [r, xs] of grupos){
@@ -1935,18 +1945,19 @@ function projModal(p){
     <div class="mform"><label>Nome<input class="inp" id="pj-nome" maxlength="160" value="${esc(p ? semFmt(p.text) : '')}" placeholder="Ex.: Mudança do escritório"></label>
       <div class="dupla"><label>Início<input class="inp" type="date" id="pj-ini" value="${p ? (p.inicio || '') : today()}"></label>
       <label>Dia D <small class="muted">opcional</small><input class="inp" type="date" id="pj-fim" value="${p && p.date ? p.date : ''}"></label></div>
+      <label class="chk"><input type="checkbox" id="pj-prio" ${p && p.prio ? 'checked' : ''}><span>Prioridade</span></label>
       <p class="hint">Sem Dia D, o projeto fica "em curso" e os passos vão surgindo quando for preciso.${novo && TODAS.on ? ` Vai para a agenda ${esc(nomeAgenda(qAgenda()))}.` : ''}</p></div>
     <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="pj-ok">${novo ? 'Criar projeto' : 'Salvar'}</button></div></div>`);
   setTimeout(() => $('#pj-nome') && $('#pj-nome').focus(), 30);
 }
 function projSalvar(){
   const box = $('.projm'); if (!box) return;
-  const nome = $('#pj-nome').value.trim(), ini = $('#pj-ini').value || today(), fim = $('#pj-fim').value || null;
+  const nome = $('#pj-nome').value.trim(), ini = $('#pj-ini').value || today(), fim = $('#pj-fim').value || null, prio = !!($('#pj-prio') && $('#pj-prio').checked);
   if (nome.length < 2) return toast('Dê um nome ao projeto.');
   if (fim && fim < ini) return toast('O Dia D precisa ser depois do início.');
   let p = box.dataset.id && byId(box.dataset.id);
-  if (p){ p.text = nome; p.inicio = ini; if ((p.date || null) !== fim){ if (fim) moverData(p, fim); else { p.date = null; p.month = null; } } }
-  else { p = addEntry({ type: 'projeto', text: nome, date: fim, inicio: ini, vinculos: [] }); if (!fim) p.month = null; if (TODAS.on){ TODAS.tag.set(p, qAgenda()); } }
+  if (p){ p.text = nome; p.inicio = ini; p.prio = prio; if ((p.date || null) !== fim){ if (fim) moverData(p, fim); else { p.date = null; p.month = null; } } }
+  else { p = addEntry({ type: 'projeto', text: nome, date: fim, inicio: ini, vinculos: [], prio }); if (!fim) p.month = null; if (TODAS.on){ TODAS.tag.set(p, qAgenda()); } }
   const depois = fim ? subtree(p).filter(x => x.date && x.date > fim).length : 0;
   closeModal(); save(false); abrirProjeto(p.id);
   if (depois) toast(`Atenção: ${depois} ${depois === 1 ? 'passo está' : 'passos estão'} depois do Dia D.`);
@@ -1980,12 +1991,12 @@ function projVincAbrir(t, id){
 const viewProjetos = () => {
   const ps = projetos(), t = today();
   const abertos = ps.filter(p => p.status !== 'done');
-  const comPrazo = abertos.filter(p => p.date).sort((a, b) => a.date.localeCompare(b.date));
-  const emCurso = abertos.filter(p => !p.date).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const comPrazo = abertos.filter(p => p.date).sort((a, b) => cmpPrio(a, b) || a.date.localeCompare(b.date));
+  const emCurso = abertos.filter(p => !p.date).sort((a, b) => cmpPrio(a, b) || (b.createdAt || 0) - (a.createdAt || 0));
   const feitos = ps.filter(p => p.status === 'done');
   const card = p => { const pr = projProgresso(p), nx = projProximo(p); return `<div class="pjcard" data-act="proj-abrir" data-id="${p.id}">
     <span class="pjb">${bulletSvg(p)}</span>
-    <span class="pjt"><b>${fmtRico(p.text)}</b><small>${p.inicio ? 'Desde ' + shortDate(p.inicio) : ''}${p.date ? ' · Dia D ' + shortDate(p.date) : ''}${nx ? ` · próximo: ${esc(semFmt(nx.text))} (${shortDate(nx.date)})` : ''}</small></span>
+    <span class="pjt"><b>${p.prio ? `<span class="pjprio" title="Prioridade">${PRIO_SVG}</span>` : ''}${fmtRico(p.text)}</b><small>${p.inicio ? 'Desde ' + shortDate(p.inicio) : ''}${p.date ? ' · Dia D ' + shortDate(p.date) : ''}${nx ? ` · próximo: ${esc(semFmt(nx.text))} (${shortDate(nx.date)})` : ''}</small></span>
     <span class="pjm">${TODAS.on ? seloAgenda(p) : ''}${pr.total ? `<span class="tag">${pr.feitos}/${pr.total}</span>` : ''}<span class="tag ${p.date && p.date < t && p.status !== 'done' ? 'acc' : ''}">${esc(projFalta(p))}</span></span></div>`; };
   const sec = (tit, l, vazio) => `<div class="sec"><div class="sec-h"><h2>${tit}</h2></div>${l.map(card).join('') || `<div class="empty">${vazio}</div>`}</div>`;
   return topbar('Projetos', `<button class="btn primary" data-act="pj-novo">${I.plus}Novo projeto</button>`) + `<div class="page projp">
@@ -2009,7 +2020,9 @@ const viewProjeto = () => {
   const p = byId(ui.projId);
   if (!p || p.type !== 'projeto') return topbar('Projeto') + '<div class="page"><div class="empty">Projeto não encontrado.</div></div>';
   const pr = projProgresso(p), t = today(), pct = pr.total ? Math.round(100 * pr.feitos / pr.total) : 0;
-  const filhos = sortEntries(kids(p.id)).sort((a, b) => ((a.date || '9999') + (a.time || '')).localeCompare((b.date || '9999') + (b.time || '')));
+  // Por dia; dentro do dia, os prioritários primeiro. Os prioritários em aberto também aparecem no alto, em Prioridades.
+  const filhos = sortEntries(kids(p.id)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || cmpPrio(a, b) || (a.time || '').localeCompare(b.time || ''));
+  const prios = subtree(p).filter(x => x !== p && x.prio && x.status === 'open');
   let dAnt = null;
   const linha = filhos.map(k => { const d = k.date || ''; const h = d !== dAnt ? `<div class="tdia">${d ? longDate(d) + (d === t ? ' · hoje' : d < t ? ' · passou' : '') + (p.date && d > p.date ? ' · depois do Dia D' : '') : 'Sem data'}</div>` : ''; dAnt = d; return h + `<ul class="entries">${renderTree(k, {}, 0)}</ul>`; }).join('');
   const vinc = (p.vinculos || []).map(v => ({ v, n: projVincNome(v) })).filter(x => x.n);
@@ -2018,8 +2031,9 @@ const viewProjeto = () => {
     <div class="pjhead"><span>Início <b>${p.inicio ? shortDate(p.inicio) : '—'}</b></span><span>Dia D <b>${p.date ? shortDate(p.date) : 'em curso'}</b></span><span class="tag ${p.date && p.date < t && p.status !== 'done' ? 'acc' : ''}">${esc(projFalta(p))}</span>
       ${pr.total ? `<span class="pjbar" title="${pr.feitos} de ${pr.total} tarefas concluídas"><i style="width:${pct}%"></i></span><span class="muted">${pr.feitos}/${pr.total}</span>` : ''}</div>
     <div class="sec"><div class="sec-h"><h2>Vínculos</h2><div class="tools"><button class="btn ghost" data-act="pjv-abrir" data-id="${p.id}">${I.clip}Vincular</button></div></div>
-      ${vinc.length ? `<div class="refs">${vinc.map(({ v, n }) => `<a href="#" class="fchip" data-act="pjv-ir" data-t="${v.t}" data-vid="${v.id}">${esc(n)}</a>`).join('')}</div>` : '<div class="empty">Cadernos, listas, arquivos e itens do registro futuro ligados a este projeto aparecem aqui.</div>'}</div>
+      ${vinc.length ? `<div class="pjvinc">${vinc.map(({ v, n }) => `<a href="#" class="pjvi" data-act="pjv-ir" data-t="${v.t}" data-vid="${v.id}" title="${esc(n)}"><span class="ic">${({ caderno: I.notebook, lista: I.list, arquivo: I.clip, futuro: I.future })[v.t] || I.clip}</span><span class="k">${esc(({ caderno: 'Caderno', lista: 'Lista', arquivo: 'Arquivo', futuro: 'Registro futuro' })[v.t] || '')}</span><span class="n">${esc(n)}</span></a>`).join('')}</div>` : '<div class="empty">Cadernos, listas, arquivos e itens do registro futuro ligados a este projeto aparecem aqui.</div>'}</div>
     <div class="sec"><div class="sec-h"><h2>Descrição</h2></div><textarea class="notes autosize" id="pj-desc" data-id="${p.id}" placeholder="Objetivo, contexto, combinados…">${esc(p.desc || '')}</textarea></div>
+    ${prios.length ? `<div class="sec"><div class="sec-h"><h2>Prioridades</h2></div><ul class="entries">${sortEntries(prios).map(x => entryRow(x, { depth: 0, prefix: x.date ? `<span class="d">${shortDate(x.date)}</span>` : '' })).join('')}</ul></div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Passos</h2></div>
       <div class="pjadd"><span class="typebtns">${[['task', 'Tarefa'], ['event', 'Evento'], ['note', 'Nota']].map(([k, n]) => `<button data-act="pj-tipo" data-t="${k}" class="${(ui.pjTipo || 'task') === k ? 'on' : ''}" title="${n}">${bulletSvg({ type: k, status: 'open' })}</button>`).join('')}</span><input class="inp" id="pj-passo" placeholder="Novo passo · Enter adiciona" autocomplete="off"><input class="inp" type="date" id="pj-data" value="${ui.pjData || t}" title="Data do passo"></div>
       ${linha || '<div class="empty">Nenhum passo ainda. Registre o primeiro acima: ele aparece no dia dele, com o projeto por cima.</div>'}
@@ -2029,7 +2043,7 @@ const viewProjeto = () => {
 };
 function projPasso(){
   const p = byId(ui.projId), inp = $('#pj-passo'); if (!p || !inp) return;
-  const v = inp.value.trim(); if (!v) return;
+  const v = comRefs(inp, inp.value).trim(); if (!v) return;
   const d = $('#pj-data').value || today(); ui.pjData = d;
   const e = addEntry({ type: ui.pjTipo || 'task', text: v, parent: p.id, date: d });
   e.dataPropria = d !== p.date; if (!e.dataPropria) delete e.dataPropria;
@@ -2045,7 +2059,7 @@ function faixaProjetos(d){
   // Do Termo: audiências e reuniões com tarefas ligadas e Dia D nos próximos 7 dias.
   const tps = termoProjetos().filter(tp => tp.tipo === 'comp' && tp.date >= d && tp.date <= ate);
   if (!ps.length && !tps.length) return '';
-  return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}${tps.sort((a, b) => a.date.localeCompare(b.date)).map(tp => `<a href="#" class="pjchip" data-act="tproj-abrir" data-id="${esc(tp.id)}">${bulletSvg(tp.raiz)}<span>${esc(semFmt(tp.titulo))}</span><small>${esc(tpFalta(tp))}</small></a>`).join('')}</div>`;
+  return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => cmpPrio(a, b) || (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip${p.prio ? ' prio' : ''}" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}${tps.sort((a, b) => a.date.localeCompare(b.date)).map(tp => `<a href="#" class="pjchip" data-act="tproj-abrir" data-id="${esc(tp.id)}">${bulletSvg(tp.raiz)}<span>${esc(semFmt(tp.titulo))}</span><small>${esc(tpFalta(tp))}</small></a>`).join('')}</div>`;
 }
 function renderTree(e, opt = {}, depth = 0){
   let h = entryRow(e, Object.assign({}, opt, { depth }));
@@ -2150,29 +2164,41 @@ document.addEventListener('dblclick', ev => {
   if (u && u.id === id && Date.now() - u.t < 700){ const e = byId(id); if (e) dobrar(e, { imediato: true }); }
   ACT['e-edit'](tx, ev);
 });
-const irmaosDe = e => e.parent ? kids(e.parent) : entriesOn(e.date);
+// Subregistro com data própria (passo de projeto no seu dia): os irmãos são os do mesmo dia, como aparecem na tela.
+const irmaosDe = e => e.parent ? (foraDoDiaDoPai(e) ? kids(e.parent).filter(x => x.date === e.date) : kids(e.parent)) : entriesOn(e.date);
 /* Move o registro (com tudo o que está dentro) para baixo de "pai" (ou para o dia), na posição "indice" entre os irmãos. */
 function moverEntrada(e, paiId, indice, quieto){
   if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
   const pai = paiId ? byId(paiId) : null;
   if (pai && (pai === e || subtree(e).includes(pai))) return false;
   if ((pai ? depthOf(pai) + 1 : 0) + heightOf(e) > MAXSUB){ if (!quieto) toast(`O limite é de ${MAXSUB} níveis abaixo do item principal.`); return false; }
-  const date = pai ? pai.date : e.date;
+  // Dentro de um registro de outro dia (o projeto ou o principal mostrado por cima): o registro fica no dia em que está,
+  // como subregistro com data própria. Antes ia para o dia do principal e sumia do dia.
+  const propria = !!(pai && e.date && pai.date !== e.date && (pai.date || pai.type === 'projeto'));
+  const date = propria ? e.date : pai ? pai.date : e.date;
   if (!date) return false;
-  const grupo = (pai ? kids(pai.id) : entriesOn(date)).filter(x => x !== e);
+  const todos = (pai ? kids(pai.id) : entriesOn(date)).filter(x => x !== e);
+  const grupo = propria ? todos.filter(x => x.date === date) : todos;
   grupo.splice(Math.max(0, Math.min(indice, grupo.length)), 0, e);
+  // Os prioritários (e, se ligado, os concluídos no fim) continuam nos seus blocos: a posição vale dentro do bloco.
+  const antes = grupo.indexOf(e);
+  grupo.sort((a, b) => cmpFim(a, b) || cmpPrio(a, b));
+  if (!quieto && grupo.indexOf(e) !== antes && S.settings.prioTopo !== false) toast(e.prio ? 'Registros prioritários ficam acima dos demais.' : 'Os prioritários ficam no topo: o registro foi para logo abaixo deles.');
   if (pai && pai.collapsed) pai.collapsed = false;
   e.parent = pai ? pai.id : '';
   if (!pai && TIPOS_LISTA.includes(e.type)) e.type = 'note';
   if (date !== e.date) for (const x of [e, ...subtree(e)]){ x.date = date; x.month = date.slice(0, 7); }
+  if (propria) e.dataPropria = true; else if (pai) delete e.dataPropria;
   grupo.forEach((x, i) => { x.ord = i; });
+  if (propria){ let k = grupo.length; for (const x of todos) if (!grupo.includes(x)) x.ord = k++; }
   save(); return true;
 }
 function moverVertical(e, dir){
   if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
   const g = irmaosDe(e), i = g.indexOf(e), j = i + dir;
   if (j < 0 || j >= g.length){ toast(dir < 0 ? 'Já é o primeiro deste nível.' : 'Já é o último deste nível.'); return false; }
-  return moverEntrada(e, e.parent, j);
+  if (S.settings.prioTopo !== false && !!g[j].prio !== !!e.prio && !fechado(e) && !fechado(g[j])){ toast(e.prio ? 'Registros prioritários ficam acima dos demais.' : 'Os prioritários ficam no topo.'); return false; }
+  return moverEntrada(e, e.parent, j, true);
 }
 function indentEntry(e, dir){
   if (e && e.termo) return false;   // item do Termo e os subregistros vindos de lá não mudam de lugar nem de nível
@@ -2612,7 +2638,7 @@ VIEWS.hoje = () => {
     <div class="sec">
       ${faixaProjetos(ui.date)}
       <div class="sec-h"><h2>Registro do dia</h2><div class="tools">${(ps => ps.length ? `<button class="btn icon ghost" data-act="fold-all" title="${ps.some(x => !x.collapsed) ? 'Recolher todos os itens dentro' : 'Expandir tudo'}">${ps.some(x => !x.collapsed) ? I.foldall : I.unfoldall}</button>` : '')(S.entries.filter(x => x.date === d && kids(x.id).length))}${gOn() ? `<button class="btn ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}Atualizar</button>` : ''}</div></div>
-      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${list.map(e => renderTree(e)).join('')}${contextosDoDia(ui.date)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
+      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${(corte => list.slice(0, corte).map(e => renderTree(e)).join('') + contextosDoDia(ui.date, true) + list.slice(corte).map(e => renderTree(e)).join(''))((i => i < 0 ? list.length : i)(list.findIndex(e => !(e.prio && e.status === 'open'))))}${contextosDoDia(ui.date, false)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
       ${!list.length && !gl.length && !contextosDoDia(ui.date) ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
 
@@ -4337,7 +4363,7 @@ const dadosReais = () => TODAS.on ? TODAS.real : S;
 const jsonAgenda = (D, esp) => JSON.stringify(D, (k, v) => k === 'entries' && Array.isArray(v) ? v.filter(e => !e.termo) : v, esp);
 const agDe = o => TODAS.on ? TODAS.tag.get(o) : AMB_ATUAL;
 const nomeAgenda = a => ehEscAg(a) ? escNome(a) : a ? ((AMB.lista.find(x => x.id === a) || {}).nome || 'Ambiente') : 'Pessoal';
-function hashesDe(D){ const m = new Map(); for (const e of D.entries || []) if (!e.termo) m.set('registro:' + e.id, hashStr(JSON.stringify(clean(e)))); for (const l of D.lists || []) m.set('lista:' + l.id, hashStr(JSON.stringify(clean(l)))); return m; }
+function hashesDe(D){ const m = new Map(); for (const e of D.entries || []) if (!e.termo) m.set('registro:' + e.id, hashObj(e)); for (const l of D.lists || []) m.set('lista:' + l.id, hashObj(l)); return m; }
 function todasCarregarOutras(){
   TODAS.dados = {}; TODAS.previa = {}; TODAS.nomes = { [AMB_ATUAL]: nomeAgenda(AMB_ATUAL) };
   for (const g of agendasLocais()){
@@ -4597,7 +4623,7 @@ function agDados(a){
   try { const d = JSON.parse(localStorage.getItem(lsKey(a)) || 'null'); if (d && Array.isArray(d.entries)) return { d, tipo: 'local' }; } catch(e){}
   const p = previaLer(a); return p ? { d: p, tipo: 'previa' } : null;
 }
-const regHashes = d => new Map(d.entries.map(e => [e.id, hashStr(JSON.stringify(clean(e)))]));
+const regHashes = d => new Map(d.entries.map(e => [e.id, hashObj(e)]));
 /* Roda fn com S apontando para a agenda `a` (fn é síncrona e não salva nem desenha), grava e envia o que mudou. */
 function editarEm(a, fn){
   const g = agDados(a);
@@ -5141,6 +5167,18 @@ let SYNC = lerSync();
 const saveSync = () => { try { localStorage.setItem(syncKey(), JSON.stringify(SYNC)); } catch(e){} };
 function hashStr(str){ let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
 const clean = o => JSON.parse(JSON.stringify(o, (k, v) => DEVICE_FIELDS.has(k) ? undefined : v));
+/* Impressão digital de um item para a sincronização (1.46.2): com as chaves em ordem, para não depender da ordem em que
+   os campos foram criados. A nuvem (jsonb) devolve as chaves em outra ordem; antes, perfil, ponto e Google pareciam
+   sempre alterados aqui, eram reenviados a cada minuto e a versão deste aparelho apagava a dos outros. */
+const estavel = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+const hashObj = o => hashStr(estavel(clean(o)));
+/* Converte o que este aparelho já enviou para a impressão nova, sem reenviar nada que não mudou. */
+function syncMigrarHash(){
+  if (SYNC.hv === 2) return;
+  const items = cloudItems();
+  for (const [key, h] of Object.entries(SYNC.sent)){ const l = items.get(key); if (l && h === hashStr(JSON.stringify(clean(l)))) SYNC.sent[key] = hashObj(l); }
+  SYNC.hv = 2; saveSync();
+}
 /* ---------------- Proteção contra perda de registros (1.39.0) ----------------
    Só é apagado na nuvem o que foi apagado por uma ação da pessoa neste aparelho (diário SYNC.apagados).
    Se a agenda for trocada por inteiro (pasta, outra aba, importação), o que faltar não é apagado: volta da nuvem.
@@ -5313,9 +5351,9 @@ function aplicarAdiadas(){
   const linhas = EDIT.linhas.splice(0), items = cloudItems(); let mudou = false;
   for (const r of linhas){
     const key = r.tipo + ':' + r.id, local = items.get(key);
-    const localHash = local ? hashStr(JSON.stringify(clean(local))) : null;
+    const localHash = local ? hashObj(local) : null;
     if (local && localHash !== SYNC.sent[key]) continue;        // você mudou enquanto editava: a sua versão vale e será enviada
-    applyRow(r); SYNC.sent[key] = r.excluido ? '×' : hashStr(JSON.stringify(clean(r.dados || {}))); mudou = true;
+    applyRow(r); SYNC.sent[key] = r.excluido ? '×' : hashObj(r.dados || {}); mudou = true;
   }
   if (mudou){ saveSync(); try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch(e){} clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 300); EDIT.pend = true; }
 }
@@ -5332,6 +5370,7 @@ async function cloudSync(full){
   if (CLOUD.busy){ CLOUD.again = true; return; }
   CLOUD.busy = true; CLOUD.state = 'sync'; renderSide();
   try {
+    syncMigrarHash();
     const viaPonte = CLOUD.via === 'ponte';
     const sb = viaPonte ? null : await cloudClient();
     const pref = ambPref();
@@ -5347,7 +5386,9 @@ async function cloudSync(full){
       if (error) throw error;
     };
     // 1. buscar o que mudou em outros aparelhos
-    let changed = false, from = full && !SYNC.done ? '1970-01-01T00:00:00Z' : SYNC.pulled;
+    // Lê com 3 minutos de folga: um envio de outro aparelho pode ser gravado com hora um pouco anterior à da última
+    // leitura (transações que terminam fora de ordem) e, sem a folga, nunca chegaria aqui. O que já está igual é ignorado.
+    let changed = false, from = full && !SYNC.done ? '1970-01-01T00:00:00Z' : (t => t > 0 ? new Date(t - 180000).toISOString() : SYNC.pulled)(Date.parse(SYNC.pulled));
     for (;;){
       const bruto = await ler(from);
       const data = bruto.filter(r => pref ? r.id.startsWith(pref) : !r.id.includes('~')).map(r => pref ? Object.assign({}, r, { id: r.id.slice(pref.length) }) : r);
@@ -5355,16 +5396,17 @@ async function cloudSync(full){
       const emEdicao = chavesEmEdicao();
       for (const r of data){
         const key = r.tipo + ':' + r.id, local = items.get(key);
-        const localHash = local ? hashStr(JSON.stringify(clean(local))) : null;
+        const localHash = local ? hashObj(local) : null;
         const localDirty = local ? localHash !== SYNC.sent[key] : false;
         from = r.atualizado;
         if (localDirty && local && SYNC.done) continue;          // alteração local ainda não enviada: a local vale
-        const remotoHash = r.excluido ? '×' : hashStr(JSON.stringify(clean(r.dados || {})));
+        const remotoHash = r.excluido ? '×' : hashObj(r.dados || {});
         if (local && !r.excluido && remotoHash === localHash){ SYNC.sent[key] = remotoHash; continue; }   // é o eco do que este aparelho enviou: nada muda
+        if (!local && r.excluido){ if (!SYNC.sent[key] || SYNC.sent[key] === '×'){ SYNC.sent[key] = '×'; continue; } }   // exclusão já aplicada aqui
         if (!local && !r.excluido && SYNC.done && SYNC.sent[key] && SYNC.sent[key] !== '×' && remotoHash === SYNC.sent[key]) continue;   // excluído aqui e ainda não enviado: a exclusão vale
         if (emEdicao.has(key)){ EDIT.linhas.push(r); continue; }   // está sendo editado agora: aplica quando sair do campo
         applyRow(r); changed = true;
-        SYNC.sent[key] = r.excluido ? '×' : hashStr(JSON.stringify(clean(r.dados || {})));
+        SYNC.sent[key] = r.excluido ? '×' : hashObj(r.dados || {});
         from = r.atualizado;
       }
       if (bruto.length) from = bruto[bruto.length - 1].atualizado;
@@ -5375,7 +5417,7 @@ async function cloudSync(full){
     // 2. enviar o que mudou aqui (inclui exclusões)
     const items = cloudItems(), now = Date.now(), up = [];
     for (const [key, obj] of items){
-      const h = hashStr(JSON.stringify(clean(obj)));
+      const h = hashObj(obj);
       if (SYNC.sent[key] !== h){ const [tipo, ...rest] = key.split(':'); up.push({ tipo, id: rest.join(':'), dados: clean(obj), excluido: false, alterado_em: now, _h: h, _k: key }); }
     }
     let repuxar = false;
@@ -5415,7 +5457,7 @@ function cloudLine(){
 window.addEventListener('online', () => cloudSync());
 window.addEventListener('offline', () => { if (CLOUD.user){ CLOUD.state = 'offline'; renderSide(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudSync(); });
-setInterval(() => { if (!document.hidden) cloudSync(); }, 60000);
+setInterval(() => { if (!document.hidden) cloudSync(); }, 30000);
 
 /* ---------------- Perfil do grupo Inicial (o mesmo do Termo Inicial) ---------------- */
 // Em comum: nome e inscrição na OAB. O resto do perfil (matrícula, cargo, e-mail e telefone da empresa) é só da agenda.
@@ -6499,15 +6541,48 @@ function mencDesenhar(){
   let h = '', ult = '';
   MENC.itens.forEach((x, i) => { if (x.tipo !== ult){ h += `<div class="h">${NOMES_SEC[x.tipo]}</div>`; ult = x.tipo; } h += `<div class="it${i === MENC.i ? ' on' : ''}" data-mi="${i}"><span class="ic">${x.ic}</span><span class="nm">${esc(x.nome)}</span><span class="kb">${esc(x.det || '')}</span></div>`; });
   el.innerHTML = h || '<div class="none">Nada com esse nome. Para filtrar, escreva “@evento”, “@arquivo” ou “@caderno” antes do nome.</div>';
-  const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end);
-  const rc = r.getClientRects()[0] || MENC.host.getBoundingClientRect(), hh = el.offsetHeight;
+  let rc;
+  if (MENC.txt) rc = MENC.host.getBoundingClientRect();
+  else { const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end); rc = r.getClientRects()[0] || MENC.host.getBoundingClientRect(); }
+  const hh = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(rc.left, innerWidth - el.offsetWidth - 8)) + 'px';
   el.style.top = (rc.bottom + 6 + hh > innerHeight ? Math.max(8, rc.top - hh - 6) : rc.bottom + 6) + 'px';
   const on = el.querySelector('.it.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
-function mencFechar(){ if (MENC.el){ MENC.el.remove(); MENC.el = null; } MENC.host = null; }
+function mencFechar(){ if (MENC.el){ MENC.el.remove(); MENC.el = null; } MENC.host = null; MENC.txt = false; }
+/* @ também nos campos de texto simples (1.46.2): registro rápido, subregistro, passo do projeto, registro futuro e
+   descrição do projeto. No campo aparece "@Nome"; ao registrar, vira a citação (abre o evento, arquivo ou caderno).
+   Na descrição do projeto, que já mostra as marcas ao escrever, entra a própria marca da citação. */
+const MENC_TXT = '#qtext, #subtext, #pj-passo, #pj-desc, [data-fadd]';
+function mencCheckTxt(el){
+  if (el.selectionStart !== el.selectionEnd) return mencFechar();
+  const caret = el.selectionStart, before = el.value.slice(0, caret);
+  const m = before.match(/(?:^|[\s( ])(@|##)([^\s@#][^@#\n]{0,40})?$/);
+  if (!m) return mencFechar();
+  const q = m[2] || '', itens = fontesMencao(q, el.id === 'pj-desc' ? el.dataset.id : '');
+  if (!itens.length && q.trim().split(/\s+/).length > 3) return mencFechar();
+  const tok = m[1] + q;
+  Object.assign(MENC, { i: MENC.host === el ? Math.min(MENC.i, Math.max(0, itens.length - 1)) : 0, host: el, txt: true, node: null, end: caret, start: caret - tok.length, itens });
+  mencDesenhar();
+}
+/* Troca os "@Nome" escolhidos no campo pelas citações, na hora de registrar. */
+function comRefs(el, texto){
+  const refs = (el && el._refs) || []; if (el) el._refs = [];
+  for (const r of refs.sort((a, b) => b.nome.length - a.nome.length)){ const k = texto.indexOf(r.nome); if (k >= 0) texto = texto.slice(0, k) + r.tok + texto.slice(k + r.nome.length); }
+  return texto;
+}
+document.addEventListener('input', ev => { const el = ev.target; if (el && el.matches && el.matches(MENC_TXT)) mencCheckTxt(el); }, true);
 function mencEscolher(i){
   const x = MENC.itens[i], host = MENC.host; if (!x || !host) return;
+  if (MENC.txt){
+    const nome = String(x.nome).replace(/[\]\n]/g, ' ').slice(0, 120), tok = `@[${nome}](${x.tipo}:${x.id})`;
+    const ins = host.id === 'pj-desc' ? tok : '@' + nome;
+    if (host.id !== 'pj-desc') host._refs = (host._refs || []).concat({ nome: ins, tok });
+    host.value = host.value.slice(0, MENC.start) + ins + ' ' + host.value.slice(MENC.end);
+    const c = MENC.start + ins.length + 1; mencFechar(); host.focus(); host.setSelectionRange(c, c);
+    if (host.id === 'pj-desc') host.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
   const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end); r.deleteContents();
   let peca;
   if (host.id === 'nbdoc' && x.tipo !== 'ev'){ peca = document.createElement('a'); peca.className = 'mention' + (x.tipo === 'cad' ? ' nb' : ''); peca.href = '#'; peca.contentEditable = 'false'; peca.dataset.path = x.path; peca.dataset.name = x.tipo === 'cad' ? x.nome : x.fname; peca.textContent = peca.dataset.name; }
@@ -6785,7 +6860,7 @@ function qlogHtml(){ return `    <div>${qAgendaHtml()}
 `; }
 function quickAdd(){
   const inp = $('#qtext'); if (!inp) return;
-  const raw = inp.value; if (!raw.trim()) return;
+  const raw = comRefs(inp, inp.value); if (!raw.trim()) return;
   const q = parseQuick(raw);
   const type = q.type || ui.qtype, time = q.time || $('#qtime').value || '';
   const novo = { type, text: q.text, date: ui.date, time, prio: q.prio || ui.qprio };
@@ -7398,7 +7473,7 @@ document.addEventListener('keydown', ev => {
   if (t.id === 'qtext' && ev.key === 'Enter'){ ev.preventDefault(); quickAdd(); }
   if (t.id === 'litext' && ev.key === 'Enter'){ ev.preventDefault(); ACT['li-add'](); }
   if (t.dataset && t.dataset.fadd && ev.key === 'Enter'){
-    ev.preventDefault(); const mk = t.dataset.fadd; const raw = t.value.trim(); if (!raw) return;
+    ev.preventDefault(); const mk = t.dataset.fadd; const raw = comRefs(t, t.value).trim(); if (!raw) return;
     const day = $(`[data-fday="${mk}"]`).value; const q = parseQuick(raw);
     const date = day ? `${mk}-${pad(+day)}` : null;
     addEntry({ type: q.type || (date ? 'event' : 'task'), text: q.text, date, month: mk, time: q.time, prio: q.prio });
@@ -7406,7 +7481,7 @@ document.addEventListener('keydown', ev => {
   }
   if (t.id === 'subtext'){
     if (ev.key === 'Escape' || (ev.key === 'Enter' && !t.value.trim())){ ev.preventDefault(); ui.subFor = null; render(false); return; }
-    if (ev.key === 'Enter'){ ev.preventDefault(); const q = parseQuick(t.value); addEntry({ type: q.type || ui.subType || 'task', text: q.text, parent: t.dataset.parent, prio: q.prio || ui.subPrio, time: q.time }); ui.focusSub = true; save(); return; }
+    if (ev.key === 'Enter'){ ev.preventDefault(); const q = parseQuick(comRefs(t, t.value)); addEntry({ type: q.type || ui.subType || 'task', text: q.text, parent: t.dataset.parent, prio: q.prio || ui.subPrio, time: q.time }); ui.focusSub = true; save(); return; }
   }
   if (t.hasAttribute && t.hasAttribute('data-li-edit') && ev.altKey && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(ev.key)){
     ev.preventDefault();

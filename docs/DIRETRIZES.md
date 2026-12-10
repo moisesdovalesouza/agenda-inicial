@@ -269,3 +269,11 @@ Valem para o app inteiro.
 - **Compromisso** (audiência ou reunião) com tarefa do Termo ligada: Dia D = data do compromisso; início = data da primeira tarefa ligada (normalmente avisar o cliente).
 - **Demanda** com algo aberto: projeto em curso com os itens dela.
 - Aparecem em Projetos (seção "Do Termo Inicial"), na faixa de projetos do Hoje (compromissos com Dia D em 7 dias) e abrem na tela `tproj`, com "Abrir no Termo". Os seus subregistros dentro dos itens contam como passos; a hierarquia do Termo não muda.
+
+## Sincronização, prioridade, mover e @ — 1.46.2
+- **Impressão digital estável** (`hashObj`: chaves em ordem). A nuvem (jsonb) devolve as chaves em outra ordem; antes, perfil, ponto e Google pareciam sempre alterados, eram reenviados a cada sincronização e a versão de um aparelho apagava a do outro. `syncMigrarHash()` converte o que já foi enviado sem reenviar (SYNC.hv = 2).
+- **Leitura com 3 minutos de folga** sobre `SYNC.pulled` (transações que terminam fora de ordem); o que já está igual é ignorado. Sincroniza a cada 30 s com a tela aberta. Teste `testes/teste_sync_ordem.py`.
+- **Prioridade no topo também para projetos e passos:** no Hoje, os grupos de projeto/principal com algo prioritário em aberto vêm logo após os prioritários do dia; projeto ganha "Prioridade" na janela; lista de Projetos e faixa põem os prioritários primeiro; a página do projeto tem a seção Prioridades.
+- **Mover:** dentro de um registro de outro dia (projeto ou principal por cima), o registro fica no seu dia como subregistro com data própria; irmãos de um passo com data própria são os do mesmo dia; a posição vale dentro do bloco de prioridade (e dos concluídos, se no fim), com aviso.
+- **@ nos campos simples** (registro rápido, subregistro, passo do projeto, registro futuro, descrição do projeto): o campo mostra "@Nome" e, ao registrar, vira a citação (`comRefs`). Na descrição do projeto entra a marca da citação.
+- **Vínculos do projeto** em linhas de 32 px (ícone, tipo, nome com reticências). Teste `testes/teste_prioridade_mover.py`.
