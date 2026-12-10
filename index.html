@@ -3223,12 +3223,12 @@ const CX = [
     sobre: 'A mesma conta do Termo Inicial. Leva registros, listas, cadernos e ajustes para qualquer aparelho em que você entrar.',
     estado: () => CLOUD.user ? (CLOUD.via === 'ponte' ? 'Conectada pela ponte do Google (esta rede bloqueia a nuvem)' : esc(CLOUD.user.email || 'Conectada')) + (CLOUD.state === 'error' ? ' · erro ao sincronizar' : '') : 'Não conectada: a agenda fica só neste aparelho',
     botoes: () => CLOUD.user ? `<button class="btn" data-act="cloud-sync">${I.sync}Sincronizar</button><button class="btn ghost" data-act="cloud-out">Sair</button>` : `<button class="btn primary" data-act="cx-entrar">${I.g}Entrar com Google</button>` },
-  { k: 'rede', nome: 'Chave da rede do trabalho', conta: false, aplica: () => true, ok: () => CLOUD.via === 'ponte' ? true : null,
+  { k: 'rede', nome: 'Chave da rede do trabalho', conta: false, aplica: () => true, ok: () => CLOUD.via === 'ponte' ? !ponteRecusada() : null,
     sobre: 'Na rede que bloqueia o login, a agenda sincroniza pela ponte do Google com uma chave pessoal. Gere a chave num aparelho já conectado e cole no computador do trabalho.',
-    estado: () => CLOUD.via === 'ponte' ? 'Em uso neste computador' : CLOUD.user ? 'Opcional: gere aqui e cole no computador do trabalho' : 'Opcional: cole a chave gerada em outro aparelho',
-    botoes: () => CLOUD.via === 'ponte' ? '' : CLOUD.user ? `<button class="btn" data-act="ponte-gerar">Gerar chave</button>` : `<button class="btn" data-act="cx-abrir" data-k="rede">Colar chave</button>`,
+    estado: () => CLOUD.via === 'ponte' ? (ponteRecusada() ? 'Chave recusada: ela foi trocada em outro aparelho. Cole a chave nova.' : 'Em uso neste computador') : CLOUD.user ? 'Opcional: gere aqui e cole no computador do trabalho' : 'Opcional: cole a chave gerada em outro aparelho',
+    botoes: () => CLOUD.via === 'ponte' ? `<button class="btn${ponteRecusada() ? ' primary' : ''}" data-act="cx-abrir" data-k="rede">Colar chave nova</button>` : CLOUD.user ? `<button class="btn" data-act="ponte-gerar">Gerar chave</button>` : `<button class="btn" data-act="cx-abrir" data-k="rede">Colar chave</button>`,
     detalhe: () => ui.chaveNova ? `<p class="muted small">Já copiada. No computador do trabalho, abra a agenda, vá em Configurações › Conexões › Chave da rede do trabalho e cole. Envie para você mesmo por e-mail ou WhatsApp; não compartilhe com ninguém.</p><div class="cxf"><input class="inp" readonly value="${esc(ui.chaveNova)}" style="font-family:var(--mono,monospace);font-size:12px" onfocus="this.select()"><button class="btn" data-act="ponte-copiar">Copiar</button></div>`
-      : !CLOUD.user ? `<div class="cxf"><input class="inp" id="ponteIn" placeholder="Cole aqui a chave da rede do trabalho" autocomplete="off"><button class="btn primary" data-act="ponte-in">Conectar</button></div>` : '' },
+      : (!CLOUD.user || CLOUD.via === 'ponte') ? `<div class="cxf"><input class="inp" id="ponteIn" placeholder="Cole aqui a chave da rede do trabalho" autocomplete="off"><button class="btn primary" data-act="ponte-in">Conectar</button></div>` : '' },
   { k: 'pasta', nome: 'Pasta Documentos', conta: true, aplica: () => fsSupported, ok: () => FS.state === 'granted',
     sobre: 'A pasta Agenda Inicial, em Documentos, guarda os dados (com cópia diária) e os anexos no seu computador.',
     estado: () => FS.state === 'granted' ? `Documentos › ${esc(FS.root.name)}` : FS.state === 'prompt' ? 'Autorizada antes: volta no primeiro clique' : fsSupported ? 'Ainda não autorizada' : 'Neste aparelho os dados ficam no navegador' + (CLOUD.user ? ' e na nuvem' : ''),
@@ -5306,19 +5306,22 @@ async function cloudLogout(){
 async function ponteConectar(chave){
   chave = (chave || '').trim();
   if (chave.length < 40) return toast('Cole a chave inteira, como veio do outro computador.');
+  const anterior = ponteChave();
   try { localStorage.setItem(PONTE_KEY, chave); } catch(e){}
   try {
     const d = await ponte('ler', { desde: new Date().toISOString(), limite: 1 });
     if (SYNC.user && SYNC.user !== d.usuario) SYNC = { sent: {}, pulled: '1970-01-01T00:00:00Z' };
     SYNC.user = d.usuario; saveSync();
-    CLOUD.via = 'ponte'; CLOUD.user = { id: d.usuario, email: 'conectada pela ponte do Google' };
-    marcarConta(CLOUD.user); fecharPortao();
+    CLOUD.via = 'ponte'; CLOUD.user = { id: d.usuario, email: 'conectada pela ponte do Google' }; CLOUD.error = ''; CLOUD.avisoChave = false;
+    marcarConta(CLOUD.user); fecharPortao(); ui.cx = null;
     toast('Conectado. Sincronizando…'); render(); cloudSync(true);
   } catch(e){
-    try { localStorage.removeItem(PONTE_KEY); } catch(_){}
+    try { if (anterior) localStorage.setItem(PONTE_KEY, anterior); else localStorage.removeItem(PONTE_KEY); } catch(_){}
     toast(netError(e) ? 'A ponte do Google também não respondeu nesta rede.' : 'Chave não aceita: ' + e.message, 7000);
   }
 }
+// A ponte recusou a chave deste computador (foi gerada outra em outro aparelho: só vale a última).
+const ponteRecusada = () => CLOUD.via === 'ponte' && /chave/i.test(CLOUD.error || '') && /inválida|trocada/i.test(CLOUD.error || '');
 async function ponteGerar(){
   try {
     const b = crypto.getRandomValues(new Uint8Array(36));
@@ -5327,7 +5330,7 @@ async function ponteGerar(){
     if (error) throw error;
     try { localStorage.setItem(PONTE_KEY, chave); } catch(e){}
     ui.chaveNova = chave; render(false);
-    try { await navigator.clipboard.writeText(chave); toast('Chave copiada. Cole no computador do trabalho.'); } catch(e){}
+    try { await navigator.clipboard.writeText(chave); toast('Chave nova copiada. A anterior deixou de valer: cole esta no computador do trabalho.', 7000); } catch(e){}
   } catch(e){ toast('Não consegui gerar a chave: ' + e.message, 6000); }
 }
 function cloudSchedule(delay = 2500){ if (!CLOUD.user) return; clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(() => cloudSync(), delay); }
@@ -5444,6 +5447,10 @@ async function cloudSync(full){
   } catch(e){
     if (CLOUD.via === 'direto' && netError(e) && ponteChave()){ CLOUD.via = 'ponte'; CLOUD.busy = false; return cloudSync(full); }
     CLOUD.state = 'erro'; CLOUD.error = netError(e) ? 'sem conexão com o servidor' : (e.message || String(e));
+    if (ponteRecusada()){
+      CLOUD.error = 'a chave da rede do trabalho foi trocada; cole a nova em Configurações › Conexões';
+      if (!CLOUD.avisoChave){ CLOUD.avisoChave = true; toast('A chave da rede do trabalho foi trocada em outro aparelho, por isso nada sincroniza aqui. Cole a chave nova em Configurações › Conexões.', 10000); }
+    }
     console.warn('Sincronização', e);
   } finally {
     CLOUD.busy = false; renderSide();

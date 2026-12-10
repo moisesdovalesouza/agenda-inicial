@@ -1,10 +1,17 @@
 {
- "version": "1.47.0",
+ "version": "1.46.3",
  "date": "2026-12-10",
  "notes": [
-  "Equipe: quem ainda não está em nenhum ambiente vê o botão Criar ambiente na própria página (sem conta, Entrar com o Google), e os convites recebidos aparecem ali com Ver convite."
+  "Computador do trabalho: quando a chave da rede do trabalho é trocada em outro aparelho (só vale a última gerada), a agenda agora avisa e mostra onde colar a chave nova em Configurações › Conexões. Antes, com a ponte em uso, não havia onde colar e nada sincronizava."
  ],
  "historico": [
+  {
+   "version": "1.46.3",
+   "date": "2026-12-10",
+   "notes": [
+    "Computador do trabalho: quando a chave da rede do trabalho é trocada em outro aparelho (só vale a última gerada), a agenda agora avisa e mostra onde colar a chave nova em Configurações › Conexões. Antes, com a ponte em uso, não havia onde colar e nada sincronizava."
+   ]
+  },
   {
    "version": "1.47.0",
    "date": "2026-12-10",
