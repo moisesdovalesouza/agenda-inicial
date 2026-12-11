@@ -1,10 +1,19 @@
 {
- "version": "1.46.3",
- "date": "2026-12-10",
+ "version": "1.48.0",
+ "date": "2026-12-11",
  "notes": [
-  "Computador do trabalho: quando a chave da rede do trabalho é trocada em outro aparelho (só vale a última gerada), a agenda agora avisa e mostra onde colar a chave nova em Configurações › Conexões. Antes, com a ponte em uso, não havia onde colar e nada sincronizava."
+  "Arquivos no celular: tocar num anexo abre o arquivo dentro da própria agenda, trazido do Google Drive ou do OneDrive (antes, ia para a página do Drive). O botão de nuvem no alto do leitor continua abrindo no Drive ou no OneDrive.",
+  "Pesquisa nos arquivos da nuvem: no celular e no computador sem a pasta, a pesquisa de Arquivos procura também dentro dos arquivos guardados no Google Drive ou no OneDrive (até 15 MB cada, e não quando o celular está em economia de dados)."
  ],
  "historico": [
+  {
+   "version": "1.48.0",
+   "date": "2026-12-11",
+   "notes": [
+    "Arquivos no celular: tocar num anexo abre o arquivo dentro da própria agenda, trazido do Google Drive ou do OneDrive (antes, ia para a página do Drive). O botão de nuvem no alto do leitor continua abrindo no Drive ou no OneDrive.",
+    "Pesquisa nos arquivos da nuvem: no celular e no computador sem a pasta, a pesquisa de Arquivos procura também dentro dos arquivos guardados no Google Drive ou no OneDrive (até 15 MB cada, e não quando o celular está em economia de dados)."
+   ]
+  },
   {
    "version": "1.46.3",
    "date": "2026-12-10",

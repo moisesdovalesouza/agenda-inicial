@@ -205,6 +205,11 @@ Valem para o app inteiro.
   - Arquivos de dentro de um .zip e anexos de e-mail abrem no mesmo leitor; o botão Voltar (ou Esc) retorna.
   - Formatos antigos sem leitor (.doc, .ppt, .msg, .pub, .vsd): mensagem curta, "Abrir no programa" no computador e "Baixar uma cópia" sempre.
   - Testes em `testes/teste_leitor.py`.
+- **Sem a pasta (celular, outro computador): o arquivo vem da nuvem para o leitor da agenda** (1.48.0). `fileOf()` baixa pelo `nuvemBaixar()`: OneDrive pelo `@microsoft.graph.downloadUrl` do Graph; Google Drive por `alt=media`, com o acesso de ≈1 h que o Termo entrega. Os últimos 6 ficam na memória enquanto o app está aberto.
+  - O botão de nuvem (no alto do leitor e na linha do arquivo) continua abrindo no Drive ou no OneDrive. Os botões do programa do computador só aparecem com a pasta.
+  - Arquivo que ainda não subiu: mensagem dizendo para abrir a agenda no computador onde ele foi anexado (ele sobe sozinho).
+  - Pesquisa no conteúdo também nos arquivos da nuvem, até 15 MB cada e nunca com economia de dados ligada; o texto fica guardado no aparelho (IndexedDB) e não é baixado de novo.
+  - No celular com a nuvem ligada, Arquivos não mostra o aviso da pasta. Testes em `testes/teste_nuvem_celular.py`.
 
 ## 6. Conexões
 

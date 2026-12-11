@@ -1119,7 +1119,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.47.0';    // versão do programa
+const APP_RELEASE = '1.48.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2987,7 +2987,7 @@ function fileTable(files, compact){
       <td>${linkTags(f)}</td>
       ${compact ? '' : `<td class="num c-date">${f.link ? `<a href="#" data-act="f-goday" data-d="${f.link}">${shortDate(f.link)}</a>` : '—'}</td>`}
       <td class="num c-size">${fmtSize(f.size || 0)}</td>
-      <td class="acts">${temLocal() || !f.nuvem ? `<button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
+      <td class="acts"><button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${temLocal() || !f.nuvem ? `${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
   /* A coluna de ações tem a largura do maior conjunto de botões da tabela (26 px cada), para nenhum ícone ser cortado. */
   const nb = Math.max(1, ...[...linhas.matchAll(/<td class="acts">([\s\S]*?)<\/td>/g)].map(m => (m[1].match(/<button/g) || []).length));
   const wa = nb * 26 + 8;
@@ -3014,8 +3014,9 @@ VIEWS.arquivos = () => {
     <div class="kicker">Biblioteca</div>
     <h1 class="title">Arquivos</h1>
     <p class="sub">Tudo o que você envia é gravado em <b>arquivos/AAAA-MM/</b>, dentro da pasta Agenda Inicial.</p>
-    ${FS.state !== 'granted' ? `<div class="banner info"><div><b>A pasta do sistema não está conectada</b><span class="muted">${FS.state === 'unsupported' ? (IS_MOBILE ? 'No celular dá para ver a lista e os vínculos; os arquivos em si ficam no computador.' : 'Abra a agenda no Chrome ou no Edge para enviar arquivos.') : 'Conecte para poder enviar e abrir arquivos.'}</span></div><div class="tools">${FS.state !== 'unsupported' ? `<button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button>` : ''}</div></div>` : ''}
-    ${FS.state === 'unsupported' && !nuvemAtiva() ? '' : `<div class="drop" id="drop">Arraste arquivos para cá ou <a href="#" data-act="f-up">escolha no computador</a>.</div>`}
+    ${FS.state !== 'granted' && nuvemAtiva() ? (FS.state === 'unsupported' || CEL ? '' : `<div class="banner info"><div><b>Arquivos pela nuvem</b><span class="muted">Sem a pasta neste computador, os arquivos abrem e são pesquisados pelo ${NUV_NOME[nuvemProv()]}. Conecte a pasta para guardar uma cópia aqui.</span></div><div class="tools"><button class="btn" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button></div></div>`)
+    : FS.state !== 'granted' ? `<div class="banner info"><div><b>A pasta do sistema não está conectada</b><span class="muted">${FS.state === 'unsupported' ? (IS_MOBILE ? 'No celular, os arquivos abrem pela nuvem: ligue a conta Google ou Microsoft em Configurações › Conexões.' : 'Abra a agenda no Chrome ou no Edge para enviar arquivos.') : 'Conecte para poder enviar e abrir arquivos.'}</span></div><div class="tools">${FS.state !== 'unsupported' ? `<button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button>` : ''}</div></div>` : ''}
+    ${FS.state === 'unsupported' && !nuvemAtiva() ? '' : `<div class="drop" id="drop">${CEL ? '<a href="#" data-act="f-up">Escolha um arquivo</a> para enviar.' : 'Arraste arquivos para cá ou <a href="#" data-act="f-up">escolha no computador</a>.'}</div>`}
     <div class="sec"><div class="sec-h arqh"><h2>${(n => `${n} arquivo${n === 1 ? '' : 's'}`)(arquivos().length)}</h2><div class="tools"><input class="inp busca" id="fq" type="search" placeholder="Pesquisar nome, informações e conteúdo" value="${esc(ui.fq || '')}" autocomplete="off"></div></div>
     ${q ? `<div class="fbusca-st" id="fst"></div><div id="fres"></div>` : files.length ? fileTable(files) : '<div class="empty">Nenhum arquivo.</div>'}</div>
   </div>`;
@@ -4823,7 +4824,9 @@ async function textoDoArquivo(f){
   const chave = `${f.id}:${f.size || ''}:${f.modificado || f.updatedAt || f.addedAt || ''}`;
   if (TXT_MEM.has(chave)) return TXT_MEM.get(chave);
   const guardado = await idbGet(chave); if (typeof guardado === 'string'){ TXT_MEM.set(chave, guardado); return guardado; }
-  if (FS.state !== 'granted' && !f.file) return null;                // sem a pasta, não há como ler o conteúdo
+  const daNuvem = FS.state !== 'granted' && !f.file;
+  if (daNuvem && !naNuvem(f)) return null;                            // sem a pasta e fora da nuvem, não há como ler o conteúdo
+  if (daNuvem && ((f.size || 0) > 15e6 || (navigator.connection && navigator.connection.saveData))) return '';   // na nuvem: até 15 MB e sem economia de dados
   let t = '';
   try {
     const file = await fileOf(f); if (!file || file.size > 40e6) return '';
@@ -4890,7 +4893,7 @@ function buscaArquivosTela(){
   const ordem = arquivos().sort((a, b) => b.addedAt - a.addedAt), achados = new Map();
   let semPasta = false;
   const desenhar = () => { const fs = [...achados.keys()].map(id => S.files.find(x => x.id === id)).filter(Boolean); res.innerHTML = fs.length ? fileTable(fs) : ''; marcarTrechos(res, achados); };
-  const status = (i, n) => { if (!st) return; st.innerHTML = `${achados.size} encontrado${achados.size === 1 ? '' : 's'}${n && i < n ? ` · procurando no conteúdo (${i} de ${n})…` : semPasta ? ' · o conteúdo só é pesquisado com a pasta Agenda Inicial conectada' : ' · busca concluída'}`; };
+  const status = (i, n) => { if (!st) return; st.innerHTML = `${achados.size} encontrado${achados.size === 1 ? '' : 's'}${n && i < n ? ` · procurando no conteúdo (${i} de ${n})…` : semPasta ? ' · o conteúdo só é pesquisado nos arquivos da pasta Agenda Inicial ou da nuvem' : ' · busca concluída'}`; };
   buscarArquivos(q, ordem, (f, onde, tr) => { achados.set(f.id, { onde, tr }); desenhar(); status(0, 0); }, (i, n, sem) => { if (sem) semPasta = true; status(i, n); if (i === n && !achados.size) res.innerHTML = '<div class="empty">Nenhum arquivo com esse termo.</div>'; });
   desenhar(); status(0, 1);
 }
@@ -5001,7 +5004,7 @@ function abrirArquivo(f, lista){
   const leitor = () => { const l = lista && lista.length ? lista : [f]; openViewer(l, Math.max(0, l.findIndex(x => x.id === f.id))); };
   if (!f) return;
   if (f.kind === 'caderno') return nbOpen(f.id);
-  if (!temLocal()){ if (nuvemAbrir(f)) return; return leitor(); }
+  if (!temLocal()) return leitor();   // o leitor baixa da nuvem quando a pasta não está aqui
   if (CEL || S.settings.abrirCom === 'leitor') return leitor();
   if (S.settings.openerOn){ location.href = localUri(f.path); return; }
   ui.abrirPend = { id: f.id, ids: (lista || []).map(x => x.id) };
@@ -5685,6 +5688,26 @@ async function nuvemEnviarAtuais(){
   for (const f of lista) nuvemFila(f);
   await NUV.fila; toast('Pronto: anexos enviados para a nuvem.');
 }
+/* Abrir no celular (ou em outro computador, sem a pasta): o arquivo vem da nuvem direto para o leitor da agenda.
+   OneDrive pelo endereço de download do Microsoft Graph; Google Drive por alt=media. Fica guardado na memória
+   enquanto o app está aberto (até 6 arquivos), para voltar a ele sem baixar de novo. */
+const naNuvem = f => !!(f && f.nuvem && f.nuvem.id && f.nuvem.prov && CLOUD.user);
+NUV.cache = new Map();
+async function nuvemBaixar(f){
+  const k = f.nuvem.prov + ':' + f.nuvem.id;
+  if (NUV.cache.has(k)){ const x = NUV.cache.get(k); NUV.cache.delete(k); NUV.cache.set(k, x); return x; }
+  let blob;
+  if (f.nuvem.prov === 'onedrive'){
+    const it = await (await odPedir(`/me/drive/items/${encodeURIComponent(f.nuvem.id)}?select=id,size,@microsoft.graph.downloadUrl`)).json();
+    const url = it['@microsoft.graph.downloadUrl'];
+    const r = url ? await fetch(url) : await odPedir(`/me/drive/items/${encodeURIComponent(f.nuvem.id)}/content`);
+    if (!r.ok) throw new Error('OneDrive: ' + r.status);
+    blob = await r.blob();
+  } else blob = await (await gdPedir(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(f.nuvem.id)}?alt=media`)).blob();
+  const file = new File([blob], f.name, { type: MIME[extOf(f.name)] || blob.type || '', lastModified: f.modificado || f.addedAt || Date.now() });
+  NUV.cache.set(k, file); while (NUV.cache.size > 6) NUV.cache.delete(NUV.cache.keys().next().value);
+  return file;
+}
 function nuvemAbrir(f){
   if (f && f.nuvem && f.nuvem.url){ window.open(f.nuvem.url, '_blank', 'noopener'); return true; }
   return false;
@@ -5769,6 +5792,8 @@ const V = { list: [], i: 0, url: '', zoom: 1, cleanup: null, token: 0 };
 
 async function fileOf(item){
   if (item.file) return item.file;
+  if (FS.state !== 'granted' && naNuvem(item)) return nuvemBaixar(item);
+  if (FS.state !== 'granted' && item.path && (CEL || !('showDirectoryPicker' in window))) throw new Error(!CLOUD.user ? 'Entre com a sua conta para abrir os arquivos guardados na nuvem.' : 'Este arquivo ainda não foi para a nuvem. Abra a agenda no computador onde ele foi anexado: ele sobe sozinho e passa a abrir aqui.');
   if (FS.state !== 'granted'){ await needFolder(); if (FS.state !== 'granted') throw new Error('A pasta do sistema não está conectada.'); }
   const parts = item.path.split('/'); const name = parts.pop();
   const dir = await dirAt(parts.join('/'), false);
@@ -5785,8 +5810,9 @@ function vBar(item, extra = ''){
     <div class="tools">
       ${n > 1 ? `<button class="btn icon ghost" data-act="v-prev" title="Anterior (←)">${I.left}</button><span class="zv">${V.i + 1}/${n}</span><button class="btn icon ghost" data-act="v-next" title="Próximo (→)">${I.right}</button><span class="sep"></span>` : ''}
       ${extra}
-      ${item.path ? officeBtn(item.path) : ''}
-      ${item.path ? fileActs(item.path) : ''}
+      ${item.path && (temLocal() || !item.nuvem) ? officeBtn(item.path) : ''}
+      ${item.path && (temLocal() || !item.nuvem) ? fileActs(item.path) : ''}
+      ${!temLocal() && item.nuvem && item.nuvem.url ? `<button class="btn icon ghost" data-act="v-nuvem" title="Abrir no ${NUV_NOME[item.nuvem.prov]}">${I.cloud}</button>` : ''}
       ${V.only ? '' : `<button class="btn icon ghost" data-act="v-tab" title="Abrir em janela própria (sem baixar)">${I.open}</button>`}
       <button class="btn icon ghost" data-act="v-dl" title="Baixar uma cópia">${I.dl}</button>
       <span class="sep"></span>
@@ -5796,7 +5822,7 @@ function vBar(item, extra = ''){
 const zoomTools = () => `<button class="btn icon ghost" data-act="v-zout" title="Diminuir (−)">${I.zout}</button><span class="zv" id="vz">${Math.round(V.zoom * 100)}%</span><button class="btn icon ghost" data-act="v-zin" title="Aumentar (+)">${I.zin}</button><span class="sep"></span>`;
 function applyZoom(){ const z = $('#vbody .vzoom'); if (z) z.style.zoom = V.zoom; const l = $('#vz'); if (l) l.textContent = Math.round(V.zoom * 100) + '%'; }
 function vMsg(title, text, item){
-  $('#vbody').innerHTML = `<div class="vmsg"><div><b>${title}</b>${text}<div class="tools">${item && item.path ? officeBtn(item.path, 'btn primary') : ''}${V.only ? '' : `<button class="btn" data-act="v-tab">${I.open}Abrir em janela</button>`}</div></div></div>`;
+  $('#vbody').innerHTML = `<div class="vmsg"><div><b>${title}</b>${text}<div class="tools">${item && item.path && (temLocal() || !item.nuvem) && !CEL ? officeBtn(item.path, 'btn primary') : ''}${item && !temLocal() && item.nuvem && item.nuvem.url ? `<button class="btn" data-act="v-nuvem">${I.cloud}Abrir no ${NUV_NOME[item.nuvem.prov]}</button>` : ''}${V.only ? '' : `<button class="btn" data-act="v-tab">${I.open}Abrir em janela</button>`}</div></div></div>`;
 }
 async function showViewer(){
   vCleanup();
@@ -5804,7 +5830,7 @@ async function showViewer(){
   const body = $('#vbody'), tabs = $('#vtabs');
   body.className = 'vbody'; tabs.innerHTML = ''; V.zoom = 1;
   vBar(item, ['docx','sheet','pptx','image','text','md','odt','odp','rtf','eml','zip'].includes(kind) ? zoomTools() : '');
-  body.innerHTML = '<div class="vload">Carregando…</div>';
+  body.innerHTML = `<div class="vload">${!item.file && FS.state !== 'granted' && naNuvem(item) && !NUV.cache.has(item.nuvem.prov + ':' + item.nuvem.id) ? 'Trazendo do ' + NUV_NOME[item.nuvem.prov] + '…' : 'Carregando…'}</div>`;
   let file;
   try { file = await fileOf(item); } catch(e){ if (tok === V.token) vMsg('Não consegui abrir o arquivo', esc(e.message), item); return; }
   if (tok !== V.token) return;
@@ -6720,7 +6746,7 @@ function attachPicker(entryId, q){
     if (!q.trim()){ BUSCA.token++; lst.innerHTML = rows || '<div class="empty" style="padding:var(--s2) var(--s3)">Nenhum arquivo ou caderno na agenda ainda.</div>'; if (st) st.textContent = ''; return; }
     lst.innerHTML = ''; let n = 0, sem = false;
     buscarArquivos(q, ordem, (f, onde, tr) => { n++; lst.insertAdjacentHTML('beforeend', linha(f, onde, tr)); },
-      (i, tot, semPasta) => { if (semPasta) sem = true; if (st) st.textContent = `${n} encontrado${n === 1 ? '' : 's'}${i < tot ? ` · procurando no conteúdo (${i} de ${tot})…` : sem ? ' · o conteúdo só é pesquisado com a pasta conectada' : ''}`; if (i === tot && !n) lst.innerHTML = '<div class="empty" style="padding:var(--s2) var(--s3)">Nada encontrado.</div>'; });
+      (i, tot, semPasta) => { if (semPasta) sem = true; if (st) st.textContent = `${n} encontrado${n === 1 ? '' : 's'}${i < tot ? ` · procurando no conteúdo (${i} de ${tot})…` : sem ? ' · o conteúdo só é pesquisado nos arquivos da pasta ou da nuvem' : ''}`; if (i === tot && !n) lst.innerHTML = '<div class="empty" style="padding:var(--s2) var(--s3)">Nada encontrado.</div>'; });
     return;
   }
   modal(`<h3>Anexar ao registro</h3><p>${esc(semFmt(e.text))}</p>
@@ -6992,7 +7018,6 @@ const ACT = {
   'f-view': (a, ev) => {
     ev && ev.preventDefault();
     { const nb = nbById(a.closest('[data-fid]').dataset.fid); if (nb) return nbOpen(nb.id); }
-    { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); if (!temLocal() && nuvemAbrir(f)) return; }
     const tb = a.closest('tbody'); const ids = tb ? $$('tr[data-fid]', tb).map(r => r.dataset.fid) : [];
     const list = ids.map(id => S.files.find(f => f.id === id)).filter(Boolean);
     const id = a.closest('[data-fid]').dataset.fid; openViewer(list, Math.max(0, list.findIndex(f => f.id === id)));
@@ -7041,16 +7066,17 @@ const ACT = {
   'mk-pagina': () => { const f = MK.item; if (!f) return; const n = vPaginaAtual(); const ja = marcasDe(f).find(m => m.tipo === 'marcador' && m.pagina === n); if (ja){ f.marcas = marcasDe(f).filter(m => m !== ja); save(false); redesenharTodas(); toast(`Página ${n} desmarcada.`); } else { MK.sel = null; novaMarca('marcador'); toast(`Página ${n} marcada.`); } vAtualizarContagem(); },
   'mk-ir': a => { const fid = a.closest('[data-fid]').dataset.fid, f = S.files.find(x => x.id === fid); closeModal(); if (MK.item === f && !$('#viewer').hidden){ const pg = $(`#vbody [data-pagina="${a.dataset.p}"]`); if (pg) pg.scrollIntoView({ block: 'start' }); return; } V.pagina = +a.dataset.p; openViewer([f], 0); },
   'f-info': a => { const el = a.closest('[data-fid]'); const f = el ? S.files.find(x => x.id === el.dataset.fid) : MK.item || V.list[V.i]; fichaDoc(f); },
-  'ficha-abrir': a => { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); closeModal(); if (f && !(!temLocal() && nuvemAbrir(f))) openViewer([f], 0); },
+  'ficha-abrir': a => { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); closeModal(); if (f) openViewer([f], 0); },
   'f-titulo': a => { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); if (f) definirTitulo(f); },
   'nb-anexar': () => { nbGuardarCursor(); const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.onchange = () => nbAnexar(inp.files); inp.click(); },
-  'nb-anexo': (a, ev) => { ev && ev.preventDefault(); const f = S.files.find(x => x.id === a.dataset.fid); if (f && !(!temLocal() && nuvemAbrir(f))) openViewer([f], 0); },
+  'nb-anexo': (a, ev) => { ev && ev.preventDefault(); const f = S.files.find(x => x.id === a.dataset.fid); if (f) openViewer([f], 0); },
   'tag-go': (a, ev) => { ev && ev.preventDefault(); if (ev && ev.target.closest('[data-act="tag-rm"]')) return ACT['tag-rm'](ev.target.closest('[data-act="tag-rm"]')); const ed = a.closest('[contenteditable="true"]'); if (ed && document.activeElement === ed) return; ui.tag = a.dataset.tag; ui.view = 'tag'; render(); },
   'tag-rm': a => { const c = a.closest('[data-tk]'); tagPor(c.dataset.tk, c.dataset.tid, a.dataset.tag, true); },
   'tag-add': a => tagEditor(a.dataset.tk, a.dataset.tid),
   'tag-pick': a => tagPor(a.dataset.tk, a.dataset.tid, a.dataset.tag),
   'e-tag': a => tagEditor('registro', a.closest('.entry').dataset.id),
   'go-tags': () => { ui.view = 'tags'; render(); },
+  'v-nuvem': () => nuvemAbrir(V.list[V.i]),
   'f-nuvem': a => nuvemAbrir(S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid)),
   'nuvem-atuais': () => nuvemEnviarAtuais(),
   'nuvem-ver': async () => { await nuvemConectadas(true); render(false); },
