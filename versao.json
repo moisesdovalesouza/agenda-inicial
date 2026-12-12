@@ -1,11 +1,23 @@
 {
- "version": "1.48.0",
- "date": "2026-12-11",
+ "version": "1.48.1",
+ "date": "2026-12-12",
  "notes": [
-  "Arquivos no celular: tocar num anexo abre o arquivo dentro da própria agenda, trazido do Google Drive ou do OneDrive (antes, ia para a página do Drive). O botão de nuvem no alto do leitor continua abrindo no Drive ou no OneDrive.",
-  "Pesquisa nos arquivos da nuvem: no celular e no computador sem a pasta, a pesquisa de Arquivos procura também dentro dos arquivos guardados no Google Drive ou no OneDrive (até 15 MB cada, e não quando o celular está em economia de dados)."
+  "Leitor no celular: abre em tela cheia, com o nome do arquivo e o botão Fechar sempre à vista (antes o Fechar ficava fora da tela).",
+  "Cadernos: título longo quebra a linha em vez de sumir; no celular, a barra de formatação fica numa linha só, que rola para o lado.",
+  "Tags: na página de uma tag, os cadernos aparecem com o mesmo cartão da página Cadernos e as listas em linhas, com a contagem de itens abertos.",
+  "Novidades: versões em ordem, da mais nova para a mais antiga."
  ],
  "historico": [
+  {
+   "version": "1.48.1",
+   "date": "2026-12-12",
+   "notes": [
+    "Leitor no celular: abre em tela cheia, com o nome do arquivo e o botão Fechar sempre à vista (antes o Fechar ficava fora da tela).",
+    "Cadernos: título longo quebra a linha em vez de sumir; no celular, a barra de formatação fica numa linha só, que rola para o lado.",
+    "Tags: na página de uma tag, os cadernos aparecem com o mesmo cartão da página Cadernos e as listas em linhas, com a contagem de itens abertos.",
+    "Novidades: versões em ordem, da mais nova para a mais antiga."
+   ]
+  },
   {
    "version": "1.48.0",
    "date": "2026-12-11",

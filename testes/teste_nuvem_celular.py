@@ -12,7 +12,9 @@ def ok(c, m):
     print(('OK  ' if c else 'FALHA ') + m)
     if not c: falhas.append(m)
 
-PREPARA = r"""() => {
+PREPARA = r"""async () => {
+  // o cliente do Supabase avisa "sem sessão" ao iniciar e zera CLOUD.user: inicia antes de pôr o usuário de mentira
+  try { await cloudClient(); await new Promise(r => setTimeout(r, 300)); } catch(e){}
   CLOUD.user = { id: 'u-teste', email: 'teste@exemplo.com' };
   const agora = Date.now() + 3600e3;
   NUV.tok.gdrive = { access: 'tk-g', expira: agora }; NUV.tok.onedrive = { access: 'tk-o', expira: agora };
@@ -46,6 +48,8 @@ async def caso(b, largura, tema):
     await p.route('https://www.googleapis.com/drive/v3/files/**', gd)
     await p.route('https://graph.microsoft.com/v1.0/me/drive/items/**', od)
     await p.route('https://dl.exemplo.invalid/**', dl)
+    # o usuário é de mentira: a nuvem da agenda responde vazio (sem isso, o 401 real do Supabase desconecta a conta no meio do teste)
+    await p.route('https://*.supabase.co/**', lambda r: r.fulfill(status=200, content_type='application/json', body='[]'))
     await p.goto(URL); await p.wait_for_timeout(1200)
     await p.evaluate(PREPARA); await p.wait_for_timeout(400)
     tag = f'{largura}-{tema}'

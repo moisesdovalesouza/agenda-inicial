@@ -393,6 +393,7 @@ html.cel .check .lmob{display:grid;place-items:center;align-self:start;width:36p
 html.cel .check .lmob svg{width:18px;height:18px}
 html.cel .check.segurando{background:var(--hover)}
 html.cel .check .txt[contenteditable="false"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+textarea.title-edit{display:block;resize:none;overflow:hidden;color:inherit}
 .title-edit{outline:none;border:0;background:transparent;font-family:var(--serif);font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-.015em;width:100%;padding:0;margin:0}
 
 /* ---------- Toast / misc ---------- */
@@ -495,6 +496,11 @@ body.vonly .vpanel{border:0;border-radius:0;box-shadow:none}
 .vzip .zn a{color:var(--text)}
 .vzip .za{white-space:nowrap;text-align:right;width:72px}
 html.cel .odf-pg{padding:var(--s4)}
+html.cel .viewer{padding:0;background:var(--bg)}
+html.cel .vpanel{border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+html.cel .vbar{padding:0 4px 0 var(--s3);gap:var(--s1)}
+html.cel .vbar .nm small,html.cel .vbar .ext,html.cel .vbar #vz,html.cel .vbar [data-act="o-open"],html.cel .vbar [data-act="f-folder"],html.cel .vbar [data-act="v-tab"]{display:none}
+html.cel .vbar .sep{margin:0 2px}
 html.cel .vodf,html.cel .vodp{padding:var(--s2)}
 html.cel .veml header{padding:var(--s3)}
 html.cel .vzip th:nth-child(3),html.cel .vzip td:nth-child(3){display:none}
@@ -922,6 +928,11 @@ select.inp.mini{height:24px;font-size:12px;max-width:220px}
 .nb-bar .btn.icon.on{background:var(--hover);color:var(--accent-strong)}
 .nb-bar select.inp{height:28px;width:136px;font-size:13px}
 .nb-bar .grow{flex:1}
+.tglis a{display:flex;align-items:center;gap:var(--s2);height:32px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border)}.tglis a:hover{color:var(--accent-strong)}.tglis a svg{flex:none;width:16px;height:16px;color:var(--muted)}.tglis a span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tglis small{color:var(--muted);font-size:12px}
+html.cel .nb-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
+html.cel .nb-bar::-webkit-scrollbar{display:none}
+html.cel .nb-bar>*{flex:none}
+html.cel .nb-bar .grow,html.cel .nb-bar .nb-dica{display:none}
 .nb-status{font-size:12px;color:var(--faint)}
 .nb-doc{min-height:50vh;outline:none;font-size:16px;line-height:1.7;color:var(--text);padding:var(--s2) 0 var(--s6)}
 .nb-doc:empty::before,.nb-doc>p:only-child:has(>br:only-child)::before{content:attr(data-ph);color:var(--faint);position:absolute;pointer-events:none}
@@ -1119,7 +1130,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.48.0';    // versão do programa
+const APP_RELEASE = '1.48.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2817,8 +2828,8 @@ VIEWS.tag = () => {
     <h1 class="title">#${esc(ui.tag || '')}</h1>
     <p class="sub">${total} ite${total === 1 ? 'm' : 'ns'} com esta tag</p>
     ${reg.length ? `<div class="sec"><div class="sec-h"><h2>Registros</h2></div><ul class="entries">${reg.map(e => entryRow(e, { showDate: true })).join('')}</ul></div>` : ''}
-    ${cads.length ? `<div class="sec"><div class="sec-h"><h2>Cadernos</h2></div><div class="nb-grid">${cads.map(f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || ''))}</p></div>`).join('')}</div></div>` : ''}
-    ${lis.length ? `<div class="sec"><div class="sec-h"><h2>Listas</h2></div>${lis.map(l => `<div><a href="#" data-act="go-list" data-id="${l.id}">${I.list} ${esc(l.title || 'Sem título')}</a></div>`).join('')}</div>` : ''}
+    ${cads.length ? `<div class="sec"><div class="sec-h"><h2>Cadernos</h2></div><div class="nb-grid">${cads.map(nbCard).join('')}</div></div>` : ''}
+    ${lis.length ? `<div class="sec"><div class="sec-h"><h2>Listas</h2></div><div class="tglis">${lis.map(l => `<a href="#" data-act="go-list" data-id="${l.id}">${I.list}<span>${esc(l.title || 'Sem título')}</span><small>${(l.items || []).filter(x => !x.done).length || ''}</small></a>`).join('')}</div></div>` : ''}
     ${docs.length ? `<div class="sec"><div class="sec-h"><h2>Documentos</h2></div>${fileTable(docs, true)}</div>` : ''}
     ${total ? '' : '<div class="empty">Nada com esta tag.</div>'}
   </div>`;
@@ -5735,7 +5746,7 @@ function partirNota(n){
 }
 function resumoNotas(notas){ const ts = (notas || []).map(n => partirNota(n)[0]); return ts.slice(0, 2).join(' · ') + (ts.length > 2 ? ` · e mais ${ts.length - 2}` : ''); }
 VIEWS.novidades = () => {
-  const h = UP.hist && UP.hist.length ? UP.hist : [{ version: APP_RELEASE, notes: UP.notes || [] }];
+  const h = (UP.hist && UP.hist.length ? UP.hist.slice() : [{ version: APP_RELEASE, notes: UP.notes || [] }]).sort((a, b) => verNum(b.version) - verNum(a.version));
   const item = n => { const [t, r] = partirNota(n); return r ? `<li><details><summary>${esc(t)}</summary><p>${esc(r)}</p></details></li>` : `<li><span class="nvt">${esc(t)}</span></li>`; };
   return topbar('Novidades') + `<div class="page">
     <div class="kicker">Aplicativo</div><h1 class="title">Novidades</h1>
@@ -6334,6 +6345,10 @@ async function nbCreate(title, linkEntryId){
   S.files.push(f); save(false);
   return f;
 }
+/* Título do caderno em textarea: cresce com o texto (títulos longos quebram a linha em vez de sumir à direita). */
+function tituloAltura(t){ if (!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'nb-title') tituloAltura(ev.target); });
+window.addEventListener('resize', () => tituloAltura($('#nb-title')));
 function nbOpen(id){ { const f = nbById(id); if (f && todasAbrirNaAgenda(f)) return; } ui.nbId = id; ui.nbHtml = null; ui.view = 'caderno'; render(); $('#main').scrollTop = 0; nbLoad(id); }
 async function nbLoad(id){
   const f = nbById(id); if (!f) return;
@@ -6347,6 +6362,7 @@ async function nbLoad(id){
   if (ui.view === 'caderno' && ui.nbId === id) nbMount();
 }
 function nbMount(){
+  tituloAltura($('#nb-title'));
   const d = $('#nbdoc'); if (!d) return;
   d.innerHTML = ui.nbHtml == null ? '' : (ui.nbHtml.trim() ? ui.nbHtml : '<p><br></p>');
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch(e){}
@@ -6757,8 +6773,7 @@ function attachPicker(entryId, q){
 }
 
 VIEWS.cadernos = () => {
-  const list = notebooks();
-  const card = f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || 'Caderno vazio.'))}</p>${tagsDe('caderno', f).length ? `<div class="tagline">${tagsDe('caderno', f).map(t => tagChip(t)).join('')}</div>` : ''}<div class="meta"><span>${brDate(ymd(new Date(f.updatedAt || f.addedAt)))}</span><span>${(f.entries || []).length ? (f.entries.length + ' vínculo' + (f.entries.length > 1 ? 's' : '')) : ''}</span></div></div>`;
+  const list = notebooks(), card = nbCard;
   return topbar('Cadernos', `<button class="btn primary" data-act="nb-new">${I.plus}Novo caderno</button>`) + `
   <div class="page">
     <div class="kicker">Biblioteca de notas</div>
@@ -6768,6 +6783,7 @@ VIEWS.cadernos = () => {
     <div class="nb-grid">${list.map(card).join('')}<div class="nb-card new" data-act="nb-new">${I.plus}<span>Novo caderno</span></div></div>
   </div>`;
 };
+const nbCard = f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || 'Caderno vazio.'))}</p>${tagsDe('caderno', f).length ? `<div class="tagline">${tagsDe('caderno', f).map(t => tagChip(t)).join('')}</div>` : ''}<div class="meta"><span>${brDate(ymd(new Date(f.updatedAt || f.addedAt)))}</span><span>${(f.entries || []).length ? (f.entries.length + ' vínculo' + (f.entries.length > 1 ? 's' : '')) : ''}</span></div></div>`;
 VIEWS.caderno = () => {
   const f = nbById(ui.nbId);
   if (!f){ ui.view = 'cadernos'; return VIEWS.cadernos(); }
@@ -6775,7 +6791,7 @@ VIEWS.caderno = () => {
   return topbar(esc(f.title), `<span class="nb-status" id="nb-status">${NB.dirty ? 'Editando…' : ''}</span>${officeBtnNb(f)}<button class="btn icon ghost" data-act="nb-del" title="Excluir caderno">${I.trash}</button>`) + `
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="cadernos" style="color:inherit;text-decoration:none">Cadernos</a></div>
-    <input class="title-edit" id="nb-title" value="${esc(f.title)}" placeholder="Caderno sem título">
+    <textarea class="title-edit" id="nb-title" rows="1" placeholder="Caderno sem título">${esc(f.title)}</textarea>
     <p class="sub" style="margin-bottom:var(--s3)"><span id="nb-path">Documentos › Agenda Inicial › ${esc(f.path.replace('/', ' › '))}</span></p>
     <div data-fid="${f.id}" style="display:flex;align-items:center;gap:var(--s2)"><span class="muted small" style="min-width:56px">Vínculos</span>${linkTags(f)}</div>
     <div id="nb-anexos">${nbAnexosHtml(f)}</div>
@@ -6790,7 +6806,7 @@ VIEWS.caderno = () => {
       <span class="sep"></span>
       <button class="btn icon ghost" data-act="nb-anexar" title="Anexar arquivo ao caderno e mencioná-lo aqui (ou arraste o arquivo para o texto)">${I.clip}</button>
       <span class="grow"></span>
-      <span class="muted small" title="Tags e menções">Digite <span class="kbd">#</span> para tag e <span class="kbd">@</span> para citar</span>
+      <span class="muted small nb-dica" title="Tags e menções">Digite <span class="kbd">#</span> para tag e <span class="kbd">@</span> para citar</span>
     </div>
     <div class="nb-doc" id="nbdoc" contenteditable="true" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e @ para citar arquivos, cadernos e eventos."></div>
   </div>`;
@@ -7590,7 +7606,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'g-push'){ S.google.pushDefault = t.checked; save(false); return; }
   if (t.id === 'nuvemProv'){ S.settings.nuvemProv = t.value === 'nenhuma' ? '' : t.value; save(false); await nuvemConectadas(true); render(false); }
   if (t.id === 'nb-block'){ nbBlock(t.value); }
-  if (t.id === 'nb-title'){ nbRename(t.value); }
+  if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
   if (t.dataset && t.dataset.pick){ if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); const h = $('.pickhead span'); if (h) h.textContent = ui.pick.size + ' selecionado(s)'; }
   if (t.id === 'fpick1' && t.files[0]){

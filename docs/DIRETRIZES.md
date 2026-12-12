@@ -197,6 +197,8 @@ Valem para o app inteiro.
   - A escolha "programa ou leitor" fica em Configurações. No celular, abre sempre o leitor.
 - **Pesquisa:** primeiro no nome, depois nas informações e, em segundo plano, no conteúdo. Os achados entram no fim, sem reordenar.
 - Cadernos criados pela agenda não aparecem como arquivos.
+- **Caderno aberto:** o título é um campo que quebra a linha (títulos longos ficam inteiros à vista). No celular, a barra de formatação fica numa linha só, que rola para o lado, sem a dica de teclado (# e @).
+- **Mesmo objeto, mesmo desenho:** um caderno aparece com o mesmo cartão (`nbCard`) em Cadernos e na página da tag; listas fora da barra lateral aparecem em linhas de 32 px com o ícone de 16 px e a contagem de itens abertos.
 - **Leitor interno:** tudo é lido no próprio aparelho, nada é enviado.
   - Formatos: PDF, Word (.docx), Excel (.xlsx, .xls, .ods), PowerPoint (.pptx), LibreOffice (.odt, .odp), RTF, CSV/TSV, e-mail (.eml), JSON/XML, imagens (inclusive SVG), áudio, vídeo, texto e .zip.
   - Documentos aparecem como folha de papel branca, também no modo escuro.
@@ -205,6 +207,7 @@ Valem para o app inteiro.
   - Arquivos de dentro de um .zip e anexos de e-mail abrem no mesmo leitor; o botão Voltar (ou Esc) retorna.
   - Formatos antigos sem leitor (.doc, .ppt, .msg, .pub, .vsd): mensagem curta, "Abrir no programa" no computador e "Baixar uma cópia" sempre.
   - Testes em `testes/teste_leitor.py`.
+  - **No celular, o leitor ocupa a tela toda** (sem moldura) e a barra mostra só o nome do arquivo, o zoom (− +), compartilhar, baixar e **Fechar, sempre à vista**. O que é do computador (abrir no programa, mostrar na pasta, janela própria), a extensão e o caminho ficam escondidos. Teste em `testes/teste_revisao_leitor.py`.
 - **Sem a pasta (celular, outro computador): o arquivo vem da nuvem para o leitor da agenda** (1.48.0). `fileOf()` baixa pelo `nuvemBaixar()`: OneDrive pelo `@microsoft.graph.downloadUrl` do Graph; Google Drive por `alt=media`, com o acesso de ≈1 h que o Termo entrega. Os últimos 6 ficam na memória enquanto o app está aberto.
   - O botão de nuvem (no alto do leitor e na linha do arquivo) continua abrindo no Drive ou no OneDrive. Os botões do programa do computador só aparecem com a pasta.
   - Arquivo que ainda não subiu: mensagem dizendo para abrir a agenda no computador onde ele foi anexado (ele sobe sozinho).
@@ -264,6 +267,8 @@ Valem para o app inteiro.
 - **Banco:**
   - migração em `supabase/`, testada no PGlite com as do Termo Inicial;
   - nunca aplicar sozinho: o Moisés aplica.
+- **Novidades** em ordem de versão, da mais nova para a mais antiga (versões publicadas fora de ordem não embaralham a tela).
+- **Testes que fingem uma conta** (`CLOUD.user` de mentira) iniciam antes o cliente do Supabase (`await cloudClient()`) e respondem a nuvem com uma rota falsa: o cliente avisa "sem sessão" ao iniciar e zeraria a conta no meio do teste.
 - **Registro das decisões:** novas regras vêm para este arquivo. O andamento e o plano ficam em `claude/agenda-inicial-planejamento.md`, no projeto do claude.ai.
 
 ## Modo embutido (dentro do Termo Inicial) — 1.45.0
