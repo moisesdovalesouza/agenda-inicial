@@ -90,6 +90,8 @@ a{color:inherit}
 .topbar.scrolled{border-bottom-color:var(--border)}
 .crumbs{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumbs b{color:var(--text);font-weight:500}
+a.btn{text-decoration:none}
+.crumbs{min-width:0}
 .tools{display:flex;gap:var(--s1);align-items:center}
 .page{max-width:calc(var(--content) + 2 * var(--page-x));margin:0 auto;padding:var(--s5) var(--page-x) 120px}
 .page.wide{}
@@ -734,10 +736,10 @@ html.cel .tutorial .tools,html.cel .cxw>.tools{margin:0 -16px;padding:12px 16px 
 .tutorial .tatalhos .kbd{margin-right:4px}
 @media (max-width:640px){.tutorial .tsyms{grid-template-columns:1fr}.tutorial .tatalhos{grid-template-columns:1fr}.tutorial .tperfil{grid-template-columns:88px 1fr}.tutorial .tfoto{width:88px;height:110px}}
 /* ---------- Pendências ---------- */
-.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 8px;align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--border)}
-.prow .tb{display:grid;place-items:center;color:var(--muted)}.prow .tb svg{width:16px;height:16px}
+.prow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 8px;align-items:start;min-height:48px;padding:12px 4px;border-bottom:1px solid var(--border)}
+.prow .tb{display:grid;place-items:center;height:24px;color:var(--muted)}.prow .tb svg{width:16px;height:16px}
 .prow .tt{line-height:24px}.prow .time{font:12px var(--mono);color:var(--muted);margin-right:6px}
-.prow .pacts{display:flex;gap:0;align-items:center}
+.prow .pacts{display:flex;gap:0;align-items:center;margin:-4px 0}
 .prow .pacts .btn{height:32px}.prow .pacts .btn.icon{width:32px}
 html.cel .prow{grid-template-columns:24px minmax(0,1fr);padding:12px 0}
 html.cel .prow .pacts{grid-column:2;flex-wrap:wrap;gap:0 4px;margin:4px 0 0 -8px}
@@ -1082,7 +1084,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .cal .it.g{background:var(--accent-strong)}
   .cal .it.done{background:var(--faint)}
   .cal .it.ponto{background:var(--accent);padding:0;border-radius:50%}
-  .cal .more{font-size:10px;line-height:6px}
+  .cal .more{font-size:10px;line-height:6px;white-space:nowrap}.cal .more .mi{display:none}
   /* registro futuro: meses sem altura fixa */
   .fcell{min-height:0;padding:var(--s2) var(--s2) var(--s3)}
   /* tabelas de arquivos viram cartões: nome inteiro em cima, vínculos e ações embaixo */
@@ -1130,7 +1132,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.48.1';    // versão do programa
+const APP_RELEASE = '1.48.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2597,7 +2599,7 @@ const viewTermoProjeto = () => {
   let dAnt = null;
   const linha = ord.map(k => { const d = k.date || ''; const h = d !== dAnt ? `<div class="tdia">${d ? longDate(d) + (d === t ? ' · hoje' : d < t ? ' · passou' : '') + (tp.date && d > tp.date ? ' · depois do Dia D' : '') : 'Sem data'}</div>` : ''; dAnt = d; return h + `<ul class="entries">${renderTree(k, {}, 0)}</ul>`; }).join('');
   const href = tp.tipo === 'comp' ? tp.raiz.termo.item.href : tp.href;
-  return topbar(esc(semFmt(tp.titulo)), href ? `<a class="btn" href="${esc(href)}" target="_blank" rel="noopener">Abrir no Termo</a>` : '') + `<div class="page projp">
+  return topbar(esc(semFmt(tp.titulo)), href ? `<a class="btn ghost" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir no Termo Inicial">${I.open}${CEL ? 'Termo' : 'Abrir no Termo'}</a>` : '') + `<div class="page projp">
     <div class="kicker">Projeto do Termo · ${esc(escNome(tp.ag))}</div><h1 class="title">${tp.tipo === 'comp' ? fmtRico(tp.titulo) : esc(tp.titulo)}</h1>
     <div class="pjhead"><span>Início <b>${shortDate(tp.inicio)}</b></span><span>Dia D <b>${tp.date ? shortDate(tp.date) + (tp.raiz && tp.raiz.time ? ' ' + tp.raiz.time : '') : 'em curso'}</b></span><span class="tag ${tp.date && tp.date < t ? 'acc' : ''}">${esc(tpFalta(tp))}</span>${pr.total ? `<span class="muted">${pr.abertos} ${pr.abertos === 1 ? 'tarefa aberta' : 'tarefas abertas'}</span>` : ''}</div>
     ${tp.tipo === 'comp' ? `<div class="sec"><div class="sec-h"><h2>${esc(tp.raiz.termo.item.tipo)}</h2></div><ul class="entries">${entryRow(tp.raiz, { depth: 0 })}</ul></div>` : ''}
@@ -2644,6 +2646,7 @@ VIEWS.hoje = () => {
     ${convitesBanner()}
     ${FS.state === 'none' ? `<div class="banner"><div><b>Autorize a pasta Documentos (só uma vez)</b><span class="muted">A janela abre em Documentos: clique em <b>Selecionar pasta</b> e depois em <b>Permitir</b>. A agenda cria sozinha a pasta <b>${esc(FOLDER_NAME)}</b> e guarda lá seus dados e anexos.</span></div><div class="tools"><button class="btn primary" data-act="fs-connect">${I.folder}Autorizar</button></div></div>` : ''}
     ${isToday && p.pending ? `<div class="banner"><div><b>Registrar o ponto de ${MES[parse(p.refOf(p.mk)+'-01').getMonth()]}</b><span class="muted">Hoje ${p.fbd === d ? 'é' : 'já passou'} o 1º dia útil de ${MES[parse(d).getMonth()]} (${shortDate(p.fbd)}).${p.linked ? '' : ' Nenhum arquivo vinculado ainda.'}</span></div><div class="tools">${p.linked ? `<button class="btn primary" data-act="ponto-open">${I.open}Abrir o ponto</button>` : `<button class="btn primary" data-act="go" data-v="ponto">Vincular arquivo</button>`}<button class="btn" data-act="ponto-done" data-k="${p.mk}">${I.check}Feito</button></div></div>` : ''}
+    ${pend.length ? `<div class="banner"><div><b>${pend.length} ${pend.length === 1 ? 'pendência' : 'pendências'} de dias anteriores</b><span class="muted">Continuam no dia de origem. Escolha o que fazer com cada uma: migrar, agendar, concluir, cancelar ou excluir.</span></div><div class="tools"><button class="btn" data-act="go" data-v="pendencias">Resolver</button></div></div>` : ''}
 
     ${CEL ? '' : qlogHtml()}
 
@@ -2653,8 +2656,6 @@ VIEWS.hoje = () => {
       <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${(corte => list.slice(0, corte).map(e => renderTree(e)).join('') + contextosDoDia(ui.date, true) + list.slice(corte).map(e => renderTree(e)).join(''))((i => i < 0 ? list.length : i)(list.findIndex(e => !(e.prio && e.status === 'open'))))}${contextosDoDia(ui.date, false)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
       ${!list.length && !gl.length && !contextosDoDia(ui.date) ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
-
-    ${pend.length ? `<div class="banner"><div><b>${pend.length} ${pend.length === 1 ? 'pendência' : 'pendências'} de dias anteriores</b><span class="muted">Continuam no dia de origem. Escolha o que fazer com cada uma: migrar, agendar, concluir, cancelar ou excluir.</span></div><div class="tools"><button class="btn" data-act="go" data-v="pendencias">Resolver</button></div></div>` : ''}
 
     <div class="sec">
       <div class="sec-h"><h2>Anotações</h2></div>
@@ -2711,7 +2712,7 @@ VIEWS.cal = () => {
     const max = 4, more = items.length - max;
     cells.push(`<div class="cell ${out ? 'out' : ''} ${s === t ? 'today' : ''} ${(w === 0 || w === 6) && !out ? 'wkend' : ''}" data-act="cal-day" data-d="${s}">
       <div class="hd"><span class="n">${dd.getDate()}</span>${hol ? `<span class="hol" title="${esc(hol)}">${esc(hol)}</span>` : ''}</div>
-      ${items.slice(0, more > 0 ? max - 1 : max).join('')}${more > 0 ? `<div class="more">+${more + 1} itens</div>` : ''}
+      ${items.slice(0, more > 0 ? max - 1 : max).join('')}${more > 0 ? `<div class="more">+${more + 1}<span class="mi"> itens</span></div>` : ''}
     </div>`);
   }
   return topbar('Calendário', `
@@ -2724,7 +2725,7 @@ VIEWS.cal = () => {
   <div class="page wide">
     <div class="kicker">Calendário mensal</div>
     <h1 class="title">${monthName(mk)}</h1>
-    <p class="sub">1º dia útil: ${longDate(firstBusinessDay(mk))} · clique em um dia para abrir a página dele, ou num evento para abrir o evento</p>
+    <p class="sub">1º dia útil: ${longDate(firstBusinessDay(mk))} · ${CEL ? 'toque em um dia para abrir a página dele' : 'clique em um dia para abrir a página dele, ou num evento para abrir o evento'}</p>
     <div class="cal">${WDS.map(w => `<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
     <div class="legend">${[[{ type: 'task', status: 'open' }, 'tarefa'], [{ type: 'task', status: 'done' }, 'concluída'], [{ type: 'event', status: 'open' }, 'evento'], [{ type: 'note', status: 'open' }, 'nota'], [{ type: 'task', status: 'migrated' }, 'migrada'], [{ type: 'task', status: 'scheduled' }, 'agendada']].map(([e, t]) => `<span><b>${bulletSvg(e)}</b>${t}</span>`).join('')}<span><b class="lp">${PRIO_SVG}</b>prioridade</span><span style="color:var(--accent-strong)"><b style="color:inherit">${bulletSvg({ type: 'event', status: 'open' })}</b>Google Agenda</span></div>
   </div>`;
@@ -4229,12 +4230,12 @@ const TUT_PASSOS = [
       </div>
     </div>`; },
   () => `<div class="kicker">Passo 2 de 5</div><h2>Os símbolos</h2>
-    <p class="muted">O símbolo diz o que é a linha. Clique nele para concluir.</p>
+    <p class="muted">O símbolo diz o que é a linha. ${CEL ? 'Toque' : 'Clique'} nele para concluir.</p>
     <div class="tsyms">
       ${exBul({ type: 'task', status: 'open' }, 'Tarefa', 'algo a fazer')}
-      ${exBul({ type: 'task', status: 'done' }, 'Concluída', 'clique no ponto da tarefa')}
+      ${exBul({ type: 'task', status: 'done' }, 'Concluída', (CEL ? 'toque' : 'clique') + ' no ponto da tarefa')}
       ${exBul({ type: 'event', status: 'open' }, 'Evento', 'compromisso, reunião, audiência')}
-      ${exBul({ type: 'event', status: 'done' }, 'Evento realizado', 'clique no círculo')}
+      ${exBul({ type: 'event', status: 'done' }, 'Evento realizado', (CEL ? 'toque' : 'clique') + ' no círculo')}
       ${exBul({ type: 'note', status: 'open' }, 'Nota', 'informação, despacho, telefonema')}
       ${exBul({ type: 'task', status: 'migrated' }, 'Migrada', 'levada para outro dia')}
       ${exBul({ type: 'task', status: 'scheduled' }, 'Agendada', 'mandada para uma data futura')}
@@ -5750,7 +5751,7 @@ VIEWS.novidades = () => {
   const item = n => { const [t, r] = partirNota(n); return r ? `<li><details><summary>${esc(t)}</summary><p>${esc(r)}</p></details></li>` : `<li><span class="nvt">${esc(t)}</span></li>`; };
   return topbar('Novidades') + `<div class="page">
     <div class="kicker">Aplicativo</div><h1 class="title">Novidades</h1>
-    <p class="sub">O que mudou em cada versão. Clique num item para ver os detalhes.</p>
+    <p class="sub">O que mudou em cada versão. ${CEL ? 'Toque' : 'Clique'} num item para ver os detalhes.</p>
     ${h.map((v, i) => `<details class="nvver"${i === 0 ? ' open' : ''}><summary><b>Versão ${esc(v.version)}</b><span class="muted small">${v.date ? brDate(v.date) : ''}${v.version === APP_RELEASE ? ' · a sua versão' : ''}</span></summary><ul class="nvlista">${(v.notes || []).map(item).join('')}</ul></details>`).join('')}
   </div>`;
 };

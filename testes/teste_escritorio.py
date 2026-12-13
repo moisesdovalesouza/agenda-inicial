@@ -87,6 +87,8 @@ async def caso(b, largura, tema):
     t2 = await pg.inner_text('#main')
     ok('projeto do termo' in t2.lower() and 'Preparar a audiência' in t2 and 'Separar documentos para a audiência' in t2, f'{tag}: página do projeto com a tarefa ligada e o seu subregistro')
     await pg.screenshot(path=SH + f'esc-tproj-{tag}.png', full_page=True)
+    bt = await pg.evaluate("(() => { const a = document.querySelector('.topbar a.btn[href]'), r = a.getBoundingClientRect(); return [getComputedStyle(a).textDecorationLine, r.height, a.textContent.trim()]; })()")
+    ok(bt[0] == 'none' and bt[1] <= 40 and bt[2] == ('Termo' if cel else 'Abrir no Termo'), f'{tag}: botão Abrir no Termo discreto, sem sublinhado ({bt})')
     ok(await pg.evaluate("!jsonAgenda(S).includes('tproj')"), f'{tag}: projeto do Termo não é gravado')
     await pg.evaluate("go('hoje')"); await pg.wait_for_timeout(300)
     # editar no Termo pela janela: título e data da tarefa

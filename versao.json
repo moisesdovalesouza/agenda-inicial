@@ -1,13 +1,21 @@
 {
- "version": "1.48.1",
- "date": "2026-12-12",
+ "version": "1.48.2",
+ "date": "2026-12-13",
  "notes": [
-  "Leitor no celular: abre em tela cheia, com o nome do arquivo e o botão Fechar sempre à vista (antes o Fechar ficava fora da tela).",
-  "Cadernos: título longo quebra a linha em vez de sumir; no celular, a barra de formatação fica numa linha só, que rola para o lado.",
-  "Tags: na página de uma tag, os cadernos aparecem com o mesmo cartão da página Cadernos e as listas em linhas, com a contagem de itens abertos.",
-  "Novidades: versões em ordem, da mais nova para a mais antiga."
+  "Pendências mais à vista: o aviso de tarefas abertas de dias anteriores agora fica no alto do Hoje, junto dos outros avisos, e não mais depois de todos os registros do dia",
+  "Calendário no celular: dia cheio mostra só o +N, sem quebrar a linha; e os textos dizem toque em vez de clique",
+  "Ajustes de desenho: na página Pendências o símbolo fica na altura da primeira linha do texto; na página do projeto do Termo, o botão Abrir no Termo ficou discreto e sem sublinhado"
  ],
  "historico": [
+  {
+   "version": "1.48.2",
+   "date": "2026-12-13",
+   "notes": [
+    "Pendências mais à vista: o aviso de tarefas abertas de dias anteriores agora fica no alto do Hoje, junto dos outros avisos, e não mais depois de todos os registros do dia",
+    "Calendário no celular: dia cheio mostra só o +N, sem quebrar a linha; e os textos dizem toque em vez de clique",
+    "Ajustes de desenho: na página Pendências o símbolo fica na altura da primeira linha do texto; na página do projeto do Termo, o botão Abrir no Termo ficou discreto e sem sublinhado"
+   ]
+  },
   {
    "version": "1.48.1",
    "date": "2026-12-12",

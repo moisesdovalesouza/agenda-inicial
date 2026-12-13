@@ -24,6 +24,11 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
   - **Nada por cima do que se escreve:** no celular, enquanto se digita numa folha, ela sobe acima do teclado e da barra de formatação.
   - A detecção é automática (telefone = celular; tablet = computador), com escolha manual em Configurações › Aparência › Layout. A classe `html.cel` separa os dois.
 - **Recuo dos níveis:** `--pas` vale 24 px no computador e 12 px no celular. As linhas-guia verticais ligam cada item ao de cima.
+- **Símbolo na primeira linha:** em linhas cujo texto pode quebrar (registros, pendências, itens), o símbolo fica na altura da primeira linha do texto, nunca centrado no bloco.
+- **Avisos do Hoje ficam todos no alto** (pasta, ponto, convites, pendências), antes do registro do dia, para não sumirem num dia com muitos registros.
+- **"Toque" no celular, "clique" no computador** nos textos de instrução das páginas (`CEL ? 'Toque' : 'Clique'`).
+- **Calendário no celular:** o dia cheio mostra só "+N" ao lado dos pontos, numa linha só.
+- Botão que é link (`a.btn`) não tem sublinhado; na barra de cima do celular, rótulo curto ("Termo").
 - **Preferências por aparelho:** tamanho do texto (zoom), layout e espaço entre registros (Compacto ou Arejado; o Arejado põe uma linha de 24 px entre registros principais, com os itens de dentro juntos).
 
 ## 3. Transições
@@ -148,7 +153,7 @@ Valem para o app inteiro.
 - **Na página, cada pendência tem a sua decisão:** migrar para hoje, para o próximo dia útil ou para outra data (agendar), concluir, cancelar, excluir ou ver no dia. "Migrar todas para hoje" pede confirmação.
 - **Migrar sempre deixa rastro:** o original fica com ">" (migrada) ou "<" (agendada) e a data de destino; os itens de dentro em aberto vão juntos.
 - No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
-- Testes em `testes/teste_pendencias.py`.
+- Testes em `testes/teste_pendencias.py` e `testes/teste_revisao_hoje.py` (aviso no alto do Hoje, símbolo na primeira linha).
 
 ### Subregistro com data própria (decisão do Moisés em 09/12)
 - Um subregistro pode ter a sua data pelo **Quando** (agora disponível em qualquer registro aberto). Continua ligado ao principal (`e.dataPropria`).
