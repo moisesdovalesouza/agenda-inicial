@@ -29,6 +29,9 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
 - **"Toque" no celular, "clique" no computador** nos textos de instrução das páginas (`CEL ? 'Toque' : 'Clique'`).
 - **Calendário no celular:** o dia cheio mostra só "+N" ao lado dos pontos, numa linha só.
 - Botão que é link (`a.btn`) não tem sublinhado; na barra de cima do celular, rótulo curto ("Termo").
+- **iPhone sem ampliar ao escrever** (1.49.1): os campos usam letra de 14 px, e o Safari ampliaria a página ao tocar neles. Só no iOS (iPhone e iPad) o viewport leva `maximum-scale=1`, que tira esse aumento sem bloquear a pinça; no Android e no computador, o viewport fica como está (lá bloquearia a pinça). Teste em `testes/teste_revisao_celular.py`.
+- **Cartões no celular não espremem o nome:** em linhas com nome e selos (cartões de Projetos), no celular os selos vão para a linha de baixo e o nome e o resumo quebram a linha, em vez de cortar com reticências.
+- **Referências discretas na linha própria no celular:** o número do processo e o cliente dos itens do Termo ficam numa linha abaixo do título, sem o "·" de separação (no computador, seguem na mesma linha, depois do "·").
 - **Preferências por aparelho:** tamanho do texto (zoom), layout e espaço entre registros (Compacto ou Arejado; o Arejado põe uma linha de 24 px entre registros principais, com os itens de dentro juntos).
 
 ## 3. Transições

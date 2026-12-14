@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* iPhone e iPad: o Safari aumenta a página sozinho ao tocar num campo com letra menor que 16 px e ela fica ampliada. maximum-scale=1 tira só esse aumento; o gesto de pinça continua valendo no iOS. Outros aparelhos não mudam (no Android, isso bloquearia a pinça). */
+(function(){ try { var n = navigator; if (/iPhone|iPad|iPod/.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1'); } catch (e) {} })();</script>
 <title>Agenda Inicial</title>
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#181816" media="(prefers-color-scheme: dark)">
@@ -761,6 +763,10 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 .pjhead{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin:0 0 var(--s4);color:var(--muted);font-size:13px}.pjhead b{color:var(--text);font-weight:600}
 .pjbar{display:inline-block;width:120px;height:4px;border-radius:2px;background:var(--border);overflow:hidden}.pjbar i{display:block;height:100%;background:var(--accent)}
 .pjadd{display:grid;grid-template-columns:auto minmax(0,1fr) 150px;gap:var(--s2);align-items:center;margin:0 0 var(--s3)}
+/* Celular: os selos do projeto vão para a linha de baixo, e o resumo quebra a linha em vez de cortar. */
+html.cel .pjcard{grid-template-columns:24px minmax(0,1fr);align-items:start;row-gap:4px}html.cel .pjcard .pjb{height:24px}
+html.cel .pjcard .pjt>b{line-height:24px;white-space:normal}html.cel .pjcard .pjt>small{white-space:normal;line-height:18px}
+html.cel .pjcard .pjm{grid-column:2;flex-wrap:wrap}html.cel .pjcard .pjm:empty{display:none}
 html.cel .pjadd{grid-template-columns:auto minmax(0,1fr);}html.cel .pjadd #pj-data{grid-column:1/-1}
 .pjfim{margin-top:var(--s5);display:flex;gap:var(--s2)}
 .pjfaixa{display:flex;flex-wrap:wrap;gap:6px var(--s2);align-items:center;margin:0 0 var(--s3)}
@@ -781,6 +787,7 @@ html.cel .pjvinc{grid-template-columns:1fr}html.cel .pjvi{grid-template-columns:
 .entry.contexto{opacity:.55;cursor:pointer}.entry.contexto:hover{opacity:.8}.entry.contexto .t{font-style:normal}
 .pctx{color:var(--faint);font-size:12px}
 .entry.termo .tmtp{font-weight:600;margin-right:2px}.entry.termo .tmref{color:var(--faint);font-size:12px}
+.entry.termo .tmref .sep{font-style:normal}html.cel .entry.termo .tmref{display:block;line-height:24px}html.cel .entry.termo .tmref .sep{display:none}
 .agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
 .recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
@@ -1135,7 +1142,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.49.0';    // versão do programa
+const APP_RELEASE = '1.49.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2399,7 +2406,7 @@ function termoRow(e, opt, cls, depth){
   return `<li class="${cls} termo" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span>
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
-    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}<span class="t">${esc(e.text)}</span>${ref ? ` <span class="tmref">· ${esc(ref)}</span>` : ''}</span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}<span class="t">${esc(e.text)}</span>${ref ? ` <span class="tmref"><i class="sep">· </i>${esc(ref)}</span>` : ''}</span>
     <span class="meta">${meta.join('')}</span>
     <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
   </li>`;
