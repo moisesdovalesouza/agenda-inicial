@@ -306,3 +306,11 @@ Valem para o app inteiro.
 - Num aparelho conectado com o Google: Configurações › Conexões › Aparelhos sem login do Google › **Gerar código** (8 letras, 15 minutos, uso único; `agendainicial_codigo`). A mesma linha lista os aparelhos e permite desconectar (`agendainicial_aparelhos`, `agendainicial_aparelho_remover`).
 - No aparelho novo (tela de entrar › "Na rede do trabalho…" ou Conexões): digita o código; a ponte chama `agendainicial_ponte_parear` (a ponte já repassa qualquer `agendainicial_ponte_*`), que troca o código pela chave do aparelho. A chave longa antiga continua aceita.
 - Chave recusada: aviso claro e campo para um código novo. Teste `testes/teste_ponte_chave.py`.
+
+## Etapa 3, passo 1 — @ Pessoas e envio (1.50.0, migração 0007 aplicada em 14/12)
+- Colegas vêm de `inicial_partilha('pessoas')` (na rede do trabalho, `agendainicial_ponte_partilha`), guardados em `agendaInicial.pessoas` e renovados a cada 10 min junto com a sincronização (`pessoasPuxar`). Sem colegas, o @ não mostra Pessoas.
+- No @ dos registros (e nos campos simples que viram registro), a seção **Pessoas** vem primeiro: foto, nome e função, com "entra direto" (designado) ou "pedido". Numa agenda de ambiente, só os membros dele; na pessoal, todos os colegas (sempre pedido). Filtro "@pessoa nome". Não vale em cadernos nem na descrição do projeto.
+- Guardado como `@[Nome](pes:uuid)`; a peça mostra a foto e o nome atual.
+- **Envio:** ao salvar, `partilhasEnviar()` (1,5 s depois) manda cada registro com pessoas cujo texto, data, hora ou pessoas mudaram (`e.envio.h`), com o ambiente da agenda do registro (`ambDaAgenda`). O banco decide pedido × designado. Aviso "Pedido enviado para…" ou "Designado para…" só para quem é novo. Sem conexão, tenta de novo na próxima sincronização; pessoa fora do ambiente: aviso e não reenvia.
+- Itens do Termo não enviam. Teste `testes/teste_partilhas_mencao.py`.
+- Passos seguintes: caixa (pedidos com Aceitar/Recusar no sininho e no Hoje, designados entrando no dia com o selo "de Fulano", concluir avisando o outro lado) e Arquivos › Compartilhados comigo.

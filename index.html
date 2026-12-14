@@ -153,6 +153,9 @@ label.chk input{accent-color:var(--accent)}
 .ref span{overflow:hidden;text-overflow:ellipsis}
 .ref svg{width:11px;height:11px;flex:none;color:var(--muted)}
 .ref.ref-ev svg{color:var(--accent)}
+.ref.ref-pes{padding-left:2px}.ref .rfoto{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:2px;overflow:hidden;background:var(--bg3,var(--border));font-size:8px;flex:none}
+.ref .rfoto img,.menc .mfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ref .rfoto .ini,.menc .mfoto .ini{font-size:8px;font-weight:600;color:var(--muted)}
+.menc .mfoto{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:2px;overflow:hidden;background:var(--bg3,var(--border))}
 .ref:hover{border-color:var(--accent)}
 .ref.ausente{color:var(--faint);text-decoration:line-through}
 #menc.mpop{min-width:320px;max-width:440px;max-height:340px}
@@ -1142,7 +1145,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.49.1';    // versão do programa
+const APP_RELEASE = '1.50.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1301,6 +1304,7 @@ function save(renderAfter = true){
   try { localStorage.setItem(lsKey(), jsonAgenda(D)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 500);
   if (typeof cloudSchedule === 'function') cloudSchedule();
+  if (typeof partilhasAgendar === 'function' && CLOUD.user) partilhasAgendar();
   if (renderAfter) render();
 }
 
@@ -4115,7 +4119,8 @@ const semRef = t => String(t || '').replace(REF_RE, '$1');
 function refInfo(tipo, id, nome){
   if (tipo === 'ev'){ const e = byId(id); return e ? { nome: semFmt(e.text), ic: bulletSvg({ type: 'event', status: 'open' }), ok: true, dica: 'Evento' + (e.date ? ' · ' + shortDate(e.date) : '') + (e.time ? ' ' + e.time : '') } : { nome, ok: false }; }
   if (tipo === 'arq' || tipo === 'cad'){ const f = S.files.find(x => x.id === id); return f ? { nome: f.kind === 'caderno' ? f.title : (tituloDe(f) || f.name), ic: f.kind === 'caderno' ? I.notebook : I.clip, ok: true, dica: f.kind === 'caderno' ? 'Caderno' : f.name } : { nome, ok: false }; }
-  return { nome, ic: I.user, ok: true, dica: 'Pessoa' };
+  const x = PES.lista.find(y => y.id === id);
+  return { nome: x ? x.nome : nome, ic: x ? fotoPessoa(x, 'rfoto') : I.user, ok: true, dica: x ? (x.email || 'Pessoa') : 'Pessoa' };
 }
 function refHtml(tipo, id, nome){
   const r = refInfo(tipo, id, nome);
@@ -5514,7 +5519,7 @@ async function cloudSync(full){
       for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -6628,7 +6633,7 @@ const MENC = { el: null, host: null, node: null, start: 0, end: 0, itens: [], i:
 const normTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const NOMES_SEC = { ev: 'Eventos', arq: 'Arquivos', cad: 'Cadernos', pes: 'Pessoas' };
 function fontesMencao(q, excluir){
-  let tipo = null; const m = q.match(/^(eventos?|arquivos?|cadernos?)(?:\s+(.*))?$/i); if (m){ tipo = m[1][0].toLowerCase(); q = m[2] || ''; }
+  let tipo = null; const m = q.match(/^(eventos?|arquivos?|cadernos?|pessoas?)(?:\s+(.*))?$/i); if (m){ tipo = m[1][0].toLowerCase(); q = m[2] || ''; }
   const Q = normTxt(q.trim()), hj = today(), ch = e => (e.date || '') + (e.time || '99');
   const ev = tipo && tipo !== 'e' ? [] : S.entries.filter(e => e.type === 'event' && e.id !== excluir && !['migrated', 'scheduled'].includes(e.status) && (!Q || normTxt(semFmt(e.text)).includes(Q)))
     .sort((a, b) => { const fa = (a.date || '') >= hj, fb = (b.date || '') >= hj; if (fa !== fb) return fa ? -1 : 1; return fa ? ch(a).localeCompare(ch(b)) : ch(b).localeCompare(ch(a)); }).slice(0, 6)
@@ -6636,7 +6641,77 @@ function fontesMencao(q, excluir){
   const fs = k => S.files.filter(f => (k === 'cad' ? f.kind === 'caderno' : f.kind !== 'caderno') && f.id !== excluir && (!Q || normTxt(k === 'cad' ? f.title : f.name + ' ' + (tituloDe(f) || '')).includes(Q))).sort((a, b) => (b.updatedAt || b.addedAt || 0) - (a.updatedAt || a.addedAt || 0));
   const arq = tipo && tipo !== 'a' ? [] : fs('arq').slice(0, 6).map(f => ({ tipo: 'arq', id: f.id, nome: tituloDe(f) || f.name, det: extOf(f.name), ic: I.clip, path: f.path, fname: f.name }));
   const cad = tipo && tipo !== 'c' ? [] : fs('cad').slice(0, 4).map(f => ({ tipo: 'cad', id: f.id, nome: f.title, det: 'caderno', ic: I.notebook, path: f.path }));
-  return [...ev, ...arq, ...cad];
+  // Pessoas (etapa 3): colegas dos ambientes; numa agenda de ambiente, só os membros dele. Só com o @ em registros.
+  const pes = (tipo && tipo !== 'p') || !mencPessoasAqui() ? [] : pessoasDaAgenda().filter(x => !Q || normTxt(x.nome + ' ' + (x.email || '')).includes(Q)).slice(0, 6)
+    .map(x => ({ tipo: 'pes', id: x.id, nome: x.nome, det: pesDetalhe(x), ic: fotoPessoa(x, 'mfoto') }));
+  return [...pes, ...ev, ...arq, ...cad];
+}
+/* ---------------- Etapa 3: pessoas e envio (migração 0007) ----------------
+   Colegas vêm de inicial_partilha('pessoas') (ou agendainicial_ponte_partilha na rede do trabalho), guardados no
+   aparelho. Mencionar alguém num registro (@[Nome](pes:uuid)) envia a cópia ao salvar: pedido ou designado, conforme
+   a função (regras no banco). Reenviar ao mudar o texto atualiza a cópia de quem recebeu. */
+const PES = { lista: [], em: 0, busy: false, falhou: false };
+(() => { try { const c = JSON.parse(localStorage.getItem('agendaInicial.pessoas') || 'null'); if (c){ PES.lista = c.lista || []; PES.em = c.em || 0; } } catch(e){} })();
+async function partilhaRpc(acao, dados = {}){
+  if (!CLOUD.user) throw new Error('entre com o Google');
+  if (CLOUD.via === 'ponte') return ponte('rpc', { fn: 'agendainicial_ponte_partilha', args: { p_acao: acao, p_dados: dados } });
+  const { data, error } = await (await cloudClient()).rpc('inicial_partilha', { acao, dados });
+  if (error) throw error; return data;
+}
+async function pessoasPuxar(forcar){
+  if (!CLOUD.user || PES.busy || (!forcar && Date.now() - PES.em < 10 * 60000)) return;
+  PES.busy = true;
+  try { const l = await partilhaRpc('pessoas'); PES.lista = Array.isArray(l) ? l : []; PES.em = Date.now(); PES.falhou = false; localStorage.setItem('agendaInicial.pessoas', JSON.stringify({ lista: PES.lista, em: PES.em })); }
+  catch(e){ PES.falhou = true; console.warn('pessoas', e); }
+  finally { PES.busy = false; }
+}
+const ambDaAgenda = ag => ag && !ehEscAg(ag) && /^[0-9a-f-]{36}$/.test(ag) ? ag : null;   // ambiente de trabalho (não pessoal nem escritório)
+function pessoasDaAgenda(ag = TODAS.on ? '' : AMB_ATUAL){
+  const amb = ambDaAgenda(ag), eu = CLOUD.user && CLOUD.user.id;
+  return PES.lista.filter(x => x.id !== eu && (!amb || (x.ambientes || []).some(a => a.id === amb)));
+}
+function pesDetalhe(x, ag = TODAS.on ? '' : AMB_ATUAL){
+  const amb = ambDaAgenda(ag), a = (x.ambientes || []).find(y => y.id === amb) || (x.ambientes || [])[0];
+  return a ? (FUNCOES[a.funcao] || a.funcao) + (amb && a.designa ? ' · entra direto' : ' · pedido') : '';
+}
+// O @ de pessoas vale nos registros (não em cadernos nem em campos que não viram registro).
+const mencPessoasAqui = () => !!CLOUD.user && PES.lista.length > 0 && !(MENC.host && MENC.host.id === 'nbdoc') && !(MENC.host && MENC.host.id === 'pj-desc');
+const pessoasNoTexto = t => [...String(t || '').matchAll(REF_RE)].filter(m => m[2] === 'pes').map(m => ({ id: m[3], nome: m[1] }));
+let partilhaTimer = null;
+function partilhasAgendar(){ clearTimeout(partilhaTimer); partilhaTimer = setTimeout(partilhasEnviar, 1500); }
+/* Envia (ou reenvia) os registros com pessoas mencionadas cujo texto mudou desde o último envio. */
+async function partilhasEnviar(){
+  if (!CLOUD.user || partilhasEnviar.busy) return;
+  const fila = S.entries.filter(e => !e.termo && e.text && e.text.includes('](pes:')).map(e => {
+    const ps = pessoasNoTexto(e.text); if (!ps.length) return null;
+    const h = hashStr(e.text + '|' + (e.date || '') + '|' + (e.time || '') + '|' + ps.map(p => p.id).sort().join());
+    return e.envio && e.envio.h === h ? null : { e, ps, h };
+  }).filter(Boolean);
+  if (!fila.length) return;
+  partilhasEnviar.busy = true;
+  try {
+    for (const { e, ps, h } of fila){
+      const amb = ambDaAgenda(agDe(e));
+      const item = { texto: e.text, resumo: semFmt(semRef(e.text)).slice(0, 140), type: e.type, date: e.date || null, time: e.time || null, month: e.month || null,
+        subitens: subtree(e).filter(x => x !== e).slice(0, 50).map(x => ({ id: x.id, text: x.text, type: x.type, status: x.status, parent: x.parent })) };
+      try {
+        const r = await partilhaRpc('enviar', { ambiente: amb, para: ps.map(p => p.id), tipo: 'registro', origem_id: e.id, item });
+        const env = (r && r.enviados) || [];
+        const novos = ps.filter(p => !(e.envio && (e.envio.para || []).includes(p.id)));
+        e.envio = { h, para: ps.map(p => p.id), em: Date.now(), modos: Object.fromEntries(env.map(x => [x.pessoa && x.pessoa.id, x.modo])) };
+        if (novos.length){
+          const nomes = novos.map(p => p.nome.split(' ')[0]).join(', ');
+          const designado = env.some(x => x.modo === 'designado');
+          toast(designado ? `Designado para ${nomes}: já está na agenda ${novos.length > 1 ? 'deles' : 'da pessoa'}.` : `Pedido enviado para ${nomes}. Você recebe o aviso quando ${novos.length > 1 ? 'responderem' : 'responder'}.`, 5000);
+        }
+      } catch(err){
+        const m = String(err.message || err);
+        if (/não está neste ambiente|só dá para mencionar/i.test(m)){ e.envio = { h, para: [], erro: m, em: Date.now() }; toast('Não enviado: ' + m + '.', 7000); }
+        else { console.warn('partilha', err); break; }   // sem conexão: tenta de novo na próxima sincronização
+      }
+    }
+    save(false);
+  } finally { partilhasEnviar.busy = false; }
 }
 function mencCheck(host){
   const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return mencFechar();
@@ -6654,7 +6729,7 @@ function mencDesenhar(){
   let el = MENC.el; if (!el){ el = MENC.el = document.createElement('div'); el.id = 'menc'; el.className = 'mpop menu menc'; document.body.appendChild(el); }
   let h = '', ult = '';
   MENC.itens.forEach((x, i) => { if (x.tipo !== ult){ h += `<div class="h">${NOMES_SEC[x.tipo]}</div>`; ult = x.tipo; } h += `<div class="it${i === MENC.i ? ' on' : ''}" data-mi="${i}"><span class="ic">${x.ic}</span><span class="nm">${esc(x.nome)}</span><span class="kb">${esc(x.det || '')}</span></div>`; });
-  el.innerHTML = h || '<div class="none">Nada com esse nome. Para filtrar, escreva “@evento”, “@arquivo” ou “@caderno” antes do nome.</div>';
+  el.innerHTML = h || '<div class="none">Nada com esse nome. Para filtrar, escreva “@pessoa”, “@evento”, “@arquivo” ou “@caderno” antes do nome.</div>';
   let rc;
   if (MENC.txt) rc = MENC.host.getBoundingClientRect();
   else { const r = document.createRange(); r.setStart(MENC.node, Math.max(0, MENC.start)); r.setEnd(MENC.node, MENC.end); rc = r.getClientRects()[0] || MENC.host.getBoundingClientRect(); }
@@ -6773,6 +6848,7 @@ document.addEventListener('focusout', ev => {
   const antes = e.desc || ''; e.desc = lerEdicao(t, true).trim(); delete t.dataset.editando; t.innerHTML = fmtRico(e.desc); save(false); if (e.gId && e.desc !== antes) gPush(e, true);
 });
 function abrirRef(tp, id){
+  if (tp === 'pes'){ const x = PES.lista.find(y => y.id === id); return toast(x ? `${x.nome}${x.email ? ' · ' + x.email : ''}${pesDetalhe(x) ? ' · ' + pesDetalhe(x) : ''}` : 'Pessoa fora dos seus ambientes.', 5000); }
   if (tp === 'ev'){ if (byId(id)) return abrirEvento(id); return toast('Esse evento não está mais na agenda.'); }
   if (tp === 'arq' || tp === 'cad'){ const f = S.files.find(x => x.id === id); if (!f) return toast('Esse item não está mais na agenda.'); if (f.kind === 'caderno'){ if (ui.view === 'caderno') nbSave(); closeViewer(); return nbOpen(f.id); } return abrirArquivo(f); }
 }

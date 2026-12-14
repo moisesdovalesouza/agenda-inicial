@@ -1,12 +1,17 @@
 {
- "version": "1.49.1",
+ "version": "1.50.0",
  "date": "2026-12-14",
  "notes": [
-  "iPhone sem a página ampliando: tocar num campo para escrever não aumenta mais a tela (o gesto de pinça continua)",
-  "Projetos no celular: o nome aparece inteiro e os selos (tarefas feitas, dias que faltam) ficam na linha de baixo",
-  "Itens do Termo no celular: o número do processo e o cliente ficam numa linha própria, sem o ponto solto no fim"
+  "Menções de pessoas: no @ dos registros aparece a seção Pessoas, com os colegas dos seus ambientes (foto, nome e função). Ao salvar, o registro vai para a pessoa: como pedido, que ela aceita ou recusa, ou direto na agenda dela, quando você é coordenador, gerente ou proprietário e ela tem função igual ou menor. Mudou o texto? A cópia dela é atualizada."
  ],
  "historico": [
+  {
+   "version": "1.50.0",
+   "date": "2026-12-14",
+   "notes": [
+    "Menções de pessoas: no @ dos registros aparece a seção Pessoas, com os colegas dos seus ambientes (foto, nome e função). Ao salvar, o registro vai para a pessoa: como pedido, que ela aceita ou recusa, ou direto na agenda dela, quando você é coordenador, gerente ou proprietário e ela tem função igual ou menor. Mudou o texto? A cópia dela é atualizada."
+   ]
+  },
   {
    "version": "1.49.1",
    "date": "2026-12-14",
