@@ -764,6 +764,9 @@ html.cel .prow .pacts .btn{height:40px}html.cel .prow .pacts .btn.icon{width:40p
 html.cel .pjadd{grid-template-columns:auto minmax(0,1fr);}html.cel .pjadd #pj-data{grid-column:1/-1}
 .pjfim{margin-top:var(--s5);display:flex;gap:var(--s2)}
 .pjfaixa{display:flex;flex-wrap:wrap;gap:6px var(--s2);align-items:center;margin:0 0 var(--s3)}
+.codbox{display:grid;gap:var(--s1);margin:var(--s1) 0 var(--s2)}.codbox .cod{font-family:var(--mono);font-size:28px;letter-spacing:.12em;line-height:40px}
+.aplista{display:grid;gap:var(--s1)}.apl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s2);min-height:32px;border-top:1px solid var(--border);padding-top:var(--s1)}.apl .apn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.cel .apl{grid-template-columns:minmax(0,1fr) auto}html.cel .apl small{grid-column:1}html.cel .apl .btn{grid-row:1/3;grid-column:2}
 .pjvinc{display:grid;grid-template-columns:1fr;gap:var(--s1)}
 .pjvi{display:grid;grid-template-columns:16px 104px minmax(0,1fr);align-items:center;gap:var(--s1);height:32px;padding:0 var(--s1);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;min-width:0}
 .pjvi:hover{border-color:var(--text)}.pjvi .ic{display:flex;color:var(--muted)}.pjvi .ic svg{width:14px;height:14px}
@@ -1132,7 +1135,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.48.2';    // versão do programa
+const APP_RELEASE = '1.49.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3236,12 +3239,23 @@ const CX = [
     sobre: 'A mesma conta do Termo Inicial. Leva registros, listas, cadernos e ajustes para qualquer aparelho em que você entrar.',
     estado: () => CLOUD.user ? (CLOUD.via === 'ponte' ? 'Conectada pela ponte do Google (esta rede bloqueia a nuvem)' : esc(CLOUD.user.email || 'Conectada')) + (CLOUD.state === 'error' ? ' · erro ao sincronizar' : '') : 'Não conectada: a agenda fica só neste aparelho',
     botoes: () => CLOUD.user ? `<button class="btn" data-act="cloud-sync">${I.sync}Sincronizar</button><button class="btn ghost" data-act="cloud-out">Sair</button>` : `<button class="btn primary" data-act="cx-entrar">${I.g}Entrar com Google</button>` },
-  { k: 'rede', nome: 'Chave da rede do trabalho', conta: false, aplica: () => true, ok: () => CLOUD.via === 'ponte' ? !ponteRecusada() : null,
-    sobre: 'Na rede que bloqueia o login, a agenda sincroniza pela ponte do Google com uma chave pessoal. Gere a chave num aparelho já conectado e cole no computador do trabalho.',
-    estado: () => CLOUD.via === 'ponte' ? (ponteRecusada() ? 'Chave recusada: ela foi trocada em outro aparelho. Cole a chave nova.' : 'Em uso neste computador') : CLOUD.user ? 'Opcional: gere aqui e cole no computador do trabalho' : 'Opcional: cole a chave gerada em outro aparelho',
-    botoes: () => CLOUD.via === 'ponte' ? `<button class="btn${ponteRecusada() ? ' primary' : ''}" data-act="cx-abrir" data-k="rede">Colar chave nova</button>` : CLOUD.user ? `<button class="btn" data-act="ponte-gerar">Gerar chave</button>` : `<button class="btn" data-act="cx-abrir" data-k="rede">Colar chave</button>`,
-    detalhe: () => ui.chaveNova ? `<p class="muted small">Já copiada. No computador do trabalho, abra a agenda, vá em Configurações › Conexões › Chave da rede do trabalho e cole. Envie para você mesmo por e-mail ou WhatsApp; não compartilhe com ninguém.</p><div class="cxf"><input class="inp" readonly value="${esc(ui.chaveNova)}" style="font-family:var(--mono,monospace);font-size:12px" onfocus="this.select()"><button class="btn" data-act="ponte-copiar">Copiar</button></div>`
-      : (!CLOUD.user || CLOUD.via === 'ponte') ? `<div class="cxf"><input class="inp" id="ponteIn" placeholder="Cole aqui a chave da rede do trabalho" autocomplete="off"><button class="btn primary" data-act="ponte-in">Conectar</button></div>` : '' },
+  { k: 'rede', nome: 'Aparelhos sem login do Google', conta: false, aplica: () => true, ok: () => CLOUD.via === 'ponte' ? !ponteRecusada() : null,
+    sobre: 'Para a rede do trabalho, que bloqueia o login do Google: gere um código num aparelho já conectado e digite no outro. Cada aparelho tem a sua conexão, e conectar um não derruba os outros.',
+    estado: () => CLOUD.via === 'ponte' ? (ponteRecusada() ? 'Conexão recusada: este aparelho foi desconectado. Digite um código novo.' : 'Este aparelho está conectado por código')
+      : CLOUD.user ? (Array.isArray(ui.aparelhos) ? (ui.aparelhos.length ? `${ui.aparelhos.length} ${ui.aparelhos.length === 1 ? 'aparelho conectado' : 'aparelhos conectados'} por código` : 'Nenhum aparelho conectado por código') : 'Gere um código para conectar o computador do trabalho')
+      : 'Digite o código gerado em outro aparelho',
+    botoes: () => CLOUD.via === 'ponte' ? `<button class="btn${ponteRecusada() ? ' primary' : ''}" data-act="cx-abrir" data-k="rede">Digitar código novo</button>`
+      : CLOUD.user ? `<button class="btn" data-act="codigo-gerar">Gerar código</button><button class="btn ghost" data-act="cx-abrir" data-k="rede">Aparelhos</button>`
+      : `<button class="btn" data-act="cx-abrir" data-k="rede">Digitar código</button>`,
+    detalhe: () => {
+      if (CLOUD.user && CLOUD.via !== 'ponte'){
+        if (ui.aparelhos === undefined){ ui.aparelhos = null; aparelhosCarregar(); }
+        const cod = ui.codigoNovo && ui.codigoNovo.expira > Date.now() ? `<div class="codbox"><span class="cod">${ui.codigoNovo.c.slice(0, 4)}-${ui.codigoNovo.c.slice(4)}</span><p class="muted small">Vale até ${new Date(ui.codigoNovo.expira).toTimeString().slice(0, 5)}, uma vez só. No outro aparelho, digite em Configurações › Conexões › Aparelhos sem login do Google, ou na tela de entrar, em “Na rede do trabalho o login do Google não abre?”.</p></div>` : '';
+        const lista = Array.isArray(ui.aparelhos) ? (ui.aparelhos.length ? `<div class="aplista">${ui.aparelhos.map(a => `<div class="apl"><span class="apn">${esc(a.nome)}</span><small class="muted">desde ${shortDate(String(a.criado).slice(0, 10))}${a.uso ? ' · último envio ' + shortDate(String(a.uso).slice(0, 10)) : ''}</small><button class="btn ghost" data-act="aparelho-remover" data-id="${esc(a.id)}">Desconectar</button></div>`).join('')}</div>` : '') : ui.aparelhos === false ? '<p class="muted small">A lista de aparelhos fica disponível depois da atualização do banco.</p>' : '<p class="muted small">Carregando…</p>';
+        return cod + lista;
+      }
+      return `<div class="cxf"><input class="inp" id="ponteIn" placeholder="Código (ex.: K7QP-4MZ9)" autocomplete="off" autocapitalize="characters"><button class="btn primary" data-act="ponte-in">Conectar</button></div>`;
+    } },
   { k: 'pasta', nome: 'Pasta Documentos', conta: true, aplica: () => fsSupported, ok: () => FS.state === 'granted',
     sobre: 'A pasta Agenda Inicial, em Documentos, guarda os dados (com cópia diária) e os anexos no seu computador.',
     estado: () => FS.state === 'granted' ? `Documentos › ${esc(FS.root.name)}` : FS.state === 'prompt' ? 'Autorizada antes: volta no primeiro clique' : fsSupported ? 'Ainda não autorizada' : 'Neste aparelho os dados ficam no navegador' + (CLOUD.user ? ' e na nuvem' : ''),
@@ -3351,7 +3365,7 @@ function cxLinha(c, aberta, noAssistente){
   return `<div class="cx${det ? ' aberta' : ''}" data-cx="${c.k}"><span class="dot ${cxPonto(c)}"></span><span class="cxn"><b>${c.nome}</b><small>${c.estado()}</small></span><span class="cxb">${bt}</span>${det ? `<div class="cxd">${det}</div>` : ''}</div>`;
 }
 function cxLista(){
-  return `<div class="cxlista">${CX.filter(c => c.aplica() || c.k === 'pasta').map(c => cxLinha(c, ui.cx === c.k || (c.k === 'rede' && !!ui.chaveNova))).join('')}</div>`;
+  return `<div class="cxlista">${CX.filter(c => c.aplica() || c.k === 'pasta').map(c => cxLinha(c, ui.cx === c.k || (c.k === 'rede' && !!ui.codigoNovo))).join('')}</div>`;
 }
 /* Assistente "Conectar tudo": passa por cada conexão que falta, com Pular. Sobrevive à volta do login do Google. */
 const CXW_KEY = 'agendaInicial.cxw';
@@ -4190,8 +4204,8 @@ function mostrarPortao(){
       <p class="muted">Use a sua conta Google para acessar a sua agenda. É a mesma conta do Termo Inicial.</p>
       <button class="gbtn" data-act="portao-google">${G_LOGO}<span>Entrar com o Google</span></button>
       <details class="rede"><summary>Na rede do trabalho o login do Google não abre?</summary>
-        <p class="muted small">Num computador ou celular em que você já entrou, abra Configurações › Conexões › Chave da rede do trabalho, clique em Gerar chave e cole aqui.</p>
-        <div class="linkbox"><input class="inp" id="portao-chave" placeholder="Chave da rede do trabalho" autocomplete="off"><button class="btn" data-act="portao-chave">Conectar</button></div>
+        <p class="muted small">Num computador ou celular em que você já entrou, abra Configurações › Conexões › Aparelhos sem login do Google, clique em Gerar código e digite aqui.</p>
+        <div class="linkbox"><input class="inp" id="portao-chave" placeholder="Código (ex.: K7QP-4MZ9)" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="portao-chave">Conectar</button></div>
       </details>
     </div>
     <div class="rod"><span>Organização do dia a dia</span><span>Pacote Inicial</span></div>
@@ -5171,8 +5185,8 @@ const syncKey = (a = AMB_ATUAL) => a ? `${SYNC_KEY_BASE}@${a}` : SYNC_KEY_BASE;
 const PONTE_URL = 'https://script.google.com/macros/s/AKfycbz9AptPJVY6JVxkSCEjuwkdPwzVzCvTVrcFgxx5gPC9g0OG8q3OduYQ_lyZdtne-80G/exec';   // Google Apps Script que repassa ao Supabase quando a rede bloqueia o supabase.co
 const PONTE_KEY = 'agendaInicial.ponte';
 const ponteChave = () => { try { return localStorage.getItem(PONTE_KEY) || ''; } catch(e){ return ''; } };
-async function ponte(op, extra){
-  const r = await fetch(PONTE_URL, { method: 'POST', body: JSON.stringify(Object.assign({ op, chave: ponteChave() }, extra)) });
+async function ponte(op, extra, chave = ponteChave()){
+  const r = await fetch(PONTE_URL, { method: 'POST', body: JSON.stringify(Object.assign({ op, chave }, extra)) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.erro || 'falha na ponte');
   return j.dados;
@@ -5335,8 +5349,47 @@ async function ponteConectar(chave){
     toast(netError(e) ? 'A ponte do Google também não respondeu nesta rede.' : 'Chave não aceita: ' + e.message, 7000);
   }
 }
+/* Conexão por código (1.49.0, migração 0008): cada aparelho sem login do Google tem a sua chave, criada nele mesmo.
+   Num aparelho conectado gera-se um código de 8 letras (15 minutos, uso único); no outro, digita-se o código e a ponte
+   troca-o pela chave deste aparelho. Aceita também a chave longa do modo antigo. */
+const COD_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const codNormal = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function chaveAleatoria(){ const b = crypto.getRandomValues(new Uint8Array(36)); return 'AI-' + btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function nomeAparelho(){ const ua = navigator.userAgent; const so = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Mac/.test(ua) ? 'Mac' : 'Linux'; const nav = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : 'Safari'; return `${CEL ? 'Celular' : 'Computador'} · ${so} · ${nav}`; }
+function ponteEntrarTexto(v){ v = (v || '').trim(); return v.length >= 40 ? ponteConectar(v) : ponteParear(v); }
+async function ponteParear(v){
+  const cod = codNormal(v);
+  if (cod.length !== 8) return toast('Digite o código de 8 letras gerado no outro aparelho.');
+  const nova = chaveAleatoria();
+  try {
+    await ponte('rpc', { fn: 'agendainicial_ponte_parear', args: { p_nova: nova, p_nome: nomeAparelho() } }, cod);
+  } catch(e){
+    return toast(netError(e) ? 'A ponte do Google não respondeu nesta rede.' : /vencido|inválido/i.test(e.message) ? 'Código inválido ou vencido. Gere outro no aparelho conectado.' : /function|não existe|does not exist/i.test(e.message) ? 'Esta conexão ainda depende da atualização do banco (0008).' : 'Não consegui conectar: ' + e.message, 7000);
+  }
+  return ponteConectar(nova);
+}
+async function codigoGerar(){
+  let c = ''; const b = crypto.getRandomValues(new Uint8Array(8)); for (const x of b) c += COD_ABC[x % COD_ABC.length];
+  try {
+    const { data, error } = await (await cloudClient()).rpc('agendainicial_codigo', { p_codigo: c });
+    if (error) throw error;
+    ui.codigoNovo = { c, expira: data ? Date.parse(data) : Date.now() + 15 * 60000 }; ui.cx = 'rede'; ui.aparelhos = undefined; render(false);
+    try { await navigator.clipboard.writeText(c); } catch(e){}
+    setTimeout(() => { if (ui.codigoNovo && ui.codigoNovo.c === c){ ui.codigoNovo = null; ui.aparelhos = undefined; renderBg(); } }, 15 * 60000);
+  } catch(e){ toast(/function|does not exist|schema cache/i.test(e.message || '') ? 'Gerar código depende da atualização do banco (0008), que ainda não foi aplicada.' : 'Não consegui gerar o código: ' + e.message, 7000); }
+}
+async function aparelhosCarregar(){
+  try { const { data, error } = await (await cloudClient()).rpc('agendainicial_aparelhos'); if (error) throw error; ui.aparelhos = data || []; }
+  catch(e){ ui.aparelhos = false; }
+  renderBg();
+}
+async function aparelhoRemover(id){
+  try { const { error } = await (await cloudClient()).rpc('agendainicial_aparelho_remover', { p_id: id }); if (error) throw error; toast('Aparelho desconectado.'); }
+  catch(e){ toast('Não consegui desconectar: ' + e.message); }
+  aparelhosCarregar();
+}
 // A ponte recusou a chave deste computador (foi gerada outra em outro aparelho: só vale a última).
-const ponteRecusada = () => CLOUD.via === 'ponte' && /chave/i.test(CLOUD.error || '') && /inválida|trocada/i.test(CLOUD.error || '');
+const ponteRecusada = () => CLOUD.via === 'ponte' && /chave inválida|desconectado/i.test(CLOUD.error || '');
 async function ponteGerar(){
   try {
     const b = crypto.getRandomValues(new Uint8Array(36));
@@ -5463,8 +5516,8 @@ async function cloudSync(full){
     if (CLOUD.via === 'direto' && netError(e) && ponteChave()){ CLOUD.via = 'ponte'; CLOUD.busy = false; return cloudSync(full); }
     CLOUD.state = 'erro'; CLOUD.error = netError(e) ? 'sem conexão com o servidor' : (e.message || String(e));
     if (ponteRecusada()){
-      CLOUD.error = 'a chave da rede do trabalho foi trocada; cole a nova em Configurações › Conexões';
-      if (!CLOUD.avisoChave){ CLOUD.avisoChave = true; toast('A chave da rede do trabalho foi trocada em outro aparelho, por isso nada sincroniza aqui. Cole a chave nova em Configurações › Conexões.', 10000); }
+      CLOUD.error = 'este aparelho foi desconectado; digite um código novo em Configurações › Conexões';
+      if (!CLOUD.avisoChave){ CLOUD.avisoChave = true; toast('Este aparelho perdeu a conexão (chave antiga ou desconectado), por isso nada sincroniza aqui. Gere um código num aparelho conectado e digite em Configurações › Conexões › Aparelhos sem login do Google.', 12000); }
     }
     console.warn('Sincronização', e);
   } finally {
@@ -6935,7 +6988,9 @@ const ACT = {
   'theme': () => { const o = ['auto','light','dark']; S.settings.theme = o[(o.indexOf(S.settings.theme) + 1) % 3]; save(); },
   'set-theme': a => { S.settings.theme = a.dataset.k; save(); },
   'portao-google': () => cloudLogin(),
-  'portao-chave': () => ponteConectar($('#portao-chave').value),
+  'portao-chave': () => ponteEntrarTexto($('#portao-chave').value),
+  'codigo-gerar': () => codigoGerar(),
+  'aparelho-remover': a => aparelhoRemover(a.dataset.id),
   'tut-proximo': () => { if (TUT.passo === 1 && !tutSalvarPerfil()) return; if (TUT.passo === TUT_PASSOS.length - 1) return ACT['tut-fim'](); tutorial(TUT.passo + 1); },
   'tut-voltar': () => { if (TUT.passo === 1) tutSalvarPerfil(); tutorial(TUT.passo - 1); },
   'tut-fim': () => { if (TUT.passo === 1) tutSalvarPerfil(); S.settings.tutorialFeito = Date.now(); save(false); render(false); closeModal(); $('#modalbox').classList.remove('largo'); cxOfertar(); },
@@ -7098,7 +7153,7 @@ const ACT = {
   'nuvem-atuais': () => nuvemEnviarAtuais(),
   'nuvem-ver': async () => { await nuvemConectadas(true); render(false); },
   'cloud-in': () => cloudLogin(),
-  'ponte-in': () => ponteConectar((document.getElementById('ponteIn') || {}).value),
+  'ponte-in': () => ponteEntrarTexto((document.getElementById('ponteIn') || {}).value),
   'ponte-gerar': () => ponteGerar(),
   'ia-decidir': a => iaDecidir(a.dataset.a, a.dataset.d, a.dataset.leitura),
   'ia-copiar': a => { navigator.clipboard.writeText(a.dataset.v).then(() => toast('Copiado.')).catch(() => {}); },

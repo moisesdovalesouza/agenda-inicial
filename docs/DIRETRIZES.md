@@ -297,3 +297,9 @@ Valem para o app inteiro.
 - **Mover:** dentro de um registro de outro dia (projeto ou principal por cima), o registro fica no seu dia como subregistro com data própria; irmãos de um passo com data própria são os do mesmo dia; a posição vale dentro do bloco de prioridade (e dos concluídos, se no fim), com aviso.
 - **@ nos campos simples** (registro rápido, subregistro, passo do projeto, registro futuro, descrição do projeto): o campo mostra "@Nome" e, ao registrar, vira a citação (`comRefs`). Na descrição do projeto entra a marca da citação.
 - **Vínculos do projeto** em linhas de 32 px (ícone, tipo, nome com reticências). Teste `testes/teste_prioridade_mover.py`.
+
+## Aparelhos sem login do Google (conexão por código) — 1.49.0, migração 0008
+- Substitui a chave única da ponte (gerar outra derrubava o computador do trabalho). Cada aparelho tem a sua chave, criada nele mesmo; no banco ficam só os resumos (`agendainicial_chaves`, agora várias por pessoa, com nome e último envio).
+- Num aparelho conectado com o Google: Configurações › Conexões › Aparelhos sem login do Google › **Gerar código** (8 letras, 15 minutos, uso único; `agendainicial_codigo`). A mesma linha lista os aparelhos e permite desconectar (`agendainicial_aparelhos`, `agendainicial_aparelho_remover`).
+- No aparelho novo (tela de entrar › "Na rede do trabalho…" ou Conexões): digita o código; a ponte chama `agendainicial_ponte_parear` (a ponte já repassa qualquer `agendainicial_ponte_*`), que troca o código pela chave do aparelho. A chave longa antiga continua aceita.
+- Chave recusada: aviso claro e campo para um código novo. Teste `testes/teste_ponte_chave.py`.

@@ -1,12 +1,17 @@
 {
- "version": "1.48.2",
- "date": "2026-12-13",
+ "version": "1.49.0",
+ "date": "2026-12-14",
  "notes": [
-  "Pendências mais à vista: o aviso de tarefas abertas de dias anteriores agora fica no alto do Hoje, junto dos outros avisos, e não mais depois de todos os registros do dia",
-  "Calendário no celular: dia cheio mostra só o +N, sem quebrar a linha; e os textos dizem toque em vez de clique",
-  "Ajustes de desenho: na página Pendências o símbolo fica na altura da primeira linha do texto; na página do projeto do Termo, o botão Abrir no Termo ficou discreto e sem sublinhado"
+  "Computador do trabalho sem login do Google: em vez da chave única (que caía quando se gerava outra), cada aparelho agora se conecta com um código de 8 letras gerado num aparelho já conectado, em Configurações › Conexões › Aparelhos sem login do Google. Um aparelho não derruba o outro, e dá para ver e desconectar cada um. Depende da atualização do banco 0008."
  ],
  "historico": [
+  {
+   "version": "1.49.0",
+   "date": "2026-12-14",
+   "notes": [
+    "Computador do trabalho sem login do Google: em vez da chave única (que caía quando se gerava outra), cada aparelho agora se conecta com um código de 8 letras gerado num aparelho já conectado, em Configurações › Conexões › Aparelhos sem login do Google. Um aparelho não derruba o outro, e dá para ver e desconectar cada um. Depende da atualização do banco 0008."
+   ]
+  },
   {
    "version": "1.48.2",
    "date": "2026-12-13",
