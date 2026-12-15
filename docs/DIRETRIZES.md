@@ -329,3 +329,6 @@ Valem para o app inteiro.
 - **Celular:** campos de uma linha (`input.inp`, `select.inp`, registro rápido) com **36 px** e letra de **16 px** (bons para o dedo; o iPhone não amplia). Os botões e tipos ao lado dos campos (registro rápido, passo do projeto, Conexões, tela de entrar) também com 36 px. Exceção: o seletor da barra do caderno fica com 28 px, para a barra caber numa linha.
 - **Computador:** todos os campos com 28 px (`--row`); o registro rápido, que tinha 30, passou a 28.
 - O `maximum-scale=1` do iPhone continua, por causa dos registros editados no próprio texto (letra do tamanho escolhido).
+
+## Pasta no celular (1.52.2)
+- No telefone (`FS_TEL`, pelo navegador) a pasta não é usada: `fsSupported` fica falso e o estado é `unsupported`. O celular não guarda a autorização da pasta e pedia de novo a cada abertura. Lá os dados ficam no aparelho e na nuvem, e os arquivos abrem pelo Drive/OneDrive. Não voltar a pedir a pasta no telefone. Teste `testes/teste_pasta_celular.py`.
