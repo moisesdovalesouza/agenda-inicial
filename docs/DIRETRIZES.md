@@ -324,3 +324,8 @@ Valem para o app inteiro.
 - **Concluir/reabrir:** ao salvar, `partEstadosEnviar()` manda `concluir`/`reabrir` da cópia e também do registro de origem de quem enviou; quando o outro lado conclui, a cópia conclui (e reabre).
 - **Quem enviou** vê no registro de origem um selo por pessoa: "Ana: aceitou / recusou / concluiu / aguardando".
 - Teste `testes/teste_partilhas_caixa.py`.
+
+## Altura dos campos — 1.52.1 (aprovado pelo Moisés em 14/12)
+- **Celular:** campos de uma linha (`input.inp`, `select.inp`, registro rápido) com **36 px** e letra de **16 px** (bons para o dedo; o iPhone não amplia). Os botões e tipos ao lado dos campos (registro rápido, passo do projeto, Conexões, tela de entrar) também com 36 px. Exceção: o seletor da barra do caderno fica com 28 px, para a barra caber numa linha.
+- **Computador:** todos os campos com 28 px (`--row`); o registro rápido, que tinha 30, passou a 28.
+- O `maximum-scale=1` do iPhone continua, por causa dos registros editados no próprio texto (letra do tamanho escolhido).

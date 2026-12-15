@@ -121,6 +121,11 @@ h1.title{font-family:var(--serif);font-size:40px;line-height:1.2;font-weight:600
 .inp,select.inp,textarea.inp{height:var(--row);padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);background:var(--bg);outline:none;min-width:0}
 textarea.inp{height:auto;padding:var(--s2)}
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
+/* Campos no celular (1.52.1, aprovado pelo Moisés em 14/12): 36 px de altura e letra de 16 px, bons para o dedo e sem o
+   aumento automático do iPhone. No computador, todos com 28 px (--row). */
+html.cel input.inp,html.cel select.inp{height:36px;font-size:16px}html.cel .nb-bar select.inp{height:28px;font-size:13px}html.cel textarea.inp{font-size:16px}
+html.cel .qlog .txt{height:36px;font-size:16px}
+html.cel .qlog .btn,html.cel .cxf .btn,html.cel .linkbox .btn,html.cel .pjadd .btn{height:36px}html.cel .qlog .typebtns button,html.cel .pjadd .typebtns button{width:36px;height:36px}html.cel .subadd input,html.cel #pj-passo,html.cel [data-fadd]{font-size:16px}
 label.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-size:13px}
 label.chk input{accent-color:var(--accent)}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
@@ -139,7 +144,7 @@ label.chk input{accent-color:var(--accent)}
 /* ---------- Quick log ---------- */
 .qlog{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:var(--s2);align-items:center;border:1px solid var(--border);border-radius:var(--r);padding:var(--s1) var(--s1) var(--s1) var(--s2);background:var(--bg)}
 .qlog:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-bg)}
-.qlog .txt{border:0;outline:0;background:transparent;height:30px;min-width:0}
+.qlog .txt{border:0;outline:0;background:transparent;height:28px;min-width:0}
 .qlog .time{width:112px}
 .typebtns{display:flex;gap:2px}
 .typebtns button{width:28px;height:28px;border:1px solid transparent;border-radius:var(--r);background:transparent;cursor:pointer;color:var(--muted);display:grid;place-items:center;padding:0}
@@ -1150,7 +1155,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.52.0';    // versão do programa
+const APP_RELEASE = '1.52.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';

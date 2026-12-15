@@ -1,10 +1,17 @@
 {
- "version": "1.52.0",
+ "version": "1.52.1",
  "date": "2026-12-15",
  "notes": [
-  "Pedidos e designações: quando um colega menciona você, o pedido aparece no Hoje com Aceitar e Recusar; aceito, entra na sua agenda com o selo “de Fulano”. O que é designado entra direto. Concluir de um lado avisa o outro, e quem enviou vê no registro quem aceitou, recusou ou concluiu."
+  "Campos mais confortáveis no celular: 36 px de altura e letra de 16 px, com os botões ao lado do mesmo tamanho. No computador, todos os campos com a mesma altura."
  ],
  "historico": [
+  {
+   "version": "1.52.1",
+   "date": "2026-12-15",
+   "notes": [
+    "Campos mais confortáveis no celular: 36 px de altura e letra de 16 px, com os botões ao lado do mesmo tamanho. No computador, todos os campos com a mesma altura."
+   ]
+  },
   {
    "version": "1.52.0",
    "date": "2026-12-15",
