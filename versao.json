@@ -1,10 +1,19 @@
 {
- "version": "1.50.0",
- "date": "2026-12-14",
+ "version": "1.51.0",
+ "date": "2026-12-15",
  "notes": [
-  "Menções de pessoas: no @ dos registros aparece a seção Pessoas, com os colegas dos seus ambientes (foto, nome e função). Ao salvar, o registro vai para a pessoa: como pedido, que ela aceita ou recusa, ou direto na agenda dela, quando você é coordenador, gerente ou proprietário e ela tem função igual ou menor. Mudou o texto? A cópia dela é atualizada."
+  "Feito no Termo, marcado na agenda: tarefa concluída, prazo cumprido, ato feito ou compromisso realizado no Termo Inicial aparece riscado (×) na agenda do escritório, em vez de sumir",
+  "Tarefa do Termo concluída por engano: toque no × para reabrir (reabre lá também)"
  ],
  "historico": [
+  {
+   "version": "1.51.0",
+   "date": "2026-12-15",
+   "notes": [
+    "Feito no Termo, marcado na agenda: tarefa concluída, prazo cumprido, ato feito ou compromisso realizado no Termo Inicial aparece riscado (×) na agenda do escritório, em vez de sumir",
+    "Tarefa do Termo concluída por engano: toque no × para reabrir (reabre lá também)"
+   ]
+  },
   {
    "version": "1.50.0",
    "date": "2026-12-14",

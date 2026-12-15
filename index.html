@@ -1145,7 +1145,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.50.0';    // versão do programa
+const APP_RELEASE = '1.51.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2400,7 +2400,7 @@ function entryRow(e, opt = {}){
 function termoRow(e, opt, cls, depth){
   const i = e.termo.item, a = i.acao, nk = kids(e.id).length;
   const ref = [escNumero(i), i.clientes].filter(Boolean).join(' · ');
-  const dica = a && a.tipo === 'tarefa' ? 'Tarefa do Termo: clique para concluir' : a && a.tipo === 'prazo' ? 'Prazo do Termo: clique para cumprir' : a && a.tipo === 'revisao' ? 'Revisão do Termo: clique para registrar' : 'Item do Termo: clique para ver os detalhes';
+  const dica = i.feito ? (a && a.tipo === 'tarefa' ? 'Concluída no Termo: clique para reabrir' : 'Já feito no Termo: clique para ver os detalhes') : a && a.tipo === 'tarefa' ? 'Tarefa do Termo: clique para concluir' : a && a.tipo === 'prazo' ? 'Prazo do Termo: clique para cumprir' : a && a.tipo === 'revisao' ? 'Revisão do Termo: clique para registrar' : 'Item do Termo: clique para ver os detalhes';
   const meta = [];
   if ((opt.showDate || (depth && e.parent && (byId(e.parent) || {}).date !== e.date)) && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
   if (i.alerta && i.tipo === 'Prazo') meta.push('<span class="tag acc" title="Prazo fatal">fatal</span>');
@@ -2587,6 +2587,7 @@ function termoProjetos(){
     if (e.parent || !['Audiência', 'Reunião'].includes(e.termo.item.tipo)) continue;
     const ks = subtree(e).filter(x => x !== e && x.date);
     if (!ks.some(x => x.termo)) continue;
+    if (e.status === 'done' && !ks.some(x => x.status === 'open')) continue; // compromisso realizado e tudo feito: o projeto acabou
     const inicio = ks.reduce((m, x) => x.date < m ? x.date : m, e.date);
     out.push({ id: 'c:' + e.id, tipo: 'comp', raiz: e, titulo: e.text, inicio, date: e.date, ag: e.termo.ag, itens: [e] });
   }
@@ -4506,7 +4507,7 @@ function escAgendasNaTela(){ return TODAS.on ? ESC.lista.map(x => escAgenda(x.id
 function escNumero(i){ const d = (i.demanda || '').split(' · ')[0]; return /\d/.test(d) ? d : (i.demanda || '').split(' · ')[0] || ''; }
 function escRegistro(a, i){
   return { id: 'tm_' + escDeAg(a) + '_' + i.chave, termo: { ag: a, item: i }, type: ESC_TIPO_REG(i.tipo), text: i.texto, date: i.data, month: i.data.slice(0, 7),
-    time: i.hora || '', status: 'open', prio: !!(i.alerta && (i.tipo === 'Prazo')), parent: '', gId: '', createdAt: 0 };
+    time: i.hora || '', status: i.feito ? 'done' : 'open', prio: !i.feito && !!(i.alerta && (i.tipo === 'Prazo')), parent: '', gId: '', createdAt: 0 };
 }
 /* Põe os itens do Termo na agenda em memória (S). Só refaz quando muda a leitura do Termo ou a agenda montada. */
 function escInjetar(forcar){
@@ -4539,7 +4540,7 @@ async function escBuscarAgendas(forcar){
     if (ESC.busca[k] === 'buscando') continue;
     ESC.busca[k] = 'buscando';
     try {
-      const t = today(), j = await escPedir({ escritorio: id, pessoa: 'padrao', de: addDays(t, -15), ate: addDays(t, 185) });
+      const t = today(), j = await escPedir({ escritorio: id, pessoa: 'padrao', de: addDays(t, -15), ate: addDays(t, 185), feitos: true });
       ESC.dados[k] = { itens: j.itens, membros: j.membros, calendario: j.calendario, hoje: j.hoje, eu: j.eu, em: Date.now() };
       const n = ESC.lista.findIndex(x => x.id === id); if (n >= 0) ESC.lista[n] = j.escritorio;
       ESC.busca[k] = 'ok'; escGuardar(); ESC.ver++; mudou = true;
@@ -4552,7 +4553,7 @@ async function escAgir(e, acao, extra = {}){
   const i = e.termo.item, id = escDeAg(e.termo.ag);
   try {
     const j = await escPedir({ escritorio: id, acao: Object.assign({ tipo: acao, id: i.acao && i.acao.id, processo: i.processo, data: i.data }, extra) });
-    toast(j.aviso || ({ 'tarefa-concluir': 'Tarefa concluída no Termo.', 'prazo-cumprir': 'Prazo cumprido no Termo.', revisao: 'Revisão registrada no Termo.' })[acao] || 'Feito no Termo.');
+    toast(j.aviso || ({ 'tarefa-concluir': 'Tarefa concluída no Termo.', 'tarefa-reabrir': 'Tarefa reaberta no Termo.', 'prazo-cumprir': 'Prazo cumprido no Termo.', revisao: 'Revisão registrada no Termo.' })[acao] || 'Feito no Termo.');
     return true;
   } catch(err){ toast(err.message || String(err), 5000); return false; }
   finally { await escBuscarAgendas(true); }
@@ -4560,7 +4561,9 @@ async function escAgir(e, acao, extra = {}){
 function escBullet(e){
   const i = e.termo.item, a = i.acao;
   if (CLOUD.via === 'ponte') return toast('Nesta rede o Termo Inicial não abre: as ações do escritório ficam para fora dela.');
-  if (a && a.tipo === 'tarefa'){ e.status = 'done'; render(false); escAgir(e, 'tarefa-concluir'); return; }
+  // O que já foi feito no Termo vem marcado (concluído, cumprido, realizado); a tarefa concluída pode ser reaberta daqui.
+  if (a && a.tipo === 'tarefa'){ const reabrir = e.status === 'done'; e.status = reabrir ? 'open' : 'done'; render(false); escAgir(e, reabrir ? 'tarefa-reabrir' : 'tarefa-concluir'); return; }
+  if (e.status === 'done') return escInfo(e);
   if (a && (a.tipo === 'prazo' || a.tipo === 'revisao')) return escNotaModal(e);
   escInfo(e);
 }
@@ -4586,6 +4589,7 @@ function escInfo(e){
 const ESC_PRIO = [['normal', 'Normal'], ['prioridade', 'Prioridade'], ['urgente', 'Urgente'], ['urgentissimo', 'Urgentíssimo']];
 function escEditavel(e){
   const i = e.termo.item, a = i.acao;
+  if (i.feito) return null; // já feito no Termo: lá não se edita mais
   if (a && a.tipo === 'tarefa') return { item: 'tarefa', id: a.id, titulo: true };
   if (a && a.tipo === 'prazo') return { item: 'prazo', id: a.id };
   if (i.tipo === 'Reunião' && /^m/.test(i.chave)) return { item: 'reuniao', id: i.chave.slice(1), titulo: true };

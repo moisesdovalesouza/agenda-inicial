@@ -15,13 +15,13 @@ def ok(c, m):
     print(('OK  ' if c else 'FALHA ') + m)
     if not c: falhas.append(m)
 def dia(n): return (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
-def itens(concluida=False):
+def itens(concluida=False, feitos=False):
     l = [
       {'chave': 'pf' + PR, 'data': dia(1), 'hora': None, 'tipo': 'Prazo', 'texto': 'Contestação', 'detalhe': None, 'processo': P1, 'demanda': '0001234-56.2026.8.06.0001 · Indenização', 'quem': 'Moisés', 'alerta': True, 'href': 'https://termoinicial.vercel.app/x', 'info': [['Prazo fatal', 'amanhã']], 'clientes': 'Maria Silva', 'acao': {'tipo': 'prazo', 'id': PR}},
       {'chave': 'a1', 'data': dia(0), 'hora': '09:30', 'tipo': 'Audiência', 'rotulo': 'Audiência de conciliação', 'texto': 'Audiência de conciliação', 'detalhe': 'Virtual', 'processo': P1, 'demanda': '0001234-56.2026.8.06.0001 · Indenização', 'quem': 'Ana', 'alerta': True, 'href': 'https://termoinicial.vercel.app/a', 'link': 'https://meet.google.com/x', 'info': [['Modalidade', 'Virtual']], 'clientes': 'Maria Silva'},
     ]
     l.append({'chave': 'tprep', 'data': dia(-1), 'hora': None, 'tipo': 'Tarefa', 'texto': 'Preparar a audiência', 'detalhe': None, 'processo': P1, 'demanda': '0001234-56.2026.8.06.0001 · Indenização', 'quem': 'Moisés', 'alerta': False, 'href': 'https://termoinicial.vercel.app/t', 'info': [], 'clientes': 'Maria Silva', 'acao': {'tipo': 'tarefa', 'id': 'prep'}, 'pai': 'a1'})
-    if not concluida: l.append({'chave': 't' + T1, 'data': dia(0), 'hora': None, 'tipo': 'Tarefa', 'texto': 'Minutar réplica', 'detalhe': None, 'processo': P1, 'demanda': '0001234-56.2026.8.06.0001 · Indenização', 'quem': 'Moisés', 'alerta': False, 'href': 'https://termoinicial.vercel.app/t', 'info': [], 'clientes': 'Maria Silva', 'acao': {'tipo': 'tarefa', 'id': T1}})
+    if not concluida or feitos: l.append({**({'feito': True} if concluida else {}), 'chave': 't' + T1, 'data': dia(0), 'hora': None, 'tipo': 'Tarefa', 'texto': 'Minutar réplica', 'detalhe': None, 'processo': P1, 'demanda': '0001234-56.2026.8.06.0001 · Indenização', 'quem': 'Moisés', 'alerta': False, 'href': 'https://termoinicial.vercel.app/t', 'info': [], 'clientes': 'Maria Silva', 'acao': {'tipo': 'tarefa', 'id': T1}})
     return l
 async def caso(b, largura, tema):
     cel = largura < 600; tag = f'{"cel" if cel else "pc"}-{tema}'
@@ -40,9 +40,10 @@ async def caso(b, largura, tema):
                 r = {'ok': True}
             else:
                 if a['tipo'] == 'tarefa-concluir': est['concluida'] = True
+                if a['tipo'] == 'tarefa-reabrir': est['concluida'] = False
                 r = {'ok': True}
         else:
-          its = itens(est['concluida'])
+          its = itens(est['concluida'], c.get('feitos') is True)
           for x in its:
             if x['chave'] == 't' + T1 and est['titulo']: x['texto'] = est['titulo']
           r = {'ok': True, 'escritorio': {'id': E1, 'nome': 'Vale Souza Advocacia', 'cor': None, 'funcao': 'dono', 'gestor': True}, 'itens': its, 'membros': [{'id': 'u1', 'nome': 'Moisés'}, {'id': 'u2', 'nome': 'Ana'}], 'calendario': [], 'hoje': dia(0), 'eu': 'u1'}
@@ -110,7 +111,20 @@ async def caso(b, largura, tema):
     li = f'.entry[data-id="tm_{E1}_t{T1}"] .bul'
     await pg.locator(li).click(); await pg.wait_for_timeout(900)
     ok(any((p.get('acao') or {}).get('tipo') == 'tarefa-concluir' and p['acao']['id'] == T1 for p in pedidos), f'{tag}: concluir vai ao Termo')
-    ok(await pg.locator(f'.entry[data-id="tm_{E1}_t{T1}"]').count() == 0, f'{tag}: depois de concluída, some (releu o Termo)')
+    ok(any(p.get('feitos') is True for p in pedidos if 'escritorio' in p and not p.get('acao')), f'{tag}: a leitura pede também o que já foi feito')
+    ok(await pg.locator(f'.entry.done[data-id="tm_{E1}_t{T1}"]').count() == 1, f'{tag}: depois de concluída, continua no dia marcada como concluída (releu o Termo)')
+    ok(await pg.evaluate(f"!escEditavel(byId('tm_{E1}_t{T1}')) && !pendencias().some(e => e.termo)"), f'{tag}: concluída não se edita e não vira pendência')
+    await pg.screenshot(path=SH + f'esc-feito-{tag}.png')
+    # concluída no Termo por outra pessoa: na próxima leitura aparece marcada
+    est['concluida'] = False; await pg.evaluate("escBuscarAgendas(true)"); await pg.wait_for_timeout(600)
+    ok(await pg.locator(f'.entry.task:not(.done)[data-id="tm_{E1}_t{T1}"]').count() == 1, f'{tag}: reaberta no Termo, volta aberta')
+    est['concluida'] = True; await pg.evaluate("escBuscarAgendas(true)"); await pg.wait_for_timeout(600)
+    ok(await pg.locator(f'.entry.done[data-id="tm_{E1}_t{T1}"]').count() == 1, f'{tag}: concluída no próprio Termo, a agenda marca sozinha')
+    # reabrir pelo símbolo
+    await pg.locator(li).click(); await pg.wait_for_timeout(900)
+    ok(any((p.get('acao') or {}).get('tipo') == 'tarefa-reabrir' and p['acao']['id'] == T1 for p in pedidos), f'{tag}: tocar na concluída reabre no Termo')
+    ok(await pg.locator(f'.entry.task:not(.done)[data-id="tm_{E1}_t{T1}"]').count() == 1, f'{tag}: reaberta, volta aberta')
+    est['concluida'] = True; await pg.evaluate("escBuscarAgendas(true)"); await pg.wait_for_timeout(600)
     # cumprir prazo (amanhã) com anotação: ir ao dia
     await pg.evaluate("ui.date = addDays(today(), 1); ui.keepDate = true; go('hoje')"); await pg.wait_for_timeout(400)
     await pg.locator(f'.entry[data-id="tm_{E1}_pf{PR}"] .bul').click(); await pg.wait_for_timeout(400)
