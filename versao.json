@@ -1,11 +1,17 @@
 {
- "version": "1.53.0",
+ "version": "1.53.1",
  "date": "2026-12-15",
  "notes": [
-  "Compartilhar listas e cadernos: no botão de pessoas da lista ou do caderno (no celular, no ⋯ da lista), escolha os colegas do ambiente. Eles veem só para leitura, e o que você muda chega sozinho.",
-  "Compartilhados comigo: em Arquivos, uma seção nova com as listas e os cadernos que os colegas compartilharam com você. O aviso do sininho abre direto, e dá para tirar da sua lista."
+  "Ícone no padrão do Termo Inicial: cantos discretos (como o do Termo), marcadores quadrados e linhas retas; vale para o ícone do aplicativo, da aba e dos avisos."
  ],
  "historico": [
+  {
+   "version": "1.53.1",
+   "date": "2026-12-15",
+   "notes": [
+    "Ícone no padrão do Termo Inicial: cantos discretos (como o do Termo), marcadores quadrados e linhas retas; vale para o ícone do aplicativo, da aba e dos avisos."
+   ]
+  },
   {
    "version": "1.53.0",
    "date": "2026-12-15",
