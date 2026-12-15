@@ -315,3 +315,12 @@ Valem para o app inteiro.
 - **Envio:** ao salvar, `partilhasEnviar()` (1,5 s depois) manda cada registro com pessoas cujo texto, data, hora ou pessoas mudaram (`e.envio.h`), com o ambiente da agenda do registro (`ambDaAgenda`). O banco decide pedido × designado. Aviso "Pedido enviado para…" ou "Designado para…" só para quem é novo. Sem conexão, tenta de novo na próxima sincronização; pessoa fora do ambiente: aviso e não reenvia.
 - Itens do Termo não enviam. Teste `testes/teste_partilhas_mencao.py`.
 - Passos seguintes: caixa (pedidos com Aceitar/Recusar no sininho e no Hoje, designados entrando no dia com o selo "de Fulano", concluir avisando o outro lado) e Arquivos › Compartilhados comigo.
+
+## Etapa 3, passo 2 — caixa de entrada das menções (1.52.0)
+- `partilhasPuxar()` lê a caixa (`partilhaRpc('caixa', { desde })`) a cada sincronização; guarda em `agendaInicial.partilhas` (`PART.itens`).
+- **Pedido pendente:** faixa "Pedido(s) para você" no Hoje, com Aceitar / Recusar (`ped-sim`, `ped-nao` → `responder`). O sininho recebe o aviso pelo banco.
+- **Aceito ou designado:** vira registro (`partAplicar`) na agenda de onde veio (ambiente do envio; sem ambiente, a pessoal). Se essa agenda não estiver aberta (ou com Todas as agendas ligado), entra quando for aberta (`trocarAmbiente`). O registro leva `e.partilha = { id, de, deNome, modo, h, st }`, o selo tracejado "de Fulano" e os subitens de primeiro nível; o banco é avisado (`aplicado`).
+- **Reenvio** muda o texto, a data e a hora da cópia (o texto é de quem enviou). **Cancelado** por quem enviou: selo "cancelado" e aviso.
+- **Concluir/reabrir:** ao salvar, `partEstadosEnviar()` manda `concluir`/`reabrir` da cópia e também do registro de origem de quem enviou; quando o outro lado conclui, a cópia conclui (e reabre).
+- **Quem enviou** vê no registro de origem um selo por pessoa: "Ana: aceitou / recusou / concluiu / aguardando".
+- Teste `testes/teste_partilhas_caixa.py`.

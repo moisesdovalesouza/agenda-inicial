@@ -1,11 +1,17 @@
 {
- "version": "1.51.0",
+ "version": "1.52.0",
  "date": "2026-12-15",
  "notes": [
-  "Feito no Termo, marcado na agenda: tarefa concluída, prazo cumprido, ato feito ou compromisso realizado no Termo Inicial aparece riscado (×) na agenda do escritório, em vez de sumir",
-  "Tarefa do Termo concluída por engano: toque no × para reabrir (reabre lá também)"
+  "Pedidos e designações: quando um colega menciona você, o pedido aparece no Hoje com Aceitar e Recusar; aceito, entra na sua agenda com o selo “de Fulano”. O que é designado entra direto. Concluir de um lado avisa o outro, e quem enviou vê no registro quem aceitou, recusou ou concluiu."
  ],
  "historico": [
+  {
+   "version": "1.52.0",
+   "date": "2026-12-15",
+   "notes": [
+    "Pedidos e designações: quando um colega menciona você, o pedido aparece no Hoje com Aceitar e Recusar; aceito, entra na sua agenda com o selo “de Fulano”. O que é designado entra direto. Concluir de um lado avisa o outro, e quem enviou vê no registro quem aceitou, recusou ou concluiu."
+   ]
+  },
   {
    "version": "1.51.0",
    "date": "2026-12-15",

@@ -782,6 +782,11 @@ html.cel .apl{grid-template-columns:minmax(0,1fr) auto}html.cel .apl small{grid-
 .pjvi .k{color:var(--muted);font-size:12px;white-space:nowrap}.pjvi .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.cel .pjvinc{grid-template-columns:1fr}html.cel .pjvi{grid-template-columns:16px minmax(0,1fr)}html.cel .pjvi .k{display:none}
 .projp .entries .d{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:var(--s1)}
+.banner.pedidos{align-items:flex-start}.pedlista{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:var(--s1)}
+.pedlista li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:var(--s2);min-height:32px;border-top:1px solid var(--border);padding-top:var(--s1)}
+.pedlista .pedde{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pedlista .tools{display:flex;gap:var(--s1)}
+html.cel .pedlista li{grid-template-columns:minmax(0,1fr)}html.cel .pedlista .tools{justify-content:flex-start}
+.tag.pdtag{border-style:dashed}.tag.pdresp.aceito,.tag.pdresp.concluido{color:var(--text)}.tag.pdresp.recusado{text-decoration:line-through}
 .pjprio{display:inline-flex;width:8px;height:8px;margin-right:6px;color:var(--acc);vertical-align:1px}.pjprio svg{width:8px;height:8px}.pjchip.prio{border-color:var(--acc)}
 .pjchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;max-width:100%}
 .pjchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}.pjchip small{color:var(--muted)}.pjchip svg{color:var(--accent-strong)}
@@ -1145,7 +1150,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.51.0';    // versão do programa
+const APP_RELEASE = '1.52.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1304,7 +1309,7 @@ function save(renderAfter = true){
   try { localStorage.setItem(lsKey(), jsonAgenda(D)); } catch(e){ toast('Não foi possível salvar no navegador.'); }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeDisk, 500);
   if (typeof cloudSchedule === 'function') cloudSchedule();
-  if (typeof partilhasAgendar === 'function' && CLOUD.user) partilhasAgendar();
+  if (typeof partilhasAgendar === 'function' && CLOUD.user){ partilhasAgendar(); clearTimeout(save.est); save.est = setTimeout(() => partEstadosEnviar(), 1500); }
   if (renderAfter) render();
 }
 
@@ -1959,6 +1964,8 @@ function projetoRow(e, opt, cls, depth){
   const meta = [`<span class="tag acc">${esc(projFalta(e))}</span>`];
   if (pr.total) meta.push(`<span class="tag">${pr.feitos}/${pr.total}</span>`);
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
+  if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
+  { const r = respostasDe(e); if (r) meta.push(r); }
   return `<li class="${cls} projeto" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span><span class="bul" data-act="proj-abrir" data-id="${e.id}" title="Abrir o projeto">${bulletSvg(e)}</span>
     <span class="txt" data-act="e-txt"><b class="tmtp">Projeto</b> <span class="t">${fmtRico(e.text)}</span></span>
@@ -2383,6 +2390,8 @@ function entryRow(e, opt = {}){
   if ((opt.showDate || (depth && foraDoDiaDoPai(e) && !(ui.view === 'hoje' && e.date === ui.date))) && e.date) meta.push(`<span title="Data própria deste subregistro">${shortDate(e.date)}</span>`);
   if ((e.status === 'migrated' || e.status === 'scheduled') && e.to) meta.push(`<span>→ ${shortDate(e.to)}</span>`);
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
+  if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
+  { const r = respostasDe(e); if (r) meta.push(r); }
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
@@ -2661,6 +2670,7 @@ VIEWS.hoje = () => {
     ${convitesBanner()}
     ${FS.state === 'none' ? `<div class="banner"><div><b>Autorize a pasta Documentos (só uma vez)</b><span class="muted">A janela abre em Documentos: clique em <b>Selecionar pasta</b> e depois em <b>Permitir</b>. A agenda cria sozinha a pasta <b>${esc(FOLDER_NAME)}</b> e guarda lá seus dados e anexos.</span></div><div class="tools"><button class="btn primary" data-act="fs-connect">${I.folder}Autorizar</button></div></div>` : ''}
     ${isToday && p.pending ? `<div class="banner"><div><b>Registrar o ponto de ${MES[parse(p.refOf(p.mk)+'-01').getMonth()]}</b><span class="muted">Hoje ${p.fbd === d ? 'é' : 'já passou'} o 1º dia útil de ${MES[parse(d).getMonth()]} (${shortDate(p.fbd)}).${p.linked ? '' : ' Nenhum arquivo vinculado ainda.'}</span></div><div class="tools">${p.linked ? `<button class="btn primary" data-act="ponto-open">${I.open}Abrir o ponto</button>` : `<button class="btn primary" data-act="go" data-v="ponto">Vincular arquivo</button>`}<button class="btn" data-act="ponto-done" data-k="${p.mk}">${I.check}Feito</button></div></div>` : ''}
+    ${isToday ? pedidosBanner() : ''}
     ${pend.length ? `<div class="banner"><div><b>${pend.length} ${pend.length === 1 ? 'pendência' : 'pendências'} de dias anteriores</b><span class="muted">Continuam no dia de origem. Escolha o que fazer com cada uma: migrar, agendar, concluir, cancelar ou excluir.</span></div><div class="tools"><button class="btn" data-act="go" data-v="pendencias">Resolver</button></div></div>` : ''}
 
     ${CEL ? '' : qlogHtml()}
@@ -3819,6 +3829,7 @@ async function trocarAmbiente(id, levar = false){
   try { localStorage.setItem(lsKey(), jsonAgenda(S)); } catch(e){}
   ui.view = ['equipe'].includes(ui.view) && !id ? 'hoje' : ui.view; ui.date = today();
   if (FS.state === 'granted') await syncFromDisk();
+  if (typeof partAplicar === 'function' && partAplicar()) save(false);   // o que foi aceito para esta agenda entra agora
   render(); closeMenu();
   if (CLOUD.user) cloudSync(true);
   previaApagar(id);
@@ -5523,7 +5534,7 @@ async function cloudSync(full){
       for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); partilhasPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -6717,6 +6728,111 @@ async function partilhasEnviar(){
     save(false);
   } finally { partilhasEnviar.busy = false; }
 }
+/* ---------------- Etapa 3, passo 2: caixa de entrada (1.52.0) ----------------
+   Lida junto com a sincronização (partilhaRpc('caixa', { desde })). Guardada no aparelho em agendaInicial.partilhas.
+   - Recebido como pedido: aparece no Hoje (e no sininho, pelo banco) com Aceitar / Recusar; aceito, vira registro.
+   - Recebido designado: entra direto como registro.
+   O registro vai para a agenda de onde veio (ambiente do envio; sem ambiente, a pessoal): se ela não estiver aberta
+   (ou no modo Todas as agendas), entra quando for aberta. Leva e.partilha = { id, de, deNome, modo, h, st }.
+   - Reenvio muda o texto da cópia (o texto é de quem enviou); a cópia nunca manda texto de volta.
+   - Concluir/reabrir de um lado vai ao banco (concluir/reabrir) e o outro lado acompanha.
+   - Enviados: o estado de cada pessoa aparece no registro de origem ("João: aceitou"). */
+const PART = { itens: {}, desde: '', busy: false };
+(() => { try { const c = JSON.parse(localStorage.getItem('agendaInicial.partilhas') || 'null'); if (c){ PART.itens = c.itens || {}; PART.desde = c.desde || ''; } } catch(e){} })();
+const partGuardar = () => { try { localStorage.setItem('agendaInicial.partilhas', JSON.stringify({ itens: PART.itens, desde: PART.desde })); } catch(e){} };
+const partDestino = p => p.ambiente_id || '';                      // agenda onde a cópia entra
+const partAberta = p => !TODAS.on && (AMB_ATUAL || '') === partDestino(p);
+const partHash = it => hashStr(JSON.stringify([it.texto, it.date, it.time, it.type]));
+const ESTADO_TXT = { pendente: 'aguardando', aceito: 'aceitou', recusado: 'recusou', concluido: 'concluiu', cancelado: 'cancelado' };
+async function partilhasPuxar(){
+  if (!CLOUD.user || PART.busy) return;
+  PART.busy = true;
+  try {
+    const r = await partilhaRpc('caixa', { desde: PART.desde || null });
+    for (const p of (r && r.itens) || []) PART.itens[p.id] = Object.assign(PART.itens[p.id] || {}, p);
+    if (r && r.agora) PART.desde = r.agora;
+    partGuardar();
+    if (partAplicar()) save(false);
+    renderBg();
+  } catch(e){ if (!/function|does not exist|schema cache/i.test(e.message || '')) console.warn('caixa', e); }
+  finally { PART.busy = false; }
+}
+/* Cria ou atualiza as cópias na agenda aberta e acompanha o estado. Devolve true se mudou algo. */
+function partAplicar(){
+  let mudou = false;
+  for (const p of Object.values(PART.itens)){
+    if (!p.recebido || p.tipo !== 'registro') continue;
+    const copia = S.entries.find(e => e.partilha && e.partilha.id === p.id);
+    if (copia){
+      const it = p.item || {}, h = partHash(it);
+      if (copia.partilha.h !== h && p.estado !== 'cancelado'){
+        copia.text = it.texto || copia.text; if (it.type) copia.type = it.type;
+        if (it.date){ copia.date = it.date; copia.month = it.date.slice(0, 7); } if ('time' in it) copia.time = it.time || '';
+        copia.partilha.h = h; mudou = true;
+      }
+      if (p.estado === 'cancelado' && !copia.partilha.cancelado){ copia.partilha.cancelado = true; mudou = true; toast(`${(p.pessoa && p.pessoa.nome) || 'Quem enviou'} cancelou: ${semFmt(semRef(copia.text)).slice(0, 60)}`, 6000); }
+      // estado vindo do outro lado (concluiu/reabriu)
+      if (p.estado !== copia.partilha.st){
+        if (p.estado === 'concluido' && copia.status === 'open'){ copia.status = 'done'; copia.doneAt = Date.now(); mudou = true; }
+        else if (p.estado === 'aceito' && copia.status === 'done' && copia.partilha.st === 'concluido'){ copia.status = 'open'; delete copia.doneAt; mudou = true; }
+        copia.partilha.st = p.estado; mudou = true;
+      }
+      continue;
+    }
+    if (p.estado !== 'aceito' || !partAberta(p)) continue;      // pedido pendente espera a resposta; outra agenda espera abrir
+    if (p.aplicado_id && byId(p.aplicado_id)) continue;
+    const it = p.item || {}, d = it.date || today();
+    const e = addEntry({ text: it.texto || '(sem texto)', type: it.type || 'task', date: d, month: d.slice(0, 7), time: it.time || '' });
+    e.partilha = { id: p.id, de: p.pessoa && p.pessoa.id, deNome: (p.pessoa && p.pessoa.nome) || '', modo: p.modo, h: partHash(it), st: p.estado };
+    for (const x of (it.subitens || []).filter(x => !x.parent || x.parent === undefined || !(it.subitens || []).some(y => y.id === x.parent))){ /* só o primeiro nível */
+      addEntry({ text: x.text, type: x.type || 'task', parent: e.id, date: e.date, month: e.month });
+    }
+    partilhaRpc('aplicado', { id: p.id, item_id: e.id }).catch(() => {});
+    p.aplicado_id = e.id; mudou = true;
+  }
+  if (mudou) partGuardar();
+  return mudou;
+}
+/* Mudanças de estado feitas aqui (concluir/reabrir) vão ao banco. */
+async function partEstadosEnviar(){
+  if (!CLOUD.user) return;
+  // cópias recebidas
+  for (const e of S.entries.filter(e => e.partilha && !e.partilha.cancelado)){
+    const quer = e.status === 'done' ? 'concluido' : e.status === 'open' ? 'aceito' : null;
+    if (!quer || quer === e.partilha.st || !['aceito', 'concluido'].includes(e.partilha.st)) continue;
+    try { const r = await partilhaRpc(quer === 'concluido' ? 'concluir' : 'reabrir', { id: e.partilha.id }); e.partilha.st = r.estado; if (PART.itens[e.partilha.id]) PART.itens[e.partilha.id].estado = r.estado; } catch(err){ console.warn('estado', err); }
+  }
+  // registros que eu enviei
+  for (const p of Object.values(PART.itens).filter(p => !p.recebido && p.tipo === 'registro' && ['aceito', 'concluido'].includes(p.estado))){
+    const e = byId(p.origem_id); if (!e) continue;
+    const quer = e.status === 'done' ? 'concluido' : e.status === 'open' ? 'aceito' : null;
+    if (!quer || quer === p.estado || (p.meuSt && p.meuSt === e.status)) continue;
+    p.meuSt = e.status;
+    try { const r = await partilhaRpc(quer === 'concluido' ? 'concluir' : 'reabrir', { id: p.id }); p.estado = r.estado; } catch(err){ console.warn('estado', err); }
+  }
+  partGuardar();
+}
+async function partResponder(id, aceitar){
+  try {
+    const r = await partilhaRpc('responder', { id, aceitar });
+    PART.itens[id] = Object.assign(PART.itens[id] || {}, r); partGuardar();
+    if (aceitar){ const novo = partAplicar(); if (novo) save(false); toast(partAberta(r) ? 'Aceito: o registro entrou na sua agenda.' : `Aceito: o registro entra na agenda ${r.ambiente ? '“' + r.ambiente + '”' : 'pessoal'} quando você abri-la.`, 6000); }
+    else toast('Recusado. Quem enviou é avisado.');
+    render(false);
+  } catch(e){ toast('Não consegui responder: ' + (e.message || e)); }
+}
+function pedidosBanner(){
+  const ps = Object.values(PART.itens).filter(p => p.recebido && p.tipo === 'registro' && p.modo === 'pedido' && p.estado === 'pendente').sort((a, b) => String(a.criado_em).localeCompare(String(b.criado_em)));
+  if (!ps.length) return '';
+  return `<div class="banner pedidos"><div><b>${ps.length === 1 ? 'Um pedido para você' : ps.length + ' pedidos para você'}</b>
+    <ul class="pedlista">${ps.map(p => `<li><span class="pedde">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="pedtxt">${fmtRico((p.item && p.item.texto) || '')}${p.item && p.item.date ? ` <small class="muted">${shortDate(p.item.date)}${p.item.time ? ' ' + esc(p.item.time) : ''}</small>` : ''}</span><span class="tools"><button class="btn primary" data-act="ped-sim" data-id="${p.id}">Aceitar</button><button class="btn ghost" data-act="ped-nao" data-id="${p.id}">Recusar</button></span></li>`).join('')}</ul></div></div>`;
+}
+/* No registro que eu enviei: quem já respondeu. */
+function respostasDe(e){
+  const ps = Object.values(PART.itens).filter(p => !p.recebido && p.origem_id === e.id && p.tipo === 'registro');
+  if (!ps.length) return '';
+  return ps.map(p => `<span class="tag pdresp ${p.estado}" title="${esc((p.pessoa && p.pessoa.nome) || '')}: ${ESTADO_TXT[p.estado] || p.estado}">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}: ${ESTADO_TXT[p.estado] || p.estado}</span>`).join('');
+}
 function mencCheck(host){
   const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return mencFechar();
   const node = sel.anchorNode; if (!node || node.nodeType !== 3 || !host.contains(node)) return mencFechar();
@@ -7298,6 +7414,8 @@ const ACT = {
   'm-prev': () => { ui.month = addMonths(ui.month, -1); render(); },
   'm-next': () => { ui.month = addMonths(ui.month, 1); render(); },
   'm-today': () => { ui.month = today().slice(0,7); render(); },
+  'ped-sim': a => partResponder(a.dataset.id, true),
+  'ped-nao': a => partResponder(a.dataset.id, false),
   'tproj-abrir': a => { ui.tprojId = a.dataset.id; closeModal(); go('tproj'); },
   'fut-mais': a => modal(futPopHtml(a.dataset.mes)),
   'g-refresh': () => { resetG(); render(); toast('Atualizando do Google…'); },
