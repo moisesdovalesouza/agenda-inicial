@@ -1,10 +1,19 @@
 {
- "version": "1.52.2",
+ "version": "1.53.0",
  "date": "2026-12-15",
  "notes": [
-  "Celular sem pedir a pasta: no telefone a agenda não pede mais para autorizar a pasta a cada abertura. Lá os dados ficam no aparelho e na nuvem, e os arquivos abrem pelo Google Drive ou OneDrive. No computador, nada muda."
+  "Compartilhar listas e cadernos: no botão de pessoas da lista ou do caderno (no celular, no ⋯ da lista), escolha os colegas do ambiente. Eles veem só para leitura, e o que você muda chega sozinho.",
+  "Compartilhados comigo: em Arquivos, uma seção nova com as listas e os cadernos que os colegas compartilharam com você. O aviso do sininho abre direto, e dá para tirar da sua lista."
  ],
  "historico": [
+  {
+   "version": "1.53.0",
+   "date": "2026-12-15",
+   "notes": [
+    "Compartilhar listas e cadernos: no botão de pessoas da lista ou do caderno (no celular, no ⋯ da lista), escolha os colegas do ambiente. Eles veem só para leitura, e o que você muda chega sozinho.",
+    "Compartilhados comigo: em Arquivos, uma seção nova com as listas e os cadernos que os colegas compartilharam com você. O aviso do sininho abre direto, e dá para tirar da sua lista."
+   ]
+  },
   {
    "version": "1.52.2",
    "date": "2026-12-15",

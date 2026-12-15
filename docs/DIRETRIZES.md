@@ -332,3 +332,13 @@ Valem para o app inteiro.
 
 ## Pasta no celular (1.52.2)
 - No telefone (`FS_TEL`, pelo navegador) a pasta não é usada: `fsSupported` fica falso e o estado é `unsupported`. O celular não guarda a autorização da pasta e pedia de novo a cada abertura. Lá os dados ficam no aparelho e na nuvem, e os arquivos abrem pelo Drive/OneDrive. Não voltar a pedir a pasta no telefone. Teste `testes/teste_pasta_celular.py`.
+
+## Etapa 3, passo 3 — listas e cadernos compartilhados (1.53.0, sem migração)
+- **Compartilhar:** botão de pessoas na barra da lista e do caderno (no celular, "Compartilhar com colegas" no ⋯ da lista; no caderno, o mesmo botão na barra). A janela mostra "Com quem está" (com **Parar**) e os colegas que faltam (`pessoasDaAgenda` da agenda do objeto); sem colegas, explica e leva à Equipe.
+- Vai pela mesma caixa da etapa 3 (`partilhaRpc('enviar', { tipo: 'lista' | 'caderno' })`; o banco grava `modo: 'compartilhado'`, estado `aceito`, aviso "compartilhou … com você"). Cópia em `item`: lista `{ nome, resumo, itens: [{ t, d, n }], notas }`; caderno `{ nome, resumo, md, cortado }` (texto até 150 mil caracteres).
+- O dono guarda `o.compart = { para, h }`. **O que mudar chega sozinho:** depois de cada `save()`, `compReenviar()` reenvia o que mudou (sem novo aviso no sininho). Excluir a lista ou o caderno para de compartilhar com todos.
+- **Selo nos seus compartilhados:** "· 👥 Ana e João" na linha de baixo do título da lista e do caderno (abre a janela) e o símbolo de pessoas no cartão do caderno.
+- **Quem recebe:** Arquivos › **Compartilhados comigo** (linhas de 32 px; 48 px no celular), com nome formatado, quem enviou, ambiente e data. Abre a tela `compart`, **só leitura** (caixas desligadas; caderno sem edição), com **Tirar da minha lista** (`cancelar` → recusado; o original continua com quem enviou). O aviso do sininho de compartilhamento abre direto o item.
+- No título da barra de cima, o nome vai sem as marcas (`semFmt`).
+- Falta (passo 3b): arquivos, com permissão de leitura no Google Drive/OneDrive do dono para o e-mail da pessoa.
+- Teste `testes/teste_partilhas_compart.py`.

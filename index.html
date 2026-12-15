@@ -791,6 +791,31 @@ html.cel .pjvinc{grid-template-columns:1fr}html.cel .pjvi{grid-template-columns:
 .pedlista li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:var(--s2);min-height:32px;border-top:1px solid var(--border);padding-top:var(--s1)}
 .pedlista .pedde{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pedlista .tools{display:flex;gap:var(--s1)}
 html.cel .pedlista li{grid-template-columns:minmax(0,1fr)}html.cel .pedlista .tools{justify-content:flex-start}
+/* Etapa 3, passo 3: listas e cadernos compartilhados */
+.pick.pes{grid-template-columns:20px 20px 1fr}
+html.cel .pick.pes,html.cel .compja{min-height:40px}
+.compjas{border:1px solid var(--border);border-radius:var(--r);padding:var(--s1) 0;margin:0 0 var(--s3)}
+.compja{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:var(--s1);align-items:center;min-height:var(--row);padding:0 var(--s2)}
+.compja .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comprow{display:grid;grid-template-columns:16px minmax(0,1fr) auto 72px;gap:var(--s2);align-items:center;min-height:32px;padding:0 var(--s1);border-radius:var(--r);cursor:pointer;transition:background .12s var(--ease)}
+.comprow:hover{background:var(--hover)}
+.comprow .ic svg{width:16px;height:16px;color:var(--muted);display:block}
+.comprow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comprow .nm b,.comprow .nm i{display:inline}
+.comprow .de{color:var(--muted);font-size:13px;white-space:nowrap}
+.comprow .dt{color:var(--faint);font-size:12px;text-align:right;font-family:var(--mono)}
+html.cel .comprow{grid-template-columns:16px minmax(0,1fr) auto;min-height:48px}
+html.cel .comprow .dt{display:none}
+.compde{display:flex;align-items:flex-start;gap:var(--s1)}
+.compde svg{width:16px;height:16px;flex:none;margin-top:4px;color:var(--muted)}
+.compcom{color:inherit;text-decoration:none;white-space:nowrap}
+.compcom svg,.compsel svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:var(--muted)}
+.compcom:hover{color:var(--text)}
+.check.ler{grid-template-columns:22px 1fr}
+html.cel .check.ler{grid-template-columns:24px minmax(0,1fr)}
+.check.ler input{cursor:default}
+.compnotas{line-height:24px;white-space:normal}
+.nb-doc.ler{min-height:0}
 .tag.pdtag{border-style:dashed}.tag.pdresp.aceito,.tag.pdresp.concluido{color:var(--text)}.tag.pdresp.recusado{text-decoration:line-through}
 .pjprio{display:inline-flex;width:8px;height:8px;margin-right:6px;color:var(--acc);vertical-align:1px}.pjprio svg{width:8px;height:8px}.pjchip.prio{border-color:var(--acc)}
 .pjchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);text-decoration:none;color:var(--text);font-size:13px;max-width:100%}
@@ -1155,7 +1180,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.52.2';    // versão do programa
+const APP_RELEASE = '1.53.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2884,11 +2909,11 @@ VIEWS.lista = () => {
     const pr = sub.length ? `<span class="tag ${sub.every(x => x.done) ? '' : 'acc'}" title="Subitens concluídos">${sub.filter(x => x.done).length}/${sub.length}</span>` : '';
     return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
   }).join('');
-  return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
+  return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn icon ghost" data-act="comp-modal" data-tipo="lista" title="Compartilhar com colegas (só leitura)">${I.team}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
     <div class="kicker">Lista</div>
     <input class="title-edit" id="ltitle" value="${esc(l.title)}" placeholder="Sem título">
-    <p class="sub">${open} em aberto · ${done} concluído${done === 1 ? '' : 's'}</p>
+    <p class="sub">${open} em aberto · ${done} concluído${done === 1 ? '' : 's'}${compCom('lista', l) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="lista" title="Com quem está compartilhada">${I.team}${esc(compCom('lista', l))}</a>` : ''}</p>
     <div class="tagline" data-tk="lista" data-tid="${l.id}" style="margin:calc(-1 * var(--s3)) 0 var(--s4)">${tagLine('lista', l.id, l)}${tagsTexto(textoDe('lista', l)).filter(t => !(l.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div>
     <div class="qlog" style="grid-template-columns:1fr auto auto"><input class="txt" id="litext" placeholder="Novo item… (Enter)">${dicaBtn(`Formatação: selecione um trecho e use a barrinha que aparece. Ao editar um item: <span class="kbd">Enter</span> cria o próximo · <span class="kbd">Tab</span> transforma em subitem · <span class="kbd">Shift+Tab</span> volta um nível · até ${MAXSUB} níveis.`)}<button class="btn primary" data-act="li-add">Adicionar</button></div>
     <div class="sec">${rows || '<div class="empty">Lista vazia.</div>'}<div class="addfim lfim" data-act="li-add-fim">${I.plus}<span>Novo item</span></div></div>
@@ -3064,6 +3089,7 @@ VIEWS.arquivos = () => {
     ${FS.state === 'unsupported' && !nuvemAtiva() ? '' : `<div class="drop" id="drop">${CEL ? '<a href="#" data-act="f-up">Escolha um arquivo</a> para enviar.' : 'Arraste arquivos para cá ou <a href="#" data-act="f-up">escolha no computador</a>.'}</div>`}
     <div class="sec"><div class="sec-h arqh"><h2>${(n => `${n} arquivo${n === 1 ? '' : 's'}`)(arquivos().length)}</h2><div class="tools"><input class="inp busca" id="fq" type="search" placeholder="Pesquisar nome, informações e conteúdo" value="${esc(ui.fq || '')}" autocomplete="off"></div></div>
     ${q ? `<div class="fbusca-st" id="fst"></div><div id="fres"></div>` : files.length ? fileTable(files) : '<div class="empty">Nenhum arquivo.</div>'}</div>
+    ${q ? '' : compSecao()}
   </div>`;
 };
 
@@ -4078,7 +4104,7 @@ function sinoDesenhar(){
 }
 function sinoConteudo(){
   const lidas = conjunto(NT_LIDAS), dia = avisosDoDia();
-  const item = (o) => `<div class="ni${o.lida ? '' : ' nova'}${o.urgente ? ' urg' : ''}" ${o.act ? `data-act="${o.act}"` : ''} data-nid="${esc(o.id)}" ${o.eid ? `data-eid="${o.eid}"` : ''} ${o.amb ? `data-amb="${o.amb}"` : ''}>
+  const item = (o) => `<div class="ni${o.lida ? '' : ' nova'}${o.urgente ? ' urg' : ''}" ${o.act ? `data-act="${o.act}"` : ''} data-nid="${esc(o.id)}" ${o.eid ? `data-eid="${o.eid}"` : ''} ${o.amb ? `data-amb="${o.amb}"` : ''} ${o.part ? `data-part="${esc(o.part)}"` : ''}>
     <span class="nic">${o.de ? fotoPessoa(o.de, 'pfoto p24') : o.tipo ? bulletSvg({ type: o.tipo, status: 'open' }) : (NT_ICONE[o.ic] || (() => I.bell))()}</span>
     <span class="nc"><b>${esc(o.titulo)}</b>${o.texto ? `<small>${esc(o.texto)}</small>` : ''}${o.extra || ''}</span>
     <span class="nt">${esc(o.quando || '')}</span></div>`;
@@ -4088,7 +4114,7 @@ function sinoConteudo(){
       <span class="nacts"><button class="btn mini" data-act="conv-recusar">Recusar</button><button class="btn mini primary" data-act="conv-aceitar">Aceitar</button></span></span>
     <span class="nt"></span></div>`).join('');
   const hoje = dia.filter(a => a.grupo === 'hoje').map(a => item(Object.assign({}, a, { lida: !a.conta || lidas.has(a.id) })));
-  const srv = NT.itens.map(n => item({ id: 'srv:' + n.id, ic: n.tipo, titulo: n.titulo, texto: n.texto, de: n.de, quando: tempoAtras(n.criado_em), lida: n.lida, act: 'nt-srv', amb: n.ambiente_id || '' }));
+  const srv = NT.itens.map(n => item({ id: 'srv:' + n.id, ic: n.tipo, titulo: n.titulo, texto: n.texto, de: n.de, quando: tempoAtras(n.criado_em), lida: n.lida, act: 'nt-srv', amb: n.ambiente_id || '', part: n.tipo === 'compartilhou' && n.dados && n.dados.partilha || '' }));
   const app = dia.filter(a => a.grupo === 'agenda').map(a => item(Object.assign({}, a, { lida: lidas.has(a.id) })));
   const sec = (t, arr) => arr.length ? `<div class="nh">${t}</div>${arr.join('')}` : '';
   const perm = 'Notification' in window && Notification.permission === 'default';
@@ -5542,7 +5568,7 @@ async function cloudSync(full){
       for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); partilhasPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); compReenviar(); partilhasPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -6701,7 +6727,7 @@ function pesDetalhe(x, ag = TODAS.on ? '' : AMB_ATUAL){
 const mencPessoasAqui = () => !!CLOUD.user && PES.lista.length > 0 && !(MENC.host && MENC.host.id === 'nbdoc') && !(MENC.host && MENC.host.id === 'pj-desc');
 const pessoasNoTexto = t => [...String(t || '').matchAll(REF_RE)].filter(m => m[2] === 'pes').map(m => ({ id: m[3], nome: m[1] }));
 let partilhaTimer = null;
-function partilhasAgendar(){ clearTimeout(partilhaTimer); partilhaTimer = setTimeout(partilhasEnviar, 1500); }
+function partilhasAgendar(){ clearTimeout(partilhaTimer); partilhaTimer = setTimeout(() => { partilhasEnviar(); compReenviar(); }, 1500); }
 /* Envia (ou reenvia) os registros com pessoas mencionadas cujo texto mudou desde o último envio. */
 async function partilhasEnviar(){
   if (!CLOUD.user || partilhasEnviar.busy) return;
@@ -6840,6 +6866,130 @@ function respostasDe(e){
   const ps = Object.values(PART.itens).filter(p => !p.recebido && p.origem_id === e.id && p.tipo === 'registro');
   if (!ps.length) return '';
   return ps.map(p => `<span class="tag pdresp ${p.estado}" title="${esc((p.pessoa && p.pessoa.nome) || '')}: ${ESTADO_TXT[p.estado] || p.estado}">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}: ${ESTADO_TXT[p.estado] || p.estado}</span>`).join('');
+}
+/* ---------------- Etapa 3, passo 3: listas e cadernos compartilhados (1.53.0) ----------------
+   Quem é dono escolhe colegas no botão Compartilhar (lista ou caderno). Vai pela mesma caixa (tipo 'lista' | 'caderno',
+   modo 'compartilhado', estado 'aceito'), com a cópia em item: lista { nome, resumo, itens:[{t,d,n}], notas };
+   caderno { nome, resumo, md, cortado }. O objeto guarda o.compart = { para:[uuid], h } e, ao mudar, reenvia sozinho.
+   Quem recebe vê em Arquivos › Compartilhados comigo, só leitura (tela 'compart'), e pode tirar da sua lista. */
+const COMP_NOME = { lista: 'lista', caderno: 'caderno' };
+const compObj = (tipo, id) => tipo === 'lista' ? S.lists.find(l => l.id === id) : nbById(id);
+function compItem(tipo, o){
+  if (tipo === 'lista'){
+    const itens = (o.items || []).slice(0, 1000).map(i => ({ t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
+    return { nome: o.title || 'Sem título', resumo: itens.filter(i => !i.d).slice(0, 4).map(i => semFmt(semRef(i.t))).join(' · ').slice(0, 140), itens, notas: String(o.notes || '').slice(0, 20000) };
+  }
+  let md = typeof o.md === 'string' ? o.md : '', cortado = false;
+  if (md.length > 150000){ md = md.slice(0, 150000); cortado = true; }
+  return { nome: o.title || 'Caderno', resumo: String(o.preview || '').slice(0, 140), md, cortado };
+}
+const compHash = (tipo, o) => hashStr(JSON.stringify(compItem(tipo, o)));
+const compEnviados = (tipo, id) => Object.values(PART.itens).filter(p => !p.recebido && p.tipo === tipo && p.origem_id === id);
+/* Envia (ou reenvia) a cópia para as pessoas pedidas. Devolve true se foi. */
+async function compEnviar(tipo, o, para){
+  if (!para.length) return true;
+  if (tipo === 'caderno' && typeof o.md !== 'string' && FS.state === 'granted'){ try { o.md = await (await fileOf(o)).text(); } catch(e){} }
+  const item = compItem(tipo, o);
+  const r = await partilhaRpc('enviar', { ambiente: ambDaAgenda(agDe(o)), para, tipo, origem_id: o.id, item });
+  for (const x of (r && r.enviados) || []) PART.itens[x.id] = Object.assign(PART.itens[x.id] || {}, x);
+  partGuardar();
+  const antes = (o.compart && o.compart.para) || [];
+  o.compart = { para: [...new Set([...antes, ...para])], h: hashStr(JSON.stringify(item)), em: Date.now() };
+  return true;
+}
+/* Depois de cada save: o que mudou vai de novo para quem já recebeu (sem novo aviso no sininho). */
+async function compReenviar(){
+  if (!CLOUD.user || compReenviar.busy) return;
+  const fila = [...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o])]
+    .filter(([t, o]) => o.compart && (o.compart.para || []).length && !(t === 'caderno' && typeof o.md !== 'string') && compHash(t, o) !== o.compart.h);
+  if (!fila.length) return;
+  compReenviar.busy = true;
+  try { for (const [t, o] of fila){ try { await compEnviar(t, o, o.compart.para); } catch(e){ console.warn('compartilhar', e); break; } } save(false); }
+  finally { compReenviar.busy = false; }
+}
+/* Para de compartilhar com uma pessoa (ou com todas, sem pessoa). */
+async function compParar(tipo, o, pessoaId){
+  const ps = compEnviados(tipo, o.id).filter(p => !pessoaId || (p.pessoa && p.pessoa.id === pessoaId));
+  for (const p of ps.filter(p => p.estado !== 'cancelado')){ try { const r = await partilhaRpc('cancelar', { id: p.id }); Object.assign(p, r); } catch(e){ console.warn('cancelar', e); } }
+  if (o.compart) o.compart.para = (o.compart.para || []).filter(id => pessoaId && id !== pessoaId);
+  partGuardar();
+}
+/* Selo nos seus compartilhados: com quem está. */
+function compCom(tipo, o){
+  const ps = (o.compart && o.compart.para) || [];
+  if (!ps.length) return '';
+  const nomes = ps.map(id => { const p = PES.lista.find(x => x.id === id) || ((compEnviados(tipo, o.id).find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || {}; return String(p.nome || 'colega').split(' ')[0]; });
+  return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+}
+function compModal(tipo, id){
+  const o = compObj(tipo, id); if (!o) return;
+  ui.comp = { tipo, id, quer: new Set() };
+  const nome = COMP_NOME[tipo], art = tipo === 'lista' ? 'a' : 'o';
+  if (!CLOUD.user) return modal(`<h3>Compartilhar ${art} ${nome}</h3><p>Para compartilhar com colegas, entre com o Google (ou conecte este aparelho por código).</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
+  const ja = new Set((o.compart && o.compart.para) || []);
+  const env = compEnviados(tipo, o.id);
+  const pes = pessoasDaAgenda(agDe(o) || '');
+  const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || { nome: 'Colega' };
+    const st = (env.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
+    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
+  const livres = pes.filter(p => !ja.has(p.id));
+  modal(`<h3>Compartilhar ${art} ${nome}</h3>
+    <p class="muted">Só para leitura. ${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.</p>
+    ${ja.size ? `<div class="sec-h"><h2>Com quem está</h2></div><div class="compjas">${[...ja].map(linhaJa).join('')}</div>` : ''}
+    ${livres.length ? `<div class="sec-h"><h2>${ja.size ? 'Compartilhar com mais' : 'Com quem'}</h2></div><div class="picklist" id="comp-pes">${livres.map(p => `<label class="pick pes"><input type="checkbox" data-comp="${esc(p.id)}">${fotoPessoa(p, 'mfoto')}<span>${esc(p.nome)}<span class="faint small"> · ${esc((FUNCOES[((p.ambientes || [])[0] || {}).funcao] || ''))}</span></span></label>`).join('')}</div>`
+      : !ja.size ? `<div class="banner info"><div><b>Ninguém para compartilhar ainda</b><span class="muted">${PES.falhou ? 'Não consegui ler os colegas agora. Tente de novo daqui a pouco.' : 'Compartilha-se com colegas de um ambiente de trabalho. Convide em Equipe › Convidar.'}</span></div><div class="tools"><button class="btn" data-act="comp-equipe">${I.team}Equipe</button></div></div>` : ''}
+    <div class="tools"><button class="btn" data-act="m-close">${livres.length ? 'Cancelar' : 'Fechar'}</button>${livres.length ? `<button class="btn primary" data-act="comp-ok" disabled>Compartilhar</button>` : ''}</div>`);
+  pessoasPuxar();
+}
+async function compConfirmar(){
+  const c = ui.comp; if (!c) return; const o = compObj(c.tipo, c.id); if (!o) return closeModal();
+  const para = [...c.quer]; if (!para.length) return;
+  const b = $('[data-act="comp-ok"]'); if (b){ b.disabled = true; b.textContent = 'Enviando…'; }
+  try {
+    await compEnviar(c.tipo, o, para); closeModal(); save(false);
+    const nomes = para.map(id => String((PES.lista.find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]).join(', ');
+    toast(`Compartilhado com ${nomes}: aparece em Arquivos › Compartilhados comigo.`, 5000);
+    render(false);
+  } catch(e){ toast('Não consegui compartilhar: ' + (e.message || e), 6000); if (b){ b.disabled = false; b.textContent = 'Compartilhar'; } }
+}
+/* Quem recebe: Arquivos › Compartilhados comigo. */
+const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && (p.tipo === 'lista' || p.tipo === 'caderno') && p.estado === 'aceito')
+  .sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')));
+function compSecao(){
+  const ps = compRecebidos(); if (!ps.length) return '';
+  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
+}
+VIEWS.compart = () => {
+  const p = PART.itens[ui.partId];
+  if (!p || p.estado !== 'aceito'){ ui.view = 'arquivos'; return VIEWS.arquivos(); }
+  const it = p.item || {}, lista = p.tipo === 'lista', de = (p.pessoa && p.pessoa.nome) || 'colega';
+  let corpo;
+  if (lista){
+    const itens = it.itens || [], abertos = itens.filter(i => !i.d).length;
+    corpo = `<p class="sub">${abertos} em aberto · ${itens.length - abertos} concluído${itens.length - abertos === 1 ? '' : 's'}</p>
+      <div class="sec">${itens.map(i => `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}</div>
+      ${it.notas ? `<div class="sec"><div class="sec-h"><h2>Notas</h2></div><div class="compnotas">${fmtTexto(esc(it.notas)).replace(/\n/g, '<br>')}</div></div>` : ''}`;
+  } else corpo = `<div class="nb-doc ler" id="compdoc"></div>${it.cortado ? '<p class="muted small">O caderno é grande e chegou só até aqui. Peça a quem enviou para dividir em partes.</p>' : ''}`;
+  if (!lista) setTimeout(compMontar, 0);
+  return topbar(esc(semFmt(it.nome || 'Compartilhado')), `<button class="btn ghost" data-act="comp-sair" title="Tirar da sua lista de compartilhados (quem enviou continua com o original)">${I.x}${CEL ? 'Tirar' : 'Tirar da minha lista'}</button>`) + `
+  <div class="page">
+    <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
+    <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
+    <p class="sub compde">${lista ? I.list : I.notebook}<span>${lista ? 'Lista' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    ${corpo}
+  </div>`;
+};
+async function compMontar(){
+  const d = $('#compdoc'), p = PART.itens[ui.partId]; if (!d || !p || d.dataset.h === String(p.atualizado_em)) return;
+  d.dataset.h = String(p.atualizado_em);
+  try { d.innerHTML = (await mdToHtml((p.item && p.item.md) || '', true)) || '<p class="muted">Caderno vazio.</p>'; d.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable')); }
+  catch(e){ d.innerHTML = '<p class="muted">Não consegui mostrar o caderno.</p>'; }
+}
+async function compSair(){
+  const p = PART.itens[ui.partId]; if (!p) return;
+  if (!confirm(`Tirar “${semFmt((p.item && p.item.nome) || '')}” dos seus compartilhados? Quem enviou continua com o original e pode compartilhar de novo.`)) return;
+  try { const r = await partilhaRpc('cancelar', { id: p.id }); Object.assign(p, r); partGuardar(); go('arquivos'); toast('Tirado da sua lista.'); }
+  catch(e){ toast('Não consegui tirar: ' + (e.message || e)); }
 }
 function mencCheck(host){
   const sel = getSelection(); if (!sel.rangeCount || !sel.isCollapsed) return mencFechar();
@@ -7048,16 +7198,16 @@ VIEWS.cadernos = () => {
     <div class="nb-grid">${list.map(card).join('')}<div class="nb-card new" data-act="nb-new">${I.plus}<span>Novo caderno</span></div></div>
   </div>`;
 };
-const nbCard = f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || 'Caderno vazio.'))}</p>${tagsDe('caderno', f).length ? `<div class="tagline">${tagsDe('caderno', f).map(t => tagChip(t)).join('')}</div>` : ''}<div class="meta"><span>${brDate(ymd(new Date(f.updatedAt || f.addedAt)))}</span><span>${(f.entries || []).length ? (f.entries.length + ' vínculo' + (f.entries.length > 1 ? 's' : '')) : ''}</span></div></div>`;
+const nbCard = f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || 'Caderno vazio.'))}</p>${tagsDe('caderno', f).length ? `<div class="tagline">${tagsDe('caderno', f).map(t => tagChip(t)).join('')}</div>` : ''}<div class="meta"><span>${brDate(ymd(new Date(f.updatedAt || f.addedAt)))}${f.compart && (f.compart.para || []).length ? ` · <span class="compsel" title="Compartilhado com ${esc(compCom('caderno', f))}">${I.team}</span>` : ''}</span><span>${(f.entries || []).length ? (f.entries.length + ' vínculo' + (f.entries.length > 1 ? 's' : '')) : ''}</span></div></div>`;
 VIEWS.caderno = () => {
   const f = nbById(ui.nbId);
   if (!f){ ui.view = 'cadernos'; return VIEWS.cadernos(); }
   const tb = (cmd, ic, t) => `<button class="btn icon ghost" data-act="nb-cmd" data-cmd="${cmd}" title="${t}">${I[ic]}</button>`;
-  return topbar(esc(f.title), `<span class="nb-status" id="nb-status">${NB.dirty ? 'Editando…' : ''}</span>${officeBtnNb(f)}<button class="btn icon ghost" data-act="nb-del" title="Excluir caderno">${I.trash}</button>`) + `
+  return topbar(esc(f.title), `<span class="nb-status" id="nb-status">${NB.dirty ? 'Editando…' : ''}</span>${officeBtnNb(f)}<button class="btn icon ghost" data-act="comp-modal" data-tipo="caderno" title="Compartilhar com colegas (só leitura)">${I.team}</button><button class="btn icon ghost" data-act="nb-del" title="Excluir caderno">${I.trash}</button>`) + `
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="cadernos" style="color:inherit;text-decoration:none">Cadernos</a></div>
     <textarea class="title-edit" id="nb-title" rows="1" placeholder="Caderno sem título">${esc(f.title)}</textarea>
-    <p class="sub" style="margin-bottom:var(--s3)"><span id="nb-path">Documentos › Agenda Inicial › ${esc(f.path.replace('/', ' › '))}</span></p>
+    <p class="sub" style="margin-bottom:var(--s3)"><span id="nb-path">Documentos › Agenda Inicial › ${esc(f.path.replace('/', ' › '))}</span>${compCom('caderno', f) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="caderno" title="Com quem está compartilhado">${I.team}${esc(compCom('caderno', f))}</a>` : ''}</p>
     <div data-fid="${f.id}" style="display:flex;align-items:center;gap:var(--s2)"><span class="muted small" style="min-width:56px">Vínculos</span>${linkTags(f)}</div>
     <div id="nb-anexos">${nbAnexosHtml(f)}</div>
     <div class="nb-bar" id="nbbar">
@@ -7195,7 +7345,7 @@ const ACT = {
   'go': a => go(a.dataset.v),
   'go-list': a => { ui.listId = a.dataset.id; ui.view = 'lista'; render(); },
   'list-new': () => { const l = { id: uid(), title: '', items: [], notes: '', createdAt: Date.now() }; S.lists.push(l); ui.listId = l.id; ui.view = 'lista'; save(); setTimeout(() => $('#ltitle') && $('#ltitle').focus(), 0); },
-  'list-del': () => { const l = S.lists.find(x => x.id === ui.listId); if (l && confirm(`Excluir a lista "${l.title || 'Sem título'}"?`)){ S.lists = S.lists.filter(x => x !== l); ui.view = 'hoje'; save(); } },
+  'list-del': () => { const l = S.lists.find(x => x.id === ui.listId); if (l && confirm(`Excluir a lista "${l.title || 'Sem título'}"?`)){ if (l.compart && (l.compart.para || []).length) compParar('lista', l); S.lists = S.lists.filter(x => x !== l); ui.view = 'hoje'; save(); } },
   'theme': () => { const o = ['auto','light','dark']; S.settings.theme = o[(o.indexOf(S.settings.theme) + 1) % 3]; save(); },
   'set-theme': a => { S.settings.theme = a.dataset.k; save(); },
   'portao-google': () => cloudLogin(),
@@ -7321,10 +7471,17 @@ const ACT = {
   'set-abrircom': a => { S.settings.abrirCom = a.dataset.k; save(); },
   'nb-new': async () => { const f = await nbCreate(); if (f){ nbOpen(f.id); setTimeout(() => { const t = $('#nb-title'); if (t){ t.focus(); t.select(); } }, 300); } },
   'nb-open': a => nbOpen(a.dataset.id),
+  'comp-modal': a => { closeMenu(); fecharFolha(); const t = a.dataset.tipo || (ui.view === 'caderno' ? 'caderno' : 'lista'); compModal(t, t === 'lista' ? ui.listId : ui.nbId); },
+  'comp-ok': () => compConfirmar(),
+  'comp-parar': async a => { const c = ui.comp; const o = c && compObj(c.tipo, c.id); if (!o) return; a.disabled = true; await compParar(c.tipo, o, a.dataset.p); save(false); compModal(c.tipo, c.id); render(false); toast('Não está mais compartilhado com essa pessoa.'); },
+  'comp-equipe': () => { closeModal(); go('equipe'); },
+  'comp-ver': a => { ui.partId = a.dataset.id; go('compart'); },
+  'comp-sair': () => compSair(),
   'nb-cmd': a => { const c = a.dataset.cmd; if (c === 'link') return nbLink(); if (c === 'table') return nbInsertTable(); if (c === 'clear'){ nbExec('removeFormat'); nbBlock('p'); return; } nbExec(c); },
   'nb-del': async () => {
     const f = nbById(ui.nbId); if (!f || !confirm(`Excluir o caderno "${f.title}"? O arquivo ${f.name} será apagado da pasta.`)) return;
     try { const parts = f.path.split('/'); const n = parts.pop(); await (await dirAt(parts.join('/'), false)).removeEntry(n); } catch(e){}
+    if (f.compart && (f.compart.para || []).length) compParar('caderno', f);
     S.files = S.files.filter(x => x !== f); NB.dirty = false; ui.view = 'cadernos'; save();
   },
   'att-upload': a => { closeModal(); const e = byId(a.dataset.e); const p = $('#fpick'); p.dataset.link = e.date || ''; p.dataset.entry = e.id; p.click(); },
@@ -7490,6 +7647,7 @@ const ACT = {
         ${b('li-hide', ui.hideDone ? I.eye : I.eyeoff, ui.hideDone ? 'Mostrar os concluídos' : 'Ocultar os concluídos')}
         ${b('li-clear', I.x, done ? `Limpar os concluídos (${done})` : 'Limpar os concluídos', !!done)}
         ${b('li-todays', I.migrate, 'Levar os itens em aberto para hoje', l.items.some(x => !x.done))}
+        ${b('comp-modal', I.team, 'Compartilhar com colegas')}
         ${b('pdf-list', I.pdf, 'Exportar em PDF')}
         ${b('list-del', I.trash, 'Excluir a lista', true, 'danger')}
       </div>`, 'facoes');
@@ -7602,7 +7760,7 @@ const ACT = {
   'nt-ponto': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('ponto'); },
   'nt-versao': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('novidades'); },
   'go-novidades': () => go('novidades'),
-  'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
+  'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); if (a.dataset.part){ if (!PART.itens[a.dataset.part]) await partilhasPuxar(); const p = PART.itens[a.dataset.part]; if (p && p.estado === 'aceito'){ ui.partId = p.id; go('compart'); } else go('arquivos'); return; } const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
   'nt-permitir': async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto: os avisos aparecem também fora da agenda.' : 'Os avisos continuam só aqui no sininho.'); } catch(e){} if (NT.aberto) sinoDesenhar(); },
   'amb-menu': (a, ev) => { ev.stopPropagation(); if ($('#fmenu.ambmenu')){ closeMenu(); return; } ambMenu(a); if (CLOUD.user) ambPuxar(); },
   'todas-on': () => { closeMenu(); if (ui.view === 'escritorio') ui.view = 'hoje'; todasEntrar(); render(); },
@@ -7876,6 +8034,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'nuvemProv'){ S.settings.nuvemProv = t.value === 'nenhuma' ? '' : t.value; save(false); await nuvemConectadas(true); render(false); }
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
+  if (t.dataset && t.dataset.comp && ui.comp){ if (t.checked) ui.comp.quer.add(t.dataset.comp); else ui.comp.quer.delete(t.dataset.comp); const b = $('[data-act="comp-ok"]'); if (b) b.disabled = !ui.comp.quer.size; }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
   if (t.dataset && t.dataset.pick){ if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); const h = $('.pickhead span'); if (h) h.textContent = ui.pick.size + ' selecionado(s)'; }
   if (t.id === 'fpick1' && t.files[0]){
