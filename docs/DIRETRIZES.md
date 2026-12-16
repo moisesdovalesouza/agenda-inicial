@@ -342,3 +342,8 @@ Valem para o app inteiro.
 - No título da barra de cima, o nome vai sem as marcas (`semFmt`).
 - Falta (passo 3b): arquivos, com permissão de leitura no Google Drive/OneDrive do dono para o e-mail da pessoa.
 - Teste `testes/teste_partilhas_compart.py`.
+
+## Arquivos compartilhados (1.54.0, etapa 3 passo 3b)
+- Arquivo compartilhado = permissão de leitura no Google Drive/OneDrive do dono para o e-mail do colega (`compPermitir`: Drive `permissions` com `role: reader` e sem e-mail de aviso, com aviso só quando o e-mail não tem conta Google; OneDrive `invite` com `roles: [read]`, `requireSignIn`, sem convite). O id da permissão fica em `f.compart.perm[pessoa]`; Parar tira (`compRevogar`, DELETE) e cancela na caixa.
+- Vai pela mesma caixa (tipo `arquivo`, item `{ nome, arquivo, tamanho, prov, url, id }`); mudar o título reenvia sem nova permissão. Só arquivos que já estão na nuvem; os outros explicam.
+- Onde: botão de pessoas na linha do arquivo (só com a nuvem e a conta), "compartilhar com colegas" na ficha (celular); símbolo ao lado do nome. Quem recebe: Compartilhados comigo, ícone de 16 px pelo tipo, tela com "Abrir no Google Drive/OneDrive". Teste `testes/teste_partilhas_arquivo.py`.

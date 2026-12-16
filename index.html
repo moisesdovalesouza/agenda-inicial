@@ -800,6 +800,8 @@ html.cel .pick.pes,html.cel .compja{min-height:40px}
 .comprow{display:grid;grid-template-columns:16px minmax(0,1fr) auto 72px;gap:var(--s2);align-items:center;min-height:32px;padding:0 var(--s1);border-radius:var(--r);cursor:pointer;transition:background .12s var(--ease)}
 .comprow:hover{background:var(--hover)}
 .comprow .ic svg{width:16px;height:16px;color:var(--muted);display:block}
+.fname .fcomp{flex:none;display:inline-flex;margin-left:4px;color:var(--accent)}.fname .fcomp svg{width:14px;height:14px}
+td.acts .btn.icon.on{color:var(--accent)}
 .comprow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comprow .nm b,.comprow .nm i{display:inline}
 .comprow .de{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -1180,7 +1182,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.53.1';    // versão do programa
+const APP_RELEASE = '1.54.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3053,11 +3055,11 @@ function linkTags(f){
 }
 function fileTable(files, compact){
   const linhas = files.map(f => `<tr data-fid="${f.id}">
-      <td><div class="fname"><span class="ext">${esc(extOf(f.name))}</span><a href="#" data-act="f-abrir" title="Abrir · ${esc(f.path)}">${esc(tituloDe(f))}</a><button class="btn icon ghost tt-ed" data-act="f-titulo" title="Mudar o título (a agenda aprende)">${I.pen}</button></div>${f.title ? `<div class="fsub">${esc(f.name)}${f.tituloFonte === 'aprendido' ? ' · título aprendido' : f.tituloFonte === 'regra' ? ' · título sugerido' : ''}</div>` : ''}</td>
+      <td><div class="fname"><span class="ext">${esc(extOf(f.name))}</span><a href="#" data-act="f-abrir" title="Abrir · ${esc(f.path)}">${esc(tituloDe(f))}</a>${compCom('arquivo', f) ? `<span class="fcomp" title="Compartilhado com ${esc(compCom('arquivo', f))}">${I.team}</span>` : ''}<button class="btn icon ghost tt-ed" data-act="f-titulo" title="Mudar o título (a agenda aprende)">${I.pen}</button></div>${f.title ? `<div class="fsub">${esc(f.name)}${f.tituloFonte === 'aprendido' ? ' · título aprendido' : f.tituloFonte === 'regra' ? ' · título sugerido' : ''}</div>` : ''}</td>
       <td>${linkTags(f)}</td>
       ${compact ? '' : `<td class="num c-date">${f.link ? `<a href="#" data-act="f-goday" data-d="${f.link}">${shortDate(f.link)}</a>` : '—'}</td>`}
       <td class="num c-size">${fmtSize(f.size || 0)}</td>
-      <td class="acts"><button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${temLocal() || !f.nuvem ? `${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
+      <td class="acts"><button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${temLocal() || !f.nuvem ? `${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}${f.nuvem && CLOUD.user ? `<button class="btn icon ghost${compCom('arquivo', f) ? ' on' : ''}" data-act="comp-modal" data-tipo="arquivo" title="${compCom('arquivo', f) ? 'Compartilhado com ' + esc(compCom('arquivo', f)) : 'Compartilhar com colegas'}">${I.team}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
   /* A coluna de ações tem a largura do maior conjunto de botões da tabela (26 px cada), para nenhum ícone ser cortado. */
   const nb = Math.max(1, ...[...linhas.matchAll(/<td class="acts">([\s\S]*?)<\/td>/g)].map(m => (m[1].match(/<button/g) || []).length));
   const wa = nb * 26 + 8;
@@ -3756,6 +3758,7 @@ async function fichaDoc(f){
       <dt>Anexado em</dt><dd>${dt(f.addedAt)}</dd>
       <dt>Alterado na agenda</dt><dd>${dt(f.updatedAt || f.addedAt)}</dd>
       <dt>Onde está</dt><dd>Documentos › Agenda Inicial › ${esc(f.path.split('/').join(' › '))}${f.nuvem ? ` · <a href="#" data-act="f-nuvem">abrir no ${NUV_NOME[f.nuvem.prov]}</a>` : ''}</dd>
+      ${f.kind !== 'caderno' && CLOUD.user ? `<dt>Compartilhado</dt><dd>${compCom('arquivo', f) ? esc(compCom('arquivo', f)) + ' · ' : ''}<a href="#" data-act="comp-modal" data-tipo="arquivo" data-id="${f.id}">${compCom('arquivo', f) ? 'mudar' : 'compartilhar com colegas'}</a></dd>` : ''}
       <dt>Tags</dt><dd><div class="tagline" data-tk="${tk}" data-tid="${f.id}">${tagLine(tk, f.id, f)}${tagsTexto(textoDe(tk, f)).filter(t => !(f.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div></dd>
       <dt>Registros</dt><dd>${registros.length ? `<div class="refs">${registros.map(e => `<a href="#" data-act="fl-go" data-e="${e.id}">${bulletOf(e)} ${esc(semFmt(e.text))} <span class="muted small">· ${e.date ? shortDate(e.date) : ''}</span></a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
       <dt>Cadernos</dt><dd>${cadernos.length ? `<div class="refs">${cadernos.map(x => `<a href="#" data-act="nb-open" data-id="${x.id}">${esc(x.title)}</a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>
@@ -6872,13 +6875,35 @@ function respostasDe(e){
    modo 'compartilhado', estado 'aceito'), com a cópia em item: lista { nome, resumo, itens:[{t,d,n}], notas };
    caderno { nome, resumo, md, cortado }. O objeto guarda o.compart = { para:[uuid], h } e, ao mudar, reenvia sozinho.
    Quem recebe vê em Arquivos › Compartilhados comigo, só leitura (tela 'compart'), e pode tirar da sua lista. */
-const COMP_NOME = { lista: 'lista', caderno: 'caderno' };
-const compObj = (tipo, id) => tipo === 'lista' ? S.lists.find(l => l.id === id) : nbById(id);
+const COMP_NOME = { lista: 'lista', caderno: 'caderno', arquivo: 'arquivo' };
+const compObj = (tipo, id) => tipo === 'lista' ? S.lists.find(l => l.id === id) : tipo === 'arquivo' ? S.files.find(f => f.id === id && f.kind !== 'caderno') : nbById(id);
+/* 3b (1.54.0): arquivo compartilhado = permissão de leitura no Drive/OneDrive do dono para o e-mail da pessoa (decisão de 14/12).
+   O id da permissão fica em o.compart.perm[pessoa], para tirar ao parar. Quem recebe abre na página do Drive/OneDrive. */
+const compArqPronto = f => !!(f && f.nuvem && f.nuvem.id && f.nuvem.prov);
+async function compPermitir(f, email){
+  const id = encodeURIComponent(f.nuvem.id);
+  if (f.nuvem.prov === 'onedrive'){
+    const j = await (await odPedir(`/me/drive/items/${id}/invite`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipients: [{ email }], roles: ['read'], requireSignIn: true, sendInvitation: false }) })).json();
+    return ((j.value || [])[0] || {}).id || '';
+  }
+  const pedir = aviso => gdPedir(`https://www.googleapis.com/drive/v3/files/${id}/permissions?fields=id&sendNotificationEmail=${aviso}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
+  let r; try { r = await pedir(false); } catch(e){ if (!/notif|Notify|e-mail/i.test(e.message || '')) throw e; r = await pedir(true); }   // e-mail sem conta Google: o Drive exige o aviso por e-mail
+  return (await r.json()).id || '';
+}
+async function compRevogar(f, permId){
+  if (!permId || !compArqPronto(f)) return;
+  const id = encodeURIComponent(f.nuvem.id), pid = encodeURIComponent(permId);
+  try {
+    if (f.nuvem.prov === 'onedrive') await odPedir(`/me/drive/items/${id}/permissions/${pid}`, { method: 'DELETE' });
+    else await gdPedir(`https://www.googleapis.com/drive/v3/files/${id}/permissions/${pid}`, { method: 'DELETE' });
+  } catch(e){ if (!/404|not ?found|não encontr/i.test(e.message || '')) throw e; }
+}
 function compItem(tipo, o){
   if (tipo === 'lista'){
     const itens = (o.items || []).slice(0, 1000).map(i => ({ t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
     return { nome: o.title || 'Sem título', resumo: itens.filter(i => !i.d).slice(0, 4).map(i => semFmt(semRef(i.t))).join(' · ').slice(0, 140), itens, notas: String(o.notes || '').slice(0, 20000) };
   }
+  if (tipo === 'arquivo') return { nome: tituloDe(o), arquivo: o.name, tamanho: o.size || 0, prov: o.nuvem && o.nuvem.prov, url: (o.nuvem && o.nuvem.url) || '', id: o.nuvem && o.nuvem.id };
   let md = typeof o.md === 'string' ? o.md : '', cortado = false;
   if (md.length > 150000){ md = md.slice(0, 150000); cortado = true; }
   return { nome: o.title || 'Caderno', resumo: String(o.preview || '').slice(0, 140), md, cortado };
@@ -6889,18 +6914,28 @@ const compEnviados = (tipo, id) => Object.values(PART.itens).filter(p => !p.rece
 async function compEnviar(tipo, o, para){
   if (!para.length) return true;
   if (tipo === 'caderno' && typeof o.md !== 'string' && FS.state === 'granted'){ try { o.md = await (await fileOf(o)).text(); } catch(e){} }
+  const perm = Object.assign({}, o.compart && o.compart.perm);
+  if (tipo === 'arquivo'){
+    if (!compArqPronto(o)) throw new Error('o arquivo ainda não está no Google Drive ou OneDrive');
+    for (const pid of para){
+      if (perm[pid]) continue;
+      const pe = PES.lista.find(x => x.id === pid);
+      if (!pe || !pe.email) throw new Error(`não achei o e-mail de ${(pe && pe.nome) || 'um colega'}`);
+      perm[pid] = await compPermitir(o, pe.email) || '?';
+    }
+  }
   const item = compItem(tipo, o);
   const r = await partilhaRpc('enviar', { ambiente: ambDaAgenda(agDe(o)), para, tipo, origem_id: o.id, item });
   for (const x of (r && r.enviados) || []) PART.itens[x.id] = Object.assign(PART.itens[x.id] || {}, x);
   partGuardar();
   const antes = (o.compart && o.compart.para) || [];
-  o.compart = { para: [...new Set([...antes, ...para])], h: hashStr(JSON.stringify(item)), em: Date.now() };
+  o.compart = { para: [...new Set([...antes, ...para])], h: hashStr(JSON.stringify(item)), em: Date.now(), ...(tipo === 'arquivo' ? { perm } : {}) };
   return true;
 }
 /* Depois de cada save: o que mudou vai de novo para quem já recebeu (sem novo aviso no sininho). */
 async function compReenviar(){
   if (!CLOUD.user || compReenviar.busy) return;
-  const fila = [...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o])]
+  const fila = [...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o]), ...S.files.filter(f => f.kind !== 'caderno' && compArqPronto(f)).map(o => ['arquivo', o])]
     .filter(([t, o]) => o.compart && (o.compart.para || []).length && !(t === 'caderno' && typeof o.md !== 'string') && compHash(t, o) !== o.compart.h);
   if (!fila.length) return;
   compReenviar.busy = true;
@@ -6911,6 +6946,11 @@ async function compReenviar(){
 async function compParar(tipo, o, pessoaId){
   const ps = compEnviados(tipo, o.id).filter(p => !pessoaId || (p.pessoa && p.pessoa.id === pessoaId));
   for (const p of ps.filter(p => p.estado !== 'cancelado')){ try { const r = await partilhaRpc('cancelar', { id: p.id }); Object.assign(p, r); } catch(e){ console.warn('cancelar', e); } }
+  if (tipo === 'arquivo' && o.compart && o.compart.perm){
+    for (const pid of Object.keys(o.compart.perm).filter(id => !pessoaId || id === pessoaId)){
+      try { await compRevogar(o, o.compart.perm[pid]); delete o.compart.perm[pid]; } catch(e){ console.warn('revogar', e); toast('A agenda parou de mostrar, mas não consegui tirar a permissão no ' + NUV_NOME[o.nuvem.prov] + ': ' + (e.message || e), 7000); }
+    }
+  }
   if (o.compart) o.compart.para = (o.compart.para || []).filter(id => pessoaId && id !== pessoaId);
   partGuardar();
 }
@@ -6925,6 +6965,7 @@ function compModal(tipo, id){
   const o = compObj(tipo, id); if (!o) return;
   ui.comp = { tipo, id, quer: new Set() };
   const nome = COMP_NOME[tipo], art = tipo === 'lista' ? 'a' : 'o';
+  if (tipo === 'arquivo' && !compArqPronto(o)) return modal(`<h3>Compartilhar o arquivo</h3><p>${nuvemProv() ? 'Este arquivo ainda não subiu para o ' + NUV_NOME[nuvemProv()] + '. Ele sobe sozinho com a agenda aberta no computador onde foi anexado; depois, é só compartilhar.' : 'Arquivos são compartilhados pelo Google Drive ou OneDrive. Ligue a sincronização em Configurações › Conexões.'}</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   if (!CLOUD.user) return modal(`<h3>Compartilhar ${art} ${nome}</h3><p>Para compartilhar com colegas, entre com o Google (ou conecte este aparelho por código).</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   const ja = new Set((o.compart && o.compart.para) || []);
   const env = compEnviados(tipo, o.id);
@@ -6934,7 +6975,7 @@ function compModal(tipo, id){
     return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
   const livres = pes.filter(p => !ja.has(p.id));
   modal(`<h3>Compartilhar ${art} ${nome}</h3>
-    <p class="muted">Só para leitura. ${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.</p>
+    <p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>
     ${ja.size ? `<div class="sec-h"><h2>Com quem está</h2></div><div class="compjas">${[...ja].map(linhaJa).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec-h"><h2>${ja.size ? 'Compartilhar com mais' : 'Com quem'}</h2></div><div class="picklist" id="comp-pes">${livres.map(p => `<label class="pick pes"><input type="checkbox" data-comp="${esc(p.id)}">${fotoPessoa(p, 'mfoto')}<span>${esc(p.nome)}<span class="faint small"> · ${esc((FUNCOES[((p.ambientes || [])[0] || {}).funcao] || ''))}</span></span></label>`).join('')}</div>`
       : !ja.size ? `<div class="banner info"><div><b>Ninguém para compartilhar ainda</b><span class="muted">${PES.falhou ? 'Não consegui ler os colegas agora. Tente de novo daqui a pouco.' : 'Compartilha-se com colegas de um ambiente de trabalho. Convide em Equipe › Convidar.'}</span></div><div class="tools"><button class="btn" data-act="comp-equipe">${I.team}Equipe</button></div></div>` : ''}
@@ -6953,18 +6994,24 @@ async function compConfirmar(){
   } catch(e){ toast('Não consegui compartilhar: ' + (e.message || e), 6000); if (b){ b.disabled = false; b.textContent = 'Compartilhar'; } }
 }
 /* Quem recebe: Arquivos › Compartilhados comigo. */
-const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && (p.tipo === 'lista' || p.tipo === 'caderno') && p.estado === 'aceito')
+const compIconeArq = it => { const x = extOf((it && it.arquivo) || '').toLowerCase(); return /^docx?$|^odt$|^rtf$/.test(x) ? I.word : /^xlsx?$|^ods$|^csv$/.test(x) ? I.excel : /^pptx?$|^odp$/.test(x) ? I.powerpoint : x === 'pdf' ? I.pdf : I.files; };
+const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && (p.tipo === 'lista' || p.tipo === 'caderno' || p.tipo === 'arquivo') && p.estado === 'aceito')
   .sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')));
 function compSecao(){
   const ps = compRecebidos(); if (!ps.length) return '';
-  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
+  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : p.tipo === 'arquivo' ? compIconeArq(p.item) : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
 }
 VIEWS.compart = () => {
   const p = PART.itens[ui.partId];
   if (!p || p.estado !== 'aceito'){ ui.view = 'arquivos'; return VIEWS.arquivos(); }
-  const it = p.item || {}, lista = p.tipo === 'lista', de = (p.pessoa && p.pessoa.nome) || 'colega';
+  const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', de = (p.pessoa && p.pessoa.nome) || 'colega';
   let corpo;
-  if (lista){
+  if (arq){
+    const onde = NUV_NOME[it.prov] || 'Google Drive';
+    corpo = `<div class="sec"><dl class="kv"><dt>Arquivo</dt><dd>${esc(it.arquivo || '')} <span class="muted small">· ${esc(extOf(it.arquivo || '').toUpperCase())}${it.tamanho ? ' · ' + fmtSize(it.tamanho) : ''}</span></dd><dt>Onde está</dt><dd>${esc(onde)} de ${esc(de)}</dd></dl>
+      <div class="tools" style="justify-content:flex-start">${it.url ? `<a class="btn primary" href="${esc(it.url)}" target="_blank" rel="noopener">${I.cloud}Abrir no ${esc(onde)}</a>` : ''}</div>
+      <p class="muted small">Abre com a sua conta ${esc(onde === 'OneDrive' ? 'Microsoft' : 'Google')} do e-mail em que você recebeu o convite.</p></div>`;
+  } else if (lista){
     const itens = it.itens || [], abertos = itens.filter(i => !i.d).length;
     corpo = `<p class="sub">${abertos} em aberto · ${itens.length - abertos} concluído${itens.length - abertos === 1 ? '' : 's'}</p>
       <div class="sec">${itens.map(i => `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}</div>
@@ -6975,7 +7022,7 @@ VIEWS.compart = () => {
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
     <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
-    <p class="sub compde">${lista ? I.list : I.notebook}<span>${lista ? 'Lista' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    <p class="sub compde">${lista ? I.list : arq ? I.cloud : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
     ${corpo}
   </div>`;
 };
@@ -7471,7 +7518,9 @@ const ACT = {
   'set-abrircom': a => { S.settings.abrirCom = a.dataset.k; save(); },
   'nb-new': async () => { const f = await nbCreate(); if (f){ nbOpen(f.id); setTimeout(() => { const t = $('#nb-title'); if (t){ t.focus(); t.select(); } }, 300); } },
   'nb-open': a => nbOpen(a.dataset.id),
-  'comp-modal': a => { closeMenu(); fecharFolha(); const t = a.dataset.tipo || (ui.view === 'caderno' ? 'caderno' : 'lista'); compModal(t, t === 'lista' ? ui.listId : ui.nbId); },
+  'comp-modal': a => { closeMenu(); fecharFolha(); const t = a.dataset.tipo || (ui.view === 'caderno' ? 'caderno' : 'lista');
+    if (t === 'arquivo'){ const el = a.closest('[data-fid]'); const id = a.dataset.id || (el && el.dataset.fid); closeModal(); return compModal('arquivo', id); }
+    compModal(t, t === 'lista' ? ui.listId : ui.nbId); },
   'comp-ok': () => compConfirmar(),
   'comp-parar': async a => { const c = ui.comp; const o = c && compObj(c.tipo, c.id); if (!o) return; a.disabled = true; await compParar(c.tipo, o, a.dataset.p); save(false); compModal(c.tipo, c.id); render(false); toast('Não está mais compartilhado com essa pessoa.'); },
   'comp-equipe': () => { closeModal(); go('equipe'); },

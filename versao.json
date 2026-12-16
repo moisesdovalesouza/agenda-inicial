@@ -1,10 +1,17 @@
 {
- "version": "1.53.1",
- "date": "2026-12-15",
+ "version": "1.54.0",
+ "date": "2026-12-16",
  "notes": [
-  "Ícone no padrão do Termo Inicial: cantos discretos (como o do Termo), marcadores quadrados e linhas retas; vale para o ícone do aplicativo, da aba e dos avisos."
+  "Arquivos compartilhados: no botão de pessoas da linha do arquivo (no celular, na ficha do arquivo), escolha colegas do ambiente; a agenda dá permissão de leitura no seu Google Drive ou OneDrive para o e-mail de cada um. O arquivo aparece para a pessoa em Arquivos › Compartilhados comigo e abre no Drive. Parar tira a permissão. Símbolo ao lado do nome mostra o que está compartilhado."
  ],
  "historico": [
+  {
+   "version": "1.54.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Arquivos compartilhados: no botão de pessoas da linha do arquivo (no celular, na ficha do arquivo), escolha colegas do ambiente; a agenda dá permissão de leitura no seu Google Drive ou OneDrive para o e-mail de cada um. O arquivo aparece para a pessoa em Arquivos › Compartilhados comigo e abre no Drive. Parar tira a permissão. Símbolo ao lado do nome mostra o que está compartilhado."
+   ]
+  },
   {
    "version": "1.53.1",
    "date": "2026-12-15",
