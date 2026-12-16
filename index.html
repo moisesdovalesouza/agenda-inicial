@@ -293,6 +293,19 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .cal .it.done{color:var(--faint);text-decoration:line-through}
 .cal .it.ponto{background:var(--accent-bg);color:var(--accent-strong);padding:0 4px;border-radius:2px;font-weight:600}
 .cal .more{font-size:11px;color:var(--muted)}
+.cal .it.pjb{display:flex;align-items:center;gap:4px;height:18px;margin:0 -6px;padding:0 6px;font-size:11px;color:var(--text);background:color-mix(in srgb, var(--muted) 15%, transparent);cursor:pointer;flex:none}
+.cal .it.pjb .b{display:inline-flex;width:12px;flex:none;color:var(--muted)}.cal .it.pjb .b svg{width:12px;height:12px}
+.cal .it.pjb .pjn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cal .it.pjb .pjd{margin-left:auto;font-size:10px;font-weight:600;color:var(--accent-strong);flex:none}
+.cal .it.pjb.ini{margin-left:0;padding-left:3px;border-left:2px solid var(--muted);border-radius:2px 0 0 2px}
+.cal .it.pjb.fim{margin-right:0;border-radius:0 2px 2px 0}
+.cal .it.pjb.ini.fim{border-radius:2px}
+.cal .it.pjb.dd{box-shadow:inset -2px 0 0 var(--accent)}
+.cal .it.pjb.aberto{margin-right:0;background:linear-gradient(to right, color-mix(in srgb, var(--muted) 15%, transparent), transparent)}
+.cal .it.pjb.done{opacity:.55}
+.cal .it.pjb:hover{background:color-mix(in srgb, var(--muted) 24%, transparent)}
+.cal .it.pjb.vz,.cal .it.pjb.vz:hover{background:none;cursor:inherit}
+.legend i.lpj{display:inline-block;width:16px;height:8px;margin-right:6px;vertical-align:0;border-left:2px solid var(--muted);background:color-mix(in srgb, var(--muted) 15%, transparent)}
 .legend b svg{width:14px;height:14px;vertical-align:-3px}.legend b.lp svg{width:8px;height:8px;vertical-align:1px}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s3);font-size:12px;color:var(--muted);margin-top:var(--s2)}
 .legend span b{font-family:var(--mono);color:var(--text);margin-right:4px}
@@ -1135,6 +1148,17 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .cal .it.done{background:var(--faint)}
   .cal .it.ponto{background:var(--accent);padding:0;border-radius:50%}
   .cal .more{font-size:10px;line-height:6px;white-space:nowrap}.cal .more .mi{display:none}
+  .cal .it.pjb{flex:0 0 calc(100% + 8px);width:auto;height:3px;margin:0 -4px;padding:0;border-radius:0;font-size:0;line-height:0;background:var(--muted);gap:0}
+  .cal .it.pjb>span{display:none}
+  .cal .it.pjb{pointer-events:none}
+  .cal .it.pjb.ini{margin-left:0;border-left:0;padding:0;border-radius:2px 0 0 2px}
+  .cal .it.pjb.fim{margin-right:0;flex-basis:calc(100% + 4px);border-radius:0 2px 2px 0}
+  .cal .it.pjb.ini.fim{flex-basis:100%;border-radius:2px}
+  .cal .it.pjb.ini:not(.fim){flex-basis:calc(100% + 4px)}
+  .cal .it.pjb.dd{background:var(--accent);box-shadow:none}
+  .cal .it.pjb.aberto{margin-right:0;flex-basis:calc(100% + 4px);background:linear-gradient(to right, var(--muted), transparent)}
+  .cal .it.pjb.ini.aberto{flex-basis:100%}
+  .cal .it.pjb.vz{background:none}
   /* registro futuro: meses sem altura fixa */
   .fcell{min-height:0;padding:var(--s2) var(--s2) var(--s3)}
   /* tabelas de arquivos viram cartões: nome inteiro em cima, vínculos e ações embaixo */
@@ -1324,7 +1348,7 @@ button.chat-grupo:hover{color:var(--text)}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.56.0';    // versão do programa
+const APP_RELEASE = '1.57.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2896,13 +2920,50 @@ VIEWS.evento = () => {
     <div class="evacoes">${gOn() ? (e.gId ? `<span class="muted small evg">${I.g}No Google Agenda (${esc(S.google.calName || '')})</span>` : `<button class="btn" data-act="ev-google">${I.g}Enviar ao Google Agenda</button>`) : ''}<button class="btn" data-act="ev-feito">${e.status === 'done' ? 'Reabrir' : 'Marcar como realizado'}</button><button class="btn danger" data-act="ev-del">${I.trash}Excluir evento</button></div>
   </div>`;
 };
+/* Faixa do projeto no Calendário (1.57.0): cada projeto aparece como uma faixa do início ao Dia D, em "pistas" fixas
+   para a faixa seguir na mesma altura de um dia ao outro. Em curso (sem Dia D): do início até hoje, com o fim aberto.
+   Projetos do Termo (audiência/reunião com tarefas ligadas) também, do início ao compromisso. Máximo de CAL_PISTAS
+   por semana; o que passa disso entra no "+N" do dia. */
+const CAL_PISTAS = 2;
+function calProjetos(ini, fim){
+  const t = today(), l = [];
+  for (const p of projetos()){
+    if (p.status === 'cancelled' || p.status === 'migrated' || p.status === 'scheduled') continue;
+    let a = p.inicio || p.date, b = p.date, aberto = false;
+    if (!a) continue;
+    if (!b){
+      if (p.status === 'done'){ b = p.doneAt ? ymd(new Date(p.doneAt)) : a; }
+      else { b = t > a ? t : a; aberto = true; }
+    }
+    if (b < a){ const x = a; a = b; b = x; }
+    l.push({ id: p.id, act: 'proj-abrir', titulo: semFmt(p.text), a, b, dd: p.date || null, aberto, done: p.status === 'done', prio: !!p.prio });
+  }
+  try { for (const tp of termoProjetos()) if (tp.tipo === 'comp' && tp.date && tp.inicio) l.push({ id: tp.id, act: 'tproj-abrir', titulo: semFmt(tp.titulo), a: tp.inicio < tp.date ? tp.inicio : tp.date, b: tp.date, dd: tp.date, aberto: false, done: false, prio: false }); } catch {}
+  const vis = l.filter(x => x.b >= ini && x.a <= fim).sort((x, y) => (y.prio - x.prio) || x.a.localeCompare(y.a) || y.b.localeCompare(x.b) || x.titulo.localeCompare(y.titulo));
+  const fins = [];
+  for (const x of vis){ let k = fins.findIndex(f => f < x.a); if (k < 0){ k = fins.length; fins.push(x.b); } else fins[k] = x.b; x.pista = k; }
+  return vis;
+}
+function calFaixa(x, s, col){
+  const ini = s === x.a, fim = s === x.b, dd = s === x.dd, rot = ini || col === 0;
+  const cls = `it pjb${ini ? ' ini' : ''}${fim ? (x.aberto ? ' aberto' : ' fim') : ''}${dd ? ' dd' : ''}${x.done ? ' done' : ''}`;
+  const tit = `Projeto: ${x.titulo} · ${shortDate(x.a)}${x.dd ? ' até o Dia D, ' + shortDate(x.dd) : x.done ? ' a ' + shortDate(x.b) : ', em curso'}`;
+  return `<div class="${cls}" data-act="${x.act}" data-id="${esc(x.id)}" title="${esc(tit)}">${rot ? `<span class="b">${bulletSvg({ type: 'projeto', status: x.done ? 'done' : 'open' })}</span><span class="pjn">${esc(x.titulo)}</span>` : ''}${dd ? '<span class="pjd">Dia D</span>' : ''}</div>`;
+}
 VIEWS.cal = () => {
   const mk = ui.month, start = calStart(mk), t = today();
   const cells = [];
+  const pjs = calProjetos(start, addDays(start, 41));
+  let pistasSem = 0;
   for (let i = 0; i < 42; i++){
     const s = addDays(start, i), dd = parse(s), out = s.slice(0,7) !== mk, w = dd.getDay();
     if (i >= 35 && out && s > mk + '-31') break;
-    const es = entriesOn(s).filter(e => e.status !== 'migrated' && e.status !== 'scheduled');
+    if (i % 7 === 0){ const fs = addDays(s, 6); pistasSem = Math.min(CAL_PISTAS, pjs.filter(x => x.b >= s && x.a <= fs).reduce((m, x) => Math.max(m, x.pista + 1), 0)); }
+    const doDia = pjs.filter(x => x.a <= s && x.b >= s);
+    const faixas = [];
+    for (let k = 0; k < pistasSem; k++){ const x = doDia.find(y => y.pista === k); faixas.push(x ? calFaixa(x, s, i % 7) : '<div class="it pjb vz"></div>'); }
+    const pjFora = doDia.filter(x => x.pista >= CAL_PISTAS).length;
+    const es = entriesOn(s).filter(e => e.status !== 'migrated' && e.status !== 'scheduled' && e.type !== 'projeto');
     const gs = gEvents(s); const hol = holidayName(s);
     const items = [];
     if (s === firstBusinessDay(s.slice(0,7))) items.push(`<div class="it ponto">${S.ponto.done[s.slice(0,7)] ? '✓ ' : ''}Ponto</div>`);
@@ -2911,10 +2972,10 @@ VIEWS.cal = () => {
     for (const e of es.filter(x => x.type === 'event').sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))) items.push(`<div class="it ev${e.dataFim ? ' multi' : ''}${fe(e)}" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))}${e.local ? ' · ' + esc(e.local) : ''}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}</div>`);
     if (!S.settings.calSoEventos) for (const e of es.filter(x => x.type !== 'event')) items.push(`<div class="it tf${fe(e)}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}${(p => p ? ` <span class="faint">${p.done}/${p.total}</span>` : '')(progressOf(e))}</div>`);
     for (const g of gs) items.push(`<div class="it ev g"><span class="b">○</span>${g.start ? g.start + ' ' : ''}${esc(g.title)}</div>`);
-    const max = 4, more = items.length - max;
+    const max = CEL ? 4 : 4 - pistasSem, more = items.length + pjFora - max;
     cells.push(`<div class="cell ${out ? 'out' : ''} ${s === t ? 'today' : ''} ${(w === 0 || w === 6) && !out ? 'wkend' : ''}" data-act="cal-day" data-d="${s}">
       <div class="hd"><span class="n">${dd.getDate()}</span>${hol ? `<span class="hol" title="${esc(hol)}">${esc(hol)}</span>` : ''}</div>
-      ${items.slice(0, more > 0 ? max - 1 : max).join('')}${more > 0 ? `<div class="more">+${more + 1}<span class="mi"> itens</span></div>` : ''}
+      ${faixas.join('')}${items.slice(0, more > 0 ? max - 1 : max).join('')}${more > 0 ? `<div class="more">+${more + 1}<span class="mi"> itens</span></div>` : ''}
     </div>`);
   }
   return topbar('Calendário', `
@@ -2929,7 +2990,7 @@ VIEWS.cal = () => {
     <h1 class="title">${monthName(mk)}</h1>
     <p class="sub">1º dia útil: ${longDate(firstBusinessDay(mk))} · ${CEL ? 'toque em um dia para abrir a página dele' : 'clique em um dia para abrir a página dele, ou num evento para abrir o evento'}</p>
     <div class="cal">${WDS.map(w => `<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
-    <div class="legend">${[[{ type: 'task', status: 'open' }, 'tarefa'], [{ type: 'task', status: 'done' }, 'concluída'], [{ type: 'event', status: 'open' }, 'evento'], [{ type: 'note', status: 'open' }, 'nota'], [{ type: 'task', status: 'migrated' }, 'migrada'], [{ type: 'task', status: 'scheduled' }, 'agendada']].map(([e, t]) => `<span><b>${bulletSvg(e)}</b>${t}</span>`).join('')}<span><b class="lp">${PRIO_SVG}</b>prioridade</span><span style="color:var(--accent-strong)"><b style="color:inherit">${bulletSvg({ type: 'event', status: 'open' })}</b>Google Agenda</span></div>
+    <div class="legend">${[[{ type: 'task', status: 'open' }, 'tarefa'], [{ type: 'task', status: 'done' }, 'concluída'], [{ type: 'event', status: 'open' }, 'evento'], [{ type: 'note', status: 'open' }, 'nota'], [{ type: 'task', status: 'migrated' }, 'migrada'], [{ type: 'task', status: 'scheduled' }, 'agendada']].map(([e, t]) => `<span><b>${bulletSvg(e)}</b>${t}</span>`).join('')}<span><b class="lp">${PRIO_SVG}</b>prioridade</span><span><i class="lpj"></i>projeto (do início ao Dia D)</span><span style="color:var(--accent-strong)"><b style="color:inherit">${bulletSvg({ type: 'event', status: 'open' })}</b>Google Agenda</span></div>
   </div>`;
 };
 

@@ -1,10 +1,19 @@
 {
- "version": "1.56.0",
+ "version": "1.57.0",
  "date": "2026-12-16",
  "notes": [
-  "Chat no desenho aprovado: barra Chat (N), grupos Disponíveis/Offline, mensagem pessoal, configurações do chat, chamar atenção e abas que piscam"
+  "Projetos no Calendário: cada projeto aparece como uma faixa do início ao Dia D, na mesma altura de um dia ao outro, com o nome no começo e o Dia D marcado. Clique na faixa para abrir o projeto.",
+  "Projetos em curso: a faixa vai do início até hoje, com o fim aberto; os concluídos ficam esmaecidos. No celular, a faixa é uma linha fina embaixo do número do dia."
  ],
  "historico": [
+  {
+   "version": "1.57.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Projetos no Calendário: cada projeto aparece como uma faixa do início ao Dia D, na mesma altura de um dia ao outro, com o nome no começo e o Dia D marcado. Clique na faixa para abrir o projeto.",
+    "Projetos em curso: a faixa vai do início até hoje, com o fim aberto; os concluídos ficam esmaecidos. No celular, a faixa é uma linha fina embaixo do número do dia."
+   ]
+  },
   {
    "version": "1.56.0",
    "date": "2026-12-16",
