@@ -1,10 +1,17 @@
 {
- "version": "1.60.0",
+ "version": "1.61.0",
  "date": "2026-12-16",
  "notes": [
-  "Chat: enviar arquivos (clipe, arrastar ou colar) e áudios gravados; citar pessoas, arquivos e cadernos com @ e tags com #"
+  "Chat: anexos (PDF, imagens, vídeos, Word, planilhas e outros) abrem no leitor da agenda, por cima da página, sem sair dela; o ícone ao lado do cartão baixa o arquivo"
  ],
  "historico": [
+  {
+   "version": "1.61.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat: anexos (PDF, imagens, vídeos, Word, planilhas e outros) abrem no leitor da agenda, por cima da página, sem sair dela; o ícone ao lado do cartão baixa o arquivo"
+   ]
+  },
   {
    "version": "1.60.0",
    "date": "2026-12-16",
