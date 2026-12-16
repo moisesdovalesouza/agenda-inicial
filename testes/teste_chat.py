@@ -1,0 +1,130 @@
+"""Etapa 4, passo 3 (1.55.0): chat do Pacote Inicial (msagem) na agenda. Servidor Convex simulado (window.convex falso).
+Confere: entra com a sessão (token) e, na rede do trabalho, com a chave do aparelho; lista com colegas (tags) e amigos;
+filtro por tag e busca; abrir conversa, enviar com Enter, Ctrl+B; marcar como lidas; trocar status; adicionar colega
+como amigo; colega sem conta desligado; embutida no Termo não aparece; celular com botão acima da barra e tela cheia.
+Uso: python3 -m http.server 8765 na raiz e python3 testes/teste_chat.py"""
+import os, asyncio, tempfile
+from playwright.async_api import async_playwright
+URL = os.environ.get('AGENDA_URL', 'http://localhost:8765/index.html')
+SH = os.environ.get('SHOTS', tempfile.gettempdir()) + '/'
+IPH = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+falhas = []
+def ok(c, m):
+    print(('OK  ' if c else 'FALHA ') + m)
+    if not c: falhas.append(m)
+# Convex falso: guarda chamadas e responde as consultas assinadas; __push(nome) reenvia os dados às assinaturas.
+FAKE = r"""(via) => {
+  CLOUD.user = { id: 'eu-0000', email: 'moises@x.com' }; CLOUD.via = via; cloudSchedule = () => {};
+  if (via === 'ponte') localStorage.setItem(PONTE_KEY, 'k'.repeat(48));
+  cloudClient = async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'tk-moises' } } }) } });
+  const nome = (p) => new Proxy({}, { get: (_, k) => typeof k === 'string' ? (p ? p + ':' + k : nome(k)) : undefined });
+  const api = new Proxy({}, { get: (_, m) => new Proxy({}, { get: (_, f) => m + ':' + f }) });
+  window.__db = {
+    contatos: { contatos: [
+      { tipo: 'colega', userId: 'u1', nome: 'Ana Carolina Nogueira', tags: ['Moisés do Vale Advogado'], status: 'online', naoLidas: 2 },
+      { tipo: 'colega', userId: 'u2', nome: 'Beto Lima', tags: ['Cagece', 'Moisés do Vale Advogado'], status: 'away', amizade: 'amigo' },
+      { tipo: 'colega', userId: 'u3', nome: 'Carla Reis', tags: ['Cagece'], status: 'busy' },
+      { tipo: 'colega', nome: 'Eva Rocha', tags: ['Cagece'], status: 'offline' },
+      { tipo: 'amigo', userId: 'u6', nome: 'Zeca Almeida', tags: [], status: 'online' },
+    ] },
+    eu: { userId: 'me', nome: 'Moisés do Vale Souza', status: 'online' },
+    conversa: { u1: [{ id: 'm1', minha: false, texto: 'Bom dia! Viu o **prazo**?', tipo: 'text', em: Date.now() - 60000, lida: true }] },
+  };
+  window.__ch = []; const subs = [];
+  window.__push = () => subs.forEach(s => s.cb(s.dado()));
+  class ConvexClient {
+    constructor(url){ this.url = url; }
+    setAuth(f){ this.auth = f; __ch.push({ t: 'setAuth' }); }
+    async action(n, a){ __ch.push({ t: 'action', n, a: JSON.parse(JSON.stringify(a)) }); if (n === 'auth:signIn') return { tokens: { token: 'h.' + btoa(JSON.stringify({ exp: Date.now() / 1000 + 3600 })) + '.s', refreshToken: 'r' } }; return { colegas: 4 }; }
+    async mutation(n, a){ __ch.push({ t: 'mutation', n, a: JSON.parse(JSON.stringify(a)) });
+      if (n === 'pacote:enviar'){ (__db.conversa[a.para] = __db.conversa[a.para] || []).push({ id: 'n' + __ch.length, minha: true, texto: a.texto, tipo: 'text', em: Date.now(), lida: false }); setTimeout(__push, 10); }
+      if (n === 'pacote:marcarLidas'){ const c = __db.contatos.contatos.find(x => x.userId === a.de); if (c) c.naoLidas = 0; setTimeout(__push, 10); }
+      if (n === 'pacote:adicionarAmigo'){ __db.contatos.contatos.find(x => x.userId === a.userId).amizade = 'pedido'; setTimeout(__push, 10); }
+      if (n === 'userStatus:updateStatus'){ __db.eu.status = a.status; setTimeout(__push, 10); }
+      return null; }
+    onUpdate(n, a, cb){ const dado = () => JSON.parse(JSON.stringify(n === 'pacote:contatos' ? __db.contatos : n === 'pacote:meuStatus' ? __db.eu : (__db.conversa[a.com] || [])));
+      const s = { n, a, cb, dado }; subs.push(s); setTimeout(() => cb(dado()), 5); return () => subs.splice(subs.indexOf(s), 1); }
+    close(){}
+  }
+  window.convex = { ConvexClient, ConvexHttpClient: ConvexClient, anyApi: api };
+  _libs.convex = Promise.resolve();
+}"""
+async def caso(b, largura, tema, via='direto'):
+    cel = largura < 600; tag = f'{"cel" if cel else "pc"}-{tema}-{via}'
+    ctx = await b.new_context(viewport={'width': largura, 'height': 900}, user_agent=IPH if cel else None, color_scheme=tema, is_mobile=cel, has_touch=cel)
+    await ctx.add_init_script("localStorage.setItem('agendaInicial.conta','teste');")
+    pg = await ctx.new_page(); erros = []; pg.on('pageerror', lambda e: erros.append(str(e)))
+    await pg.goto(URL); await pg.wait_for_timeout(900)
+    await pg.evaluate(FAKE, via); await pg.evaluate("chatIniciar()"); await pg.wait_for_timeout(400)
+    ch = await pg.evaluate("__ch")
+    si = [c for c in ch if c.get('n') == 'auth:signIn']
+    esperado = {'chave': 'k' * 48} if via == 'ponte' else {'token': 'tk-moises'}
+    ok(len(si) == 1 and si[0]['a'] == {'provider': 'pacote', 'params': esperado}, f'{tag}: entra no msagem com a credencial do Pacote ({via})')
+    ok(any(c.get('n') == 'pacote:atualizar' for c in ch) and any(c.get('n') == 'userStatus:initializeUserStatus' for c in ch), f'{tag}: renova colegas e inicia o status')
+    barra = pg.locator('#chat .chat-barra')
+    ok(await barra.count() == 1 and '2' in await barra.inner_text(), f'{tag}: barra do chat com 2 não lidas')
+    await pg.screenshot(path=SH + f'chat-barra-{tag}.png')
+    await barra.click(); await pg.wait_for_timeout(200)
+    nomes = await pg.locator('#chat .chat-ct .cn').all_inner_texts()
+    ok(nomes == ['Ana Carolina Nogueira', 'Zeca Almeida', 'Carla Reis', 'Beto Lima', 'Eva Rocha'], f'{tag}: ordem da lista {nomes}')
+    ok(await pg.locator('#chat .chat-ct.sem .chat-cta[disabled]').count() == 1, f'{tag}: colega sem conta desligado')
+    ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('[data-ca=amigo]').count() == 1 and await pg.locator('#chat .chat-ct', has_text='Beto Lima').locator('[data-ca=amigo]').count() == 0, f'{tag}: + só em colega que não é amigo')
+    await pg.locator('#chat .chat-filtros button', has_text='Cagece').click(); await pg.wait_for_timeout(100)
+    ok(await pg.locator('#chat .chat-ct').count() == 3, f'{tag}: filtro Cagece')
+    await pg.locator('#chat .chat-filtros button', has_text='Todos').click()
+    await pg.locator('#chat .chat-busca').fill('zec'); await pg.wait_for_timeout(100)
+    ok(await pg.locator('#chat .chat-ct').count() == 1, f'{tag}: busca')
+    await pg.locator('#chat .chat-busca').fill('')
+    await pg.screenshot(path=SH + f'chat-lista-{tag}.png')
+    # adicionar amigo
+    await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('[data-ca=amigo]').click(); await pg.wait_for_timeout(150)
+    ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('.cped').count() == 1, f'{tag}: pedido enviado à Carla')
+    # status
+    await pg.locator('#chat .chat-stb').click(); await pg.locator('#chat .chat-menu [data-s=busy]').click(); await pg.wait_for_timeout(100)
+    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'] == {'status': 'busy'} for c in await pg.evaluate("__ch")), f'{tag}: troca de status')
+    # conversa
+    await pg.locator('#chat .chat-ct', has_text='Ana Carolina').locator('.chat-cta').click(); await pg.wait_for_timeout(250)
+    conv = pg.locator('#chat .chat-conv')
+    ok(await conv.count() == 1 and await conv.locator('.cmt b', has_text='prazo').count() == 1, f'{tag}: conversa aberta com o texto formatado')
+    ok(any(c.get('n') == 'pacote:marcarLidas' and c['a'] == {'de': 'u1'} for c in await pg.evaluate("__ch")), f'{tag}: marca como lidas ao abrir')
+    ta = conv.locator('textarea')
+    await ta.fill('ver prazo'); await ta.evaluate("e=>e.setSelectionRange(4,9)"); await ta.press('Control+b'); await ta.press('Enter'); await pg.wait_for_timeout(200)
+    env = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviar']
+    ok(len(env) == 1 and env[0]['a'] == {'para': 'u1', 'texto': 'ver **prazo**'}, f'{tag}: Enter envia com Ctrl+B')
+    ok(await conv.locator('.cm.minha .cmt b', has_text='prazo').count() == 1 and await ta.input_value() == '', f'{tag}: mensagem aparece e o campo limpa')
+    await pg.screenshot(path=SH + f'chat-conversa-{tag}.png')
+    if cel:
+        await ta.focus(); await pg.wait_for_timeout(150)
+        ok(await pg.evaluate("!document.querySelector('#barrafmt') || document.querySelector('#barrafmt').hidden"), f'{tag}: barra de formatação da agenda não aparece no chat')
+    if cel:
+        await conv.locator('[aria-label=Voltar]').click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator('#chat .chat-conv').count() == 0, f'{tag}: Voltar fecha a conversa')
+        await pg.locator('#chat [data-ca=recolher]').click(); await pg.wait_for_timeout(100)
+        bb = await pg.locator('#chat .chat-barra').bounding_box(); tb = await pg.locator('.tabbar').bounding_box()
+        ok(bb and tb and bb['y'] + bb['height'] <= tb['y'], f'{tag}: botão redondo acima da barra de abas')
+    else:
+        await conv.locator('[data-ca=minimizar]').click(); await pg.wait_for_timeout(100)
+        ok(await pg.locator('#chat .chat-amin', has_text='Ana').count() == 1, f'{tag}: minimizar vira aba pequena')
+        # recarregar: abas e aberto lembrados
+        ok(await pg.evaluate("JSON.parse(localStorage.getItem('agendaInicial.chat.abas'))[0].min") is True, f'{tag}: abas lembradas')
+    ok(not erros, f'{tag}: sem erros {erros[:2]}')
+    await ctx.close()
+async def embutida(b):
+    ctx = await b.new_context(viewport={'width': 1200, 'height': 800})
+    await ctx.add_init_script("localStorage.setItem('agendaInicial.conta','teste');")
+    pg = await ctx.new_page()
+    await pg.set_content(f'<iframe src="{URL}?embutido=1" style="width:1100px;height:700px"></iframe>'); await pg.wait_for_timeout(1500)
+    fr = pg.frames[1]
+    await fr.evaluate(FAKE, 'direto'); await fr.evaluate("chatIniciar()"); await pg.wait_for_timeout(300)
+    ok(await fr.locator('#chat').count() == 0 and not any(c.get('n') == 'auth:signIn' for c in await fr.evaluate("__ch")), 'embutida no Termo: sem chat (o do Termo já aparece)')
+    await ctx.close()
+async def main():
+    async with async_playwright() as pw:
+        b = await pw.chromium.launch()
+        for l, t in [(1440, 'light'), (1440, 'dark'), (390, 'light'), (390, 'dark')]: await caso(b, l, t)
+        await caso(b, 1440, 'light', 'ponte')
+        await embutida(b)
+        await b.close()
+    print('\n' + ('TUDO OK' if not falhas else f'{len(falhas)} FALHA(S)'))
+    raise SystemExit(1 if falhas else 0)
+asyncio.run(main())

@@ -1154,6 +1154,91 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .toast{bottom:calc(16px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px)}
 }
 @media print{.side,.topbar,.qlog,.hint,.acts{display:none!important}.app{display:block}.page{padding:0}}
+/* Chat do Pacote Inicial (msagem), 1.55.0: mesmo desenho do Termo, nas cores da agenda. Larguras de 288 px; cantos de 4 px. */
+.chat{position:fixed;right:24px;bottom:0;z-index:35;display:flex;align-items:flex-end;gap:8px;pointer-events:none;font-size:var(--fs);color:var(--text)}
+.chat>*>*,.chat .chat-abas>*{pointer-events:auto}
+.chat-abas,.chat-lado{display:flex;align-items:flex-end;gap:8px}
+.chat .ci{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border:0;border-radius:2px;background:transparent;color:var(--muted);cursor:pointer}
+.chat .ci svg{width:16px;height:16px}
+.chat .ci:hover:not(:disabled){background:var(--hover);color:var(--text)}
+.chat .ci:disabled{opacity:.4;cursor:default}
+.chat-barra{display:flex;align-items:center;gap:8px;width:288px;height:32px;padding:0 16px;border:1px solid var(--border);border-bottom:0;border-radius:var(--r) var(--r) 0 0;background:var(--bg);font-weight:600;cursor:pointer;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.chat-barra:hover{background:var(--hover)}
+.chat-barra svg{width:16px;height:16px}
+.chat-barra .cc{margin-left:auto}
+.chat-lista,.chat-conv{display:flex;flex-direction:column;width:288px;background:var(--bg);border:1px solid var(--border);border-bottom:0;border-radius:var(--r) var(--r) 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.chat-lista{height:456px}
+.chat-conv{height:384px}
+.chat-corpo{display:flex;flex-direction:column;flex:1;min-height:0}
+.chat-cab,.chat-cvc{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 0 16px;border-bottom:1px solid var(--border)}
+.chat-eu{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.chat-eut,.chat-ctt{display:flex;flex-direction:column;min-width:0;flex:1}
+.chat .cn{font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .csub{font-size:var(--fs-s);line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-stb{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;height:16px;padding:0;border:0;background:none;font-size:var(--fs-s);color:var(--muted);cursor:pointer}
+.chat-stb:hover{color:var(--text)}
+.chat-menu{position:absolute;top:44px;left:16px;z-index:2;display:flex;flex-direction:column;min-width:160px;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.chat-menu button{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border:0;border-radius:2px;background:none;text-align:left;cursor:pointer}
+.chat-menu button:hover,.chat-menu button.ativo{background:var(--hover)}
+.chat .cf{flex:none;width:24px;height:24px;border-radius:2px;object-fit:cover;background:var(--bg2)}
+.chat .cf-ini{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--muted);border:1px solid var(--border)}
+.chat .cfs{position:relative;display:inline-flex;flex:none}
+.chat .cfs .cp{position:absolute;right:-2px;bottom:-2px;box-shadow:0 0 0 2px var(--bg)}
+.chat .cp{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.chat .cp-online{background:var(--ok)}
+.chat .cp-busy{background:var(--danger)}
+.chat .cp-away{background:var(--accent)}
+.chat .cp-invisible{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.chat .cfs .cp-invisible{box-shadow:inset 0 0 0 1.5px var(--muted),0 0 0 2px var(--bg)}
+.chat .cp-offline{background:var(--muted);opacity:.45}
+.chat .cc{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:600;font-family:var(--mono)}
+.chat-filtros{display:flex;gap:4px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
+.chat-filtros::-webkit-scrollbar{display:none}
+.chat-filtros button{flex:none;max-width:160px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:transparent;font-size:var(--fs-s);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.chat-filtros button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-bg);color:var(--text);font-weight:600}
+.chat-busca{margin:8px 16px;height:28px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2)}
+.chat-contatos{flex:1;margin:0;padding:0 0 8px;list-style:none;overflow-y:auto}
+.chat-ct{display:flex;align-items:center;padding-right:8px}
+.chat-ct:hover{background:var(--hover)}
+.chat-cta{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:48px;padding:4px 8px 4px 16px;border:0;background:none;text-align:left;cursor:pointer}
+.chat-ct.sem .chat-cta{cursor:default;opacity:.55}
+.chat .ctags{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
+.chat .ctags .csub{flex:none}
+.chat .ctag{flex:none;max-width:120px;height:16px;padding:0 4px;border:1px solid var(--border);border-radius:2px;font-size:10px;line-height:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .ctag.colega{border-color:var(--accent);color:var(--text)}
+.chat .ctag.amigo{border-style:dashed}
+.chat .cped{flex:none;font-size:10px;color:var(--muted)}
+.chat-vazio,.chat-aviso{margin:0;padding:16px;color:var(--muted);font-size:var(--fs-s);line-height:16px}
+.chat-amin{display:flex;align-items:center;gap:8px;width:160px;height:32px;padding:0 8px;border:1px solid var(--border);border-bottom:0;border-radius:var(--r) var(--r) 0 0;background:var(--bg);cursor:pointer}
+.chat-amin .cn{flex:1;text-align:left}
+.chat-amin:hover{background:var(--hover)}
+.chat-msgs{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 16px;overflow-y:auto;background:var(--bg2)}
+.chat .cm{display:flex;flex-direction:column;align-items:flex-start;max-width:85%}
+.chat .cm.nova{margin-top:8px}
+.chat .cm.minha{align-self:flex-end;align-items:flex-end}
+.chat .cmt{padding:4px 8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);line-height:20px;word-break:break-word}
+.chat .cm.minha .cmt{background:var(--accent-bg);border-color:transparent}
+.chat .cmt a{color:inherit;text-decoration:underline}
+.chat .carq{color:var(--muted);font-style:italic}
+.chat .cmh{margin-top:2px;font-size:10px;line-height:12px;color:var(--muted);font-family:var(--mono)}
+.chat-erro{margin:0;padding:4px 16px;font-size:var(--fs-s);color:var(--danger);border-top:1px solid var(--border)}
+.chat-esc{display:flex;align-items:flex-end;gap:4px;padding:8px;border-top:1px solid var(--border)}
+.chat-esc textarea{flex:1;min-height:32px;max-height:96px;padding:5px 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);line-height:20px;resize:none;field-sizing:content}
+.chat .chat-env{width:32px;height:32px;color:var(--text)}
+.chat .chat-env:not(:disabled){background:var(--accent);color:var(--on-accent)}
+.chat .chat-env:not(:disabled):hover{background:var(--accent-strong);color:var(--on-accent)}
+.chat :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* Celular: botão redondo acima da barra de abas; lista e conversa em tela cheia (acima da barra). */
+.chat.cel{right:16px;bottom:calc(60px + env(safe-area-inset-bottom) + 16px)}
+.chat.cel .chat-barra{position:relative;width:48px;height:48px;padding:0;justify-content:center;border:1px solid var(--border);border-radius:50%;box-shadow:var(--shadow)}
+.chat.cel .chat-barra svg{width:20px;height:20px}
+.chat.cel .chat-barra .cc{position:absolute;top:-4px;right:-4px;margin:0}
+.chat.cel .chat-lista,.chat-conv.cel{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;z-index:36}
+.chat-conv.cel{z-index:37}
+.chat.cel .chat-cta{min-height:56px}
+.chat.cel .chat-busca,.chat-conv.cel textarea{height:36px;font-size:16px}
+.chat-conv.cel textarea{height:auto;min-height:36px}
+@media print{.chat{display:none}}
 </style>
 </head>
 <body>
@@ -1182,7 +1267,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.54.0';    // versão do programa
+const APP_RELEASE = '1.55.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -4990,7 +5075,7 @@ function buscaArquivosTela(){
 
 /* Celular: o sistema não deixa um site pôr opções no menu de copiar/colar. Como no Notion, uma barra
    fica logo acima do teclado enquanto se escreve, com negrito, itálico, tachado e marca-texto. */
-const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && !(t.closest && t.closest('.tme, .entry.termo')) && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
+const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && !(t.closest && t.closest('.tme, .entry.termo, #chat')) && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
@@ -5571,7 +5656,7 @@ async function cloudSync(full){
       for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); compReenviar(); partilhasPuxar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); compReenviar(); partilhasPuxar(); chatIniciar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
@@ -5888,8 +5973,258 @@ async function checkUpdate(manual){
   renderSide(); if (ui.view === 'config') render(false);
 }
 
+/* ---------------- Chat do Pacote Inicial (msagem) — etapa 4, passo 3 (1.55.0) ----------------
+   O mesmo chat do Termo Inicial (servidor Convex do msagem): lista no canto inferior direito, conversas em abas no rodapé.
+   Entra sem novo login: signIn "pacote" com a sessão do Supabase ou, na rede do trabalho, com a chave do aparelho (ponte).
+   Colegas dos escritórios e ambientes aparecem sozinhos, com tags; amigos do msagem também. Colega vira amigo só por
+   pedido aceito. Embutida no Termo, não aparece (o chat do Termo já está por cima). Regras em msagem/convex/pacote.ts. */
+const CHAT_URL = 'https://canny-clam-396.convex.cloud';
+const CHAT_K = 'agendaInicial.chat';
+const CHAT = { cli: null, api: null, dono: '', entrando: false, pronto: false, aviso: '', contatos: null, eu: null, aberto: false, abas: [], conv: {}, subs: {}, filtro: 'todos', busca: '', menu: false, tentativa: 0, vivo: 0 };
+const CHAT_ST = { online: 'Disponível', away: 'Ausente', busy: 'Ocupado', invisible: 'Invisível', offline: 'Offline' };
+const CHAT_PESO = { online: 0, busy: 1, away: 2, offline: 3 };
+const chatLer = (k, p) => { try { const v = localStorage.getItem(CHAT_K + '.' + k); return v ? JSON.parse(v) : p; } catch(e){ return p; } };
+const chatGravar = (k, v) => { try { localStorage.setItem(CHAT_K + '.' + k, JSON.stringify(v)); } catch(e){} };
+const chatSemAc = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const chatIni = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
+/** Texto da mensagem em HTML seguro: **negrito**, *itálico*, links e quebras (igual ao Termo). */
+function chatTexto(t){
+  return esc(t)
+    .replace(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*\w])\*(\S(?:[^*\n]*\S)?)\*(?![*\w])/g, '$1<i>$2</i>')
+    .replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)
+    .replace(/\n/g, '<br>');
+}
+/** Ctrl+B / Ctrl+I: põe (ou tira) as marcas em volta da seleção. */
+function chatEnvolver(v, a, b, m){
+  const n = m.length, an = v.slice(0, a), me = v.slice(a, b), de = v.slice(b);
+  if (an.endsWith(m) && de.startsWith(m) && !(m === '*' && (an.endsWith('**') || de.startsWith('**')))) return { v: an.slice(0, -n) + me + de.slice(n), a: a - n, b: b - n };
+  return { v: an + m + me + m + de, a: a + n, b: b + n };
+}
+function chatHora(em){
+  const d = new Date(em), h = new Date(), hm = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === h.toDateString() ? hm : `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hm}`;
+}
+function chatFiltrados(){
+  const b = chatSemAc(CHAT.busca.trim()), f = CHAT.filtro;
+  return (CHAT.contatos || [])
+    .filter(c => f === 'todos' ? true : f === 'amigos' ? (c.tipo === 'amigo' || c.amizade === 'amigo') : c.tags.includes(f.slice(4)))
+    .filter(c => !b || chatSemAc(c.nome).includes(b) || c.tags.some(t => chatSemAc(t).includes(b)))
+    .sort((x, y) => Number(!x.userId) - Number(!y.userId) || Number(!(x.naoLidas || 0)) - Number(!(y.naoLidas || 0)) || CHAT_PESO[x.status] - CHAT_PESO[y.status] || x.nome.localeCompare(y.nome, 'pt-BR'));
+}
+const chatPorId = id => (CHAT.contatos || []).find(c => c.userId === id);
+
+/* --- conexão --- */
+/** Credencial do Pacote: na rede do trabalho, a chave do aparelho; fora, a sessão do Supabase. */
+async function chatCredencial(){
+  if (CLOUD.via === 'ponte'){ const chave = ponteChave(); return chave ? { chave } : null; }
+  const { data } = await (await cloudClient()).auth.getSession();
+  return data && data.session ? { token: data.session.access_token } : null;
+}
+const chatExp = jwt => { try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000; } catch(e){ return 0; } };
+async function chatEntrarCom(cred){
+  const r = await CHAT.cli.action(CHAT.api.auth.signIn, { provider: 'pacote', params: cred });
+  if (!r || !r.tokens || !r.tokens.token) throw new Error('Não foi possível entrar no chat');
+  chatGravar('tokens', { dono: CLOUD.user.id, token: r.tokens.token, refresh: r.tokens.refreshToken });
+}
+/** Token do Convex Auth (renovado pelo refresh; se não der, entra de novo com a credencial do Pacote). */
+async function chatToken({ forceRefreshToken } = {}){
+  let t = chatLer('tokens', null);
+  if (!t || t.dono !== (CLOUD.user && CLOUD.user.id)) return null;
+  if (!forceRefreshToken && chatExp(t.token) > Date.now() + 60000) return t.token;
+  try {
+    const r = await new convex.ConvexHttpClient(CHAT_URL).action(CHAT.api.auth.signIn, { refreshToken: t.refresh });
+    if (r && r.tokens){ chatGravar('tokens', { dono: t.dono, token: r.tokens.token, refresh: r.tokens.refreshToken }); return r.tokens.token; }
+  } catch(e){}
+  try { const cred = await chatCredencial(); if (cred){ await chatEntrarCom(cred); return chatLer('tokens', {}).token || null; } } catch(e){}
+  return null;
+}
+/** Liga o chat (uma vez por pessoa; chamado a cada sincronização). Embutida no Termo, não aparece. */
+async function chatIniciar(){
+  if (EMB || !CLOUD.user || CHAT.entrando) return;
+  if (CHAT.dono && CHAT.dono !== CLOUD.user.id) chatSair();
+  if (CHAT.pronto && CHAT.dono === CLOUD.user.id){ if (Date.now() - CHAT.vivo > 10 * 60000) chatRenovarColegas(); return; }
+  if (CHAT.tentativa && Date.now() - CHAT.tentativa < 60000) return;
+  CHAT.entrando = true; CHAT.tentativa = Date.now(); CHAT.dono = CLOUD.user.id;
+  CHAT.aberto = chatLer('aberto', false); CHAT.abas = chatLer('abas', []);
+  CHAT.aviso = 'Entrando no chat…'; chatRender();
+  try {
+    await lib('convex');
+    CHAT.api = convex.anyApi;
+    CHAT.cli = CHAT.cli || new convex.ConvexClient(CHAT_URL);
+    const t = chatLer('tokens', null);
+    if (!t || t.dono !== CLOUD.user.id){
+      const cred = await chatCredencial(); if (!cred) throw new Error('sem sessão');
+      await chatEntrarCom(cred);
+    }
+    CHAT.cli.setAuth(chatToken);
+    CHAT.subs.contatos = CHAT.cli.onUpdate(CHAT.api.pacote.contatos, {}, r => { CHAT.contatos = (r && r.contatos) || []; CHAT.aviso = ''; chatRender(); chatLidas(); }, () => {});
+    CHAT.subs.eu = CHAT.cli.onUpdate(CHAT.api.pacote.meuStatus, {}, r => { CHAT.eu = r; chatRender(); }, () => {});
+    CHAT.cli.mutation(CHAT.api.userStatus.initializeUserStatus, {}).catch(() => {});
+    CHAT.pronto = true; CHAT.aviso = 'Carregando contatos…';
+    chatRenovarColegas();
+    clearInterval(CHAT.timer);
+    CHAT.timer = setInterval(() => { if (document.visibilityState === 'visible' && CHAT.cli) CHAT.cli.mutation(CHAT.api.userStatus.updateLastSeen, {}).catch(() => {}); }, 60000);
+    CHAT.abas.filter(a => !a.min).forEach(a => chatAssinar(a.id));
+  } catch(e){
+    console.warn('chat', e);
+    CHAT.pronto = false; CHAT.aviso = 'Não foi possível entrar no chat agora. Tento de novo em instantes.';
+  } finally { CHAT.entrando = false; chatRender(); }
+}
+async function chatRenovarColegas(){
+  CHAT.vivo = Date.now();
+  try { const cred = await chatCredencial(); if (cred) await CHAT.cli.action(CHAT.api.pacote.atualizar, cred); } catch(e){}
+}
+function chatSair(){
+  Object.values(CHAT.subs).forEach(u => { try { u(); } catch(e){} });
+  CHAT.subs = {}; CHAT.conv = {}; CHAT.contatos = null; CHAT.eu = null; CHAT.pronto = false; CHAT.dono = '';
+  clearInterval(CHAT.timer); try { localStorage.removeItem(CHAT_K + '.tokens'); } catch(e){}
+  if (CHAT.cli){ try { CHAT.cli.close(); } catch(e){} CHAT.cli = null; }
+  const r = $('#chat'); if (r) r.remove();
+}
+function chatAssinar(id){
+  if (!CHAT.cli || CHAT.subs['c:' + id]) return;
+  CHAT.subs['c:' + id] = CHAT.cli.onUpdate(CHAT.api.pacote.conversa, { com: id }, m => { CHAT.conv[id] = m || []; chatRender(); chatLidas(); }, () => {});
+}
+function chatSoltar(id){ const u = CHAT.subs['c:' + id]; if (u){ try { u(); } catch(e){} delete CHAT.subs['c:' + id]; } }
+/** Conversa aberta com a tela visível: marca como lidas as mensagens que chegam. */
+function chatLidas(){
+  if (document.visibilityState !== 'visible' || !CHAT.cli) return;
+  const vis = CEL ? (CHAT.aberto ? CHAT.abas.filter(a => !a.min).slice(-1) : []) : CHAT.abas.filter(a => !a.min).slice(-3);
+  for (const a of vis){ const c = chatPorId(a.id); if (c && c.naoLidas) CHAT.cli.mutation(CHAT.api.pacote.marcarLidas, { de: a.id }).catch(() => {}); }
+}
+document.addEventListener('visibilitychange', () => chatLidas());
+function chatSalvarAbas(){ chatGravar('abas', CHAT.abas); }
+
+/* --- tela (o campo de texto e a busca não são refeitos, para não perder o que se está escrevendo) --- */
+const CHAT_IC = {
+  chat: '<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  menos: '<svg viewBox="0 0 16 16"><path d="M4 8h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  mais: '<svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  enviar: '<svg viewBox="0 0 16 16"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  voltar: '<svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+const chatPonto = s => `<span class="cp cp-${s}" title="${CHAT_ST[s]}"></span>`;
+const chatFoto = (nome, foto) => foto ? `<img class="cf" src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="cf cf-ini">${esc(chatIni(nome))}</span>`;
+function chatRaiz(){
+  let r = $('#chat');
+  if (!r){
+    r = document.createElement('div'); r.id = 'chat'; r.className = 'chat';
+    r.innerHTML = '<div class="chat-abas"></div><div class="chat-lado"></div>';
+    document.body.appendChild(r);
+    r.addEventListener('click', chatClique);
+    r.addEventListener('keydown', chatTecla);
+    r.addEventListener('input', e => { if (e.target.matches('.chat-busca')){ CHAT.busca = e.target.value; chatRenderLista(); } });
+  }
+  return r;
+}
+function chatRender(){
+  if (EMB || !CLOUD.user){ const r = $('#chat'); if (r) r.remove(); return; }
+  const r = chatRaiz();
+  r.classList.toggle('cel', !!CEL);
+  const lado = r.querySelector('.chat-lado');
+  const nl = (CHAT.contatos || []).reduce((s, c) => s + (c.naoLidas || 0), 0);
+  if (!CHAT.aberto){
+    lado.innerHTML = `<button class="chat-barra" data-ca="abrir" title="Abrir o chat" aria-label="Abrir o chat${nl ? `, ${nl} não lida${nl === 1 ? '' : 's'}` : ''}">${CEL ? CHAT_IC.chat : `${CHAT.eu ? chatPonto(CHAT.eu.status) : CHAT_IC.chat}<span>Chat</span>`}${nl ? `<span class="cc">${nl > 99 ? '99+' : nl}</span>` : ''}</button>`;
+  } else {
+    if (!lado.querySelector('.chat-lista')){
+      lado.innerHTML = `<section class="chat-lista" aria-label="Chat"><header class="chat-cab"></header><div class="chat-corpo"><div class="chat-filtros" role="tablist"></div><input class="chat-busca" type="search" placeholder="Procurar pessoa ou lugar" aria-label="Procurar"><ul class="chat-contatos"></ul></div><p class="chat-aviso"></p></section>`;
+      lado.querySelector('.chat-busca').value = CHAT.busca;
+    }
+    const eu = CHAT.eu;
+    lado.querySelector('.chat-cab').innerHTML = `<div class="chat-eu">${eu ? chatFoto(eu.nome, eu.foto) : ''}<div class="chat-eut"><span class="cn">${esc((eu && eu.nome) || 'Chat')}</span>${eu ? `<button class="chat-stb" data-ca="menu">${chatPonto(eu.status)}${CHAT_ST[eu.status]}</button>` : ''}</div></div><button class="ci" data-ca="recolher" title="Recolher o chat" aria-label="Recolher o chat">${CEL ? CHAT_IC.x : CHAT_IC.menos}</button>`
+      + (CHAT.menu && eu ? `<div class="chat-menu" role="menu">${['online', 'busy', 'away', 'invisible', 'offline'].map(s => `<button data-ca="status" data-s="${s}" class="${eu.status === s ? 'ativo' : ''}">${chatPonto(s)}${CHAT_ST[s]}</button>`).join('')}</div>` : '');
+    const av = lado.querySelector('.chat-aviso');
+    av.textContent = CHAT.aviso || ''; av.hidden = !CHAT.aviso;
+    lado.querySelector('.chat-corpo').hidden = !!CHAT.aviso;
+    chatRenderLista();
+  }
+  chatRenderAbas(r);
+}
+function chatRenderLista(){
+  const lado = $('#chat .chat-lado'); if (!lado || !lado.querySelector('.chat-lista')) return;
+  const l = CHAT.contatos || [];
+  const tags = [...new Set(l.flatMap(c => c.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const temAmigos = l.some(c => c.tipo === 'amigo' || c.amizade === 'amigo');
+  const fb = (k, txt) => `<button role="tab" data-ca="filtro" data-f="${esc(k)}" aria-selected="${CHAT.filtro === k}" title="${esc(txt)}">${esc(txt)}</button>`;
+  lado.querySelector('.chat-filtros').innerHTML = fb('todos', 'Todos') + (temAmigos ? fb('amigos', 'Amigos') : '') + tags.map(t => fb('tag:' + t, t)).join('');
+  const vis = chatFiltrados();
+  lado.querySelector('.chat-contatos').innerHTML = (vis.length ? '' : `<li class="chat-vazio">${l.length ? 'Ninguém com esse filtro.' : 'Sem colegas nem amigos ainda. Colegas dos seus escritórios e ambientes aparecem aqui sozinhos.'}</li>`)
+    + vis.map(c => `<li class="chat-ct${c.userId ? '' : ' sem'}"><button class="chat-cta" data-ca="conversar" data-id="${esc(c.userId || '')}" ${c.userId ? '' : 'disabled'} title="${esc(c.userId ? `Conversar com ${c.nome}${c.statusMessage ? ' — ' + c.statusMessage : ''}` : `${c.nome} ainda não entrou no chat`)}"><span class="cfs">${chatFoto(c.nome, c.foto)}${chatPonto(c.status)}</span><span class="chat-ctt"><span class="cn">${esc(c.nome)}</span><span class="ctags">${c.userId ? '' : '<span class="csub">ainda não entrou ·</span>'}<span class="ctag ${c.tipo}">${c.tipo}</span>${c.tags.map(t => `<span class="ctag">${esc(t)}</span>`).join('')}</span></span>${c.naoLidas ? `<span class="cc">${c.naoLidas}</span>` : ''}</button>`
+      + (c.tipo === 'colega' && c.userId ? (c.amizade === 'amigo' ? '' : c.amizade === 'pedido' ? '<span class="cped" title="Pedido de amizade enviado; a pessoa aceita no msagem">pedido enviado</span>' : `<button class="ci" data-ca="amigo" data-id="${esc(c.userId)}" title="${esc(`Adicionar ${c.nome} como amigo no msagem (a pessoa precisa aceitar)`)}" aria-label="${esc(`Adicionar ${c.nome} como amigo`)}">${CHAT_IC.mais}</button>`) : '') + '</li>').join('');
+}
+function chatRenderAbas(r){
+  const box = r.querySelector('.chat-abas');
+  const validas = CHAT.abas.filter(a => chatPorId(a.id));
+  const abertas = CEL ? (CHAT.aberto ? validas.filter(a => !a.min).slice(-1) : []) : validas.filter(a => !a.min).slice(-3);
+  const mins = CEL ? [] : validas.filter(a => !abertas.includes(a));
+  // tira o que não está mais aberto
+  box.querySelectorAll('[data-aba]').forEach(el => { if (!abertas.some(a => a.id === el.dataset.aba)) el.remove(); });
+  box.querySelectorAll('.chat-amin').forEach(el => el.remove());
+  for (const a of abertas){
+    const c = chatPorId(a.id);
+    let sec = box.querySelector(`[data-aba="${CSS.escape(a.id)}"]`);
+    if (!sec){
+      sec = document.createElement('section'); sec.className = 'chat-conv'; sec.dataset.aba = a.id;
+      sec.innerHTML = `<header class="chat-cvc"></header><div class="chat-msgs"></div><p class="chat-erro" hidden></p><div class="chat-esc"><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem" title="Enter envia · Shift+Enter quebra a linha · Ctrl+B negrito · Ctrl+I itálico"></textarea><button class="ci chat-env" data-ca="enviar" disabled title="Enviar (Enter)" aria-label="Enviar">${CHAT_IC.enviar}</button></div>`;
+      sec.querySelector('textarea').addEventListener('input', e => { sec.querySelector('.chat-env').disabled = !e.target.value.trim(); });
+      box.appendChild(sec);
+      if (!CEL || CHAT.aberto) setTimeout(() => { const t = sec.querySelector('textarea'); if (t) t.focus(); }, 0);
+    }
+    sec.classList.toggle('cel', !!CEL);
+    sec.querySelector('textarea').setAttribute('aria-label', `Mensagem para ${c.nome}`);
+    sec.querySelector('.chat-cvc').innerHTML = `${CEL ? `<button class="ci" data-ca="fechar" data-id="${esc(a.id)}" aria-label="Voltar">${CHAT_IC.voltar}</button>` : ''}<span class="cfs">${chatFoto(c.nome, c.foto)}${chatPonto(c.status)}</span><span class="chat-ctt"><span class="cn">${esc(c.nome)}</span><span class="csub" title="${esc(c.tags.join(', '))}">${esc(c.statusMessage || CHAT_ST[c.status])}${c.tags.length ? ' · ' + esc(c.tags.join(', ')) : ''}</span></span>${CEL ? '' : `<button class="ci" data-ca="minimizar" data-id="${esc(a.id)}" title="Minimizar" aria-label="Minimizar">${CHAT_IC.menos}</button><button class="ci" data-ca="fechar" data-id="${esc(a.id)}" title="Fechar" aria-label="Fechar">${CHAT_IC.x}</button>`}`;
+    const ms = CHAT.conv[a.id], box2 = sec.querySelector('.chat-msgs');
+    const embaixo = box2.scrollHeight - box2.scrollTop - box2.clientHeight < 40;
+    const h = ms === undefined ? '<p class="chat-aviso">Carregando…</p>' : (ms.length ? '' : '<p class="chat-aviso">Nenhuma mensagem ainda. Diga olá.</p>') + ms.map((m, i) => {
+      const nova = i === 0 || ms[i - 1].minha !== m.minha || m.em - ms[i - 1].em > 300000;
+      return `<div class="cm${m.minha ? ' minha' : ''}${nova ? ' nova' : ''}">${m.tipo === 'file' ? `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')} (abra no msagem)</span>` : `<span class="cmt">${chatTexto(m.texto)}</span>`}${nova || i === ms.length - 1 ? `<span class="cmh">${chatHora(m.em)}${m.minha && m.lida ? ' · lida' : ''}</span>` : ''}</div>`;
+    }).join('');
+    if (box2.dataset.h !== h){ box2.innerHTML = h; box2.dataset.h = h; if (embaixo || !box2.dataset.rolou){ box2.scrollTop = box2.scrollHeight; box2.dataset.rolou = '1'; } }
+  }
+  for (const a of mins){
+    const c = chatPorId(a.id);
+    const b = document.createElement('button'); b.className = 'chat-amin'; b.dataset.ca = 'desminimizar'; b.dataset.id = a.id; b.title = `Abrir a conversa com ${c.nome}`;
+    b.innerHTML = `${chatPonto(c.status)}<span class="cn">${esc(c.nome)}</span>${c.naoLidas ? `<span class="cc">${c.naoLidas}</span>` : ''}`;
+    box.appendChild(b);
+  }
+}
+async function chatEnviar(sec){
+  const ta = sec.querySelector('textarea'), t = ta.value.trim(), er = sec.querySelector('.chat-erro'), bt = sec.querySelector('.chat-env');
+  if (!t || bt.dataset.ocupado) return;
+  bt.dataset.ocupado = '1'; bt.disabled = true; er.hidden = true;
+  try { await CHAT.cli.mutation(CHAT.api.pacote.enviar, { para: sec.dataset.aba, texto: t }); ta.value = ''; }
+  catch(e){ er.textContent = String(e && e.message || e).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível enviar.'; er.hidden = false; }
+  finally { delete bt.dataset.ocupado; bt.disabled = !ta.value.trim(); ta.focus(); }
+}
+function chatClique(e){
+  const b = e.target.closest('[data-ca]'); if (!b) return;
+  const id = b.dataset.id, ac = b.dataset.ca;
+  if (ac === 'abrir'){ CHAT.aberto = true; chatGravar('aberto', true); chatRender(); chatLidas(); }
+  else if (ac === 'recolher'){ CHAT.aberto = false; CHAT.menu = false; chatGravar('aberto', false); chatRender(); }
+  else if (ac === 'menu'){ CHAT.menu = !CHAT.menu; chatRender(); }
+  else if (ac === 'status'){ CHAT.menu = false; CHAT.cli && CHAT.cli.mutation(CHAT.api.userStatus.updateStatus, { status: b.dataset.s }).catch(() => {}); if (CHAT.eu) CHAT.eu.status = b.dataset.s; chatRender(); }
+  else if (ac === 'filtro'){ CHAT.filtro = b.dataset.f; chatRenderLista(); }
+  else if (ac === 'conversar' && id){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
+  else if (ac === 'fechar'){ CHAT.abas = CHAT.abas.filter(a => a.id !== id); chatSoltar(id); chatSalvarAbas(); chatRender(); }
+  else if (ac === 'minimizar'){ CHAT.abas = CHAT.abas.map(a => a.id === id ? { id, min: true } : a); chatSoltar(id); chatSalvarAbas(); chatRender(); }
+  else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
+  else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
+  else if (ac === 'amigo' && id){ b.disabled = true; CHAT.cli.mutation(CHAT.api.pacote.adicionarAmigo, { userId: id }).then(() => toast('Pedido de amizade enviado. A pessoa aceita no msagem.')).catch(er => { b.disabled = false; toast('Não foi possível: ' + String(er.message || er).split('\n')[0]); }); }
+}
+function chatTecla(e){
+  const ta = e.target.closest('.chat-conv textarea'); if (!ta) return;
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatEnviar(ta.closest('.chat-conv')); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'i')){
+    e.preventDefault(); e.stopPropagation();
+    const r = chatEnvolver(ta.value, ta.selectionStart, ta.selectionEnd, e.key === 'b' ? '**' : '*');
+    ta.value = r.v; ta.setSelectionRange(r.a, r.b); ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
 /* ---------------- Visualizador de arquivos ---------------- */
-const LIBS = { jszip: 'assets/lib/jszip.min.js', docx: 'assets/lib/docx-preview.min.js', xlsx: 'assets/lib/xlsx.full.min.js', pptx: 'assets/lib/pptx-preview.umd.js', marked: 'assets/lib/marked.umd.js', turndown: 'assets/lib/turndown.umd.js', gfm: 'assets/lib/turndown-plugin-gfm.js', supabase: 'assets/lib/supabase.umd.js' };
+const LIBS = { jszip: 'assets/lib/jszip.min.js', docx: 'assets/lib/docx-preview.min.js', xlsx: 'assets/lib/xlsx.full.min.js', pptx: 'assets/lib/pptx-preview.umd.js', marked: 'assets/lib/marked.umd.js', turndown: 'assets/lib/turndown.umd.js', gfm: 'assets/lib/turndown-plugin-gfm.js', supabase: 'assets/lib/supabase.umd.js', convex: 'assets/lib/convex.browser.js' };
 const _libs = {};
 function lib(k){
   return _libs[k] || (_libs[k] = new Promise((res, rej) => {

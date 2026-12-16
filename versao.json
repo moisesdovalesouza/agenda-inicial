@@ -1,10 +1,17 @@
 {
- "version": "1.54.0",
+ "version": "1.55.0",
  "date": "2026-12-16",
  "notes": [
-  "Arquivos compartilhados: no botão de pessoas da linha do arquivo (no celular, na ficha do arquivo), escolha colegas do ambiente; a agenda dá permissão de leitura no seu Google Drive ou OneDrive para o e-mail de cada um. O arquivo aparece para a pessoa em Arquivos › Compartilhados comigo e abre no Drive. Parar tira a permissão. Símbolo ao lado do nome mostra o que está compartilhado."
+  "Chat do Pacote Inicial na agenda: o mesmo chat do Termo, no canto inferior direito. Colegas dos seus escritórios e ambientes aparecem sozinhos, com a etiqueta do lugar; amigos do msagem também. Filtro por etiqueta, busca, seu status, conversas em abas (Enter envia, Ctrl+B negrito, Ctrl+I itálico) e Adicionar como amigo, que manda um pedido. Entra sem novo login; na rede do trabalho, pelo código do aparelho. No celular, um botão redondo acima das abas. Dentro do Termo, aparece só o do Termo."
  ],
  "historico": [
+  {
+   "version": "1.55.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat do Pacote Inicial na agenda: o mesmo chat do Termo, no canto inferior direito. Colegas dos seus escritórios e ambientes aparecem sozinhos, com a etiqueta do lugar; amigos do msagem também. Filtro por etiqueta, busca, seu status, conversas em abas (Enter envia, Ctrl+B negrito, Ctrl+I itálico) e Adicionar como amigo, que manda um pedido. Entra sem novo login; na rede do trabalho, pelo código do aparelho. No celular, um botão redondo acima das abas. Dentro do Termo, aparece só o do Termo."
+   ]
+  },
   {
    "version": "1.54.0",
    "date": "2026-12-16",
