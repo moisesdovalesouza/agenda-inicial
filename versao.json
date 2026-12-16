@@ -1,10 +1,17 @@
 {
- "version": "1.58.0",
+ "version": "1.59.0",
  "date": "2026-12-16",
  "notes": [
-  "Chat: cartão da pessoa ao clicar na foto (trabalho, e-mail, online há x com privacidade); Chamar atenção passa para o cartão"
+  "Chat: abas Todos, Colegas e Amigos com seções (lugares de trabalho e seções suas de amigos); mensagem pessoal numa linha própria"
  ],
  "historico": [
+  {
+   "version": "1.59.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat: abas Todos, Colegas e Amigos com seções (lugares de trabalho e seções suas de amigos); mensagem pessoal numa linha própria"
+   ]
+  },
   {
    "version": "1.58.0",
    "date": "2026-12-16",

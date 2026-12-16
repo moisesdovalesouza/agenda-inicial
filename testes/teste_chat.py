@@ -30,7 +30,8 @@ FAKE = r"""(via) => {
       { tipo: 'amigo', userId: 'u6', nome: 'Zeca Almeida', tags: [], status: 'online' },
     ] },
     eu: { userId: 'me', nome: 'Moisés do Vale Souza', status: 'online', statusMessage: 'Na Cagece até 17h' },
-    prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: false, abrirAberto: false, compacta: false },
+    prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: false, abrirAberto: false, compacta: false, todos: 'status', offline: 'separado' },
+    secoes: [{ id: 'fam', nome: 'Família' }],
     atencoes: [],
     cartao: { u1: { userId: 'u1', nome: 'Ana Carolina Nogueira', username: 'anacarolina', status: 'online', tipo: 'colega', email: 'ana@exemplo.com.br', redes: [],
       lugares: [{ tipo: 'escritorio', nome: 'Moisés do Vale Advogado', funcao: 'advogado', oab: 'CE 00.000', desde: '2025-03-10T12:00:00Z' }] },
@@ -51,7 +52,7 @@ FAKE = r"""(via) => {
       if (n === 'pacote:salvarPreferencias'){ Object.assign(__db.prefs, a); setTimeout(__push, 10); }
       if (n === 'pacote:salvarRecado'){ __db.eu.statusMessage = a.texto; setTimeout(__push, 10); }
       return null; }
-    onUpdate(n, a, cb){ const dado = () => JSON.parse(JSON.stringify(n === 'pacote:contatos' ? __db.contatos : n === 'pacote:meuStatus' ? __db.eu : n === 'pacote:preferencias' ? __db.prefs : n === 'pacote:atencoes' ? __db.atencoes : n === 'pacote:cartao' ? (__db.cartao[a.userId] || null) : (__db.conversa[a.com] || [])));
+    onUpdate(n, a, cb){ const dado = () => JSON.parse(JSON.stringify(n === 'pacote:contatos' ? __db.contatos : n === 'pacote:meuStatus' ? __db.eu : n === 'pacote:preferencias' ? __db.prefs : n === 'pacote:atencoes' ? __db.atencoes : n === 'pacote:cartao' ? (__db.cartao[a.userId] || null) : n === 'pacote:secoes' ? __db.secoes : (__db.conversa[a.com] || [])));
       const s = { n, a, cb, dado }; subs.push(s); setTimeout(() => cb(dado()), 5); return () => subs.splice(subs.indexOf(s), 1); }
     close(){}
   }
@@ -79,20 +80,36 @@ async def caso(b, largura, tema, via='direto'):
     grupos = await pg.locator('#chat .chat-grupo').all_inner_texts()
     ok(len(grupos) == 2 and grupos[0].startswith('DISPON') and grupos[0].endswith('4') and 'OFFLINE' in grupos[1].upper() and grupos[1].endswith('1'), f'{tag}: grupos {grupos}')
     ok('Na Cagece até 17h' in await pg.locator('#chat .chat-lista .chat-rec').inner_text(), f'{tag}: mensagem pessoal sob o nome')
-    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
+    await pg.locator('#chat [data-ca=sec][data-k="todos/offline"]').click(); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-ct.sem .chat-cta[disabled]').count() == 1, f'{tag}: Offline abre e mostra colega sem conta desligado')
     ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('[data-ca=amigo]').count() == 1 and await pg.locator('#chat .chat-ct', has_text='Beto Lima').locator('[data-ca=amigo]').count() == 0, f'{tag}: + só em colega que não é amigo')
-    await pg.locator('#chat .chat-filtros button', has_text='Cagece').click(); await pg.wait_for_timeout(100)
-    ok(await pg.locator('#chat .chat-ct').count() == 3, f'{tag}: filtro Cagece')
-    await pg.locator('#chat .chat-filtros button', has_text='Todos').click()
+    # Todos por seções: Colegas (por lugar) e Amigos (por seção), Offline no fim; a pessoa aparece em cada seção dela
+    await pg.evaluate("__db.prefs.todos = 'secoes'; __push()"); await pg.wait_for_timeout(150)
+    g = await pg.locator('#chat .chat-grupo').all_inner_texts()
+    ok([x.split('\n')[0].strip() for x in g] == ['COLEGAS 3/4', 'AMIGOS 2/2', 'OFFLINE 1'] or [' '.join(x.split()) for x in g] == ['COLEGAS 3/4', 'AMIGOS 2/2', 'OFFLINE 1'], f'{tag}: Todos por seções {g}')
+    subs = [' '.join(x.split()) for x in await pg.locator('#chat .chat-subg').all_inner_texts()]
+    ok(subs == ['Cagece 2', 'Moisés do Vale Advogado 2', 'Sem seção 2'], f'{tag}: subseções {subs}')
+    ok(await pg.locator('#chat .chat-ct', has_text='Beto Lima').count() == 3, f'{tag}: Beto em cada seção dele')
+    await pg.screenshot(path=SH + f'chat-secoes-{tag}.png')
+    await pg.locator('#chat .chat-abl [data-f=colegas]').click(); await pg.wait_for_timeout(100)
+    g = [' '.join(x.split()) for x in await pg.locator('#chat .chat-grupo').all_inner_texts()]
+    ok(g == ['CAGECE 2', 'MOISÉS DO VALE ADVOGADO 2', 'OFFLINE 1'] and await pg.locator('#chat .chat-ct', has_text='Eva Rocha').count() == 0, f'{tag}: aba Colegas, offline recolhido {g}')
+    await pg.locator('#chat .chat-grupo', has_text='CAGECE').click(); await pg.wait_for_timeout(100)
+    ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').count() == 0 and 'colegas/l:Cagece' in await pg.evaluate("localStorage.getItem('agendaInicial.chat.fechados')"), f'{tag}: seção recolhe e fica lembrada')
+    await pg.locator('#chat .chat-grupo', has_text='CAGECE').click(); await pg.wait_for_timeout(100)
+    await pg.locator('#chat .chat-abl [data-f=amigos]').click(); await pg.wait_for_timeout(100)
+    g = [' '.join(x.split()) for x in await pg.locator('#chat .chat-grupo').all_inner_texts()]
+    ok(g == ['SEM SEÇÃO 2'], f'{tag}: aba Amigos {g}')
+    await pg.locator('#chat .chat-abl [data-f=todos]').click()
+    await pg.evaluate("__db.prefs.todos = 'status'; __push()"); await pg.wait_for_timeout(150)
     await pg.locator('#chat .chat-busca').fill('zec'); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-ct').count() == 1, f'{tag}: busca')
     await pg.locator('#chat .chat-busca').fill('')
-    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
+    await pg.locator('#chat [data-ca=sec][data-k="todos/offline"]').click(); await pg.wait_for_timeout(100)
     await pg.screenshot(path=SH + f'chat-lista-{tag}.png')
     # cartão a partir da lista: Carla offline mostra "online há 20 min"; Chamar atenção desligado
     await pg.evaluate("__db.contatos.contatos[2].status = 'offline'; __push()"); await pg.wait_for_timeout(100)
-    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
+    await pg.locator('#chat [data-ca=sec][data-k="todos/offline"]').click(); await pg.wait_for_timeout(100)
     await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('.cfb').click(); await pg.wait_for_timeout(150)
     card = pg.locator('#chat .chat-card')
     ok(await card.count() == 1 and 'online há 20 min' in await card.inner_text() and 'Coordenador · Contratos' in await card.inner_text() and await card.locator('[data-ca=atencao]').is_disabled(), f'{tag}: cartão da lista com online há e função')
@@ -102,7 +119,7 @@ async def caso(b, largura, tema, via='direto'):
     await pg.mouse.click(5, 5); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-card').count() == 0, f'{tag}: clique fora fecha o cartão')
     await pg.evaluate("__db.contatos.contatos[2].status = 'busy'; __push()"); await pg.wait_for_timeout(100)
-    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
+    await pg.locator('#chat [data-ca=sec][data-k="todos/offline"]').click(); await pg.wait_for_timeout(100)
     # mensagem pessoal: clique, escreve, Enter salva
     await pg.locator('#chat .chat-lista .chat-rec').click(); campo = pg.locator('#chat .chat-rec-campo')
     await campo.fill('Em audiência'); await campo.press('Enter'); await pg.wait_for_timeout(150)
