@@ -176,6 +176,19 @@ async def caso(b, largura, tema, via='direto'):
     await conv.locator('.chat-sel').set_input_files({'name': 'Petição.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4'}); await pg.wait_for_timeout(500)
     ea = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviarArquivo']
     ok(len(ea) == 1 and ea[0]['a'] == {'para': 'u1', 'fileId': 'st1', 'nome': 'Petição.pdf', 'tipo': 'application/pdf'} and await conv.locator('.chat-carq', has_text='Petição.pdf').count() == 1, f'{tag}: arquivo enviado aparece como cartão')
+    # o anexo abre no leitor da agenda, por cima da página; o ícone ao lado só baixa
+    ok(await conv.locator('.chat-carq a.chat-carq-a[download]').count() == 1, f'{tag}: ícone de baixar ao lado do cartão')
+    await pg.route('https://upload.test/arquivo', lambda r: r.fulfill(status=200, content_type='application/pdf', body=b'%PDF-1.4'))
+    await conv.locator('.chat-carq-abrir', has_text='Petição.pdf').click(); await pg.wait_for_timeout(500)
+    barra = await pg.locator('#vbar .nm').inner_text() if await pg.locator('#vbar .nm').count() else ''
+    ok(await pg.locator('#viewer').is_visible() and 'Petição.pdf' in barra and 'anexo do chat' in barra and len(pg.context.pages) == 1, f'{tag}: anexo abre no leitor sem sair da página {barra!r}')
+    await pg.screenshot(path=SH + f'chat-leitor-{tag}.png')
+    await pg.locator('#vbar [data-act=v-close]').click(); await pg.wait_for_timeout(150)
+    ok(not await pg.locator('#viewer').is_visible(), f'{tag}: fechar o leitor volta à conversa')
+    await pg.route('https://upload.test/arquivo', lambda r: r.abort())
+    await conv.locator('.chat-carq-abrir', has_text='Petição.pdf').click(); await pg.wait_for_timeout(400)
+    ok('Abrir em janela' in await pg.locator('#vbody').inner_text(), f'{tag}: sem cópia, o leitor oferece abrir em janela')
+    await pg.locator('#vbar [data-act=v-close]').click(); await pg.wait_for_timeout(150)
     await conv.locator('[data-ca=gravar]').click(); await pg.wait_for_timeout(1600)
     ok(await conv.locator('.chat-grav').count() == 1, f'{tag}: gravando')
     await pg.screenshot(path=SH + f'chat-gravando-{tag}.png')

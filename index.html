@@ -1376,14 +1376,19 @@ button.chat-grupo:hover{color:var(--text)}
 /* Arquivos, áudios e menções (1.60.0). */
 .chat .cm.midia .cmt{padding:0;border:0;background:none}
 .chat-carq{display:flex;align-items:center;gap:8px;width:224px;max-width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);text-decoration:none}
-a.chat-carq:hover{border-color:var(--accent)}
+.chat-carq:has(.chat-carq-abrir:hover){border-color:var(--accent)}
 .chat-carq.subindo{opacity:.7}
 .chat-carq-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:2px;background:var(--bg2);color:var(--muted)}
 .chat-carq-ic svg,.chat-carq-a svg{width:16px;height:16px}
 .chat-carq-t{display:flex;flex-direction:column;flex:1;min-width:0}
 .chat-carq-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;line-height:20px}
 .chat-carq-a{display:inline-flex;color:var(--muted)}
-.chat-img{display:block;max-width:224px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;line-height:0}
+.chat-img{display:block;max-width:224px;padding:0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;line-height:0;background:none;cursor:zoom-in}
+button.chat-img:hover,button.chat-img:focus-visible{border-color:var(--accent)}
+.chat-carq-abrir{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.chat-carq-abrir:hover .chat-carq-n,.chat-carq-abrir:focus-visible .chat-carq-n{text-decoration:underline}
+a.chat-carq-a{align-items:center;justify-content:center;width:24px;height:24px;border-radius:2px}
+a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var(--bg2)}
 .chat-img img{display:block;max-width:100%;max-height:176px;object-fit:cover}
 .chat-player{display:flex;align-items:center;gap:8px;width:224px;max-width:100%;height:40px;padding:0 8px 0 4px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
 .chat .cm.minha .chat-player,.chat .cm.minha .chat-carq{background:var(--accent-bg);border-color:transparent}
@@ -1964,6 +1969,7 @@ function fileActs(p){
 function openPath(p){ officeOpen(p); }
 /* Janela própria do visualizador (sem download). */
 function openWindow(item){
+  if (item.chatUrl){ window.open(item.chatUrl, '_blank', 'noopener,noreferrer'); return; }
   if (item.path){ window.open(location.pathname + '#ver=' + encodeURIComponent(item.path), 'ver_' + item.path.replace(/\W/g, '_'), 'popup,width=1180,height=860'); return; }
   if (V.file && ['pdf','image','audio','video','text'].includes(kindOf(item.name))){ const u = URL.createObjectURL(new Blob([V.file], { type: MIME[extOf(item.name)] || V.file.type })); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
   toast('Este arquivo não está na pasta da agenda. Envie-o para a agenda para abri-lo em janela própria.');
@@ -6450,9 +6456,27 @@ function chatArquivoHtml(m){
   const a = m.arq;
   if (!a) return `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')}</span>`;
   if (a.audio || /^audio\//.test(a.tipo)) return chatPlayerHtml(m);
-  if (/^image\//.test(a.tipo) && a.url) return `<a class="chat-img" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" title="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></a>`;
-  const pdf = a.tipo === 'application/pdf';
-  return `<a class="chat-carq" href="${esc(a.url || '#')}" target="_blank" rel="noopener noreferrer" ${pdf ? '' : `download="${esc(a.nome)}"`} title="${esc((pdf ? 'Abrir ' : 'Baixar ') + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${esc((a.nome.split('.').pop() || '').toUpperCase().slice(0, 6))} · ${chatTam(a.tamanho)}</span></span><span class="chat-carq-a">${CHAT_IC.baixar}</span></a>`;
+  const dados = `data-ca="anexo" data-u="${esc(a.url || '')}" data-n="${esc(a.nome)}" data-t="${esc(a.tipo || '')}"`;
+  if (/^image\//.test(a.tipo) && a.url) return `<button type="button" class="chat-img" ${dados} title="${esc('Abrir ' + a.nome)}" aria-label="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></button>`;
+  const pdf = a.tipo === 'application/pdf', sub = `${esc((a.nome.split('.').pop() || '').toUpperCase().slice(0, 6))} · ${chatTam(a.tamanho)}`;
+  if (!a.url) return `<span class="chat-carq"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></span>`;
+  return `<span class="chat-carq"><button type="button" class="chat-carq-abrir" ${dados} title="${esc('Abrir ' + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></button><a class="chat-carq-a" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" download="${esc(a.nome)}" title="${esc('Baixar ' + a.nome)}" aria-label="${esc('Baixar ' + a.nome)}">${CHAT_IC.baixar}</a></span>`;
+}
+/* Anexo do chat no leitor da agenda: traz uma cópia para a memória e abre por cima da página (sem sair dela). */
+const CHAT_EXT = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'text/plain': 'txt' };
+function chatAbrirAnexo(d){
+  const url = d.u || '';
+  if (!/^(https:|blob:)/.test(url)) return;
+  let nome = d.n || 'anexo';
+  if (!/\.[a-z0-9]{1,5}$/i.test(nome) && CHAT_EXT[(d.t || '').split(';')[0]]) nome += '.' + CHAT_EXT[(d.t || '').split(';')[0]];
+  openViewer([{ name: nome, chatUrl: url, chatTipo: d.t || '', origem: 'anexo do chat' }], 0);
+}
+async function chatBaixarAnexo(item){
+  let r;
+  try { r = await fetch(item.chatUrl, { cache: 'no-store', credentials: 'omit' }); } catch(e){ r = null; }
+  if (!r || !r.ok) throw new Error('Não deu para trazer o anexo do chat para cá. Use “Abrir em janela” para vê-lo numa nova aba.');
+  const b = await r.blob();
+  return new File([b], item.name, { type: b.type || item.chatTipo || '' });
 }
 /* Gravador: troca a barra de escrever enquanto grava; para sozinho em 5 min. */
 async function chatGravarAudio(sec){
@@ -6872,6 +6896,7 @@ function chatClique(e){
   else if (ac === 'minimizar'){ CHAT.abas = CHAT.abas.map(a => a.id === id ? { id, min: true } : a); chatSoltar(id); chatSalvarAbas(); chatRender(); }
   else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
   else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
+  else if (ac === 'anexo'){ e.preventDefault(); chatAbrirAnexo(b.dataset); }
   else if (ac === 'clipe'){ b.closest('.chat-conv').querySelector('.chat-sel').click(); }
   else if (ac === 'gravar'){ const sec = b.closest('.chat-conv'); if (!sec._gravando) chatGravarAudio(sec); }
   else if (ac === 'tocar'){ chatTocar(b.closest('.chat-player')); }
@@ -6943,6 +6968,7 @@ const V = { list: [], i: 0, url: '', zoom: 1, cleanup: null, token: 0 };
 
 async function fileOf(item){
   if (item.file) return item.file;
+  if (item.chatUrl){ item.file = await chatBaixarAnexo(item); return item.file; }
   if (FS.state !== 'granted' && naNuvem(item)) return nuvemBaixar(item);
   if (FS.state !== 'granted' && item.path && (CEL || !('showDirectoryPicker' in window))) throw new Error(!CLOUD.user ? 'Entre com a sua conta para abrir os arquivos guardados na nuvem.' : 'Este arquivo ainda não foi para a nuvem. Abra a agenda no computador onde ele foi anexado: ele sobe sozinho e passa a abrir aqui.');
   if (FS.state !== 'granted'){ await needFolder(); if (FS.state !== 'granted') throw new Error('A pasta do sistema não está conectada.'); }
@@ -6957,7 +6983,7 @@ function vBar(item, extra = ''){
   const n = V.list.length;
   const pais = V.pais && V.pais.length;
   $('#vbar').innerHTML = `${pais ? `<button class="btn icon ghost" data-act="v-voltar" title="Voltar para ${esc(V.pais[pais - 1].de)}">${I.left}</button>` : `<span class="ext">${esc(extOf(item.name))}</span>`}
-    <div class="nm" title="${esc(item.path || item.name)}">${esc(item.name)}<small>${item.path ? esc(item.path) : item.dentroDe ? 'dentro de ' + esc(item.dentroDe) : 'arquivo do computador (não enviado)'}</small></div>
+    <div class="nm" title="${esc(item.path || item.name)}">${esc(item.name)}<small>${item.path ? esc(item.path) : item.origem ? esc(item.origem) : item.dentroDe ? 'dentro de ' + esc(item.dentroDe) : 'arquivo do computador (não enviado)'}</small></div>
     <div class="tools">
       ${n > 1 ? `<button class="btn icon ghost" data-act="v-prev" title="Anterior (←)">${I.left}</button><span class="zv">${V.i + 1}/${n}</span><button class="btn icon ghost" data-act="v-next" title="Próximo (→)">${I.right}</button><span class="sep"></span>` : ''}
       ${extra}
