@@ -1308,6 +1308,45 @@ button.chat-grupo:hover{color:var(--text)}
 .chat-chave::after{content:"";position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:transform .15s ease}
 .chat-chave:checked{background:var(--accent);border-color:var(--accent)}
 .chat-chave:checked::after{transform:translateX(16px);background:var(--on-accent)}
+/* Cartão da pessoa (1.58.0): foto como botão; quadro de 320 px preso à foto; no celular, folha que sobe. */
+.chat .cfb{padding:0;border:0;background:none;cursor:pointer;border-radius:2px}
+.chat button.cfb:hover .cf{outline:2px solid var(--accent);outline-offset:1px}
+.chat-ct{position:relative}
+.chat-ct>.cfb{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:1}
+.chat-cta{padding-left:48px!important}
+.chat-lista.compacta .chat-ct>.cfb .cf{display:none}
+.chat-lista.compacta .chat-ct>.cfb .cp{position:static;box-shadow:none}
+.chat-lista.compacta .chat-cta{padding-left:32px!important}
+.chat .cf.gg{width:56px;height:56px;font-size:14px}
+.chat-card{position:fixed;z-index:39;display:flex;flex-direction:column;width:320px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);pointer-events:auto;outline:none}
+.chat-card.cel{left:0;right:0;bottom:0;width:auto;max-height:88dvh;border-radius:var(--r) var(--r) 0 0;padding-bottom:env(safe-area-inset-bottom)}
+.chat-card-fundo{position:fixed;inset:0;z-index:38;background:rgba(0,0,0,.32);pointer-events:auto}
+.chat-card .cktopo{display:flex;align-items:flex-start;gap:16px;padding:16px;border-bottom:1px solid var(--border)}
+.chat-card .cktopo .cp{width:10px;height:10px}
+.chat-card .ckquem{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;padding-top:2px}
+.chat-card .cknome{font-size:16px;font-weight:600;line-height:24px;overflow-wrap:anywhere}
+.chat-card .ckquem .csub{white-space:normal}
+.chat-card .ckrec{font-size:var(--fs-s);line-height:16px}
+.chat-card .ckacoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 16px 0}
+.chat-card .btn{justify-content:center;gap:4px;padding:0 8px;white-space:nowrap}
+.chat-card .btn svg{width:16px;height:16px}
+.chat-card .btn:disabled{opacity:.5;cursor:default}
+.chat-card .ckerro,.chat-card .ckok{margin:8px 16px 0;font-size:var(--fs-s);line-height:16px}
+.chat-card .ckerro{color:var(--danger)}
+.chat-card .ckok{color:var(--muted)}
+.chat-card .cksec{margin-top:16px;padding:0 16px}
+.chat-card .cksec+.cksec{padding-top:16px;border-top:1px solid var(--border)}
+.chat-card .cksec .chat-grupo{margin:0 0 4px;padding:0}
+.chat-card .cklugar{display:flex;flex-direction:column;padding:4px 0}
+.chat-card .cklnome{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:600;line-height:20px}
+.chat-card .cklnome .cfraco{flex:none;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.chat-card .cklugar .csub{white-space:normal}
+.chat-card .cklin{display:flex;align-items:center;gap:8px;min-height:32px}
+.chat-card .ckic{display:inline-flex;color:var(--muted)}
+.chat-card .ckic svg{width:16px;height:16px}
+.chat-card .cktx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-card .cklink{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:var(--fs-s)}
+.chat-card .ckrod{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-top:16px;padding:8px 16px;border-top:1px solid var(--border);font-size:var(--fs-s)}
 /* Celular: botão redondo acima da barra de abas; lista e conversa em tela cheia (acima da barra). */
 .chat.cel{right:16px;bottom:calc(60px + env(safe-area-inset-bottom) + 16px)}
 .chat.cel .chat-lado{width:auto}
@@ -1348,7 +1387,7 @@ button.chat-grupo:hover{color:var(--text)}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.57.0';    // versão do programa
+const APP_RELEASE = '1.58.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -6100,7 +6139,8 @@ const CHAT_URL = 'https://canny-clam-396.convex.cloud';
 const CHAT_K = 'agendaInicial.chat';
 const CHAT = { cli: null, api: null, dono: '', entrando: false, pronto: false, aviso: '', contatos: null, eu: null, aberto: false, abas: [], conv: {}, subs: {}, filtro: 'todos', busca: '', menu: false, tentativa: 0, vivo: 0,
   tela: 'lista', verFora: false, pisca: {}, balanca: null, vistas: new Set(), naoAntes: null, desde: Date.now(), entrada: false,
-  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false } };
+  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true },
+  cartao: null, cartaoDados: undefined, cartaoAncora: null, cartaoMsg: '' };
 const CHAT_ST = { online: 'Disponível', away: 'Ausente', busy: 'Ocupado', invisible: 'Invisível', offline: 'Offline' };
 const CHAT_PESO = { online: 0, busy: 1, away: 2, offline: 3 };
 const chatLer = (k, p) => { try { const v = localStorage.getItem(CHAT_K + '.' + k); return v ? JSON.parse(v) : p; } catch(e){ return p; } };
@@ -6200,7 +6240,7 @@ async function chatRenovarColegas(){
 }
 function chatSair(){
   Object.values(CHAT.subs).forEach(u => { try { u(); } catch(e){} });
-  CHAT.subs = {}; CHAT.conv = {}; CHAT.contatos = null; CHAT.eu = null; CHAT.pronto = false; CHAT.dono = ''; CHAT.entrada = false; CHAT.prefsOk = false; CHAT.naoAntes = null; CHAT.pisca = {};
+  CHAT.subs = {}; CHAT.conv = {}; CHAT.contatos = null; CHAT.eu = null; CHAT.pronto = false; CHAT.dono = ''; CHAT.entrada = false; CHAT.prefsOk = false; CHAT.naoAntes = null; CHAT.pisca = {}; CHAT.cartao = null; CHAT.cartaoDados = undefined;
   clearInterval(CHAT.timer); try { localStorage.removeItem(CHAT_K + '.tokens'); } catch(e){}
   if (CHAT.cli){ try { CHAT.cli.close(); } catch(e){} CHAT.cli = null; }
   const r = $('#chat'); if (r) r.remove();
@@ -6229,12 +6269,16 @@ const CHAT_IC = {
   voltar: '<svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   seta: '<svg viewBox="0 0 16 16"><path d="M5.5 6.5L8 9l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   engrenagem: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg>',
+  email: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="11" height="8" rx="1"/><path d="M3 4.8l5 3.7 5-3.7"/></svg>',
+  copiar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1"/><path d="M3 10.5V3.8a.8.8 0 0 1 .8-.8h6.7"/></svg>',
+  bolo: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13.5h10M3.5 13.5V9.5h9v4M5 9.5V8h6v1.5M8 8V6.2"/><path d="M8 3.2c.6.6.6 1.6 0 2-.6-.4-.6-1.4 0-2z"/></svg>',
+  link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l2-2M6.2 5.3l1-1a2.3 2.3 0 0 1 3.3 3.3l-1 1M9.8 10.7l-1 1a2.3 2.3 0 0 1-3.3-3.3l1-1"/></svg>',
   atencao: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 2.5v6M8 11v.6" stroke-width="1.6"/><path d="M2.5 5.5c-.8 1.6-.8 3.4 0 5M13.5 5.5c.8 1.6.8 3.4 0 5"/></svg>',
   clipe: '<svg viewBox="0 0 16 16"><path d="M10.5 4.5l-5 5a1.4 1.4 0 0 0 2 2l5.5-5.5a2.6 2.6 0 0 0-3.7-3.7L3.6 7.9a3.8 3.8 0 0 0 5.4 5.4l4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   microfone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 7.6a4.2 4.2 0 0 0 8.4 0M8 11.8v2"/></svg>',
 };
 const chatPonto = s => `<span class="cp cp-${s}" title="${CHAT_ST[s]}"></span>`;
-const chatFoto = (nome, foto, g) => foto ? `<img class="cf${g ? ' g' : ''}" src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="cf cf-ini${g ? ' g' : ''}">${esc(chatIni(nome))}</span>`;
+const chatFoto = (nome, foto, g) => { const k = g === 2 ? ' gg' : g ? ' g' : ''; return foto ? `<img class="cf${k}" src="${esc(foto)}" alt="" referrerpolicy="no-referrer">` : `<span class="cf cf-ini${k}">${esc(chatIni(nome))}</span>`; };
 /** Contatos depois das configurações (amigos, quem não entrou, lugares ocultos). */
 function chatVisiveis(){
   const p = CHAT.prefs;
@@ -6317,6 +6361,7 @@ function chatRender(){
   if (barra.dataset.h !== bh){ barra.innerHTML = bh; barra.dataset.h = bh; }
   if (pisca && !CHAT.aberto){ if (!barra.classList.contains('pisca')){ barra.classList.add('pisca'); } } else barra.classList.remove('pisca');
   chatRenderAbas(r);
+  chatRenderCartao(r);
 }
 const chatChave = (k, rot, ajuda, on, tag) => `<label class="chat-op"><span class="chat-opt"><span>${esc(rot)}</span>${ajuda ? `<span class="csub">${esc(ajuda)}</span>` : ''}</span><input type="checkbox" role="switch" class="chat-chave" data-cfg="${k}" ${tag ? `data-tag="${esc(tag)}"` : ''} ${on ? 'checked' : ''}></label>`;
 function chatRenderConfig(box, ver){
@@ -6331,6 +6376,7 @@ function chatRenderConfig(box, ver){
     <h4 class="chat-grupo">Você</h4>
     <label class="chat-campo"><span>Mensagem pessoal</span><input data-cfg="recado" maxlength="80" value="${esc((CHAT.eu && CHAT.eu.statusMessage) || '')}" placeholder="Aparece sob o seu nome para colegas e amigos"></label>
     <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['ultimo', 'Com o último status usado'], ['online', 'Disponível'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    ${chatChave('mostrarVisto', 'Mostrar quando estive online', 'No seu cartão: “online há 20 min”. Não diz se você viu a conversa', p.mostrarVisto)}
     <h4 class="chat-grupo">Contatos</h4>
     ${chatChave('amigos', 'Mostrar amigos pessoais', 'Amigos do msagem que não são colegas de trabalho', p.amigos)}
     ${chatChave('semConta', 'Mostrar quem ainda não entrou', 'Colegas que ainda não abriram o chat', p.semConta)}
@@ -6346,7 +6392,8 @@ function chatRenderConfig(box, ver){
 }
 function chatLinha(c){
   const sub = (!c.userId ? 'ainda não entrou · ' : c.statusMessage ? `<i class="crec">${esc(c.statusMessage)}</i> · ` : '') + esc(c.tipo === 'amigo' ? 'amigo' : c.tags.join(' · '));
-  return `<li class="chat-ct${c.userId ? '' : ' sem'}"><button class="chat-cta" data-ca="conversar" data-id="${esc(c.userId || '')}" ${c.userId ? '' : 'disabled'} title="${esc(c.userId ? `Conversar com ${c.nome}` : `${c.nome} ainda não entrou no chat`)}"><span class="cfs">${chatFoto(c.nome, c.foto)}${c.userId ? chatPonto(c.status) : ''}</span><span class="chat-ctt"><span class="chat-l1"><span class="cn">${esc(c.nome)}</span>${c.naoLidas ? `<span class="cc">${c.naoLidas}</span>` : ''}</span><span class="csub" title="${esc([c.statusMessage, ...c.tags].filter(Boolean).join(' · '))}">${sub}</span></span></button>`
+  const foto = c.userId ? `<button class="cfs cfb" data-ca="cartao" data-id="${esc(c.userId)}" title="${esc(`Ver o cartão de ${c.nome}`)}" aria-label="${esc(`Ver o cartão de ${c.nome}`)}" aria-haspopup="dialog">${chatFoto(c.nome, c.foto)}${chatPonto(c.status)}</button>` : `<span class="cfs cfb">${chatFoto(c.nome, c.foto)}</span>`;
+  return `<li class="chat-ct${c.userId ? '' : ' sem'}">${foto}<button class="chat-cta" data-ca="conversar" data-id="${esc(c.userId || '')}" ${c.userId ? '' : 'disabled'} title="${esc(c.userId ? `Conversar com ${c.nome}` : `${c.nome} ainda não entrou no chat`)}"><span class="chat-ctt"><span class="chat-l1"><span class="cn">${esc(c.nome)}</span>${c.naoLidas ? `<span class="cc">${c.naoLidas}</span>` : ''}</span><span class="csub" title="${esc([c.statusMessage, ...c.tags].filter(Boolean).join(' · '))}">${sub}</span></span></button>`
     + (c.tipo === 'colega' && c.userId && c.amizade !== 'amigo' ? (c.amizade === 'pedido' ? '<span class="cped" title="Pedido de amizade enviado; a pessoa aceita no msagem">pedido</span>' : `<button class="ci cmais" data-ca="amigo" data-id="${esc(c.userId)}" title="${esc(`Adicionar ${c.nome} como amigo no msagem (a pessoa precisa aceitar)`)}" aria-label="${esc(`Adicionar ${c.nome} como amigo`)}">${CHAT_IC.mais}</button>`) : '') + '</li>';
 }
 function chatRenderLista(){
@@ -6391,8 +6438,7 @@ function chatRenderAbas(r){
     const ta = sec.querySelector('textarea');
     ta.setAttribute('aria-label', `Mensagem para ${c.nome}`);
     ta.title = CHAT.prefs.enterEnvia ? 'Enter envia · Shift+Enter quebra a linha · Ctrl+B negrito · Ctrl+I itálico' : 'Ctrl+Enter envia · Enter quebra a linha · Ctrl+B negrito · Ctrl+I itálico';
-    const pode = c.status === 'online' || c.status === 'away';
-    const hh = `${CEL ? `<button class="ci" data-ca="fechar" data-id="${esc(a.id)}" aria-label="Voltar">${CHAT_IC.voltar}</button>` : ''}<span class="cfs">${chatFoto(c.nome, c.foto, 1)}${chatPonto(c.status)}</span><div class="chat-eu"><span class="cn">${esc(c.nome)}</span><span class="csub" title="${esc(c.tags.join(', '))}">${c.statusMessage ? `<i class="crec">${esc(c.statusMessage)}</i>` : CHAT_ST[c.status]}${c.tags.length ? ' · ' + esc(c.tags.join(' · ')) : ''}</span></div><button class="ci" data-ca="atencao" data-id="${esc(a.id)}" ${pode ? '' : 'disabled'} title="${pode ? 'Chamar atenção (a janela da pessoa balança)' : 'Chamar atenção: só com a pessoa Disponível ou Ausente'}" aria-label="Chamar atenção">${CHAT_IC.atencao}</button>${CEL ? '' : `<button class="ci" data-ca="minimizar" data-id="${esc(a.id)}" title="Minimizar" aria-label="Minimizar">${CHAT_IC.menos}</button><button class="ci" data-ca="fechar" data-id="${esc(a.id)}" title="Fechar" aria-label="Fechar">${CHAT_IC.x}</button>`}`;
+    const hh = `${CEL ? `<button class="ci" data-ca="fechar" data-id="${esc(a.id)}" aria-label="Voltar">${CHAT_IC.voltar}</button>` : ''}<button class="cfs cfb" data-ca="cartao" data-id="${esc(a.id)}" title="${esc(`Ver o cartão de ${c.nome}`)}" aria-label="${esc(`Ver o cartão de ${c.nome}`)}" aria-haspopup="dialog">${chatFoto(c.nome, c.foto, 1)}${chatPonto(c.status)}</button><div class="chat-eu"><span class="cn">${esc(c.nome)}</span><span class="csub" title="${esc(c.tags.join(', '))}">${c.statusMessage ? `<i class="crec">${esc(c.statusMessage)}</i>` : CHAT_ST[c.status]}${c.tags.length ? ' · ' + esc(c.tags.join(' · ')) : ''}</span></div>${CEL ? '' : `<button class="ci" data-ca="minimizar" data-id="${esc(a.id)}" title="Minimizar" aria-label="Minimizar">${CHAT_IC.menos}</button><button class="ci" data-ca="fechar" data-id="${esc(a.id)}" title="Fechar" aria-label="Fechar">${CHAT_IC.x}</button>`}`;
     const cab = sec.querySelector('.chat-cab'); if (cab.dataset.h !== hh){ cab.innerHTML = hh; cab.dataset.h = hh; }
     const ms = CHAT.conv[a.id], box2 = sec.querySelector('.chat-msgs');
     const embaixo = box2.scrollHeight - box2.scrollTop - box2.clientHeight < 40;
@@ -6411,6 +6457,71 @@ function chatRenderAbas(r){
     box.appendChild(b);
   }
 }
+/* --- Cartão da pessoa (16/12): ao clicar na foto. Mesmas informações do cartão do msagem, mais o trabalho
+   (função em cada escritório ou ambiente em comum). "Chamar atenção" fica aqui, não no cabeçalho da conversa. --- */
+const CHAT_FUNCAO = { dono: 'Dono', socio: 'Sócio', advogado: 'Advogado', estagiario: 'Estagiário', colaborador: 'Colaborador', proprietario: 'Proprietário', gerente: 'Gerente', coordenador: 'Coordenador' };
+const CHAT_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const CHAT_MESES_C = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+const CHAT_REDES = {
+  instagram: ['Instagram', v => 'https://instagram.com/' + v, v => '@' + v], x: ['X', v => 'https://x.com/' + v, v => '@' + v],
+  facebook: ['Facebook', v => 'https://facebook.com/' + v, v => v], tiktok: ['TikTok', v => 'https://tiktok.com/@' + v, v => '@' + v],
+  linkedin: ['LinkedIn', v => 'https://linkedin.com/in/' + v, v => v], youtube: ['YouTube', v => 'https://youtube.com/@' + v, v => '@' + v],
+  site: ['Site', v => 'https://' + v, v => v],
+};
+/** "online há 5 min", "online há 2 h", "online ontem às 18:20", "online em 12/12": fala de presença, não de leitura. */
+function chatOnlineHa(em, agora = Date.now()){
+  const min = Math.floor((agora - em) / 60000);
+  if (min < 1) return 'online agora há pouco';
+  if (min < 60) return `online há ${min} min`;
+  const d = new Date(em), h = new Date(agora), mesmo = (a, b) => a.toDateString() === b.toDateString();
+  if (mesmo(d, h)) return `online há ${Math.floor(min / 60)} h`;
+  const ontem = new Date(h); ontem.setDate(h.getDate() - 1);
+  if (mesmo(d, ontem)) return `online ontem às ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `online em ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}${d.getFullYear() !== h.getFullYear() ? '/' + d.getFullYear() : ''}`;
+}
+const chatDesde = x => { if (x == null) return ''; const d = new Date(x); return isNaN(d) ? '' : `desde ${CHAT_MESES_C[d.getMonth()]} ${d.getFullYear()}`; };
+const chatFuncao = l => [l.funcao ? CHAT_FUNCAO[l.funcao] || l.funcao : '', l.cargo, l.setor, l.oab ? 'OAB ' + l.oab : ''].filter(Boolean).join(' · ');
+function chatCartao(id, ancora){
+  if (CHAT.subs.cartao){ try { CHAT.subs.cartao(); } catch(e){} delete CHAT.subs.cartao; }
+  CHAT.cartao = id || null; CHAT.cartaoDados = undefined; CHAT.cartaoMsg = '';
+  if (ancora) CHAT.cartaoAncora = ancora;
+  if (id && CHAT.cli) CHAT.subs.cartao = CHAT.cli.onUpdate(CHAT.api.pacote.cartao, { userId: id }, r => { CHAT.cartaoDados = r; chatRender(); }, () => { CHAT.cartaoDados = null; chatRender(); });
+  chatRender();
+  if (id) setTimeout(() => { const k = $('#chat .chat-card'); if (k) k.focus(); }, 0);
+}
+function chatRenderCartao(r){
+  let k = r.querySelector('.chat-card'), f = r.querySelector('.chat-card-fundo');
+  if (!CHAT.cartao || CHAT.offline){ if (k) k.remove(); if (f) f.remove(); if (CHAT.cartao && CHAT.offline) chatCartao(null); return; }
+  const c = chatPorId(CHAT.cartao) || {}, d = CHAT.cartaoDados;
+  const nome = (d && d.nome) || c.nome || '', st = (d && d.status) || c.status || 'offline';
+  const rec = d ? d.statusMessage : c.statusMessage, pode = st === 'online' || st === 'away';
+  const tipo = (d && d.tipo) || c.tipo, amz = (d && d.amizade) || c.amizade;
+  const linhas = [];
+  if (d && d.email) linhas.push(`<div class="cklin"><span class="ckic">${CHAT_IC.email}</span><span class="cktx">${esc(d.email)}</span><button class="ci" data-ca="cartao-copiar" title="Copiar e-mail" aria-label="Copiar e-mail">${CHAT_IC.copiar}</button></div>`);
+  if (d && d.aniversario) linhas.push(`<div class="cklin"><span class="ckic">${CHAT_IC.bolo}</span><span class="cktx">Aniversário em ${d.aniversario.dia} de ${CHAT_MESES[d.aniversario.mes - 1] || ''}</span></div>`);
+  for (const x of (d && d.redes) || []){ const rd = CHAT_REDES[x.tipo]; if (rd) linhas.push(`<div class="cklin"><span class="ckic">${CHAT_IC.link}</span><span class="cktx">${rd[0]}</span><a class="cklink" href="${esc(rd[1](x.valor))}" target="_blank" rel="noopener noreferrer">${esc(rd[2](x.valor))}</a></div>`); }
+  const msg = CHAT.cartaoMsg;
+  const h = `<header class="cktopo"><span class="cfs">${chatFoto(nome, (d && d.foto) || c.foto, 2)}${chatPonto(st)}</span><div class="ckquem"><span class="cknome">${esc(nome)}</span><span class="csub">${esc([d && d.username ? '@' + d.username : '', CHAT_ST[st], d && d.onlineEm ? chatOnlineHa(d.onlineEm) : ''].filter(Boolean).join(' · '))}</span>${rec ? `<i class="ckrec">${esc(rec)}</i>` : ''}</div><button class="ci" data-ca="cartao-fechar" title="Fechar" aria-label="Fechar">${CHAT_IC.x}</button></header>
+    <div class="ckacoes"><button class="btn primary" data-ca="cartao-conversar">${CHAT_IC.chat}Conversar</button><button class="btn" data-ca="atencao" data-id="${esc(CHAT.cartao)}" ${pode ? '' : 'disabled'} title="${pode ? 'A janela da pessoa balança' : 'Só com a pessoa Disponível ou Ausente'}">${CHAT_IC.atencao}Chamar atenção</button></div>
+    ${msg ? `<p class="${msg[0] === '!' ? 'ckerro' : 'ckok'}" role="status">${esc(msg.replace(/^!/, ''))}</p>` : ''}
+    ${d === undefined ? '<p class="chat-aviso">Carregando…</p>' : d === null ? '' : `${d.lugares && d.lugares.length ? `<section class="cksec"><h4 class="chat-grupo">Trabalho</h4>${d.lugares.map(l => `<div class="cklugar"><span class="cklnome">${esc(l.nome)}<span class="cfraco">${l.tipo === 'escritorio' ? 'Termo' : 'Agenda'}</span></span>${chatFuncao(l) || l.desde ? `<span class="csub">${esc([chatFuncao(l), chatDesde(l.desde)].filter(Boolean).join(' · '))}</span>` : ''}</div>`).join('')}</section>` : ''}${linhas.length ? `<section class="cksec">${linhas.join('')}</section>` : ''}`}
+    <footer class="ckrod"><span class="cfraco">${d && d.amigosDesde ? 'Amigos ' + chatDesde(d.amigosDesde) : tipo === 'colega' ? 'Colega' : tipo === 'amigo' ? 'Amigo' : ''}</span>${tipo === 'colega' && amz !== 'amigo' ? (amz === 'pedido' ? '<span class="cped">pedido de amizade enviado</span>' : `<button class="btn" data-ca="amigo" data-id="${esc(CHAT.cartao)}">${CHAT_IC.mais}Adicionar como amigo</button>`) : ''}</footer>`;
+  if (!k){ k = document.createElement('div'); k.className = 'chat-card'; k.setAttribute('role', 'dialog'); k.tabIndex = -1; r.appendChild(k); }
+  if (CEL && !f){ f = document.createElement('div'); f.className = 'chat-card-fundo'; f.dataset.ca = 'cartao-fechar'; r.insertBefore(f, k); }
+  if (!CEL && f) f.remove();
+  k.classList.toggle('cel', !!CEL); k.setAttribute('aria-label', `Cartão de ${nome}`);
+  if (k.dataset.h !== h){ k.innerHTML = h; k.dataset.h = h; }
+  // Posição: da lista, ao lado dela (à esquerda, na altura da foto); da conversa, presa à foto.
+  const a = CHAT.cartaoAncora, L = 320, W = innerWidth, H = innerHeight;
+  k.style.cssText = '';
+  if (!CEL && a){
+    if (a.lista !== undefined){ k.style.left = Math.max(8, a.lista - L - 8) + 'px'; if (a.base > H / 2) k.style.bottom = Math.max(8, H - a.base - 8) + 'px'; else k.style.top = Math.max(8, a.topo - 8) + 'px'; k.style.maxHeight = (H - 16) + 'px'; }
+    else { k.style.left = Math.max(8, Math.min(a.x, W - L - 8)) + 'px'; if (a.topo > H / 2){ k.style.bottom = (H - a.topo + 8) + 'px'; k.style.maxHeight = (a.topo - 16) + 'px'; } else { k.style.top = (a.base + 8) + 'px'; k.style.maxHeight = (H - a.base - 16) + 'px'; } }
+  }
+}
+document.addEventListener('pointerdown', e => { if (!CHAT.cartao) return; const t = e.target; if (t.closest && (t.closest('#chat .chat-card') || t.closest('#chat .cfb'))) return; chatCartao(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && CHAT.cartao){ chatCartao(null); } });
+
 /** Chegou mensagem de quem não está com a conversa aberta: aba minimizada que pisca e som. */
 function chatNovidades(){
   const antes = CHAT.naoAntes, agora = {};
@@ -6465,6 +6576,10 @@ function chatClique(e){
   const b = e.target.closest('[data-ca]'); if (!b) return;
   const id = b.dataset.id, ac = b.dataset.ca;
   if (ac !== 'menu' && ac !== 'status') CHAT.menu = false;
+  if (ac === 'cartao' && id){ const rr = b.getBoundingClientRect(), l = b.closest('.chat-lista'); chatCartao(CHAT.cartao === id ? null : id, { x: rr.left, topo: rr.top, base: rr.bottom, lista: l ? l.getBoundingClientRect().left : undefined }); return; }
+  if (ac === 'cartao-fechar'){ chatCartao(null); return; }
+  if (ac === 'cartao-conversar'){ const cid = CHAT.cartao; chatCartao(null); CHAT.abas = [...CHAT.abas.filter(a => a.id !== cid), { id: cid }]; delete CHAT.pisca[cid]; chatSalvarAbas(); chatAssinar(cid); if (CEL) CHAT.aberto = true; chatRender(); chatLidas(); return; }
+  if (ac === 'cartao-copiar'){ const em = CHAT.cartaoDados && CHAT.cartaoDados.email; (navigator.clipboard ? navigator.clipboard.writeText(em) : Promise.reject()).then(() => { CHAT.cartaoMsg = 'E-mail copiado'; chatRender(); }, () => { CHAT.cartaoMsg = '!Não deu para copiar'; chatRender(); }); return; }
   if (ac === 'barra'){ CHAT.aberto = !CHAT.aberto; CHAT.tela = 'lista'; chatGravar('aberto', CHAT.aberto); chatRender(); chatLidas(); }
   else if (ac === 'recolher'){ CHAT.aberto = false; chatGravar('aberto', false); chatRender(); }
   else if (ac === 'menu'){ CHAT.menu = !CHAT.menu; chatRender(); }
@@ -6483,8 +6598,8 @@ function chatClique(e){
   else if (ac === 'minimizar'){ CHAT.abas = CHAT.abas.map(a => a.id === id ? { id, min: true } : a); chatSoltar(id); chatSalvarAbas(); chatRender(); }
   else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
   else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
-  else if (ac === 'atencao' && id){ const er = b.closest('.chat-conv').querySelector('.chat-erro'); er.hidden = true; CHAT.cli.mutation(CHAT.api.pacote.chamarAtencao, { para: id }).catch(x => chatErro(er, x)); }
-  else if (ac === 'amigo' && id){ b.disabled = true; CHAT.cli.mutation(CHAT.api.pacote.adicionarAmigo, { userId: id }).then(() => toast('Pedido de amizade enviado. A pessoa aceita no msagem.')).catch(er => { b.disabled = false; toast('Não foi possível: ' + String(er.message || er).split('\n')[0]); }); }
+  else if (ac === 'atencao' && id){ b.disabled = true; CHAT.cli.mutation(CHAT.api.pacote.chamarAtencao, { para: id }).then(() => { CHAT.cartaoMsg = 'Atenção chamada'; }, x => { CHAT.cartaoMsg = '!' + (String(x && x.message || x).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível.'); }).finally(() => chatRender()); }
+  else if (ac === 'amigo' && id){ b.disabled = true; if (b.closest('.chat-card')) CHAT.cartaoMsg = 'Pedido enviado. A pessoa aceita no msagem.'; CHAT.cli.mutation(CHAT.api.pacote.adicionarAmigo, { userId: id }).then(() => toast('Pedido de amizade enviado. A pessoa aceita no msagem.')).catch(er => { b.disabled = false; toast('Não foi possível: ' + String(er.message || er).split('\n')[0]); }); }
 }
 function chatTecla(e){
   if (e.target.matches('.chat-rec-campo, [data-cfg=recado]')){
