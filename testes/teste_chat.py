@@ -1,4 +1,6 @@
-"""Etapa 4, passo 3 (1.55.0): chat do Pacote Inicial (msagem) na agenda. Servidor Convex simulado (window.convex falso).
+"""Etapa 4 (1.55.0; desenho aprovado em 1.56.0): chat do Pacote Inicial (msagem) na agenda. Convex simulado (window.convex falso).
+1.56.0: grupos Disponíveis/Offline, barra "Chat (N)", mensagem pessoal, configurações guardadas no servidor, chamar atenção
+(a janela balança), aba minimizada que pisca quando chega mensagem, Entregue/Lida/Recado deixado.
 Confere: entra com a sessão (token) e, na rede do trabalho, com a chave do aparelho; lista com colegas (tags) e amigos;
 filtro por tag e busca; abrir conversa, enviar com Enter, Ctrl+B; marcar como lidas; trocar status; adicionar colega
 como amigo; colega sem conta desligado; embutida no Termo não aparece; celular com botão acima da barra e tela cheia.
@@ -27,7 +29,9 @@ FAKE = r"""(via) => {
       { tipo: 'colega', nome: 'Eva Rocha', tags: ['Cagece'], status: 'offline' },
       { tipo: 'amigo', userId: 'u6', nome: 'Zeca Almeida', tags: [], status: 'online' },
     ] },
-    eu: { userId: 'me', nome: 'Moisés do Vale Souza', status: 'online' },
+    eu: { userId: 'me', nome: 'Moisés do Vale Souza', status: 'online', statusMessage: 'Na Cagece até 17h' },
+    prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: false, abrirAberto: false, compacta: false },
+    atencoes: [],
     conversa: { u1: [{ id: 'm1', minha: false, texto: 'Bom dia! Viu o **prazo**?', tipo: 'text', em: Date.now() - 60000, lida: true }] },
   };
   window.__ch = []; const subs = [];
@@ -41,8 +45,10 @@ FAKE = r"""(via) => {
       if (n === 'pacote:marcarLidas'){ const c = __db.contatos.contatos.find(x => x.userId === a.de); if (c) c.naoLidas = 0; setTimeout(__push, 10); }
       if (n === 'pacote:adicionarAmigo'){ __db.contatos.contatos.find(x => x.userId === a.userId).amizade = 'pedido'; setTimeout(__push, 10); }
       if (n === 'userStatus:updateStatus'){ __db.eu.status = a.status; setTimeout(__push, 10); }
+      if (n === 'pacote:salvarPreferencias'){ Object.assign(__db.prefs, a); setTimeout(__push, 10); }
+      if (n === 'pacote:salvarRecado'){ __db.eu.statusMessage = a.texto; setTimeout(__push, 10); }
       return null; }
-    onUpdate(n, a, cb){ const dado = () => JSON.parse(JSON.stringify(n === 'pacote:contatos' ? __db.contatos : n === 'pacote:meuStatus' ? __db.eu : (__db.conversa[a.com] || [])));
+    onUpdate(n, a, cb){ const dado = () => JSON.parse(JSON.stringify(n === 'pacote:contatos' ? __db.contatos : n === 'pacote:meuStatus' ? __db.eu : n === 'pacote:preferencias' ? __db.prefs : n === 'pacote:atencoes' ? __db.atencoes : (__db.conversa[a.com] || [])));
       const s = { n, a, cb, dado }; subs.push(s); setTimeout(() => cb(dado()), 5); return () => subs.splice(subs.indexOf(s), 1); }
     close(){}
   }
@@ -62,12 +68,16 @@ async def caso(b, largura, tema, via='direto'):
     ok(len(si) == 1 and si[0]['a'] == {'provider': 'pacote', 'params': esperado}, f'{tag}: entra no msagem com a credencial do Pacote ({via})')
     ok(any(c.get('n') == 'pacote:atualizar' for c in ch) and any(c.get('n') == 'userStatus:initializeUserStatus' for c in ch), f'{tag}: renova colegas e inicia o status')
     barra = pg.locator('#chat .chat-barra')
-    ok(await barra.count() == 1 and '2' in await barra.inner_text(), f'{tag}: barra do chat com 2 não lidas')
+    ok(await barra.count() == 1 and '2' in await barra.inner_text() and (cel or '(4)' in await barra.inner_text()), f'{tag}: barra "Chat (4)" com 2 não lidas')
     await pg.screenshot(path=SH + f'chat-barra-{tag}.png')
     await barra.click(); await pg.wait_for_timeout(200)
     nomes = await pg.locator('#chat .chat-ct .cn').all_inner_texts()
-    ok(nomes == ['Ana Carolina Nogueira', 'Zeca Almeida', 'Carla Reis', 'Beto Lima', 'Eva Rocha'], f'{tag}: ordem da lista {nomes}')
-    ok(await pg.locator('#chat .chat-ct.sem .chat-cta[disabled]').count() == 1, f'{tag}: colega sem conta desligado')
+    ok(nomes == ['Ana Carolina Nogueira', 'Zeca Almeida', 'Carla Reis', 'Beto Lima'], f'{tag}: Disponíveis em ordem {nomes}')
+    grupos = await pg.locator('#chat .chat-grupo').all_inner_texts()
+    ok(len(grupos) == 2 and grupos[0].startswith('DISPON') and grupos[0].endswith('4') and 'OFFLINE' in grupos[1].upper() and grupos[1].endswith('1'), f'{tag}: grupos {grupos}')
+    ok('Na Cagece até 17h' in await pg.locator('#chat .chat-lista .chat-rec').inner_text(), f'{tag}: mensagem pessoal sob o nome')
+    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
+    ok(await pg.locator('#chat .chat-ct.sem .chat-cta[disabled]').count() == 1, f'{tag}: Offline abre e mostra colega sem conta desligado')
     ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('[data-ca=amigo]').count() == 1 and await pg.locator('#chat .chat-ct', has_text='Beto Lima').locator('[data-ca=amigo]').count() == 0, f'{tag}: + só em colega que não é amigo')
     await pg.locator('#chat .chat-filtros button', has_text='Cagece').click(); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-ct').count() == 3, f'{tag}: filtro Cagece')
@@ -75,13 +85,26 @@ async def caso(b, largura, tema, via='direto'):
     await pg.locator('#chat .chat-busca').fill('zec'); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-ct').count() == 1, f'{tag}: busca')
     await pg.locator('#chat .chat-busca').fill('')
+    await pg.locator('#chat [data-ca=fora]').click(); await pg.wait_for_timeout(100)
     await pg.screenshot(path=SH + f'chat-lista-{tag}.png')
+    # mensagem pessoal: clique, escreve, Enter salva
+    await pg.locator('#chat .chat-lista .chat-rec').click(); campo = pg.locator('#chat .chat-rec-campo')
+    await campo.fill('Em audiência'); await campo.press('Enter'); await pg.wait_for_timeout(150)
+    ok(any(c.get('n') == 'pacote:salvarRecado' and c['a'] == {'texto': 'Em audiência'} for c in await pg.evaluate("__ch")) and 'Em audiência' in await pg.locator('#chat .chat-lista .chat-rec').inner_text(), f'{tag}: mensagem pessoal salva no servidor')
+    # configurações: esconder amigos pessoais e um lugar
+    await pg.locator('#chat [data-ca=config]').click(); await pg.wait_for_timeout(100)
+    await pg.screenshot(path=SH + f'chat-config-{tag}.png')
+    await pg.locator('#chat .chat-op', has_text='Mostrar amigos pessoais').click(); await pg.wait_for_timeout(150)
+    ok(any(c.get('n') == 'pacote:salvarPreferencias' and c['a'] == {'amigos': False} for c in await pg.evaluate("__ch")), f'{tag}: configuração salva no servidor')
+    await pg.locator('#chat [data-ca=voltar-cfg]').click(); await pg.wait_for_timeout(100)
+    ok('Zeca Almeida' not in await pg.locator('#chat .chat-grupos').inner_text() and await pg.locator('#chat .chat-filtros button', has_text='Amigos').count() == 0, f'{tag}: sem amigos pessoais na lista')
+    await pg.locator('#chat [data-ca=config]').click(); await pg.locator('#chat .chat-op', has_text='Mostrar amigos pessoais').click(); await pg.locator('#chat [data-ca=voltar-cfg]').click(); await pg.wait_for_timeout(150)
     # adicionar amigo
     await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('[data-ca=amigo]').click(); await pg.wait_for_timeout(150)
     ok(await pg.locator('#chat .chat-ct', has_text='Carla Reis').locator('.cped').count() == 1, f'{tag}: pedido enviado à Carla')
     # status
     await pg.locator('#chat .chat-stb').click(); await pg.locator('#chat .chat-menu [data-s=busy]').click(); await pg.wait_for_timeout(100)
-    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'] == {'status': 'busy'} for c in await pg.evaluate("__ch")), f'{tag}: troca de status')
+    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'].get('status') == 'busy' for c in await pg.evaluate("__ch")), f'{tag}: troca de status')
     # conversa
     await pg.locator('#chat .chat-ct', has_text='Ana Carolina').locator('.chat-cta').click(); await pg.wait_for_timeout(250)
     conv = pg.locator('#chat .chat-conv')
@@ -92,6 +115,11 @@ async def caso(b, largura, tema, via='direto'):
     env = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviar']
     ok(len(env) == 1 and env[0]['a'] == {'para': 'u1', 'texto': 'ver **prazo**'}, f'{tag}: Enter envia com Ctrl+B')
     ok(await conv.locator('.cm.minha .cmt b', has_text='prazo').count() == 1 and await ta.input_value() == '', f'{tag}: mensagem aparece e o campo limpa')
+    ok(await conv.locator('.csit').inner_text() == 'Entregue', f'{tag}: Entregue na última mensagem minha')
+    await conv.locator('[data-ca=atencao]').click(); await pg.wait_for_timeout(100)
+    ok(any(c.get('n') == 'pacote:chamarAtencao' and c['a'] == {'para': 'u1'} for c in await pg.evaluate("__ch")), f'{tag}: chamar atenção')
+    await pg.evaluate("__db.atencoes = [{ id: 'n1', de: 'u1', em: Date.now() }]; __push()"); await pg.wait_for_timeout(60)
+    ok(await pg.locator('#chat .chat-conv.balanca').count() == 1, f'{tag}: chamaram a atenção: a janela balança')
     await pg.screenshot(path=SH + f'chat-conversa-{tag}.png')
     if cel:
         await ta.focus(); await pg.wait_for_timeout(150)
@@ -107,13 +135,16 @@ async def caso(b, largura, tema, via='direto'):
         ok(await pg.locator('#chat .chat-amin', has_text='Ana').count() == 1, f'{tag}: minimizar vira aba pequena')
         # recarregar: abas e aberto lembrados
         ok(await pg.evaluate("JSON.parse(localStorage.getItem('agendaInicial.chat.abas'))[0].min") is True, f'{tag}: abas lembradas')
+        await pg.evaluate("__db.contatos.contatos[1].naoLidas = 1; __push()"); await pg.wait_for_timeout(100)
+        ok(await pg.locator('#chat .chat-amin.pisca', has_text='Beto').count() == 1, f'{tag}: mensagem do Beto vira aba que pisca')
+        await pg.screenshot(path=SH + f'chat-abas-{tag}.png')
     # Offline: desconectado do chat
     await pg.evaluate("__db.contatos = { contatos: [], offline: true }; __db.eu.status = 'offline'; __push()"); await pg.wait_for_timeout(150)
     if not await pg.locator('#chat .chat-lista').count(): await pg.locator('#chat .chat-barra').click(); await pg.wait_for_timeout(100)
     ok(await pg.locator('#chat .chat-off').count() == 1 and not await pg.locator('#chat .chat-corpo').is_visible() and await pg.locator('#chat .chat-ct:visible').count() == 0 and await pg.locator('#chat .chat-conv, #chat .chat-amin').count() == 0, f'{tag}: offline mostra "Você está offline", sem lista nem conversas')
     await pg.screenshot(path=SH + f'chat-offline-{tag}.png')
     await pg.locator('#chat .chat-off [data-s=online]').click(); await pg.wait_for_timeout(100)
-    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'] == {'status': 'online'} for c in await pg.evaluate("__ch")), f'{tag}: Ficar disponível muda o status')
+    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'].get('status') == 'online' for c in await pg.evaluate("__ch")), f'{tag}: Ficar disponível muda o status')
     ok(not erros, f'{tag}: sem erros {erros[:2]}')
     await ctx.close()
 async def embutida(b):
