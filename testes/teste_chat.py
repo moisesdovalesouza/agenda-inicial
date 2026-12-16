@@ -86,9 +86,9 @@ async def caso(b, largura, tema, via='direto'):
     # Todos por seções: Colegas (por lugar) e Amigos (por seção), Offline no fim; a pessoa aparece em cada seção dela
     await pg.evaluate("__db.prefs.todos = 'secoes'; __push()"); await pg.wait_for_timeout(150)
     g = await pg.locator('#chat .chat-grupo').all_inner_texts()
-    ok([x.split('\n')[0].strip() for x in g] == ['COLEGAS 3/4', 'AMIGOS 2/2', 'OFFLINE 1'] or [' '.join(x.split()) for x in g] == ['COLEGAS 3/4', 'AMIGOS 2/2', 'OFFLINE 1'], f'{tag}: Todos por seções {g}')
+    ok([x.split('\n')[0].strip() for x in g] == ['TRABALHO 3/4', 'AMIGOS 2/2', 'OFFLINE 1'] or [' '.join(x.split()) for x in g] == ['TRABALHO 3/4', 'AMIGOS 2/2', 'OFFLINE 1'], f'{tag}: Todos por seções {g}')
     subs = [' '.join(x.split()) for x in await pg.locator('#chat .chat-subg').all_inner_texts()]
-    ok(subs == ['Cagece 2', 'Moisés do Vale Advogado 2', 'Sem seção 2'], f'{tag}: subseções {subs}')
+    ok(subs == ['Cagece 2', 'Moisés do Vale Advogado 2'] and await pg.locator('#chat .chat-ct', has_text='Zeca Almeida').count() == 1, f'{tag}: subseções {subs}')
     ok(await pg.locator('#chat .chat-ct', has_text='Beto Lima').count() == 3, f'{tag}: Beto em cada seção dele')
     await pg.screenshot(path=SH + f'chat-secoes-{tag}.png')
     await pg.locator('#chat .chat-abl [data-f=colegas]').click(); await pg.wait_for_timeout(100)
@@ -99,7 +99,7 @@ async def caso(b, largura, tema, via='direto'):
     await pg.locator('#chat .chat-grupo', has_text='CAGECE').click(); await pg.wait_for_timeout(100)
     await pg.locator('#chat .chat-abl [data-f=amigos]').click(); await pg.wait_for_timeout(100)
     g = [' '.join(x.split()) for x in await pg.locator('#chat .chat-grupo').all_inner_texts()]
-    ok(g == ['SEM SEÇÃO 2'], f'{tag}: aba Amigos {g}')
+    ok(g == [] and await pg.locator('#chat .chat-soltos .chat-ct').count() == 2 and await pg.locator('#chat .chat-abl [data-f=colegas]').inner_text() == 'Trabalho', f'{tag}: aba Amigos, sem seção soltos no topo {g}')
     await pg.locator('#chat .chat-abl [data-f=todos]').click()
     await pg.evaluate("__db.prefs.todos = 'status'; __push()"); await pg.wait_for_timeout(150)
     await pg.locator('#chat .chat-busca').fill('zec'); await pg.wait_for_timeout(100)

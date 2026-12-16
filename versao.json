@@ -1,10 +1,17 @@
 {
- "version": "1.59.0",
+ "version": "1.59.1",
  "date": "2026-12-16",
  "notes": [
-  "Chat: abas Todos, Colegas e Amigos com seções (lugares de trabalho e seções suas de amigos); mensagem pessoal numa linha própria"
+  "Chat: a aba Colegas passa a se chamar Trabalho; amigos sem seção aparecem no topo, antes das seções"
  ],
  "historico": [
+  {
+   "version": "1.59.1",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat: a aba Colegas passa a se chamar Trabalho; amigos sem seção aparecem no topo, antes das seções"
+   ]
+  },
   {
    "version": "1.59.0",
    "date": "2026-12-16",

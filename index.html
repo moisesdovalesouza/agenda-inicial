@@ -1365,6 +1365,7 @@ button.chat-grupo:hover{color:var(--text)}
 .chat-subn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-subc{flex:none;font-family:var(--mono);font-weight:400;color:var(--muted)}
 .chat-subsec .chat-ct>.cfb{left:24px}
+.chat-soltos{padding-top:4px}
 .chat-subsec .chat-cta{padding-left:56px!important}
 .chat-ct.fora .chat-cta,.chat-ct.fora>.cfb{opacity:.6}
 .chat-secs{padding:0 16px}
@@ -1412,7 +1413,7 @@ button.chat-grupo:hover{color:var(--text)}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.59.0';    // versão do programa
+const APP_RELEASE = '1.59.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -6406,7 +6407,7 @@ function chatRenderConfig(box, ver){
     <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['ultimo', 'Com o último status usado'], ['online', 'Disponível'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     ${chatChave('mostrarVisto', 'Mostrar quando estive online', 'No seu cartão: “online há 20 min”. Não diz se você viu a conversa', p.mostrarVisto)}
     <h4 class="chat-grupo">Lista</h4>
-    <label class="chat-campo"><span>Aba Todos</span><select data-cfg="todos">${[['secoes', 'Por seções (Colegas e Amigos)'], ['status', 'Só Disponíveis e Offline']].map(([v, n]) => `<option value="${v}" ${p.todos === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="chat-campo"><span>Aba Todos</span><select data-cfg="todos">${[['secoes', 'Por seções (Trabalho e Amigos)'], ['status', 'Só Disponíveis e Offline']].map(([v, n]) => `<option value="${v}" ${p.todos === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="chat-campo"><span>Quem está offline</span><select data-cfg="offline">${[['separado', 'Numa seção no fim da lista'], ['secoes', 'No fim de cada seção']].map(([v, n]) => `<option value="${v}" ${p.offline === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <h4 class="chat-grupo">Contatos</h4>
     ${chatChave('amigos', 'Mostrar amigos pessoais', 'Amigos do msagem que não são colegas de trabalho', p.amigos)}
@@ -6431,7 +6432,7 @@ function chatLinha(c){
   return `<li class="chat-ct${c.userId ? '' : ' sem'}${c.status === 'offline' ? ' fora' : ''}">${foto}<button class="chat-cta" data-ca="conversar" data-id="${esc(c.userId || '')}" ${c.userId ? '' : 'disabled'} title="${esc(c.userId ? `Conversar com ${c.nome}` : `${c.nome} ainda não entrou no chat`)}"><span class="chat-ctt"><span class="chat-l1"><span class="cn">${esc(c.nome)}</span>${c.naoLidas ? `<span class="cc">${c.naoLidas}</span>` : ''}</span><span class="csub" title="${esc([c.statusMessage, ...c.tags].filter(Boolean).join(' · '))}">${sub}</span></span></button>`
     + (c.tipo === 'colega' && c.userId && c.amizade !== 'amigo' ? (c.amizade === 'pedido' ? '<span class="cped" title="Pedido de amizade enviado; a pessoa aceita no msagem">pedido</span>' : `<button class="ci cmais" data-ca="amigo" data-id="${esc(c.userId)}" title="${esc(`Adicionar ${c.nome} como amigo no msagem (a pessoa precisa aceitar)`)}" aria-label="${esc(`Adicionar ${c.nome} como amigo`)}">${CHAT_IC.mais}</button>`) : '') + '</li>';
 }
-/** Seções da lista (igual ao Termo, formato.ts montarGrupos): Colegas por lugar, Amigos por seção personalizada,
+/** Seções da lista (igual ao Termo, formato.ts montarGrupos): Trabalho por lugar; Amigos sem seção soltos no topo e depois as seções,
     Todos por seções ou só Disponíveis/Offline; offline numa seção no fim ou no fim de cada seção. */
 function chatGrupos(lista, o){
   const b = chatSemAc((o.busca || '').trim()), passa = c => !b || chatSemAc(c.nome + ' ' + c.tags.join(' ')).includes(b);
@@ -6442,21 +6443,23 @@ function chatGrupos(lista, o){
   const grupo = (chave, titulo, g) => { const d = g.filter(disp).sort(oD), f = g.filter(c => !disp(c)).sort(oF); return { chave, titulo, disponiveis: d.length, total: g.length, pessoas: sep ? d : [...d, ...f] }; };
   const vis = g => g.pessoas.length > 0;
   const porLugar = pre => [...new Set(colegas.flatMap(c => c.tags))].filter(t => !(o.ocultos || []).includes(t)).sort((x, y) => x.localeCompare(y, 'pt-BR')).map(t => grupo(pre + 'l:' + t, t, colegas.filter(c => c.tags.includes(t)))).filter(vis);
-  const porSecao = pre => { const ids = new Set(o.secoes.map(s => s.id)); return [...o.secoes.map(s => grupo(pre + 's:' + s.id, s.nome, amigos.filter(c => c.secao === s.id))), grupo(pre + 's:', 'Sem seção', amigos.filter(c => !c.secao || !ids.has(c.secao)))].filter(vis); };
+  const ids = new Set(o.secoes.map(s => s.id));
+  const soltos = pre => ({ ...grupo(pre + 's:', '', amigos.filter(c => !c.secao || !ids.has(c.secao))), semTitulo: true });
+  const porSecao = pre => o.secoes.map(s => grupo(pre + 's:' + s.id, s.nome, amigos.filter(c => c.secao === s.id))).filter(vis);
   const fora = g => { if (!sep) return []; const f = [...new Map(g.filter(c => !disp(c)).map(c => [c.userId || c.nome, c])).values()].sort(oF); return f.length ? [{ chave: 'offline', titulo: 'Offline', disponiveis: 0, total: f.length, pessoas: f, offline: true }] : []; };
   if (o.aba === 'colegas') return [...porLugar(''), ...fora(colegas)];
-  if (o.aba === 'amigos') return [...porSecao(''), ...fora(amigos)];
+  if (o.aba === 'amigos'){ const sg = soltos(''); return [...(vis(sg) ? [sg] : []), ...porSecao(''), ...fora(amigos)]; }
   const todos = lista.filter(passa);
   if (o.todos === 'status'){ const d = todos.filter(disp).sort(oD), f = todos.filter(c => !disp(c)).sort(oF); return [{ chave: 'disponiveis', titulo: 'Disponíveis', disponiveis: d.length, total: d.length, pessoas: d }, ...(f.length ? [{ chave: 'offline', titulo: 'Offline', disponiveis: 0, total: f.length, pessoas: f, offline: true }] : [])]; }
-  const pai = (chave, titulo, filhos, g) => filhos.length ? [{ chave, titulo, disponiveis: g.filter(disp).length, total: g.length, pessoas: [], filhos }] : [];
-  return [...pai('colegas', 'Colegas', porLugar('c/'), colegas), ...pai('amigos', 'Amigos', porSecao('a/'), amigos), ...fora(todos)];
+  const pai = (chave, titulo, filhos, g, antes = []) => filhos.length || antes.length ? [{ chave, titulo, disponiveis: g.filter(disp).length, total: g.length, pessoas: antes, filhos }] : [];
+  return [...pai('colegas', 'Trabalho', porLugar('c/'), colegas), ...pai('amigos', 'Amigos', porSecao('a/'), amigos, soltos('a/').pessoas), ...fora(todos)];
 }
 function chatRenderLista(){
   const l = $('#chat .chat-lista'); if (!l) return;
   const todos = CHAT.contatos || [], vis = chatVisiveis(), p = CHAT.prefs;
   const temAmigos = p.amigos && vis.some(c => c.tipo === 'amigo' || c.amizade === 'amigo');
   const aba = CHAT.aba === 'amigos' && !temAmigos ? 'todos' : CHAT.aba;
-  const ah = [['todos', 'Todos'], ['colegas', 'Colegas'], ...(temAmigos ? [['amigos', 'Amigos']] : [])].map(([k, n]) => `<button role="tab" data-ca="aba" data-f="${k}" aria-selected="${aba === k}">${n}</button>`).join('');
+  const ah = [['todos', 'Todos'], ['colegas', 'Trabalho'], ...(temAmigos ? [['amigos', 'Amigos']] : [])].map(([k, n]) => `<button role="tab" data-ca="aba" data-f="${k}" aria-selected="${aba === k}">${n}</button>`).join('');
   const al = l.querySelector('.chat-abl'); if (al.dataset.h !== ah){ al.innerHTML = ah; al.dataset.h = ah; }
   const busca = CHAT.busca.trim();
   const grupos = chatGrupos(vis, { aba, secoes: CHAT.secoes, offline: p.offline, todos: p.todos, busca, ocultos: p.lugaresOcultos });
@@ -6466,8 +6469,8 @@ function chatRenderLista(){
   const ul = g => `<ul class="chat-contatos">${g.pessoas.map(chatLinha).join('')}</ul>`;
   const gh = !todos.length ? '<p class="chat-vazio">Sem colegas nem amigos ainda. Colegas dos seus escritórios e ambientes aparecem aqui sozinhos.</p>'
     : !grupos.length ? `<p class="chat-vazio">${busca ? 'Ninguém com esse nome ou lugar.' : aba === 'amigos' ? 'Sem amigos ainda.' : 'Ninguém aqui ainda.'}</p>`
-    : grupos.map(g => `<div class="chat-sec"><button class="chat-grupo" data-ca="sec" data-k="${esc(k(g))}" aria-expanded="${aberto(g)}"><span class="cseta${aberto(g) ? ' aberta' : ''}">${CHAT_IC.seta}</span>${esc(g.titulo)} <span>${conta(g)}</span></button>`
-      + (aberto(g) ? (g.filhos ? g.filhos.map(f => `<div class="chat-subsec"><button class="chat-subg" data-ca="sec" data-k="${esc(k(f))}" aria-expanded="${aberto(f)}"><span class="cseta${aberto(f) ? ' aberta' : ''}">${CHAT_IC.seta}</span><span class="chat-subn">${esc(f.titulo)}</span><span class="chat-subc">${conta(f)}</span></button>${aberto(f) ? ul(f) : ''}</div>`).join('') : ul(g)) : '') + '</div>').join('');
+    : grupos.map(g => g.semTitulo ? `<div class="chat-sec chat-soltos">${ul(g)}</div>` : `<div class="chat-sec"><button class="chat-grupo" data-ca="sec" data-k="${esc(k(g))}" aria-expanded="${aberto(g)}"><span class="cseta${aberto(g) ? ' aberta' : ''}">${CHAT_IC.seta}</span>${esc(g.titulo)} <span>${conta(g)}</span></button>`
+      + (aberto(g) ? (g.filhos ? (g.pessoas.length ? ul(g) : '') + g.filhos.map(f => `<div class="chat-subsec"><button class="chat-subg" data-ca="sec" data-k="${esc(k(f))}" aria-expanded="${aberto(f)}"><span class="cseta${aberto(f) ? ' aberta' : ''}">${CHAT_IC.seta}</span><span class="chat-subn">${esc(f.titulo)}</span><span class="chat-subc">${conta(f)}</span></button>${aberto(f) ? ul(f) : ''}</div>`).join('') : ul(g)) : '') + '</div>').join('');
   const g = l.querySelector('.chat-grupos'); if (g.dataset.h !== gh){ g.innerHTML = gh; g.dataset.h = gh; }
 }
 function chatRenderAbas(r){
