@@ -1373,6 +1373,51 @@ button.chat-grupo:hover{color:var(--text)}
 .chat-secl{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .chat-secl input{flex:1;min-width:0;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);color:var(--text);font:inherit}
 .chat-card .cksecao select,.chat-card .cksecao input{flex:none;width:60%;height:28px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);color:var(--text);font:inherit;font-size:var(--fs-s)}
+/* Arquivos, áudios e menções (1.60.0). */
+.chat .cm.midia .cmt{padding:0;border:0;background:none}
+.chat-carq{display:flex;align-items:center;gap:8px;width:224px;max-width:100%;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);text-decoration:none}
+a.chat-carq:hover{border-color:var(--accent)}
+.chat-carq.subindo{opacity:.7}
+.chat-carq-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:2px;background:var(--bg2);color:var(--muted)}
+.chat-carq-ic svg,.chat-carq-a svg{width:16px;height:16px}
+.chat-carq-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.chat-carq-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;line-height:20px}
+.chat-carq-a{display:inline-flex;color:var(--muted)}
+.chat-img{display:block;max-width:224px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;line-height:0}
+.chat-img img{display:block;max-width:100%;max-height:176px;object-fit:cover}
+.chat-player{display:flex;align-items:center;gap:8px;width:224px;max-width:100%;height:40px;padding:0 8px 0 4px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+.chat .cm.minha .chat-player,.chat .cm.minha .chat-carq{background:var(--accent-bg);border-color:transparent}
+.chat .chat-pb{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border:0;border-radius:50%;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.chat .chat-pb svg{width:14px;height:14px}
+.chat .chat-pb:disabled{opacity:.5;cursor:default}
+.chat-onda{display:flex;align-items:center;gap:2px;flex:1;min-width:0;height:24px;cursor:pointer}
+.chat-onda>span{flex:1;min-width:1px;border-radius:1px;background:var(--muted);opacity:.45}
+.chat-onda>span.tocada{background:var(--accent);opacity:1}
+.chat-onda.viva{cursor:default}
+.chat-onda.viva>span{background:var(--danger);opacity:.7;transition:height .1s linear}
+.chat-pt{flex:none;min-width:32px;padding-left:4px;font-family:var(--mono);font-size:var(--fs-s);color:var(--muted);text-align:right}
+.chat-grav{display:flex;align-items:center;gap:8px;padding:8px;border-top:1px solid var(--border)}
+.chat-grav .ci{width:32px;height:32px}
+.chat-rec-ponto{flex:none;width:8px;height:8px;border-radius:50%;background:var(--danger);animation:chat-recp 1s ease-in-out infinite}
+@keyframes chat-recp{50%{opacity:.25}}
+.chat-cmw{position:relative;display:flex;flex:1;min-width:0}
+.chat-cmw textarea{flex:1}
+.chat-menc{position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:3;max-height:240px;overflow-y:auto;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.chat-menc-g{padding:4px 8px 2px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.chat-menc button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border:0;border-radius:2px;background:none;text-align:left;cursor:pointer}
+.chat-menc button svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.chat-menc button.ativa,.chat-menc button:hover{background:var(--accent-bg)}
+.chat-menc-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-menc .csub{flex:none;max-width:40%}
+.chat .chat-mencao{display:inline;padding:0 2px;border:0;border-radius:2px;background:var(--accent-bg);color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.chat .chat-mencao:hover{box-shadow:inset 0 -2px 0 var(--accent)}
+#chat .chat-mencao,#chat .chat-tag{text-decoration:none}
+.chat .chat-tag{color:var(--accent-strong,var(--accent));font-weight:600}
+.chat .cm.minha .chat-mencao{background:var(--bg)}
+.chat-player .chat-pt{margin-left:4px}
+.chat-conv{position:relative}
+.chat-conv.arrastando .chat-msgs{opacity:.35}
+.chat-soltar{position:absolute;inset:56px 8px 56px;z-index:4;display:flex;align-items:center;justify-content:center;border:2px dashed var(--accent);border-radius:var(--r);background:var(--bg);font-weight:600;pointer-events:none}
 /* Celular: botão redondo acima da barra de abas; lista e conversa em tela cheia (acima da barra). */
 .chat.cel{right:16px;bottom:calc(60px + env(safe-area-inset-bottom) + 16px)}
 .chat.cel .chat-lado{width:auto}
@@ -1413,7 +1458,7 @@ button.chat-grupo:hover{color:var(--text)}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.59.1';    // versão do programa
+const APP_RELEASE = '1.60.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -6175,12 +6220,22 @@ const chatGravar = (k, v) => { try { localStorage.setItem(CHAT_K + '.' + k, JSON
 const chatSemAc = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const chatIni = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
 /** Texto da mensagem em HTML seguro: **negrito**, *itálico*, links e quebras (igual ao Termo). */
-function chatTexto(t){
-  return esc(t)
+function chatTexto(t, mencoes){
+  const g = [], guardar = h => `\u0000${g.push(h) - 1}\u0000`;
+  let x = esc(t);
+  for (const m of [...(mencoes || [])].sort((a, b) => b.texto.length - a.texto.length)){
+    const alvo = esc(m.texto); if (!alvo || !x.includes(alvo)) continue;
+    const h = m.tipo === 'pessoa' ? `<button type="button" class="chat-mencao" data-ca="cartao" data-id="${esc(m.id || '')}">${alvo}</button>`
+      : m.url && /^https:\/\//.test(m.url) ? `<a class="chat-mencao arq" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${alvo}</a>` : `<span class="chat-mencao arq">${alvo}</span>`;
+    x = x.split(alvo).join(guardar(h));
+  }
+  x = x.replace(/\bhttps?:\/\/[^\s<\u0000]+[^\s<.,;:!?)\u0000]/g, u => guardar(`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`));
+  x = x.replace(/(^|[\s(])#([\p{L}\p{N}_-]{1,40})/gu, (_, a, tg) => a + guardar(`<a class="chat-tag" href="#" data-act="tag-go" data-tag="${tg}" title="Ver tudo com #${tg}">#${tg}</a>`));
+  return x
     .replace(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*\w])\*(\S(?:[^*\n]*\S)?)\*(?![*\w])/g, '$1<i>$2</i>')
-    .replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`)
-    .replace(/\n/g, '<br>');
+    .replace(/\n/g, '<br>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => g[Number(i)] || '');
 }
 /** Ctrl+B / Ctrl+I: põe (ou tira) as marcas em volta da seleção. */
 function chatEnvolver(v, a, b, m){
@@ -6287,6 +6342,145 @@ function chatLidas(){
 document.addEventListener('visibilitychange', () => chatLidas());
 function chatSalvarAbas(){ chatGravar('abas', CHAT.abas); }
 
+/* --- Arquivos, áudios e menções no chat (1.60.0): mesmo servidor do Termo (pacote.urlEnvio / enviarArquivo; menções em
+   enviar). Só aqui: @ também cita arquivos e cadernos da agenda; ao enviar, se a pessoa ainda não tem acesso, pergunta
+   se compartilha em leitura (mecanismo da etapa 3: compEnviar → Drive/OneDrive ou cópia do caderno). --- */
+const CHAT_MAX_ARQ = 25 * 1024 * 1024, CHAT_MAX_AUDIO = 300;
+const chatTam = b => b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const chatDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function chatOndaBarras(a, n = 48){
+  if (!a.length) return Array(n).fill(0.1);
+  const o = []; for (let i = 0; i < n; i++){ const x = Math.floor(i * a.length / n), y = Math.max(x + 1, Math.floor((i + 1) * a.length / n)); o.push(Math.max(...a.slice(x, y))); }
+  const p = Math.max(...o) || 1; return o.map(v => Math.round(Math.max(0.06, v / p) * 100) / 100);
+}
+/** "@" sendo digitado antes do cursor (até 3 palavras). */
+function chatArroba(v, c){
+  const m = /(^|\s)@([^\s@#][^@#\n]{0,39})?$/.exec(v.slice(0, c)); if (!m) return null;
+  const b = m[2] || ''; if (b.split(' ').length > 3) return null;
+  return { ini: c - b.length - 1, busca: b };
+}
+/** Opções do @: pessoas do chat, arquivos e cadernos da agenda. */
+function chatOpcoesMencao(busca){
+  const b = chatSemAc(busca), tem = s => chatSemAc(s).includes(b);
+  const ps = (CHAT.contatos || []).filter(c => c.userId && tem(c.nome)).slice(0, 5).map(c => ({ chave: 'p:' + c.userId, grupo: 'Pessoas', tipo: 'pessoa', id: c.userId, rot: c.nome, sub: c.tipo === 'amigo' ? 'amigo' : c.tags[0] || '', ic: chatFoto(c.nome, c.foto) }));
+  const fs = (S.files || []).filter(f => f.kind !== 'caderno' && tem((tituloDe(f) || f.name) + ' ' + f.name)).slice(0, 4).map(f => ({ chave: 'a:' + f.id, grupo: 'Arquivos', tipo: 'arquivo', id: f.id, rot: tituloDe(f) || f.name, sub: f.nuvem ? '' : 'só neste aparelho', ic: I.clip }));
+  const cs = (S.files || []).filter(f => f.kind === 'caderno' && tem(f.title || f.name)).slice(0, 3).map(f => ({ chave: 'c:' + f.id, grupo: 'Cadernos', tipo: 'caderno', id: f.id, rot: f.title || f.name, sub: '', ic: I.notebook }));
+  return [...ps, ...fs, ...cs];
+}
+function chatRenderMencao(sec){
+  const box = sec.querySelector('.chat-menc'), a = sec._arroba;
+  const ops = a ? chatOpcoesMencao(a.busca) : [];
+  sec._ops = ops; if (sec._ativa >= ops.length) sec._ativa = 0;
+  if (!ops.length){ box.hidden = true; box.innerHTML = ''; return; }
+  let g = '';
+  box.innerHTML = ops.map((o, i) => `${o.grupo !== g ? `<div class="chat-menc-g">${g = o.grupo}</div>` : ''}<button type="button" role="option" data-i="${i}" aria-selected="${i === (sec._ativa || 0)}" class="${i === (sec._ativa || 0) ? 'ativa' : ''}">${o.ic}<span class="chat-menc-n">${esc(o.rot)}</span>${o.sub ? `<span class="csub">${esc(o.sub)}</span>` : ''}</button>`).join('');
+  box.hidden = false;
+}
+function chatEscolherMencao(sec, o){
+  const ta = sec.querySelector('textarea'), a = sec._arroba; if (!a) return;
+  const t = '@' + o.rot, c = ta.selectionStart;
+  ta.value = ta.value.slice(0, a.ini) + t + ' ' + ta.value.slice(c).replace(/^ /, '');
+  const cur = a.ini + t.length + 1; ta.setSelectionRange(cur, cur); ta.focus();
+  sec._menc = [...(sec._menc || []).filter(m => m.texto !== t), { tipo: o.tipo, texto: t, id: o.id }];
+  sec._arroba = null; chatRenderMencao(sec); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+/** Menções na hora de enviar: pessoas vão como estão; arquivo leva o link do Drive/OneDrive e, se a pessoa
+    ainda não tem acesso, pergunta se compartilha (só leitura). Caderno vai pelo Compartilhados comigo. */
+async function chatPrepararMencoes(para, t, lista){
+  const out = [];
+  let pessoa, email;
+  for (const m of lista.filter(x => t.includes(x.texto))){
+    if (m.tipo === 'pessoa'){ out.push({ tipo: 'pessoa', texto: m.texto, id: m.id }); continue; }
+    const o = S.files.find(f => f.id === m.id); if (!o) continue;
+    const tipo = m.tipo === 'caderno' ? 'caderno' : 'arquivo';
+    const url = tipo === 'arquivo' && o.nuvem && /^https:\/\//.test(o.nuvem.url || '') ? o.nuvem.url : undefined;
+    out.push({ tipo: 'arquivo', texto: m.texto, ...(url ? { url } : {}) });
+    if (email === undefined){ try { const k = await CHAT.cli.query(CHAT.api.pacote.cartao, { userId: para }); email = (k && k.email) || ''; } catch(e){ email = ''; } pessoa = email && PES.lista.find(p => (p.email || '').toLowerCase() === email.toLowerCase()); }
+    const nome = (chatPorId(para) || {}).nome || 'a pessoa';
+    if (!pessoa){ toast(`${nome.split(' ')[0]} não está num ambiente seu: "${m.texto.slice(1)}" vai só como nome.`, 5000); continue; }
+    if (((o.compart && o.compart.para) || []).includes(pessoa.id)) continue;
+    if (tipo === 'arquivo' && !compArqPronto(o)){ toast(`"${m.texto.slice(1)}" ainda não está no Google Drive ou OneDrive; vai só como nome.`, 5000); continue; }
+    if (!confirm(`Compartilhar "${m.texto.slice(1)}" com ${nome} (só leitura)?${tipo === 'caderno' ? '\n\nO caderno aparece para a pessoa em Arquivos › Compartilhados comigo.' : ''}`)) continue;
+    try { await compEnviar(tipo, o, [pessoa.id]); save(false); }
+    catch(e){ toast('Não consegui compartilhar: ' + (e.message || e), 6000); }
+  }
+  return out;
+}
+/** Sobe arquivos (ou o áudio gravado) ao armazenamento do msagem e manda na conversa. */
+async function chatSubir(sec, blobs, nomes, audio){
+  const er = sec.querySelector('.chat-erro'); er.hidden = true;
+  for (const [i, b] of blobs.entries()){
+    const nome = nomes[i] || 'arquivo';
+    if (b.size > CHAT_MAX_ARQ){ er.textContent = `"${nome}" passa de 25 MB.`; er.hidden = false; continue; }
+    sec._subindo = [...(sec._subindo || []), nome]; chatRender();
+    try {
+      const url = await CHAT.cli.mutation(CHAT.api.pacote.urlEnvio, {});
+      const r = await fetch(url, { method: 'POST', headers: { 'content-type': b.type || 'application/octet-stream' }, body: b });
+      if (!r.ok) throw new Error('Não foi possível enviar o arquivo.');
+      const { storageId } = await r.json();
+      await CHAT.cli.mutation(CHAT.api.pacote.enviarArquivo, { para: sec.dataset.aba, fileId: storageId, nome, tipo: b.type || 'application/octet-stream', ...(audio ? { audio } : {}) });
+    } catch(e){ chatErro(er, e); }
+    finally { const k = sec._subindo.indexOf(nome); sec._subindo = sec._subindo.filter((_, j) => j !== k); chatRender(); }
+  }
+}
+/* Player: um só <audio> para todas as mensagens (a tela é refeita quando chega mensagem; o som continua). */
+const CHAT_SOM = { el: null, mid: '' };
+function chatPlayerHtml(m){
+  const a = m.arq, onda = (a.audio && a.audio.onda && a.audio.onda.length) ? a.audio.onda : Array(40).fill(0.3), d = (a.audio && a.audio.duracao) || 0;
+  return `<span class="chat-player" data-mid="${esc(m.id)}" data-url="${esc(a.url || '')}" data-dur="${d}"><button class="chat-pb" data-ca="tocar" ${a.url ? '' : 'disabled'} aria-label="Tocar áudio" title="Tocar">${CHAT_IC.play}</button><span class="chat-onda" data-ca="ir">${onda.map(v => `<span style="height:${Math.max(12, v * 100)}%"></span>`).join('')}</span><span class="chat-pt">${chatDur(d)}</span></span>`;
+}
+function chatPlayerSync(){
+  const s = CHAT_SOM.el;
+  document.querySelectorAll('#chat .chat-player').forEach(p => {
+    const meu = s && CHAT_SOM.mid === p.dataset.mid, d = Number(p.dataset.dur) || (meu && s.duration) || 0, t = meu ? s.currentTime : 0, toca = meu && !s.paused;
+    const b = p.querySelector('.chat-pb'); b.innerHTML = toca ? CHAT_IC.pausa : CHAT_IC.play; b.setAttribute('aria-label', toca ? 'Pausar' : 'Tocar áudio');
+    const bars = p.querySelectorAll('.chat-onda > span'), f = d ? t / d : 0;
+    bars.forEach((x, i) => x.classList.toggle('tocada', i / bars.length < f));
+    p.querySelector('.chat-pt').textContent = chatDur(toca || t ? t : d);
+  });
+}
+function chatTocar(p, frac){
+  if (!CHAT_SOM.el){ CHAT_SOM.el = new Audio(); ['play', 'pause', 'timeupdate', 'ended', 'loadedmetadata'].forEach(ev => CHAT_SOM.el.addEventListener(ev, () => { if (ev === 'ended') CHAT_SOM.el.currentTime = 0; chatPlayerSync(); })); }
+  const s = CHAT_SOM.el;
+  if (CHAT_SOM.mid !== p.dataset.mid){ s.pause(); s.src = p.dataset.url; CHAT_SOM.mid = p.dataset.mid; }
+  if (frac != null){ const d = Number(p.dataset.dur) || s.duration || 0; if (d) s.currentTime = frac * d; s.play(); }
+  else if (s.paused) s.play(); else s.pause();
+}
+function chatArquivoHtml(m){
+  const a = m.arq;
+  if (!a) return `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')}</span>`;
+  if (a.audio || /^audio\//.test(a.tipo)) return chatPlayerHtml(m);
+  if (/^image\//.test(a.tipo) && a.url) return `<a class="chat-img" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" title="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></a>`;
+  const pdf = a.tipo === 'application/pdf';
+  return `<a class="chat-carq" href="${esc(a.url || '#')}" target="_blank" rel="noopener noreferrer" ${pdf ? '' : `download="${esc(a.nome)}"`} title="${esc((pdf ? 'Abrir ' : 'Baixar ') + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${esc((a.nome.split('.').pop() || '').toUpperCase().slice(0, 6))} · ${chatTam(a.tamanho)}</span></span><span class="chat-carq-a">${CHAT_IC.baixar}</span></a>`;
+}
+/* Gravador: troca a barra de escrever enquanto grava; para sozinho em 5 min. */
+async function chatGravarAudio(sec){
+  const er = sec.querySelector('.chat-erro'); er.hidden = true;
+  const esc_ = sec.querySelector('.chat-esc');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ er.textContent = 'Não deu para usar o microfone. Confira a permissão do navegador.'; er.hidden = false; return; }
+  const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x));
+  const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined), ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 1024;
+  ac.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize), amostras = [], pedacos = [], ini = Date.now();
+  const g = document.createElement('div'); g.className = 'chat-grav'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Gravando áudio');
+  g.innerHTML = `<button class="ci" data-g="cancelar" title="Cancelar" aria-label="Cancelar a gravação">${CHAT_IC.lixo}</button><span class="chat-rec-ponto"></span><span class="chat-onda viva">${'<span></span>'.repeat(30)}</span><span class="chat-pt">0:00</span><button class="ci chat-env" data-g="enviar" title="Parar e enviar" aria-label="Parar e enviar o áudio">${CHAT_IC.enviar}</button>`;
+  esc_.hidden = true; esc_.after(g);
+  let enviar = false, laco = 0;
+  const fim = () => { clearTimeout(laco); clearInterval(rel); stream.getTracks().forEach(t => t.stop()); ac.close(); g.remove(); esc_.hidden = false; sec._gravando = null; };
+  sec._gravando = { parar: x => { enviar = x; if (rec.state === 'recording') rec.stop(); } };
+  rec.ondataavailable = e => { if (e.data.size) pedacos.push(e.data); };
+  rec.onstop = () => { const dur = (Date.now() - ini) / 1000; fim(); if (enviar && dur >= 0.8) chatSubir(sec, [new Blob(pedacos, { type: rec.mimeType || tipo || 'audio/webm' })], ['Áudio'], { duracao: dur, onda: chatOndaBarras(amostras, 48) }); };
+  g.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) sec._gravando && sec._gravando.parar(b.dataset.g === 'enviar'); });
+  rec.start(250);
+  const bars = g.querySelectorAll('.chat-onda > span');
+  const amostrar = () => { an.getFloatTimeDomainData(buf); let q = 0; for (const x of buf) q += x * x; amostras.push(Math.sqrt(q / buf.length)); const v = chatOndaBarras(amostras.slice(-60), 30); bars.forEach((b, i) => b.style.height = Math.max(10, v[i] * 100) + '%'); laco = setTimeout(amostrar, 100); };
+  amostrar();
+  const rel = setInterval(() => { const s = (Date.now() - ini) / 1000; g.querySelector('.chat-pt').textContent = chatDur(s); if (s >= CHAT_MAX_AUDIO){ enviar = true; rec.stop(); } }, 250);
+}
+
 /* --- tela (o campo de texto, a busca e a mensagem pessoal não são refeitos enquanto se escreve) --- */
 const CHAT_IC = {
   chat: '<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
@@ -6303,6 +6497,10 @@ const CHAT_IC = {
   link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l2-2M6.2 5.3l1-1a2.3 2.3 0 0 1 3.3 3.3l-1 1M9.8 10.7l-1 1a2.3 2.3 0 0 1-3.3-3.3l1-1"/></svg>',
   atencao: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M8 2.5v6M8 11v.6" stroke-width="1.6"/><path d="M2.5 5.5c-.8 1.6-.8 3.4 0 5M13.5 5.5c.8 1.6.8 3.4 0 5"/></svg>',
   clipe: '<svg viewBox="0 0 16 16"><path d="M10.5 4.5l-5 5a1.4 1.4 0 0 0 2 2l5.5-5.5a2.6 2.6 0 0 0-3.7-3.7L3.6 7.9a3.8 3.8 0 0 0 5.4 5.4l4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></svg>',
+  pausa: '<svg viewBox="0 0 16 16"><path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" fill="currentColor"/></svg>',
+  baixar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v7M5 7.5 8 10.5l3-3M3.5 13h9"/></svg>',
+  lixo: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.5 8.5h5l.5-8.5"/></svg>',
   microfone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 7.6a4.2 4.2 0 0 0 8.4 0M8 11.8v2"/></svg>',
 };
 const chatPonto = s => `<span class="cp cp-${s}" title="${CHAT_ST[s]}"></span>`;
@@ -6485,15 +6683,24 @@ function chatRenderAbas(r){
     let sec = box.querySelector(`[data-aba="${CSS.escape(a.id)}"]`);
     if (!sec){
       sec = document.createElement('section'); sec.className = 'chat-conv'; sec.dataset.aba = a.id;
-      sec.innerHTML = `<header class="chat-cab"></header><div class="chat-msgs"></div><p class="chat-erro" hidden></p><div class="chat-esc"><button class="ci" disabled title="Enviar arquivo (próxima etapa)" aria-label="Enviar arquivo">${CHAT_IC.clipe}</button><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem"></textarea><button class="ci chat-env" data-ca="enviar" hidden title="Enviar" aria-label="Enviar">${CHAT_IC.enviar}</button><button class="ci chat-mic" disabled title="Gravar áudio (próxima etapa)" aria-label="Gravar áudio">${CHAT_IC.microfone}</button></div>`;
-      sec.querySelector('textarea').addEventListener('input', e => { const t = !!e.target.value.trim(); sec.querySelector('.chat-env').hidden = !t; sec.querySelector('.chat-mic').hidden = t; });
+      sec.innerHTML = `<header class="chat-cab"></header><div class="chat-msgs"></div><div class="chat-soltar" hidden></div><p class="chat-erro" hidden></p><div class="chat-esc"><input type="file" multiple hidden class="chat-sel"><button class="ci" data-ca="clipe" title="Enviar arquivo (até 25 MB) — ou arraste para a conversa" aria-label="Enviar arquivo">${CHAT_IC.clipe}</button><div class="chat-cmw"><div class="chat-menc" role="listbox" aria-label="Citar" hidden></div><textarea rows="1" maxlength="4000" placeholder="Escreva uma mensagem"></textarea></div><button class="ci chat-env" data-ca="enviar" hidden title="Enviar" aria-label="Enviar">${CHAT_IC.enviar}</button><button class="ci chat-mic" data-ca="gravar" title="Gravar áudio (até 5 min)" aria-label="Gravar áudio">${CHAT_IC.microfone}</button></div>`;
+      const ta0 = sec.querySelector('textarea');
+      ta0.addEventListener('input', e => { const t = !!e.target.value.trim(); sec.querySelector('.chat-env').hidden = !t; sec.querySelector('.chat-mic').hidden = t; sec._arroba = chatArroba(ta0.value, ta0.selectionStart); sec._ativa = 0; chatRenderMencao(sec); });
+      ta0.addEventListener('blur', () => setTimeout(() => { sec._arroba = null; chatRenderMencao(sec); }, 150));
+      ta0.addEventListener('paste', e => { const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length){ e.preventDefault(); chatSubir(sec, f, f.map((x, k) => x.name || `imagem-${k + 1}.png`)); } });
+      sec.querySelector('.chat-sel').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; chatSubir(sec, f, f.map(x => x.name)); });
+      sec.querySelector('.chat-menc').addEventListener('mousedown', e => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); chatEscolherMencao(sec, sec._ops[Number(b.dataset.i)]); });
+      const solta = sec.querySelector('.chat-soltar');
+      sec.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); solta.textContent = `Solte para enviar a ${(chatPorId(sec.dataset.aba) || { nome: '' }).nome.split(' ')[0]}`; solta.hidden = false; sec.classList.add('arrastando'); } });
+      sec.addEventListener('dragleave', e => { if (!sec.contains(e.relatedTarget)){ solta.hidden = true; sec.classList.remove('arrastando'); } });
+      sec.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); solta.hidden = true; sec.classList.remove('arrastando'); const f = [...e.dataTransfer.files]; chatSubir(sec, f, f.map(x => x.name)); });
       box.appendChild(sec);
       if (!CEL || CHAT.aberto) setTimeout(() => { const t = sec.querySelector('textarea'); if (t) t.focus(); }, 0);
     }
     sec.classList.toggle('cel', !!CEL);
     const ta = sec.querySelector('textarea');
     ta.setAttribute('aria-label', `Mensagem para ${c.nome}`);
-    ta.title = CHAT.prefs.enterEnvia ? 'Enter envia · Shift+Enter quebra a linha · Ctrl+B negrito · Ctrl+I itálico' : 'Ctrl+Enter envia · Enter quebra a linha · Ctrl+B negrito · Ctrl+I itálico';
+    ta.title = (CHAT.prefs.enterEnvia ? 'Enter envia · Shift+Enter quebra a linha' : 'Ctrl+Enter envia · Enter quebra a linha') + ' · @ cita pessoa, arquivo ou caderno · #tag · Ctrl+B negrito · Ctrl+I itálico';
     const hh = `${CEL ? `<button class="ci" data-ca="fechar" data-id="${esc(a.id)}" aria-label="Voltar">${CHAT_IC.voltar}</button>` : ''}<button class="cfs cfb" data-ca="cartao" data-id="${esc(a.id)}" title="${esc(`Ver o cartão de ${c.nome}`)}" aria-label="${esc(`Ver o cartão de ${c.nome}`)}" aria-haspopup="dialog">${chatFoto(c.nome, c.foto, 1)}${chatPonto(c.status)}</button><div class="chat-eu"><span class="cn">${esc(c.nome)}</span><span class="csub" title="${esc(c.tags.join(', '))}">${c.statusMessage ? `<i class="crec">${esc(c.statusMessage)}</i>` : CHAT_ST[c.status]}${c.tags.length ? ' · ' + esc(c.tags.join(' · ')) : ''}</span></div>${CEL ? '' : `<button class="ci" data-ca="minimizar" data-id="${esc(a.id)}" title="Minimizar" aria-label="Minimizar">${CHAT_IC.menos}</button><button class="ci" data-ca="fechar" data-id="${esc(a.id)}" title="Fechar" aria-label="Fechar">${CHAT_IC.x}</button>`}`;
     const cab = sec.querySelector('.chat-cab'); if (cab.dataset.h !== hh){ cab.innerHTML = hh; cab.dataset.h = hh; }
     const ms = CHAT.conv[a.id], box2 = sec.querySelector('.chat-msgs');
@@ -6501,9 +6708,9 @@ function chatRenderAbas(r){
     const ultima = ms ? [...ms].reverse().find(m => m.minha) : null;
     const h = ms === undefined ? '<p class="chat-aviso">Carregando…</p>' : (ms.length ? '' : '<p class="chat-aviso">Nenhuma mensagem ainda. Diga olá.</p>') + ms.map((m, i) => {
       const nova = i === 0 || ms[i - 1].minha !== m.minha || m.em - ms[i - 1].em > 300000;
-      return `<div class="cm${m.minha ? ' minha' : ''}${nova ? ' nova' : ''}">${nova ? `<span class="cmh">${chatHora(m.em)}</span>` : ''}${m.tipo === 'file' ? `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')} (abra no msagem)</span>` : `<span class="cmt">${chatTexto(m.texto)}</span>`}${m === ultima ? `<span class="csit${m.lida ? ' lida' : ''}">${m.lida ? 'Lida' : c.status === 'offline' ? 'Recado deixado' : 'Entregue'}</span>` : ''}</div>`;
-    }).join('');
-    if (box2.dataset.h !== h){ box2.innerHTML = h; box2.dataset.h = h; if (embaixo || !box2.dataset.rolou){ box2.scrollTop = box2.scrollHeight; box2.dataset.rolou = '1'; } }
+      return `<div class="cm${m.minha ? ' minha' : ''}${nova ? ' nova' : ''}${m.tipo === 'file' ? ' midia' : ''}">${nova ? `<span class="cmh">${chatHora(m.em)}</span>` : ''}${m.tipo === 'file' ? chatArquivoHtml(m) : `<span class="cmt">${chatTexto(m.texto, m.mencoes)}</span>`}${m === ultima ? `<span class="csit${m.lida ? ' lida' : ''}">${m.lida ? 'Lida' : c.status === 'offline' ? 'Recado deixado' : 'Entregue'}</span>` : ''}</div>`;
+    }).join('') + (sec._subindo || []).map(n => `<div class="cm minha midia"><span class="chat-carq subindo"><span class="chat-carq-ic">${I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(n)}</span><span class="csub">Enviando…</span></span></span></div>`).join('');
+    if (box2.dataset.h !== h){ box2.innerHTML = h; box2.dataset.h = h; chatPlayerSync(); if (embaixo || !box2.dataset.rolou){ box2.scrollTop = box2.scrollHeight; box2.dataset.rolou = '1'; } }
     if (CHAT.balanca === a.id && !sec.classList.contains('balanca')){ sec.classList.add('balanca'); setTimeout(() => { sec.classList.remove('balanca'); if (CHAT.balanca === a.id) CHAT.balanca = null; }, 700); }
   }
   for (const a of mins){
@@ -6627,7 +6834,11 @@ async function chatEnviar(sec){
   const ta = sec.querySelector('textarea'), t = ta.value.trim(), er = sec.querySelector('.chat-erro'), bt = sec.querySelector('.chat-env');
   if (!t || bt.dataset.ocupado) return;
   bt.dataset.ocupado = '1'; er.hidden = true;
-  try { await CHAT.cli.mutation(CHAT.api.pacote.enviar, { para: sec.dataset.aba, texto: t }); ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+  try {
+    const mencoes = await chatPrepararMencoes(sec.dataset.aba, t, sec._menc || []);
+    await CHAT.cli.mutation(CHAT.api.pacote.enviar, { para: sec.dataset.aba, texto: t, ...(mencoes.length ? { mencoes } : {}) });
+    ta.value = ''; sec._menc = []; ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   catch(e){ chatErro(er, e); }
   finally { delete bt.dataset.ocupado; ta.focus(); }
 }
@@ -6661,6 +6872,10 @@ function chatClique(e){
   else if (ac === 'minimizar'){ CHAT.abas = CHAT.abas.map(a => a.id === id ? { id, min: true } : a); chatSoltar(id); chatSalvarAbas(); chatRender(); }
   else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
   else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
+  else if (ac === 'clipe'){ b.closest('.chat-conv').querySelector('.chat-sel').click(); }
+  else if (ac === 'gravar'){ const sec = b.closest('.chat-conv'); if (!sec._gravando) chatGravarAudio(sec); }
+  else if (ac === 'tocar'){ chatTocar(b.closest('.chat-player')); }
+  else if (ac === 'ir'){ const r = b.getBoundingClientRect(); chatTocar(b.closest('.chat-player'), Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))); }
   else if (ac === 'atencao' && id){ b.disabled = true; CHAT.cli.mutation(CHAT.api.pacote.chamarAtencao, { para: id }).then(() => { CHAT.cartaoMsg = 'Atenção chamada'; }, x => { CHAT.cartaoMsg = '!' + (String(x && x.message || x).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível.'); }).finally(() => chatRender()); }
   else if (ac === 'amigo' && id){ b.disabled = true; if (b.closest('.chat-card')) CHAT.cartaoMsg = 'Pedido enviado. A pessoa aceita no msagem.'; CHAT.cli.mutation(CHAT.api.pacote.adicionarAmigo, { userId: id }).then(() => toast('Pedido de amizade enviado. A pessoa aceita no msagem.')).catch(er => { b.disabled = false; toast('Não foi possível: ' + String(er.message || er).split('\n')[0]); }); }
 }
@@ -6680,6 +6895,12 @@ function chatTecla(e){
   }
   if (e.key === 'Escape' && CHAT.menu){ CHAT.menu = false; chatRender(); return; }
   const ta = e.target.closest('.chat-conv textarea'); if (!ta) return;
+  const sec = ta.closest('.chat-conv');
+  if (sec._arroba && (sec._ops || []).length){
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); sec._ativa = ((sec._ativa || 0) + (e.key === 'ArrowDown' ? 1 : sec._ops.length - 1)) % sec._ops.length; chatRenderMencao(sec); return; }
+    if (e.key === 'Enter' || e.key === 'Tab'){ e.preventDefault(); chatEscolherMencao(sec, sec._ops[sec._ativa || 0]); return; }
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); sec._arroba = null; chatRenderMencao(sec); return; }
+  }
   const envia = CHAT.prefs.enterEnvia ? e.key === 'Enter' && !e.shiftKey : e.key === 'Enter' && (e.ctrlKey || e.metaKey);
   if (envia && !e.isComposing){ e.preventDefault(); chatEnviar(ta.closest('.chat-conv')); return; }
   if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'i')){

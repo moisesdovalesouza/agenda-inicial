@@ -44,8 +44,11 @@ FAKE = r"""(via) => {
     constructor(url){ this.url = url; }
     setAuth(f){ this.auth = f; __ch.push({ t: 'setAuth' }); }
     async action(n, a){ __ch.push({ t: 'action', n, a: JSON.parse(JSON.stringify(a)) }); if (n === 'auth:signIn') return { tokens: { token: 'h.' + btoa(JSON.stringify({ exp: Date.now() / 1000 + 3600 })) + '.s', refreshToken: 'r' } }; return { colegas: 4 }; }
+    async query(n, a){ __ch.push({ t: 'query', n, a }); return n === 'pacote:cartao' ? (__db.cartao[a.userId] || null) : null; }
     async mutation(n, a){ __ch.push({ t: 'mutation', n, a: JSON.parse(JSON.stringify(a)) });
-      if (n === 'pacote:enviar'){ (__db.conversa[a.para] = __db.conversa[a.para] || []).push({ id: 'n' + __ch.length, minha: true, texto: a.texto, tipo: 'text', em: Date.now(), lida: false }); setTimeout(__push, 10); }
+      if (n === 'pacote:enviar'){ (__db.conversa[a.para] = __db.conversa[a.para] || []).push({ id: 'n' + __ch.length, minha: true, texto: a.texto, mencoes: a.mencoes, tipo: 'text', em: Date.now(), lida: false }); setTimeout(__push, 10); }
+      if (n === 'pacote:urlEnvio') return 'https://upload.test/u';
+      if (n === 'pacote:enviarArquivo'){ (__db.conversa[a.para] = __db.conversa[a.para] || []).push({ id: 'f' + __ch.length, minha: true, texto: a.nome, tipo: 'file', arq: { nome: a.nome, tipo: a.tipo, tamanho: 2048, url: 'https://upload.test/arquivo', ...(a.audio ? { audio: a.audio } : {}) }, em: Date.now(), lida: false }); setTimeout(__push, 10); }
       if (n === 'pacote:marcarLidas'){ const c = __db.contatos.contatos.find(x => x.userId === a.de); if (c) c.naoLidas = 0; setTimeout(__push, 10); }
       if (n === 'pacote:adicionarAmigo'){ __db.contatos.contatos.find(x => x.userId === a.userId).amizade = 'pedido'; setTimeout(__push, 10); }
       if (n === 'userStatus:updateStatus'){ __db.eu.status = a.status; setTimeout(__push, 10); }
@@ -61,7 +64,7 @@ FAKE = r"""(via) => {
 }"""
 async def caso(b, largura, tema, via='direto'):
     cel = largura < 600; tag = f'{"cel" if cel else "pc"}-{tema}-{via}'
-    ctx = await b.new_context(viewport={'width': largura, 'height': 900}, user_agent=IPH if cel else None, color_scheme=tema, is_mobile=cel, has_touch=cel)
+    ctx = await b.new_context(viewport={'width': largura, 'height': 900}, user_agent=IPH if cel else None, color_scheme=tema, is_mobile=cel, has_touch=cel, permissions=['microphone'])
     await ctx.add_init_script("localStorage.setItem('agendaInicial.conta','teste');")
     pg = await ctx.new_page(); erros = []; pg.on('pageerror', lambda e: erros.append(str(e)))
     await pg.goto(URL); await pg.wait_for_timeout(900)
@@ -149,6 +152,39 @@ async def caso(b, largura, tema, via='direto'):
     ok(len(env) == 1 and env[0]['a'] == {'para': 'u1', 'texto': 'ver **prazo**'}, f'{tag}: Enter envia com Ctrl+B')
     ok(await conv.locator('.cm.minha .cmt b', has_text='prazo').count() == 1 and await ta.input_value() == '', f'{tag}: mensagem aparece e o campo limpa')
     ok(await conv.locator('.csit').inner_text() == 'Entregue', f'{tag}: Entregue na última mensagem minha')
+    # @ cita pessoa, arquivo e caderno; arquivo sem acesso pergunta e compartilha; #tag vira marcador
+    await pg.evaluate("""() => { S.files.push({ id: 'f1', name: 'Contrato.pdf', nuvem: { prov: 'gdrive', id: 'g1', url: 'https://drive.google.com/file/d/g1' } }, { id: 'c1', kind: 'caderno', title: 'Caderno Denyse', name: 'c.md' });
+      PES.lista = [{ id: 'p-ana', email: 'ana@exemplo.com.br', nome: 'Ana Carolina' }]; window.compEnviar = async (t, o, para) => { __ch.push({ t: 'comp', tipo: t, id: o.id, para }); }; }""")
+    dialogos = []
+    async def aceitar(d): dialogos.append(d.message); await d.accept()
+    pg.on('dialog', aceitar)
+    await ta.click(); await ta.type('Veja @be'); await pg.wait_for_timeout(100)
+    ok(await conv.locator('.chat-menc button', has_text='Beto Lima').count() == 1, f'{tag}: @ mostra pessoas')
+    await ta.press('Enter'); await ta.type('e @contr'); await pg.wait_for_timeout(100)
+    grupos_m = await conv.locator('.chat-menc-g').all_inner_texts()
+    ok('ARQUIVOS' in [g.upper() for g in grupos_m], f'{tag}: @ mostra arquivos {grupos_m}')
+    await pg.screenshot(path=SH + f'chat-arroba-{tag}.png')
+    await ta.press('Enter'); await ta.type('e @cadern'); await pg.wait_for_timeout(100); await ta.press('Enter'); await ta.type('#prazo'); await ta.press('Enter'); await pg.wait_for_timeout(400)
+    env = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviar']
+    ultimo = env[-1]['a'] if env else {}
+    ok(ultimo.get('texto') == 'Veja @Beto Lima e @Contrato.pdf e @Caderno Denyse #prazo' and [m['tipo'] for m in ultimo.get('mencoes', [])] == ['pessoa', 'arquivo', 'arquivo'] and ultimo['mencoes'][1].get('url') == 'https://drive.google.com/file/d/g1', f'{tag}: envia com menções {ultimo}')
+    comp = [c for c in await pg.evaluate("__ch") if c.get('t') == 'comp']
+    ok(len(dialogos) == 2 and 'só leitura' in dialogos[0] and [(c['tipo'], c['para']) for c in comp] == [('arquivo', ['p-ana']), ('caderno', ['p-ana'])], f'{tag}: pergunta e compartilha {dialogos} {comp}')
+    ok(await conv.locator('.chat-mencao[data-id=u2]').count() == 1 and await conv.locator('a.chat-mencao.arq[href*=drive]').count() == 1 and await conv.locator('.chat-tag[data-tag=prazo]').count() == 1, f'{tag}: menções e tag na mensagem')
+    # arquivo pelo clipe e áudio gravado
+    await pg.route('https://upload.test/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"storageId":"st1"}'))
+    await conv.locator('.chat-sel').set_input_files({'name': 'Petição.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.4'}); await pg.wait_for_timeout(500)
+    ea = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviarArquivo']
+    ok(len(ea) == 1 and ea[0]['a'] == {'para': 'u1', 'fileId': 'st1', 'nome': 'Petição.pdf', 'tipo': 'application/pdf'} and await conv.locator('.chat-carq', has_text='Petição.pdf').count() == 1, f'{tag}: arquivo enviado aparece como cartão')
+    await conv.locator('[data-ca=gravar]').click(); await pg.wait_for_timeout(1600)
+    ok(await conv.locator('.chat-grav').count() == 1, f'{tag}: gravando')
+    await pg.screenshot(path=SH + f'chat-gravando-{tag}.png')
+    await conv.locator('[data-g=enviar]').click(); await pg.wait_for_timeout(800)
+    ea = [c for c in await pg.evaluate("__ch") if c.get('n') == 'pacote:enviarArquivo']
+    au = ea[-1]['a'] if ea else {}
+    ok(len(ea) == 2 and au.get('nome') == 'Áudio' and 1 < au['audio']['duracao'] < 4 and len(au['audio']['onda']) == 48 and await conv.locator('.chat-player').count() == 1, f'{tag}: áudio enviado com onda e player')
+    await pg.screenshot(path=SH + f'chat-midia-{tag}.png')
+    pg.remove_listener('dialog', aceitar)
     ok(await conv.locator('[data-ca=atencao]').count() == 0, f'{tag}: chamar atenção saiu do cabeçalho')
     await conv.locator('.cfb').click(); await pg.wait_for_timeout(150)
     card = pg.locator('#chat .chat-card')
@@ -199,7 +235,7 @@ async def embutida(b):
     await ctx.close()
 async def main():
     async with async_playwright() as pw:
-        b = await pw.chromium.launch()
+        b = await pw.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'])
         for l, t in [(1440, 'light'), (1440, 'dark'), (390, 'light'), (390, 'dark')]: await caso(b, l, t)
         await caso(b, 1440, 'light', 'ponte')
         await embutida(b)

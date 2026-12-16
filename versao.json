@@ -1,10 +1,17 @@
 {
- "version": "1.59.1",
+ "version": "1.60.0",
  "date": "2026-12-16",
  "notes": [
-  "Chat: a aba Colegas passa a se chamar Trabalho; amigos sem seção aparecem no topo, antes das seções"
+  "Chat: enviar arquivos (clipe, arrastar ou colar) e áudios gravados; citar pessoas, arquivos e cadernos com @ e tags com #"
  ],
  "historico": [
+  {
+   "version": "1.60.0",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat: enviar arquivos (clipe, arrastar ou colar) e áudios gravados; citar pessoas, arquivos e cadernos com @ e tags com #"
+   ]
+  },
   {
    "version": "1.59.1",
    "date": "2026-12-16",
