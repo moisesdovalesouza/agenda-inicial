@@ -1,10 +1,17 @@
 {
- "version": "1.55.0",
+ "version": "1.55.1",
  "date": "2026-12-16",
  "notes": [
-  "Chat do Pacote Inicial na agenda: o mesmo chat do Termo, no canto inferior direito. Colegas dos seus escritórios e ambientes aparecem sozinhos, com a etiqueta do lugar; amigos do msagem também. Filtro por etiqueta, busca, seu status, conversas em abas (Enter envia, Ctrl+B negrito, Ctrl+I itálico) e Adicionar como amigo, que manda um pedido. Entra sem novo login; na rede do trabalho, pelo código do aparelho. No celular, um botão redondo acima das abas. Dentro do Termo, aparece só o do Termo."
+  "Chat: quem escolhe Offline fica desconectado do chat, como no msagem. Não vê quem está disponível e as mensagens só chegam ao escolher outro status; a tela mostra Ficar disponível e Entrar como invisível. Quem escreve para alguém offline vê Recado deixado."
  ],
  "historico": [
+  {
+   "version": "1.55.1",
+   "date": "2026-12-16",
+   "notes": [
+    "Chat: quem escolhe Offline fica desconectado do chat, como no msagem. Não vê quem está disponível e as mensagens só chegam ao escolher outro status; a tela mostra Ficar disponível e Entrar como invisível. Quem escreve para alguém offline vê Recado deixado."
+   ]
+  },
   {
    "version": "1.55.0",
    "date": "2026-12-16",

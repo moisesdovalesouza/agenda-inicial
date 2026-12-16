@@ -107,6 +107,13 @@ async def caso(b, largura, tema, via='direto'):
         ok(await pg.locator('#chat .chat-amin', has_text='Ana').count() == 1, f'{tag}: minimizar vira aba pequena')
         # recarregar: abas e aberto lembrados
         ok(await pg.evaluate("JSON.parse(localStorage.getItem('agendaInicial.chat.abas'))[0].min") is True, f'{tag}: abas lembradas')
+    # Offline: desconectado do chat
+    await pg.evaluate("__db.contatos = { contatos: [], offline: true }; __db.eu.status = 'offline'; __push()"); await pg.wait_for_timeout(150)
+    if not await pg.locator('#chat .chat-lista').count(): await pg.locator('#chat .chat-barra').click(); await pg.wait_for_timeout(100)
+    ok(await pg.locator('#chat .chat-off').count() == 1 and not await pg.locator('#chat .chat-corpo').is_visible() and await pg.locator('#chat .chat-ct:visible').count() == 0 and await pg.locator('#chat .chat-conv, #chat .chat-amin').count() == 0, f'{tag}: offline mostra "Você está offline", sem lista nem conversas')
+    await pg.screenshot(path=SH + f'chat-offline-{tag}.png')
+    await pg.locator('#chat .chat-off [data-s=online]').click(); await pg.wait_for_timeout(100)
+    ok(any(c.get('n') == 'userStatus:updateStatus' and c['a'] == {'status': 'online'} for c in await pg.evaluate("__ch")), f'{tag}: Ficar disponível muda o status')
     ok(not erros, f'{tag}: sem erros {erros[:2]}')
     await ctx.close()
 async def embutida(b):
