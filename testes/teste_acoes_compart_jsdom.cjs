@@ -74,7 +74,7 @@ w.confirm = () => true;
     SALVA(`/tmp/folha-${tag}.html`, $('#folha').outerHTML);
     click($('#folha [data-alvo="e-compart"]')); await sleep(120);
   }
-  ok($$('#modal .pick.pes').length === 2 && $$('#modal input[name="comp-modo"]').length === 2, `${tag}: janela com os 2 colegas e a escolha ver ou fazer`);
+  ok($$('#modal .pick.pes').length === 2 && $$('#modal input[name="comp-modo"]').length === 3, `${tag}: janela com os 2 colegas e a escolha ver, editar ou fazer`);
   SALVA(`/tmp/janela-${tag}.html`, $('#modal').outerHTML);
   marca($$('#modal .pick.pes').find(l => /Ana/.test(l.textContent)).querySelector('input'));
   await sleep(20); ok(!$('[data-act="comp-ok"]').disabled, `${tag}: marcar Ana liga o botão`);

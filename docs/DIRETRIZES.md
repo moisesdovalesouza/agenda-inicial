@@ -158,7 +158,7 @@ Valem para o app inteiro.
 - No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
 - Testes em `testes/teste_pendencias.py` e `testes/teste_revisao_hoje.py` (aviso no alto do Hoje, símbolo na primeira linha).
 
-### Banco de pendências e períodos (pedido do Moisés, 17/12; 1.64.0)
+### Banco de pendências e períodos (pedido do Moisés, 17/12; 1.65.0)
 - **Um registro pode ser para um período em vez de um dia:** mês, semana (segunda a sexta), intervalo de dias ou sem data. Vale para tarefas e eventos, e também para os passos de projeto. Notas, projetos e itens do Termo ficam de fora.
 - **Dados:** o mês continua como no Registro futuro (`e.month` sem `e.date`, sem migrar nada). Semana, intervalo e sem data ficam em `e.janela = { tipo: 'semana' | 'intervalo' | 'aberto', de, ate }`, com `e.date` vazio. Semana e intervalo também guardam `e.month` do início, para aparecer no Registro futuro com o rótulo. Agendar para um dia apaga `e.janela`.
 - **Onde se escolhe:** no Quando, abas Dia, Mês, Semana, Intervalo e Sem data. "Nova pendência" (página Pendências e o + do celular) abre o mesmo, sem a aba Dia. Na página Pendências, o campo "Nova pendência sem data" cria direto com Enter.
