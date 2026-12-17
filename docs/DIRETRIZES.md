@@ -158,6 +158,16 @@ Valem para o app inteiro.
 - No celular, os botões têm nome curto (Hoje, a data do próximo dia útil, Data, Concluir, Cancelar, Excluir, Ver).
 - Testes em `testes/teste_pendencias.py` e `testes/teste_revisao_hoje.py` (aviso no alto do Hoje, símbolo na primeira linha).
 
+### Banco de pendências e períodos (pedido do Moisés, 17/12; 1.64.0)
+- **Um registro pode ser para um período em vez de um dia:** mês, semana (segunda a sexta), intervalo de dias ou sem data. Vale para tarefas e eventos, e também para os passos de projeto. Notas, projetos e itens do Termo ficam de fora.
+- **Dados:** o mês continua como no Registro futuro (`e.month` sem `e.date`, sem migrar nada). Semana, intervalo e sem data ficam em `e.janela = { tipo: 'semana' | 'intervalo' | 'aberto', de, ate }`, com `e.date` vazio. Semana e intervalo também guardam `e.month` do início, para aparecer no Registro futuro com o rótulo. Agendar para um dia apaga `e.janela`.
+- **Onde se escolhe:** no Quando, abas Dia, Mês, Semana, Intervalo e Sem data. "Nova pendência" (página Pendências e o + do celular) abre o mesmo, sem a aba Dia. Na página Pendências, o campo "Nova pendência sem data" cria direto com Enter.
+- **Hoje:** a faixa "Neste período: N" fica no alto, com o que está no período agora (o último dia em destaque) e os botões Hoje, Data e Concluir; no celular, só o ⋯. Sem data não entra na faixa, só a contagem ("Mais N sem data em Pendências."). Quando um período passa sem agendar, o aviso do alto diz "N pendências ficaram para trás".
+- **Página Pendências:** grupos Neste período, Mais adiante, Sem data e Ficaram para trás (este junta os períodos que passaram e as tarefas de dias anteriores, como antes). O ⋯ de cada linha traz Mudar o período, Cancelar e Excluir.
+- **Concluir uma pendência** registra como feita hoje. **Agendar** tira do período e põe no dia.
+- **Projeto:** bloco "Planejamento" na página do projeto, com os passos que têm período, nos mesmos grupos, e um campo para planejar um passo novo (Sem data, Esta semana, Próxima semana, Este mês, Próximo mês). Período que passa do prazo final: avisa e aceita.
+- Testes em `testes/teste_pendencias_periodo.cjs` (lógica, sem navegador: `node testes/teste_pendencias_periodo.cjs`).
+
 ### Subregistro com data própria (decisão do Moisés em 09/12)
 - Um subregistro pode ter a sua data pelo **Quando** (agora disponível em qualquer registro aberto). Continua ligado ao principal (`e.dataPropria`).
 - **No dia do subregistro:** o principal aparece **esmaecido por cima** (só leitura; clicar leva ao dia dele), com "→ data", e embaixo só o que é daquele dia (`contextosDoDia`). Vale para registros da Agenda e do Termo (ex.: o preparo da audiência no dia dele, com a audiência por cima).
@@ -167,13 +177,13 @@ Valem para o app inteiro.
 - Testes em `testes/teste_contexto.py`.
 
 ### Projetos (decisões do Moisés em 09/12)
-- **Projeto é um registro principal** (`type: 'projeto'`, símbolo ◇): nome, início (`e.inicio`, padrão: o dia em que foi criado), Dia D opcional (`e.date`; sem ele, "em curso"), descrição (`e.desc`) e vínculos (`e.vinculos`: cadernos, listas, arquivos, itens do registro futuro).
-- **Passos** são subregistros com data própria: aparecem nos seus dias com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D: avisa e aceita.
-- **Menu Projetos:** "Com Dia D" (pelo prazo, com "faltam N dias", progresso das tarefas e próximo passo), "Em curso" e "Concluídos". **Página do projeto:** início, Dia D, progresso, vínculos, descrição e passos por data, com o campo de passo novo (tipo, texto, data).
-- **Faixa discreta no Hoje:** projetos com Dia D nos próximos 7 dias (ou atrasados) e projetos em curso com passo para o dia.
+- **Projeto é um registro principal** (`type: 'projeto'`, símbolo ◇): nome, início (`e.inicio`, padrão: o dia em que foi criado), prazo final opcional (`e.date`; sem ele, "em curso"; o botão "Tirar o prazo final" limpa), descrição (`e.desc`) e vínculos (`e.vinculos`: cadernos, listas, arquivos, itens do registro futuro).
+- **Passos** são subregistros com data própria: aparecem nos seus dias com o projeto esmaecido por cima; no prazo final, o projeto aparece no dia. Passo depois do prazo final: avisa e aceita. Passos com período ficam no bloco Planejamento.
+- **Menu Projetos:** "Com prazo final" (pelo prazo, com "faltam N dias", progresso das tarefas e próximo passo), "Em curso" e "Concluídos". **Página do projeto:** início, prazo final, progresso, vínculos, descrição e passos por data, com o campo de passo novo (tipo, texto, data).
+- **Faixa discreta no Hoje:** projetos com prazo final nos próximos 7 dias (ou atrasados) e projetos em curso com passo para o dia.
 - Funcionam em todas as agendas e no modo Todas as agendas (com o selo). Testes em `testes/teste_projetos.py`.
-- **Faixa no Calendário (1.57.0):** cada projeto é uma faixa do início ao Dia D (`calProjetos`, `calFaixa`), em pistas fixas para seguir na mesma altura de um dia ao outro (as pistas vazias da semana ficam como espaço). No computador: faixa cinza discreta de 18 px que encosta nas bordas da célula, com o símbolo ◇ e o nome no dia do início e no começo de cada semana, "Dia D" em amarelo no último dia; clicar abre o projeto. Em curso (sem Dia D): do início até hoje, com o fim aberto (esmaece); concluído: esmaecido. Projetos do Termo (audiência ou reunião com tarefas ligadas) também. No máximo 2 pistas por semana; o resto entra no "+N". O projeto não se repete como item no Dia D. **No celular:** linha de 3 px embaixo do número (amarela no Dia D), sem nome e sem clique próprio (tocar abre o dia). Teste em `testes/teste_projeto_calendario.py`.
-- Próximo: demandas do Termo como projetos do escritório (todas as que têm algo aberto); audiência com tarefas ligadas como projeto pequeno, com início na primeira tarefa ligada (normalmente avisar o cliente) e Dia D no compromisso.
+- **Faixa no Calendário (1.57.0):** cada projeto é uma faixa do início ao prazo final (`calProjetos`, `calFaixa`), em pistas fixas para seguir na mesma altura de um dia ao outro (as pistas vazias da semana ficam como espaço). No computador: faixa cinza discreta de 18 px que encosta nas bordas da célula, com o símbolo ◇ e o nome no dia do início e no começo de cada semana, "Prazo final" em amarelo no último dia; clicar abre o projeto. Em curso (sem prazo final): do início até hoje, com o fim aberto (esmaece); concluído: esmaecido. Projetos do Termo (audiência ou reunião com tarefas ligadas) também. No máximo 2 pistas por semana; o resto entra no "+N". O projeto não se repete como item no prazo final. **No celular:** linha de 3 px embaixo do número (amarela no prazo final), sem nome e sem clique próprio (tocar abre o dia). Teste em `testes/teste_projeto_calendario.py`.
+- Próximo: demandas do Termo como projetos do escritório (todas as que têm algo aberto); audiência com tarefas ligadas como projeto pequeno, com início na primeira tarefa ligada (normalmente avisar o cliente) e prazo final no compromisso.
 
 ### Todas as agendas (modo, decisão do Moisés em 09/12)
 - **Não é uma página: é um modo**, escolhido no seletor de agendas ("Todas as agendas"). Com ele ligado, todas as telas (Hoje, Calendário, Registro futuro, Pendências, Listas, Cadernos, Arquivos, Tags) juntam a pessoal e os ambientes, e cada registro principal leva um **selo discreto** com o nome da agenda. Escolher uma agenda no seletor desliga o modo. O modo fica lembrado no aparelho (`agendaInicial.todas`).
@@ -291,9 +301,9 @@ Valem para o app inteiro.
 
 ## Projetos do Termo — 1.46.0
 - Montados na hora a partir dos itens do Termo na agenda do escritório (`termoProjetos()`), sem gravar nada.
-- **Compromisso** (audiência ou reunião) com tarefa do Termo ligada: Dia D = data do compromisso; início = data da primeira tarefa ligada (normalmente avisar o cliente).
+- **Compromisso** (audiência ou reunião) com tarefa do Termo ligada: prazo final = data do compromisso; início = data da primeira tarefa ligada (normalmente avisar o cliente).
 - **Demanda** com algo aberto: projeto em curso com os itens dela.
-- Aparecem em Projetos (seção "Do Termo Inicial"), na faixa de projetos do Hoje (compromissos com Dia D em 7 dias) e abrem na tela `tproj`, com "Abrir no Termo". Os seus subregistros dentro dos itens contam como passos; a hierarquia do Termo não muda.
+- Aparecem em Projetos (seção "Do Termo Inicial"), na faixa de projetos do Hoje (compromissos com prazo final em 7 dias) e abrem na tela `tproj`, com "Abrir no Termo". Os seus subregistros dentro dos itens contam como passos; a hierarquia do Termo não muda.
 
 ## Sincronização, prioridade, mover e @ — 1.46.2
 - **Impressão digital estável** (`hashObj`: chaves em ordem). A nuvem (jsonb) devolve as chaves em outra ordem; antes, perfil, ponto e Google pareciam sempre alterados, eram reenviados a cada sincronização e a versão de um aparelho apagava a do outro. `syncMigrarHash()` converte o que já foi enviado sem reenviar (SYNC.hv = 2).

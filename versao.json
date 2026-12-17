@@ -1,11 +1,25 @@
 {
- "version": "1.62.2",
+ "version": "1.64.0",
  "date": "2026-12-17",
  "notes": [
-  "Ações do registro no celular: nomes curtos na folha, sem quebrar a linha (Adicionar item dentro, Quando: data e horário, Cancelar)",
-  "Tipo, posição e nível no celular: abre numa folha com botões grandes (Subir, Descer, Voltar um nível, Virar subitem), como nas listas, sem os atalhos de teclado do computador"
+  "Pendências com período: um registro pode ser para um mês, uma semana, um intervalo de dias ou ficar sem data. Escolha no Quando (abas Dia, Mês, Semana, Intervalo e Sem data) ou em Nova pendência",
+  "Hoje: a faixa Neste período mostra o que precisa ser agendado ou feito enquanto o período corre, com o último dia em destaque, até você agendar ou concluir",
+  "Página Pendências: Neste período, Mais adiante, Sem data e Ficaram para trás, com Nova pendência no alto",
+  "Projetos: bloco Planejamento com os passos para um mês, uma semana, um intervalo ou ainda sem data",
+  "Projetos: Dia D agora se chama Prazo final e pode ser tirado (o projeto fica em curso)"
  ],
  "historico": [
+  {
+   "version": "1.64.0",
+   "date": "2026-12-17",
+   "notes": [
+    "Pendências com período: um registro pode ser para um mês, uma semana, um intervalo de dias ou ficar sem data. Escolha no Quando (abas Dia, Mês, Semana, Intervalo e Sem data) ou em Nova pendência",
+    "Hoje: a faixa Neste período mostra o que precisa ser agendado ou feito enquanto o período corre, com o último dia em destaque, até você agendar ou concluir",
+    "Página Pendências: Neste período, Mais adiante, Sem data e Ficaram para trás, com Nova pendência no alto",
+    "Projetos: bloco Planejamento com os passos para um mês, uma semana, um intervalo ou ainda sem data",
+    "Projetos: Dia D agora se chama Prazo final e pode ser tirado (o projeto fica em curso)"
+   ]
+  },
   {
    "version": "1.62.2",
    "date": "2026-12-17",
@@ -74,7 +88,7 @@
    "version": "1.57.0",
    "date": "2026-12-16",
    "notes": [
-    "Projetos no Calendário: cada projeto aparece como uma faixa do início ao Dia D, na mesma altura de um dia ao outro, com o nome no começo e o Dia D marcado. Clique na faixa para abrir o projeto.",
+    "Projetos no Calendário: cada projeto aparece como uma faixa do início ao prazo final, na mesma altura de um dia ao outro, com o nome no começo e o prazo final marcado. Clique na faixa para abrir o projeto.",
     "Projetos em curso: a faixa vai do início até hoje, com o fim aberto; os concluídos ficam esmaecidos. No celular, a faixa é uma linha fina embaixo do número do dia."
    ]
   },
@@ -237,7 +251,7 @@
    "version": "1.46.0",
    "date": "2026-12-09",
    "notes": [
-    "Projetos do Termo: audiências e reuniões com tarefas ligadas viram projetos (começam na primeira tarefa, como avisar o cliente, e o Dia D é o compromisso), e as demandas com algo aberto aparecem como projetos em curso. Ficam em Projetos, na seção Do Termo Inicial, e na faixa de projetos do Hoje."
+    "Projetos do Termo: audiências e reuniões com tarefas ligadas viram projetos (começam na primeira tarefa, como avisar o cliente, e o prazo final é o compromisso), e as demandas com algo aberto aparecem como projetos em curso. Ficam em Projetos, na seção Do Termo Inicial, e na faixa de projetos do Hoje."
    ]
   },
   {
@@ -265,9 +279,9 @@
    "version": "1.44.0",
    "date": "2026-12-09",
    "notes": [
-    "Projetos: novo menu na barra lateral. Um projeto tem início, Dia D opcional (sem ele, fica em curso), descrição, vínculos com cadernos, listas, arquivos e itens do registro futuro, e passos com data",
-    "Cada passo aparece no dia dele, com o projeto esmaecido por cima; no Dia D, o projeto aparece no dia. Passo depois do Dia D é aceito, com aviso",
-    "Na lista de projetos: os com Dia D pelo prazo, com quanto falta, o progresso e o próximo passo; os em curso à parte; os concluídos no fim. No Hoje, uma faixa discreta mostra os projetos da semana"
+    "Projetos: novo menu na barra lateral. Um projeto tem início, prazo final opcional (sem ele, fica em curso), descrição, vínculos com cadernos, listas, arquivos e itens do registro futuro, e passos com data",
+    "Cada passo aparece no dia dele, com o projeto esmaecido por cima; no prazo final, o projeto aparece no dia. Passo depois do prazo final é aceito, com aviso",
+    "Na lista de projetos: os com prazo final pelo prazo, com quanto falta, o progresso e o próximo passo; os em curso à parte; os concluídos no fim. No Hoje, uma faixa discreta mostra os projetos da semana"
    ]
   },
   {

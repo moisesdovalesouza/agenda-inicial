@@ -28,7 +28,7 @@ async def caso(b, largura, tema):
     await pg.fill('#pj-passo', 'Contratar transportadora'); await pg.fill('#pj-data', await pg.evaluate("today()")); await pg.press('#pj-passo', 'Enter'); await pg.wait_for_timeout(300)
     await pg.fill('#pj-passo', 'Desligar internet'); await pg.fill('#pj-data', await pg.evaluate("addDays(today(), 3)")); await pg.press('#pj-passo', 'Enter'); await pg.wait_for_timeout(300)
     await pg.fill('#pj-passo', 'Revisar contrato'); await pg.fill('#pj-data', await pg.evaluate("addDays(today(), 9)")); await pg.press('#pj-passo', 'Enter'); await pg.wait_for_timeout(300)
-    ok('Dia D' in (await pg.inner_text('#toast')), f'{tag}: avisa passo depois do Dia D (e aceita)')
+    ok('prazo final' in (await pg.inner_text('#toast')), f'{tag}: avisa passo depois do prazo final (e aceita)')
     ok(await pg.evaluate("kids(ui.projId).length === 3 && kids(ui.projId).every(k => k.dataPropria)"), f'{tag}: passos com data própria dentro do projeto')
     # vínculo
     await pg.locator('[data-act="pjv-abrir"]').click(); await pg.wait_for_timeout(300)

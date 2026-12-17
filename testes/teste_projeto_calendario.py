@@ -37,7 +37,7 @@ async def caso(b, largura, tema):
     ok(await fim.count() == 1, f'{tag}: fim da faixa no Dia D, marcado')
     if not cel:
         ok('Mudança do escritório' in await ini.inner_text(), f'{tag}: nome sem as marcas no início')
-        ok('Dia D' in await fim.inner_text(), f'{tag}: "Dia D" no último dia')
+        ok('Prazo final' in await fim.inner_text(), f'{tag}: "Prazo final" no último dia')
         rot = await pg.evaluate("""() => [...document.querySelectorAll('.cal .it.pjb[title*="Mudança"]')].filter(x => x.querySelector('.pjn')).map(x => x.closest('.cell').dataset.d)""")
         bons = await pg.evaluate("r => r.every(x => parse(x).getDay() === 0 || x === __d(5))", rot)
         ok(bons and len(rot) >= 2, f'{tag}: nome repetido só no começo de cada semana ({len(rot)})')
