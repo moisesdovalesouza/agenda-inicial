@@ -1,15 +1,21 @@
 {
- "version": "1.62.0",
+ "version": "1.62.1",
  "date": "2026-12-17",
  "notes": [
-  "Registro com menos botões: os 5 principais ficam à vista e o resto vai para o ⋯, separado por seções",
-  "Compartilhar um registro principal com um colega do ambiente: só para ver ou para fazer",
-  "Chat: o arquivo recebido pode ser guardado em Arquivos e, se quiser, ligado a um registro, projeto, caderno ou lista",
-  "Avisos do chat fora da página (Mensagem Inicial), separados dos avisos da agenda: seguem o seu status, com toque próprio, vibração e alerta na tela, tudo ajustável nas configurações do chat",
-  "Chat ao fechar a página: você aparece Ausente e, depois do tempo escolhido, Offline; ao abrir, volta Disponível. Em Configurações do chat: Ao fechar a página",
-  "Toque Inicial: som próprio e discreto ao chegar mensagem, o novo padrão"
+  "Chat no celular: o menu de status abre dentro da tela e tem o atalho Configurações do chat",
+  "Engrenagem das configurações do chat redesenhada, agora com dentes",
+  "Com o teclado aberto, a conversa e a lista ficam acima dele, com o cabeçalho fixo no alto"
  ],
  "historico": [
+  {
+   "version": "1.62.1",
+   "date": "2026-12-17",
+   "notes": [
+    "Chat no celular: o menu de status abre dentro da tela e tem o atalho Configurações do chat",
+    "Engrenagem das configurações do chat redesenhada, agora com dentes",
+    "Com o teclado aberto, a conversa e a lista ficam acima dele, com o cabeçalho fixo no alto"
+   ]
+  },
   {
    "version": "1.62.0",
    "date": "2026-12-17",
