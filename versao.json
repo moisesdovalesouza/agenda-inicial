@@ -1,11 +1,31 @@
 {
- "version": "1.62.2",
+ "version": "1.64.0",
  "date": "2026-12-17",
  "notes": [
-  "Ações do registro no celular: nomes curtos na folha, sem quebrar a linha (Adicionar item dentro, Quando: data e horário, Cancelar)",
-  "Tipo, posição e nível no celular: abre numa folha com botões grandes (Subir, Descer, Voltar um nível, Virar subitem), como nas listas, sem os atalhos de teclado do computador"
+  "Compartilhar com colegas: escolha entre Pode ver e Pode editar, e mude depois na janela Compartilhar",
+  "Projetos agora se compartilham, levando junto os cadernos, listas e arquivos ligados a eles",
+  "Editar junto: em listas, projetos e registros cada pessoa mexe nos seus itens ao mesmo tempo; no caderno uma pessoa edita por vez e os outros veem quem está editando",
+  "Avisos no sininho quando um colega compartilha ou edita, agrupados para não repetir",
+  "Caderno: citações como no WhatsApp (selecione o trecho e toque em Citar), caixa de aviso, tarefas com caixinha e linha divisória",
+  "Citar em um caderno: num caderno ou arquivo só para ler, selecione um trecho e guarde a citação num caderno seu, com a origem",
+  "Ao anexar um arquivo, a agenda pergunta se você quer editar as informações dele agora: título, descrição, ligações e tags",
+  "Foto do colega na janela Compartilhar no tamanho certo"
  ],
  "historico": [
+  {
+   "version": "1.64.0",
+   "date": "2026-12-17",
+   "notes": [
+    "Compartilhar com colegas: escolha entre Pode ver e Pode editar, e mude depois na janela Compartilhar",
+    "Projetos agora se compartilham, levando junto os cadernos, listas e arquivos ligados a eles",
+    "Editar junto: em listas, projetos e registros cada pessoa mexe nos seus itens ao mesmo tempo; no caderno uma pessoa edita por vez e os outros veem quem está editando",
+    "Avisos no sininho quando um colega compartilha ou edita, agrupados para não repetir",
+    "Caderno: citações como no WhatsApp (selecione o trecho e toque em Citar), caixa de aviso, tarefas com caixinha e linha divisória",
+    "Citar em um caderno: num caderno ou arquivo só para ler, selecione um trecho e guarde a citação num caderno seu, com a origem",
+    "Ao anexar um arquivo, a agenda pergunta se você quer editar as informações dele agora: título, descrição, ligações e tags",
+    "Foto do colega na janela Compartilhar no tamanho certo"
+   ]
+  },
   {
    "version": "1.62.2",
    "date": "2026-12-17",

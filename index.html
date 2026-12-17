@@ -923,10 +923,7 @@ html.cel .fimlinha{grid-template-columns:minmax(0,1fr) auto}html.cel .fimlinha .
 .bolhafmt .bcita{display:none;width:auto;padding:0 8px;gap:6px;align-items:center;font:500 12px/1 var(--sans,system-ui,sans-serif)}
 .bolhafmt .bcita svg{width:14px;height:14px}
 .bolhafmt.nb .bcita[data-cita="aqui"],.bolhafmt.ler .bcita[data-cita="em"]{display:inline-flex}
-.bolhafmt.nb [data-mk]+.bcita{margin-left:2px;border-left:1px solid rgba(255,255,255,.18);border-radius:0 2px 2px 0}
-.bolhafmt.ler [data-mk]{display:none}
-html.cel .bolhafmt.nb [data-mk]{display:none}
-html[data-theme="dark"] .bolhafmt.nb [data-mk]+.bcita{border-left-color:rgba(0,0,0,.14)}
+.bolhafmt.ler [data-mk],.bolhafmt.nb [data-mk]{display:none}
 .cit-prev{margin:0 0 14px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg2);color:var(--muted);font-size:13px;white-space:pre-wrap;max-height:120px;overflow:auto}
 .citnb{display:grid;gap:2px;max-height:280px;overflow:auto}
 .citnb label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;padding:6px 4px;border-radius:2px;cursor:pointer}
@@ -1100,6 +1097,20 @@ html.cel .vbar .vguardar span{display:none}
 .compmodo label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:8px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
 .compmodo label b{display:block;font-weight:500}
 .compreg{list-style:none;margin:0;padding:0}
+.compreg.ed li .bul{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-top:-1px;padding:0;border:0;background:none;cursor:pointer;border-radius:2px}
+.compreg.ed li .bul:hover{background:var(--hover)}
+.compreg.ed li .t,.check.ced .txt{outline:none;border-radius:2px;padding:0 2px;margin:0 -2px}
+.compreg.ed li .t:focus,.check.ced .txt:focus{background:var(--bg2);box-shadow:0 0 0 1px var(--border)}
+.check.ced{grid-template-columns:22px minmax(0,1fr) 28px}
+.check.ced .btn.mini{opacity:0}.check.ced:hover .btn.mini,.check.ced:focus-within .btn.mini{opacity:1}
+html.cel .check.ced .btn.mini{opacity:.7}
+.check.ced.done .txt{text-decoration:line-through;color:var(--muted)}
+.ceadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s1);margin-top:var(--s2);padding-left:calc(22px + var(--s1))}
+.ceaviso{margin:0 0 var(--s3)}
+#compdoc.editando{outline:1px solid var(--border);outline-offset:8px;border-radius:2px;min-height:200px}
+.ceult{margin-top:var(--s3)}
+.compperm{height:26px;padding:0 6px;font-size:12px;border:1px solid var(--border);border-radius:2px;background:var(--bg);color:var(--text)}
+.compjunto{margin:0 0 16px;font-size:13px}
 .compreg li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:4px 0 4px calc(var(--d,0) * 24px)}
 .compreg li svg{width:14px;height:14px;margin-top:3px}
 .compreg li.done .t{text-decoration:line-through;color:var(--muted)}
@@ -1550,7 +1561,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.62.2';    // versão do programa
+const APP_RELEASE = '1.64.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2472,7 +2483,7 @@ const viewProjeto = () => {
   let dAnt = null;
   const linha = filhos.map(k => { const d = k.date || ''; const h = d !== dAnt ? `<div class="tdia">${d ? longDate(d) + (d === t ? ' · hoje' : d < t ? ' · passou' : '') + (p.date && d > p.date ? ' · depois do Dia D' : '') : 'Sem data'}</div>` : ''; dAnt = d; return h + `<ul class="entries">${renderTree(k, {}, 0)}</ul>`; }).join('');
   const vinc = (p.vinculos || []).map(v => ({ v, n: projVincNome(v) })).filter(x => x.n);
-  return topbar(esc(semFmt(p.text)), `<button class="btn" data-act="pj-editar" data-id="${p.id}">${I.pen}Editar</button>`) + `<div class="page projp">
+  return topbar(esc(semFmt(p.text)), `${CLOUD.user ? `<button class="btn" data-act="comp-modal" data-tipo="registro_leitura" data-id="${p.id}" title="Compartilhar com colegas">${I.team}${CEL ? '' : compComTodos(p) ? 'Com ' + esc(compComTodos(p)) : 'Compartilhar'}</button>` : ''}<button class="btn" data-act="pj-editar" data-id="${p.id}">${I.pen}Editar</button>`) + `<div class="page projp">
     <div class="kicker">Projeto${TODAS.on ? ' · ' + esc(TODAS.nomes[agDe(p)] || '') : ''}</div><h1 class="title">${fmtRico(p.text)}</h1>
     <div class="pjhead"><span>Início <b>${p.inicio ? shortDate(p.inicio) : '—'}</b></span><span>Dia D <b>${p.date ? shortDate(p.date) : 'em curso'}</b></span><span class="tag ${p.date && p.date < t && p.status !== 'done' ? 'acc' : ''}">${esc(projFalta(p))}</span>
       ${pr.total ? `<span class="pjbar" title="${pr.feitos} de ${pr.total} tarefas concluídas"><i style="width:${pct}%"></i></span><span class="muted">${pr.feitos}/${pr.total}</span>` : ''}</div>
@@ -3029,7 +3040,7 @@ function loadGForView(){
   else if (ui.view === 'futuro'){ gLoad(today(), addDays(today(), 60)); }
 }
 function autosize(t){ t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, 120) + 'px'; }
-function go(v){ if (v === 'todas'){ todasEntrar(); v = ui.view === 'todas' || ui.view === 'escritorio' ? 'hoje' : ui.view; } if (ui.view === 'caderno' && NB.dirty) nbSave(); nbPopClose(); ui.view = v; if (v === 'hoje' && !ui.keepDate) ui.date = today(); ui.keepDate = false; render(); $('#main').scrollTop = 0; }
+function go(v){ if (CE.lock && v !== 'compart') ceFim(); if (NBV.id && v !== 'caderno') nbSoltarVez(); if (v === 'todas'){ todasEntrar(); v = ui.view === 'todas' || ui.view === 'escritorio' ? 'hoje' : ui.view; } if (ui.view === 'caderno' && NB.dirty) nbSave(); nbPopClose(); ui.view = v; if (v === 'hoje' && !ui.keepDate) ui.date = today(); ui.keepDate = false; render(); $('#main').scrollTop = 0; }
 
 /* ---------------- Visões ---------------- */
 const VIEWS = {};
@@ -4648,7 +4659,8 @@ function sinoConteudo(){
       <span class="nacts"><button class="btn mini" data-act="conv-recusar">Recusar</button><button class="btn mini primary" data-act="conv-aceitar">Aceitar</button></span></span>
     <span class="nt"></span></div>`).join('');
   const hoje = dia.filter(a => a.grupo === 'hoje').map(a => item(Object.assign({}, a, { lida: !a.conta || lidas.has(a.id) })));
-  const srv = NT.itens.map(n => item({ id: 'srv:' + n.id, ic: n.tipo, titulo: n.titulo, texto: n.texto, de: n.de, quando: tempoAtras(n.criado_em), lida: n.lida, act: 'nt-srv', amb: n.ambiente_id || '', part: n.tipo === 'compartilhou' && n.dados && n.dados.partilha || '' }));
+  const srv = NT.itens.map(n => item({ id: 'srv:' + n.id, ic: n.tipo, titulo: n.titulo, texto: n.texto, de: n.de, quando: tempoAtras(n.criado_em), lida: n.lida, act: 'nt-srv', amb: n.ambiente_id || '', part: (n.tipo === 'compartilhou' || n.tipo === 'editou') && n.dados && n.dados.partilha || '',
+    extra: n.tipo === 'editou' && n.dados && n.dados.vezes > 1 ? `<small class="faint">${n.dados.vezes} mudanças</small>` : '' }));
   const app = dia.filter(a => a.grupo === 'agenda').map(a => item(Object.assign({}, a, { lida: lidas.has(a.id) })));
   const sec = (t, arr) => arr.length ? `<div class="nh">${t}</div>${arr.join('')}` : '';
   const perm = 'Notification' in window && Notification.permission === 'default';
@@ -5521,7 +5533,7 @@ function buscaArquivosTela(){
 
 /* Celular: o sistema não deixa um site pôr opções no menu de copiar/colar. Como no Notion, uma barra
    fica logo acima do teclado enquanto se escreve, com negrito, itálico, tachado e marca-texto. */
-const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && !(t.closest && t.closest('.tme, .entry.termo, #chat')) && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
+const ehEditavelFmt = t => t && t.id !== 'nbdoc' && t.id !== 'compdoc' && t.id !== 'te-texto' && t.id !== 'tm-nota' && !(t.closest && t.closest('.tme, .entry.termo, #chat')) && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|)$/.test(t.type || '') && ['qtext', 'qfim', 'litext', 'tu-teste'].includes(t.id)));
 function barraFmt(){
   let b = $('#barrafmt');
   const t = document.activeElement;
@@ -5573,9 +5585,10 @@ function bolhaFmt(){
   { // 1.64.0: no caderno a bolha também traz Citar (inclusive no celular); num caderno só de leitura, Citar em um caderno
     const s = getSelection();
     const no = s.rangeCount && !s.isCollapsed ? (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode) : null;
-    if (no && no.closest && no.closest('#compdoc, .nb-doc.ro') && s.toString().trim()){ const r = s.getRangeAt(0).getBoundingClientRect(); if (r.width){ rect = r; modo = 'ler'; sl = no; } }
+    if (no && no.closest && no.closest('#compdoc:not([contenteditable="true"]), .nb-doc.ro') && s.toString().trim()){ const r = s.getRangeAt(0).getBoundingClientRect(); if (r.width){ rect = r; modo = 'ler'; sl = no; } }
+    else if (no && t && t.id === 'nbdoc' && t.contains(no) && s.toString().trim()){ const r = s.getRangeAt(0).getBoundingClientRect(); if (r.width){ rect = r; modo = 'nb'; } }   // no caderno: só Citar (a barra do caderno já formata)
   }
-  if (!rect && (!CEL || (t && t.id === 'nbdoc')) && ehEditavelFmt(t)){
+  if (!rect && !CEL && ehEditavelFmt(t)){
     if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'){
       if (t.selectionEnd > t.selectionStart){ const r = t.getBoundingClientRect(); rect = { top: r.top, left: r.left + Math.min(r.width - 40, 24), width: 80 }; }
     } else {
@@ -5598,7 +5611,7 @@ function bolhaFmt(){
     document.body.appendChild(b);
   }
   b.hidden = false;
-  b.classList.toggle('ler', modo === 'ler'); b.classList.toggle('nb', modo === 'fmt' && !!t && t.id === 'nbdoc');
+  b.classList.toggle('ler', modo === 'ler'); b.classList.toggle('nb', modo === 'nb');
   const w = b.offsetWidth || 152, h = b.offsetHeight || 34;
   let top = rect.top - h - 8; if (top < 8 || CEL) top = (rect.bottom || rect.top + 24) + (CEL ? 36 : 8);   // no celular fica abaixo, longe do menu do sistema
   b.style.top = top + 'px';
@@ -8255,6 +8268,20 @@ async function nbCitarEm(fid, texto, cab){
   }
   toast(`Citado em ${f.title}.`);
 }
+/* 1.64.0: caderno compartilhado com quem pode editar: uma pessoa por vez. O dono pega a vez ao começar a digitar. */
+function nbQuemEdita(f){ const p = compEnviados('caderno', f.id).find(x => x.estado === 'aceito' && x.editando && x.editando.nome); return p ? p.editando : null; }
+const nbTemEditores = f => Object.values((f.compart && f.compart.perms) || {}).includes('editar');
+var NBV = { id: null, renov: 0 };
+async function nbPegarVez(){
+  const f = nbById(ui.nbId); if (!f || !nbTemEditores(f) || NBV.id === f.id) return;
+  NBV.id = f.id;
+  try { const r = await partilhaRpc('editando', { tipo: 'caderno', origem_id: f.id });
+    if (r && r.ok === false){ NBV.id = null; toast(`${(r.por && r.por.nome) || 'Um colega'} começou a editar este caderno antes. O que você digitou fica; confira quando ${r.por && r.por.nome ? r.por.nome.split(' ')[0] : 'ele'} terminar.`, 7000); return; }
+  } catch(e){ return; }   // sem a 0012 ou sem conexão: segue como antes
+  clearInterval(NBV.renov); NBV.renov = setInterval(() => { if (NBV.id && ui.view === 'caderno' && ui.nbId === NBV.id) partilhaRpc('editando', { tipo: 'caderno', origem_id: NBV.id }).catch(() => {}); else nbSoltarVez(); }, 60000);
+}
+function nbSoltarVez(){ const id = NBV.id; if (!id) return; NBV.id = null; clearInterval(NBV.renov); partilhaRpc('soltar', { tipo: 'caderno', origem_id: id }).catch(() => {}); }
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'nbdoc') nbPegarVez(); });
 function nbToolbarState(){
   const bar = $('#nbbar'); if (!bar) return;
   for (const [k, c] of [['bold','bold'],['italic','italic'],['underline','underline'],['strikeThrough','strike'],['insertUnorderedList','ul'],['insertOrderedList','ol']]){
@@ -8470,6 +8497,8 @@ async function partilhasPuxar(){
     if (r && r.agora) PART.desde = r.agora;
     partGuardar();
     if (partAplicar()) save(false);
+    if (r && (r.edicoes || []).length) await compJuntar(r.edicoes);
+    if (CE.lock && !(PART.itens[CE.lock] && podeEditar(PART.itens[CE.lock]))){ CE.lock = null; clearInterval(CE.renov); toast('Este item não está mais com você para editar.'); }
     renderBg();
   } catch(e){ if (!/function|does not exist|schema cache/i.test(e.message || '')) console.warn('caixa', e); }
   finally { PART.busy = false; }
@@ -8563,13 +8592,13 @@ const compObj = (tipo, id) => tipo === 'registro_leitura' ? ((e => e && !e.paren
 /* 3b (1.54.0): arquivo compartilhado = permissão de leitura no Drive/OneDrive do dono para o e-mail da pessoa (decisão de 14/12).
    O id da permissão fica em o.compart.perm[pessoa], para tirar ao parar. Quem recebe abre na página do Drive/OneDrive. */
 const compArqPronto = f => !!(f && f.nuvem && f.nuvem.id && f.nuvem.prov);
-async function compPermitir(f, email){
+async function compPermitir(f, email, editar){
   const id = encodeURIComponent(f.nuvem.id);
   if (f.nuvem.prov === 'onedrive'){
-    const j = await (await odPedir(`/me/drive/items/${id}/invite`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipients: [{ email }], roles: ['read'], requireSignIn: true, sendInvitation: false }) })).json();
+    const j = await (await odPedir(`/me/drive/items/${id}/invite`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipients: [{ email }], roles: [editar ? 'write' : 'read'], requireSignIn: true, sendInvitation: false }) })).json();
     return ((j.value || [])[0] || {}).id || '';
   }
-  const pedir = aviso => gdPedir(`https://www.googleapis.com/drive/v3/files/${id}/permissions?fields=id&sendNotificationEmail=${aviso}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'user', role: 'reader', emailAddress: email }) });
+  const pedir = aviso => gdPedir(`https://www.googleapis.com/drive/v3/files/${id}/permissions?fields=id&sendNotificationEmail=${aviso}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'user', role: editar ? 'writer' : 'reader', emailAddress: email }) });
   let r; try { r = await pedir(false); } catch(e){ if (!/notif|Notify|e-mail/i.test(e.message || '')) throw e; r = await pedir(true); }   // e-mail sem conta Google: o Drive exige o aviso por e-mail
   return (await r.json()).id || '';
 }
@@ -8586,10 +8615,11 @@ function compItem(tipo, o){
     const d0 = depthOf(o);
     return { nome: semFmt(semRef(o.text || '')).slice(0, 300) || 'Registro', texto: String(o.text || '').slice(0, 5000), tipo: o.type, data: o.date || null, hora: o.time || null, fim: o.end || null,
       status: o.status, prio: !!o.prio, tags: (o.tags || []).slice(0, 20),
-      subitens: subtree(o).slice(0, 200).map(x => ({ t: String(x.text || '').slice(0, 2000), tipo: x.type, st: x.status, n: depthOf(x) - d0 - 1 })) };
+      subitens: subtree(o).slice(0, 200).map(x => ({ id: x.id, t: String(x.text || '').slice(0, 2000), tipo: x.type, st: x.status, n: depthOf(x) - d0 - 1 })),
+      ...(o.type === 'projeto' ? { projeto: { desc: String(o.desc || '').slice(0, 5000), inicio: o.inicio || null, vinc: (o.vinculos || []).map(v => ({ t: v.t, n: projVincNome(v) })).filter(v => v.n).slice(0, 100) } } : {}) };
   }
   if (tipo === 'lista'){
-    const itens = (o.items || []).slice(0, 1000).map(i => ({ t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
+    const itens = (o.items || []).slice(0, 1000).map(i => ({ id: i.id, t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
     return { nome: o.title || 'Sem título', resumo: itens.filter(i => !i.d).slice(0, 4).map(i => semFmt(semRef(i.t))).join(' · ').slice(0, 140), itens, notas: String(o.notes || '').slice(0, 20000) };
   }
   if (tipo === 'arquivo') return { nome: tituloDe(o), arquivo: o.name, tamanho: o.size || 0, prov: o.nuvem && o.nuvem.prov, url: (o.nuvem && o.nuvem.url) || '', id: o.nuvem && o.nuvem.id };
@@ -8600,25 +8630,31 @@ function compItem(tipo, o){
 const compHash = (tipo, o) => hashStr(JSON.stringify(compItem(tipo, o)));
 const compEnviados = (tipo, id) => Object.values(PART.itens).filter(p => !p.recebido && p.tipo === tipo && p.origem_id === id);
 /* Envia (ou reenvia) a cópia para as pessoas pedidas. Devolve true se foi. */
-async function compEnviar(tipo, o, para){
+async function compEnviar(tipo, o, para, nivel){
   if (!para.length) return true;
+  const perms = Object.assign({}, o.compart && o.compart.perms);
   if (tipo === 'caderno' && typeof o.md !== 'string' && FS.state === 'granted'){ try { o.md = await (await fileOf(o)).text(); } catch(e){} }
   const perm = Object.assign({}, o.compart && o.compart.perm);
   if (tipo === 'arquivo'){
     if (!compArqPronto(o)) throw new Error('o arquivo ainda não está no Google Drive ou OneDrive');
     for (const pid of para){
-      if (perm[pid]) continue;
+      const quer = nivel || perms[pid] || 'ver';
+      if (perm[pid] && (perms[pid] || 'ver') === quer) continue;
       const pe = PES.lista.find(x => x.id === pid);
       if (!pe || !pe.email) throw new Error(`não achei o e-mail de ${(pe && pe.nome) || 'um colega'}`);
-      perm[pid] = await compPermitir(o, pe.email) || '?';
+      if (perm[pid]) await compRevogar(o, perm[pid]);   // mudou de ver para editar (ou o contrário): troca a permissão no Drive/OneDrive
+      perm[pid] = await compPermitir(o, pe.email, quer === 'editar') || '?';
     }
   }
   const item = compItem(tipo, o);
-  const r = await partilhaRpc('enviar', { ambiente: ambDaAgenda(agDe(o)), para, tipo, origem_id: o.id, item });
+  const r = await partilhaRpc('enviar', { ambiente: ambDaAgenda(agDe(o)), para, tipo, origem_id: o.id, item, ...(nivel ? { perm: nivel } : {}) });
   for (const x of (r && r.enviados) || []) PART.itens[x.id] = Object.assign(PART.itens[x.id] || {}, x);
   partGuardar();
+  if (nivel){ for (const pid of para) perms[pid] = nivel;
+    // banco ainda sem a 0012: a resposta não traz perm; avisa uma vez e guarda como "ver"
+    if (nivel === 'editar' && ((r && r.enviados) || []).some(x => !('perm' in x))){ for (const pid of para) perms[pid] = 'ver'; COMP_EDITAR.ok = false; if (tipo !== 'arquivo') toast('A edição em conjunto ainda não está ligada no servidor: compartilhei só para ver.', 6000); } }
   const antes = (o.compart && o.compart.para) || [];
-  o.compart = { para: [...new Set([...antes, ...para])], h: hashStr(JSON.stringify(item)), em: Date.now(), ...(tipo === 'arquivo' ? { perm } : {}) };
+  o.compart = { para: [...new Set([...antes, ...para])], h: hashStr(JSON.stringify(item)), em: Date.now(), perms, ...(tipo === 'arquivo' ? { perm } : {}) };
   return true;
 }
 /* Depois de cada save: o que mudou vai de novo para quem já recebeu (sem novo aviso no sininho). */
@@ -8661,10 +8697,29 @@ function compComTodos(e){
   const nomes = ids.map(id => String((PES.lista.find(x => x.id === id) || (e.fazer || []).find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]);
   return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
 }
+/* 1.64.0: o que vai junto com o projeto (cadernos, listas e arquivos já na nuvem). O registro futuro não vai. */
+const COMP_EDITAR = { ok: null };   // null: não sabemos; false: o banco ainda não tem a 0012
+function compVincJunto(p){
+  const out = [];
+  for (const v of p.vinculos || []){
+    const tipo = v.t === 'caderno' ? 'caderno' : v.t === 'lista' ? 'lista' : v.t === 'arquivo' ? 'arquivo' : '';
+    if (!tipo) continue;
+    const o = compObj(tipo, v.id); if (!o || (tipo === 'arquivo' && !compArqPronto(o))) continue;
+    out.push({ tipo, o, nome: tituloDe(o) || o.title || o.name || 'item' });
+  }
+  return out;
+}
+async function compMudarPerm(pid, nivel){
+  const c = ui.comp; const o = c && compObj(c.tipo, c.id); if (!o) return;
+  try { await compEnviar(c.tipo, o, [pid], nivel); save(false); toast(nivel === 'editar' && COMP_EDITAR.ok !== false ? 'Agora pode editar.' : 'Agora só pode ver.'); }
+  catch(e){ toast('Não consegui mudar: ' + (e.message || e), 6000); }
+  compModal(c.tipo, c.id);
+}
 function compModal(tipo, id){
   const o = compObj(tipo, id); if (!o) return;
   const reg = tipo === 'registro_leitura';
-  ui.comp = { tipo, id, quer: new Set(), modo: (ui.comp && ui.comp.id === id && ui.comp.modo) || 'ver' };
+  ui.comp = { tipo, id, quer: new Set(), modo: (ui.comp && ui.comp.id === id && ui.comp.modo) || 'ver', junto: true };
+  const proj = reg && o.type === 'projeto', vincs = proj ? compVincJunto(o) : [];
   const nome = COMP_NOME[tipo], art = tipo === 'lista' ? 'a' : 'o';
   if (tipo === 'arquivo' && !compArqPronto(o)) return modal(`<h3>Compartilhar o arquivo</h3><p>${nuvemProv() ? 'Este arquivo ainda não subiu para o ' + NUV_NOME[nuvemProv()] + '. Ele sobe sozinho com a agenda aberta no computador onde foi anexado; depois, é só compartilhar.' : 'Arquivos são compartilhados pelo Google Drive ou OneDrive. Ligue a sincronização em Configurações › Conexões.'}</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   if (!CLOUD.user) return modal(`<h3>Compartilhar ${art} ${nome}</h3><p>Para compartilhar com colegas, entre com o Google (ou conecte este aparelho por código).</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
@@ -8674,13 +8729,18 @@ function compModal(tipo, id){
   const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || (reg && (o.fazer || []).find(x => x.id === id)) || { nome: 'Colega' };
     const st = (env.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
     const faz = reg && (o.fazer || []).some(x => x.id === id), stf = faz && (envFazer.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
-    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${faz ? 'vai fazer' + (stf ? ': ' + (ESTADO_TXT[stf] || stf) : '') : st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
+    const pm = ((o.compart && o.compart.perms) || {})[id] || 'ver';
+    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${faz ? 'vai fazer' + (stf ? ': ' + (ESTADO_TXT[stf] || stf) : '') : st === 'recusado' ? 'tirou da lista' : `<select class="compperm" data-p="${esc(id)}" aria-label="Permissão de ${esc(p.nome)}"><option value="ver" ${pm === 'ver' ? 'selected' : ''}>pode ver</option><option value="editar" ${pm === 'editar' ? 'selected' : ''}>pode editar</option></select>`}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
   const livres = pes.filter(p => !ja.has(p.id));
   modal(`<h3>Compartilhar ${art} ${nome}</h3>
     ${reg ? `<p class="muted">${esc(semFmt(semRef(o.text || '')).slice(0, 120))}</p>${livres.length ? `<div class="compmodo">
-      <label><input type="radio" name="comp-modo" value="ver" ${ui.comp.modo === 'ver' ? 'checked' : ''}><span><b>Só para ver</b><span class="muted small">Aparece para a pessoa em Arquivos › Compartilhados comigo, com os subitens. O que você mudar chega sozinho.</span></span></label>
+      <label><input type="radio" name="comp-modo" value="ver" ${ui.comp.modo === 'ver' ? 'checked' : ''}><span><b>Pode ver</b><span class="muted small">Aparece para a pessoa em Arquivos › Compartilhados comigo, com os subitens. O que você mudar chega sozinho.</span></span></label>
+      <label><input type="radio" name="comp-modo" value="editar" ${ui.comp.modo === 'editar' ? 'checked' : ''}><span><b>Pode editar</b><span class="muted small">A pessoa também marca, desmarca e corrige os ${proj ? 'itens do projeto' : 'subitens'}. A mudança chega para você e para os outros com quem está.</span></span></label>
       <label><input type="radio" name="comp-modo" value="fazer" ${ui.comp.modo === 'fazer' ? 'checked' : ''}><span><b>Para a pessoa fazer</b><span class="muted small">Vai como na menção com @: pedido para aceitar, ou direto na agenda dela se a sua função permitir.</span></span></label>
-    </div>` : ''}` : `<p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>`}
+    </div>` : ''}${proj && vincs.length ? `<label class="chk compjunto"><input type="checkbox" id="comp-junto" checked><span>Levar junto o que está ligado ao projeto (${vincs.length}): ${esc(vincs.slice(0, 3).map(v => v.nome).join(', '))}${vincs.length > 3 ? ' e mais ' + (vincs.length - 3) : ''}</span></label>` : ''}` : `${livres.length ? `<div class="compmodo">
+      <label><input type="radio" name="comp-modo" value="ver" ${ui.comp.modo !== 'editar' ? 'checked' : ''}><span><b>Pode ver</b><span class="muted small">${tipo === 'arquivo' ? 'Abre no ' + NUV_NOME[o.nuvem.prov] + ' só para leitura.' : 'Só leitura. O que você mudar chega sozinho.'}</span></span></label>
+      <label><input type="radio" name="comp-modo" value="editar" ${ui.comp.modo === 'editar' ? 'checked' : ''}><span><b>Pode editar</b><span class="muted small">${tipo === 'arquivo' ? 'A pessoa edita o arquivo no ' + NUV_NOME[o.nuvem.prov] + '.' : tipo === 'lista' ? 'A pessoa marca, desmarca, corrige e acrescenta itens. Duas pessoas podem mexer ao mesmo tempo.' : 'Uma pessoa edita por vez; os outros veem quem está editando.'}</span></span></label>
+    </div>` : ''}<p class="muted small">${tipo === 'arquivo' ? `Aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}, com o e-mail dela.` : `Aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b>.`}</p>`}
     ${ja.size ? `<div class="sec-h"><h2>Com quem está</h2></div><div class="compjas">${[...ja].map(linhaJa).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec-h"><h2>${ja.size ? 'Compartilhar com mais' : 'Com quem'}</h2></div><div class="picklist" id="comp-pes">${livres.map(p => `<label class="pick pes"><input type="checkbox" data-comp="${esc(p.id)}">${fotoPessoa(p, 'mfoto')}<span>${esc(p.nome)}<span class="faint small"> · ${esc((FUNCOES[((p.ambientes || [])[0] || {}).funcao] || ''))}</span></span></label>`).join('')}</div>`
       : !ja.size ? `<div class="banner info"><div><b>Ninguém para compartilhar ainda</b><span class="muted">${PES.falhou ? 'Não consegui ler os colegas agora. Tente de novo daqui a pouco.' : 'Compartilha-se com colegas de um ambiente de trabalho. Convide em Equipe › Convidar.'}</span></div><div class="tools"><button class="btn" data-act="comp-equipe">${I.team}Equipe</button></div></div>` : ''}
@@ -8698,9 +8758,17 @@ async function compConfirmar(){
     closeModal(); save(false); await partilhasEnviar(); render(false); return;
   }
   try {
-    await compEnviar(c.tipo, o, para); closeModal(); save(false);
+    const nivel = c.modo === 'editar' ? 'editar' : 'ver';
+    await compEnviar(c.tipo, o, para, nivel);
+    let junto = 0, faltou = [];
+    if (c.tipo === 'registro_leitura' && o.type === 'projeto' && $('#comp-junto') && $('#comp-junto').checked){   // levar junto o que está ligado ao projeto
+      for (const v of compVincJunto(o)){
+        try { await compEnviar(v.tipo, v.o, para, nivel); junto++; } catch(e){ faltou.push(v.nome); }
+      }
+    }
+    closeModal(); save(false);
     const nomes = para.map(id => String((PES.lista.find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]).join(', ');
-    toast(`Compartilhado com ${nomes}: aparece em Arquivos › Compartilhados comigo.`, 5000);
+    toast(`Compartilhado com ${nomes}${nivel === 'editar' && COMP_EDITAR.ok !== false ? ', podendo editar' : ''}${junto ? `, com mais ${junto} ${junto === 1 ? 'item ligado' : 'itens ligados'}` : ''}.${faltou.length ? ' Ficou de fora: ' + faltou.join(', ') + '.' : ''}`, 6000);
     render(false);
   } catch(e){ toast('Não consegui compartilhar: ' + (e.message || e), 6000); if (b){ b.disabled = false; b.textContent = 'Compartilhar'; } }
 }
@@ -8716,12 +8784,16 @@ VIEWS.compart = () => {
   const p = PART.itens[ui.partId];
   if (!p || p.estado !== 'aceito'){ ui.view = 'arquivos'; return VIEWS.arquivos(); }
   const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', reg = p.tipo === 'registro_leitura', de = (p.pessoa && p.pessoa.nome) || 'colega';
+  const ed = podeEditar(p) && !arq, cad = !lista && !reg && !arq, euEdito = cad && CE.lock === p.id;
+  const quemEd = p.editando && p.editando.nome ? p.editando.nome : '';
+  const ultEd = p.editado_por && p.editado_em ? `Última mudança de ${esc(String(p.editado_por.nome || '').split(' ')[0])}, ${esc(tempoAtras(p.editado_em))}.` : '';
   let corpo;
   if (reg){
     const ST = { open: 'em aberto', done: 'concluído', cancelled: 'cancelado', migrated: 'migrado', scheduled: 'agendado' };
     const subs = it.subitens || [];
     corpo = `<div class="sec"><dl class="kv"><dt>Tipo</dt><dd>${esc(NOME_TIPO[it.tipo] || 'Registro')}${it.prio ? ' - prioridade' : ''}</dd>${it.data ? `<dt>Quando</dt><dd>${brDate(it.data)}${it.hora ? ' - ' + esc(it.hora) + (it.fim ? ' até ' + esc(it.fim) : '') : ''}</dd>` : ''}<dt>Situação</dt><dd>${ST[it.status] || 'em aberto'}</dd>${(it.tags || []).length ? `<dt>Tags</dt><dd>${it.tags.map(t => tagChip(t)).join('')}</dd>` : ''}</dl></div>
-      ${subs.length ? `<div class="sec"><div class="sec-h"><h2>Itens dentro</h2></div><ul class="compreg">${subs.map(x => `<li class="${x.st === 'done' ? 'done' : ''}" style="--d:${Math.max(0, x.n || 0)}">${bulletSvg({ type: x.tipo || 'task', status: x.st || 'open' })}<span class="t">${fmtTexto(esc(semFmt(semRef(x.t || ''))))}</span></li>`).join('')}</ul></div>` : ''}`;
+      ${it.projeto ? compProjetoHtml(it.projeto) : ''}
+      ${subs.length ? `<div class="sec"><div class="sec-h"><h2>Itens dentro</h2></div><ul class="compreg${ed ? ' ed' : ''}">${subs.map(x => ed && x.id ? `<li class="${x.st === 'done' ? 'done' : ''}" style="--d:${Math.max(0, x.n || 0)}" data-ci="${esc(x.id)}"><button class="bul" data-act="ce-st" title="${x.st === 'done' ? 'Reabrir' : 'Concluir'}">${bulletSvg({ type: x.tipo || 'task', status: x.st || 'open' })}</button><span class="t" contenteditable="true" data-ce="t" spellcheck="true">${esc(x.t)}</span></li>` : `<li class="${x.st === 'done' ? 'done' : ''}" style="--d:${Math.max(0, x.n || 0)}">${bulletSvg({ type: x.tipo || 'task', status: x.st || 'open' })}<span class="t">${fmtTexto(esc(semFmt(semRef(x.t || ''))))}</span></li>`).join('')}</ul></div>` : ''}`;
   } else if (arq){
     const onde = NUV_NOME[it.prov] || 'Google Drive';
     corpo = `<div class="sec"><dl class="kv"><dt>Arquivo</dt><dd>${esc(it.arquivo || '')} <span class="muted small">· ${esc(extOf(it.arquivo || '').toUpperCase())}${it.tamanho ? ' · ' + fmtSize(it.tamanho) : ''}</span></dd><dt>Onde está</dt><dd>${esc(onde)} de ${esc(de)}</dd></dl>
@@ -8730,23 +8802,128 @@ VIEWS.compart = () => {
   } else if (lista){
     const itens = it.itens || [], abertos = itens.filter(i => !i.d).length;
     corpo = `<p class="sub">${abertos} em aberto · ${itens.length - abertos} concluído${itens.length - abertos === 1 ? '' : 's'}</p>
-      <div class="sec">${itens.map(i => `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}</div>
+      <div class="sec">${itens.map(i => ed && i.id ? `<div class="check ced ${i.d ? 'done' : ''}" style="--d:${i.n || 0}" data-ci="${esc(i.id)}"><input type="checkbox" data-act="ce-ok" ${i.d ? 'checked' : ''} aria-label="Concluído"><span class="txt" contenteditable="true" data-ce="t" spellcheck="true">${esc(i.t)}</span><button class="btn icon ghost mini" data-act="ce-del" title="Tirar o item">${I.x}</button></div>`
+        : `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}
+        ${ed ? `<div class="ceadd"><input type="text" id="ce-novo" placeholder="Novo item" maxlength="2000"><button class="btn" data-act="ce-add">${I.plus || '+'}Acrescentar</button></div>` : ''}</div>
       ${it.notas ? `<div class="sec"><div class="sec-h"><h2>Notas</h2></div><div class="compnotas">${fmtTexto(esc(it.notas)).replace(/\n/g, '<br>')}</div></div>` : ''}`;
-  } else corpo = `<div class="nb-doc ler" id="compdoc"></div>${it.cortado ? '<p class="muted small">O caderno é grande e chegou só até aqui. Peça a quem enviou para dividir em partes.</p>' : ''}`;
+  } else corpo = `${quemEd ? `<div class="banner info ceaviso"><div><b>${esc(quemEd)} está editando</b><span class="muted">Você vê a versão nova assim que terminar.</span></div></div>` : ''}<div class="nb-doc ler${euEdito ? ' editando' : ''}" id="compdoc"></div>${it.cortado ? '<p class="muted small">O caderno é grande e chegou só até aqui. Peça a quem enviou para dividir em partes.</p>' : ''}`;
   if (!lista && !reg && !arq) setTimeout(compMontar, 0);
-  return topbar(esc(semFmt(it.nome || 'Compartilhado')), `<button class="btn ghost" data-act="comp-sair" title="Tirar da sua lista de compartilhados (quem enviou continua com o original)">${I.x}${CEL ? 'Tirar' : 'Tirar da minha lista'}</button>`) + `
+  return topbar(esc(semFmt(it.nome || 'Compartilhado')), `${cad && ed ? (euEdito ? `<button class="btn primary" data-act="ce-fim">${I.check || ''}Concluir edição</button>` : `<button class="btn" data-act="ce-editar" ${quemEd ? 'disabled' : ''}>${I.pen}Editar</button>`) : ''}<button class="btn ghost" data-act="comp-sair" title="Tirar da sua lista de compartilhados (quem enviou continua com o original)">${I.x}${CEL ? 'Tirar' : 'Tirar da minha lista'}</button>`) + `
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
     <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
-    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · ${podeEditar(p) ? 'pode editar' : 'só leitura'}${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
     ${corpo}
+    ${ultEd ? `<p class="muted small ceult">${ultEd}</p>` : ''}
   </div>`;
 };
 async function compMontar(){
-  const d = $('#compdoc'), p = PART.itens[ui.partId]; if (!d || !p || d.dataset.h === String(p.atualizado_em)) return;
+  const d = $('#compdoc'), p = PART.itens[ui.partId]; if (!d || !p) return;
+  if (CE.lock === p.id){ if (!d.dataset.h){ d.dataset.h = 'ed'; d.innerHTML = CE.html || (await mdToHtml((p.item && p.item.md) || '', true)) || '<p><br></p>'; d.setAttribute('contenteditable', 'true'); } return; }   // editando: não troca o texto debaixo da pessoa
+  if (d.dataset.h === String(p.atualizado_em)) return;
   d.dataset.h = String(p.atualizado_em);
   try { d.innerHTML = (await mdToHtml((p.item && p.item.md) || '', true)) || '<p class="muted">Caderno vazio.</p>'; d.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable')); }
   catch(e){ d.innerHTML = '<p class="muted">Não consegui mostrar o caderno.</p>'; }
+}
+/* ---------------- 1.64.0: editar junto ----------------
+   Quem recebe com "Pode editar" muda a cópia e manda a mudança (ops) ao banco (0012): a cópia de todos atualiza na hora
+   e a mudança entra numa fila para o app do dono juntar no original (compJuntar), que depois reenvia como sempre.
+   ops: lista {op:'set'|'txt'|'add'|'del', id, d, t, n, apos}; registro {op:'st'|'txt', id, st, t}; caderno {op:'md', md}. */
+const podeEditar = p => !!(p && p.recebido && p.perm === 'editar' && p.estado === 'aceito');
+var CE = { lock: null, html: '', renov: 0, t: 0 };
+function compOpsNaCopia(tipo, it, ops){   // aplica na cópia (json) de quem recebeu
+  for (const o of ops){
+    if (tipo === 'lista'){ const L = it.itens = it.itens || []; const i = L.findIndex(x => x.id === o.id);
+      if (o.op === 'set' && i >= 0) L[i].d = !!o.d;
+      else if (o.op === 'txt' && i >= 0) L[i].t = o.t;
+      else if (o.op === 'del' && i >= 0) L.splice(i, 1);
+      else if (o.op === 'add' && i < 0){ const j = o.apos ? L.findIndex(x => x.id === o.apos) : -1; L.splice(j >= 0 ? j + 1 : L.length, 0, { id: o.id, t: o.t, d: false, n: o.n || 0 }); }
+      const ab = L.filter(x => !x.d); it.resumo = ab.slice(0, 4).map(x => semFmt(semRef(x.t))).join(' · ').slice(0, 140);
+    } else if (tipo === 'registro_leitura'){ const x = (it.subitens || []).find(y => y.id === o.id); if (!x) continue;
+      if (o.op === 'st') x.st = o.st; else if (o.op === 'txt') x.t = o.t;
+    } else if (tipo === 'caderno' && o.op === 'md'){ it.md = o.md; }
+  }
+}
+async function compEditar(p, ops, redesenhar = true){
+  if (!podeEditar(p) || !ops.length) return;
+  p.item = JSON.parse(JSON.stringify(p.item || {})); compOpsNaCopia(p.tipo, p.item, ops); partGuardar();
+  if (redesenhar) render(false);
+  try { const r = await partilhaRpc('editar', { id: p.id, ops, item: p.item }); if (r && r.id) Object.assign(PART.itens[p.id], r); partGuardar(); return true; }
+  catch(e){ const m = String(e.message || e); toast(/desconhecida/.test(m) ? 'A edição em conjunto ainda não está ligada no servidor.' : 'Não consegui salvar a mudança: ' + m, 6000); PART.desde = ''; partilhasPuxar(); return false; }
+}
+const ceP = () => PART.itens[ui.partId];
+const ceId = a => (a.closest('[data-ci]') || {}).dataset ? a.closest('[data-ci]').dataset.ci : '';
+function ceTexto(el){   // saiu de um item editável: manda só se mudou
+  const p = ceP(); if (!p || !podeEditar(p)) return;
+  const id = ceId(el), t = el.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  const L = p.tipo === 'lista' ? (p.item.itens || []) : (p.item.subitens || []); const x = L.find(y => y.id === id); if (!x) return;
+  if (!t){ el.textContent = x.t; return; }
+  if (t !== x.t) compEditar(p, [{ op: 'txt', id, t: t.slice(0, 2000) }], false);
+}
+document.addEventListener('focusout', ev => { const el = ev.target; if (el && el.dataset && el.dataset.ce === 't' && el.closest('#main')) ceTexto(el); });
+document.addEventListener('keydown', ev => {
+  const el = ev.target; if (!el || !el.dataset) return;
+  if (el.dataset.ce === 't' && ev.key === 'Enter'){ ev.preventDefault(); el.blur(); }
+  if (el.id === 'ce-novo' && ev.key === 'Enter'){ ev.preventDefault(); ACT['ce-add'](); }
+});
+async function ceEditar(){
+  const p = ceP(); if (!p || !podeEditar(p)) return;
+  try { const r = await partilhaRpc('editando', { id: p.id });
+    if (r && r.ok === false){ p.editando = r.por; partGuardar(); render(false); return toast(`${(r.por && r.por.nome) || 'Outra pessoa'} está editando agora.`); }
+  } catch(e){ return toast(/desconhecida/.test(String(e.message || e)) ? 'A edição em conjunto ainda não está ligada no servidor.' : 'Não consegui começar a editar: ' + (e.message || e), 6000); }
+  CE.lock = p.id; CE.html = ''; render(false);
+  setTimeout(() => { const d = $('#compdoc'); if (d){ d.setAttribute('contenteditable', 'true'); d.focus(); } }, 60);
+  clearInterval(CE.renov); CE.renov = setInterval(() => { if (CE.lock) partilhaRpc('editando', { id: CE.lock }).catch(() => {}); }, 60000);
+}
+async function ceSalvarCaderno(){
+  const p = PART.itens[CE.lock], d = $('#compdoc'); if (!p || !d) return;
+  CE.html = d.innerHTML;
+  const md = await htmlToMd(d.innerHTML);
+  if (md === ((p.item && p.item.md) || '')) return;
+  await compEditar(p, [{ op: 'md', md }], false);
+}
+async function ceFim(){
+  clearTimeout(CE.t); const id = CE.lock; if (!id) return;
+  await ceSalvarCaderno();
+  CE.lock = null; CE.html = ''; clearInterval(CE.renov);
+  try { await partilhaRpc('soltar', { id }); } catch(e){}
+  const d = $('#compdoc'); if (d) d.dataset.h = '';
+  render(false); toast('Edição concluída.');
+}
+document.addEventListener('input', ev => { if (CE.lock && ev.target && ev.target.id === 'compdoc'){ clearTimeout(CE.t); CE.t = setTimeout(ceSalvarCaderno, 2500); } });
+function compProjetoHtml(pj){
+  return `${pj.desc ? `<div class="sec"><div class="sec-h"><h2>Descrição</h2></div><div class="compnotas">${fmtTexto(esc(pj.desc)).replace(/\n/g, '<br>')}</div></div>` : ''}
+    ${(pj.vinc || []).length ? `<div class="sec"><div class="sec-h"><h2>Ligado ao projeto</h2></div><div class="pjvinc">${pj.vinc.map(v => { const r = compRecebidos().find(x => x.pessoa && (x.item || {}).nome === v.n && x.tipo === (v.t === 'arquivo' ? 'arquivo' : v.t));
+      return `<${r ? `a href="#" data-act="comp-ver" data-id="${esc(r.id)}"` : 'span'} class="pjvi"><span class="ic">${({ caderno: I.notebook, lista: I.list, arquivo: I.clip, futuro: I.future })[v.t] || I.clip}</span><span class="k">${esc(({ caderno: 'Caderno', lista: 'Lista', arquivo: 'Arquivo', futuro: 'Registro futuro' })[v.t] || '')}</span><span class="n">${esc(v.n)}</span></${r ? 'a' : 'span'}>`; }).join('')}</div></div>` : ''}`;
+}
+/* O dono junta no original o que os colegas mudaram. Devolve os ids aplicados. */
+async function compJuntar(edicoes){
+  const feitos = []; let mudou = false;
+  for (const ed of edicoes || []){
+    const o = compObj(ed.tipo, ed.origem_id);
+    if (!o){ feitos.push(ed.id); continue; }   // o original não existe mais (ou está em outra agenda): descarta
+    try {
+      for (const x of ed.ops || []){
+        if (ed.tipo === 'lista'){ const L = o.items; const i = L.findIndex(y => y.id === x.id);
+          if (x.op === 'set' && i >= 0){ L[i].done = !!x.d; if (x.d) L[i].doneAt = Date.now(); else delete L[i].doneAt; }
+          else if (x.op === 'txt' && i >= 0) L[i].text = String(x.t || '').slice(0, 2000);
+          else if (x.op === 'del' && i >= 0) L.splice(i, 1);
+          else if (x.op === 'add' && i < 0 && x.id){ const j = x.apos ? L.findIndex(y => y.id === x.apos) : -1; L.splice(j >= 0 ? j + 1 : L.length, 0, { id: String(x.id).slice(0, 60), text: String(x.t || '').slice(0, 2000), done: false, level: Math.max(0, Math.min(MAXSUB, x.n || 0)) }); }
+          o.updatedAt = Date.now();
+        } else if (ed.tipo === 'registro_leitura'){ const e = subtree(o).find(y => y.id === x.id); if (!e) continue;
+          if (x.op === 'st' && (x.st === 'done' || x.st === 'open')){ e.status = x.st; if (x.st === 'done') e.doneAt = Date.now(); else delete e.doneAt; }
+          else if (x.op === 'txt') e.text = String(x.t || '').slice(0, 2000);
+        } else if (ed.tipo === 'caderno' && x.op === 'md' && typeof x.md === 'string'){
+          if (ui.view === 'caderno' && ui.nbId === o.id && $('#nbdoc')){ $('#nbdoc').innerHTML = await mdToHtml(x.md); nbChanged(); }
+          else { o.md = x.md; o.updatedAt = Date.now(); if (FS.state === 'granted'){ await writeRel(o.path, new Blob([x.md], { type: 'text/markdown' })); o.size = new Blob([x.md]).size; o.fileTime = Date.now() + 1500; } }
+        }
+      }
+      feitos.push(ed.id); mudou = true;
+    } catch(e){ console.warn('juntar', e); break; }   // tenta de novo na próxima leitura
+  }
+  if (feitos.length){ try { await partilhaRpc('edicoes_aplicadas', { ids: feitos }); } catch(e){ console.warn('aplicadas', e); } }
+  if (mudou){ save(false); renderBg(); partilhasAgendar(); }
+  return feitos;
 }
 async function compSair(){
   const p = PART.itens[ui.partId]; if (!p) return;
@@ -8996,7 +9173,8 @@ VIEWS.caderno = () => {
       <span class="grow"></span>
       <span class="muted small nb-dica" title="Tags e menções">Digite <span class="kbd">#</span> para tag e <span class="kbd">@</span> para citar</span>
     </div>
-    <div class="nb-doc" id="nbdoc" contenteditable="true" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e @ para citar arquivos, cadernos e eventos."></div>
+    ${(q => q ? `<div class="banner info ceaviso"><div><b>${esc(q.nome)} está editando este caderno</b><span class="muted">Você vê a versão nova assim que terminar.</span></div></div>` : '')(nbQuemEdita(f))}
+    <div class="nb-doc${nbQuemEdita(f) ? ' ro' : ''}" id="nbdoc" contenteditable="${nbQuemEdita(f) ? 'false' : 'true'}" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e @ para citar arquivos, cadernos e eventos."></div>
   </div>`;
 };
 function officeBtnNb(f){ return `<button class="btn icon ghost" data-act="o-open" data-p="${esc(f.path)}" title="Abrir no Bloco de Notas (programa padrão para .md)">${I.notepad}</button>${fileActs(f.path)}`; }
@@ -9246,12 +9424,18 @@ const ACT = {
   'nb-open': a => nbOpen(a.dataset.id),
   'comp-modal': a => { closeMenu(); fecharFolha(); const t = a.dataset.tipo || (ui.view === 'caderno' ? 'caderno' : 'lista');
     if (t === 'arquivo'){ const el = a.closest('[data-fid]'); const id = a.dataset.id || (el && el.dataset.fid); closeModal(); return compModal('arquivo', id); }
-    compModal(t, t === 'lista' ? ui.listId : ui.nbId); },
+    compModal(t, a.dataset.id || (t === 'lista' ? ui.listId : ui.nbId)); },
   'comp-ok': () => compConfirmar(),
   'comp-parar': async a => { const c = ui.comp; const o = c && compObj(c.tipo, c.id); if (!o) return; a.disabled = true; await compParar(c.tipo, o, a.dataset.p); save(false); compModal(c.tipo, c.id); render(false); toast('Não está mais compartilhado com essa pessoa.'); },
   'comp-equipe': () => { closeModal(); go('equipe'); },
   'comp-ver': a => { ui.partId = a.dataset.id; go('compart'); },
   'comp-sair': () => compSair(),
+  'ce-ok': a => { const p = ceP(); const id = ceId(a); if (p && id) compEditar(p, [{ op: 'set', id, d: a.checked }]); },
+  'ce-del': a => { const p = ceP(); const id = ceId(a); if (p && id) compEditar(p, [{ op: 'del', id }]); },
+  'ce-st': a => { const p = ceP(); const id = ceId(a); const x = p && (p.item.subitens || []).find(y => y.id === id); if (x) compEditar(p, [{ op: 'st', id, st: x.st === 'done' ? 'open' : 'done' }]); },
+  'ce-add': () => { const p = ceP(); const i = $('#ce-novo'); const t = i && i.value.trim(); if (!p || !t) return; const L = p.item.itens || []; compEditar(p, [{ op: 'add', id: uid(), t: t.slice(0, 2000), n: 0, apos: L.length ? L[L.length - 1].id : '' }]); setTimeout(() => { const n = $('#ce-novo'); if (n) n.focus(); }, 30); },
+  'ce-editar': () => ceEditar(),
+  'ce-fim': () => ceFim(),
   'nb-citar-em': () => { const r = $('input[name="cit-nb"]:checked'); const c = NB.citar; closeModal(); if (r && c) nbCitarEm(r.value, c.texto, c.cab); NB.citar = null; },
   'nb-cmd': a => { const c = a.dataset.cmd; if (c === 'link') return nbLink(); if (c === 'table') return nbInsertTable(); if (c === 'cita') return nbCitar(); if (c === 'aviso') return nbAviso(); if (c === 'tarefa') return nbTarefa(); if (c === 'linha') return nbLinha(); if (c === 'clear'){ nbExec('removeFormat'); nbBlock('p'); return; } nbExec(c); },
   'nb-del': async () => {
@@ -9553,7 +9737,9 @@ const ACT = {
   'nt-ponto': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('ponto'); },
   'nt-versao': a => { marcarLidas([a.dataset.nid]); sinoFechar(); go('novidades'); },
   'go-novidades': () => go('novidades'),
-  'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); if (a.dataset.part){ if (!PART.itens[a.dataset.part]) await partilhasPuxar(); const p = PART.itens[a.dataset.part]; if (p && p.estado === 'aceito'){ ui.partId = p.id; go('compart'); } else go('arquivos'); return; } const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
+  'nt-srv': async a => { marcarLidas([a.dataset.nid]); sinoFechar(); if (a.dataset.part){ if (!PART.itens[a.dataset.part]) await partilhasPuxar(); const p = PART.itens[a.dataset.part];
+      if (p && !p.recebido){ const o = compObj(p.tipo, p.origem_id); if (o){ if (p.tipo === 'lista'){ ui.listId = o.id; go('lista'); } else if (p.tipo === 'caderno') nbOpen(o.id); else if (o.type === 'projeto'){ ui.projId = o.id; go('projeto'); } else abrirEvento(o.id); return; } }
+      if (p && p.estado === 'aceito'){ ui.partId = p.id; go('compart'); } else go('arquivos'); return; } const amb = a.dataset.amb; if (amb && AMB.lista.some(x => x.id === amb)){ if (amb !== AMB_ATUAL) await trocarAmbiente(amb); go('equipe'); } },
   'nt-permitir': async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto: os avisos aparecem também fora da agenda.' : 'Os avisos continuam só aqui no sininho.'); } catch(e){} if (NT.aberto) sinoDesenhar(); },
   'amb-menu': (a, ev) => { ev.stopPropagation(); if ($('#fmenu.ambmenu')){ closeMenu(); return; } ambMenu(a); if (CLOUD.user) ambPuxar(); },
   'todas-on': () => { closeMenu(); if (ui.view === 'escritorio') ui.view = 'hoje'; todasEntrar(); render(); },
@@ -9839,6 +10025,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
   if (t.name === 'comp-modo' && ui.comp){ ui.comp.modo = t.value; }
+  if (t.classList && t.classList.contains('compperm') && ui.comp){ t.disabled = true; compMudarPerm(t.dataset.p, t.value); return; }
   if (t.name === 'ga-tipo' && GA.item){ GA.tipo = t.value; gaDesenhar(); }
   if (t.dataset && t.dataset.comp && ui.comp){ if (t.checked) ui.comp.quer.add(t.dataset.comp); else ui.comp.quer.delete(t.dataset.comp); const b = $('[data-act="comp-ok"]'); if (b) b.disabled = !ui.comp.quer.size; }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
