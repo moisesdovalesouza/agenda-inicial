@@ -17,7 +17,9 @@
     { "src": "assets/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Hoje", "url": "./#hoje", "icons": [{ "src": "assets/icone-192.png", "sizes": "192x192" }] },
-    { "name": "Calendário", "url": "./#cal", "icons": [{ "src": "assets/icone-192.png", "sizes": "192x192" }] }
+    { "name": "Novo registro", "short_name": "Novo", "url": "./#novo", "icons": [{ "src": "assets/atalhos/novo-96.png", "sizes": "96x96", "type": "image/png" }, { "src": "assets/atalhos/novo-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Hoje", "short_name": "Hoje", "url": "./#hoje", "icons": [{ "src": "assets/atalhos/hoje-96.png", "sizes": "96x96", "type": "image/png" }, { "src": "assets/atalhos/hoje-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Calendário", "short_name": "Calendário", "url": "./#cal", "icons": [{ "src": "assets/atalhos/calendario-96.png", "sizes": "96x96", "type": "image/png" }, { "src": "assets/atalhos/calendario-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Chat", "short_name": "Chat", "url": "./?chat=", "icons": [{ "src": "assets/atalhos/chat-96.png", "sizes": "96x96", "type": "image/png" }, { "src": "assets/atalhos/chat-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

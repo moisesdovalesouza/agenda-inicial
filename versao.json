@@ -1,14 +1,17 @@
 {
- "version": "1.65.0",
+ "version": "1.66.0",
  "date": "2026-12-17",
  "notes": [
-  "Pendências com período: um registro pode ser para um mês, uma semana, um intervalo de dias ou ficar sem data. Escolha no Quando (abas Dia, Mês, Semana, Intervalo e Sem data) ou em Nova pendência",
-  "Hoje: a faixa Neste período mostra o que precisa ser agendado ou feito enquanto o período corre, com o último dia em destaque, até você agendar ou concluir",
-  "Página Pendências: Neste período, Mais adiante, Sem data e Ficaram para trás, com Nova pendência no alto",
-  "Projetos: bloco Planejamento com os passos para um mês, uma semana, um intervalo ou ainda sem data",
-  "Projetos: Dia D agora se chama Prazo final e pode ser tirado (o projeto fica em curso)"
+  "Atalhos ao segurar o ícone do app instalado: Novo registro, Hoje, Calendário e Chat, cada um com ícone próprio. No celular, aparecem depois que o Chrome atualizar o app (em até um dia; se não, reinstale)"
  ],
  "historico": [
+  {
+   "version": "1.66.0",
+   "date": "2026-12-17",
+   "notes": [
+    "Atalhos ao segurar o ícone do app instalado: Novo registro, Hoje, Calendário e Chat, cada um com ícone próprio. No celular, aparecem depois que o Chrome atualizar o app (em até um dia; se não, reinstale)"
+   ]
+  },
   {
    "version": "1.65.0",
    "date": "2026-12-17",

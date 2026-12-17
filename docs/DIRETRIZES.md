@@ -383,3 +383,9 @@ Valem para o app inteiro.
 - CHAT_IC.engrenagem: engrenagem de 8 dentes (a anterior parecia um sol). O Termo usa o mesmo desenho.
 - chatViewport(): com o teclado do Android aberto, visualViewport grava --chat-vt (offsetTop) e --chat-vh (height); no celular, .chat-lista e .chat-conv.cel usam top/height dessas variáveis, então o cabeçalho fica no alto e a barra de escrever logo acima do teclado. Se a conversa estava no fim, continua no fim.
 - Teste: testes/teste_menu_status_jsdom.cjs (PC e CEL=1).
+
+## Atalhos no ícone do app (1.66.0, aprovado em 17/12)
+- manifest.webmanifest shortcuts: Novo registro (./#novo), Hoje (./#hoje), Calendário (./#cal), Chat (./?chat=). Ícones em assets/atalhos/<nome>-96.png e -192.png: fundo grafite, traço claro, sem cor.
+- ./#novo: start() vai para o Hoje e abre a folha Novo registro (celular, ACT['m-novo']) ou põe o cursor no registro rápido (computador).
+- ?chat= vazio: CHAT.abrirLista; ao entrar no chat, a lista abre (CHAT.aberto e chatGravar('aberto')). ?chat=<id> continua abrindo a conversa.
+- O celular só mostra atalhos novos quando o Chrome atualiza o app instalado (em geral até um dia depois de abrir); se não, reinstalar.

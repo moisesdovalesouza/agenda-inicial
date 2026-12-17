@@ -1600,7 +1600,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.65.0';    // versão do programa
+const APP_RELEASE = '1.66.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -6755,7 +6755,7 @@ async function chatIniciar(){
   if (CHAT.pronto && CHAT.dono === CLOUD.user.id){ if (Date.now() - CHAT.vivo > 10 * 60000) chatRenovarColegas(); return; }
   if (CHAT.tentativa && Date.now() - CHAT.tentativa < 60000) return;
   CHAT.entrando = true; CHAT.tentativa = Date.now(); CHAT.dono = CLOUD.user.id;
-  CHAT.aberto = chatLer('aberto', null); CHAT.abas = chatLer('abas', []); CHAT.aba = chatLer('aba', 'todos'); CHAT.fechados = chatLer('fechados', ['todos/offline', 'colegas/offline', 'amigos/offline']);
+  CHAT.aberto = chatLer('aberto', null); if (CHAT.abrirLista){ CHAT.abrirLista = false; CHAT.aberto = true; chatGravar('aberto', true); } CHAT.abas = chatLer('abas', []); CHAT.aba = chatLer('aba', 'todos'); CHAT.fechados = chatLer('fechados', ['todos/offline', 'colegas/offline', 'amigos/offline']);
   CHAT.aviso = 'Entrando no chat…'; chatRender();
   try {
     await lib('convex');
@@ -7213,6 +7213,11 @@ function chatAbrirCom(id){
 }
 if (EMB_Q.get('chat') && !EMB_Q.has('embutido')){
   CHAT.abrirCom = EMB_Q.get('chat');
+  try { const u = new URL(location.href); u.searchParams.delete('chat'); history.replaceState(history.state, '', u); } catch(e){}
+}
+// Atalho Chat no ícone do app (?chat= vazio): só abre a lista do chat.
+if (EMB_Q.has('chat') && !EMB_Q.get('chat') && !EMB_Q.has('embutido')){
+  CHAT.abrirLista = true;
   try { const u = new URL(location.href); u.searchParams.delete('chat'); history.replaceState(history.state, '', u); } catch(e){}
 }
 if ('serviceWorker' in navigator && !EMB_Q.has('embutido')){
@@ -10408,6 +10413,12 @@ if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !EMB_
   render(false);
   await initFS();
   render();
+  // Atalho Novo registro no ícone do app (./#novo): abre o Hoje já no registro rápido.
+  if (location.hash === '#novo'){
+    history.replaceState(null, '', location.pathname + location.search);
+    go('hoje');
+    if (CEL) ACT['m-novo'](); else setTimeout(() => $('#qtext') && $('#qtext').focus(), 0);
+  }
   if (pontoInfo().pending) document.title = '• Ponto pendente · Agenda Inicial';
   setTimeout(() => checkUpdate(), 1500);
   setInterval(() => checkUpdate(), 6 * 3600 * 1000);
