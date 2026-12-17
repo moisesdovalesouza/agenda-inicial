@@ -1,10 +1,27 @@
 {
- "version": "1.61.0",
- "date": "2026-12-16",
+ "version": "1.62.0",
+ "date": "2026-12-17",
  "notes": [
-  "Chat: anexos (PDF, imagens, vídeos, Word, planilhas e outros) abrem no leitor da agenda, por cima da página, sem sair dela; o ícone ao lado do cartão baixa o arquivo"
+  "Registro com menos botões: os 5 principais ficam à vista e o resto vai para o ⋯, separado por seções",
+  "Compartilhar um registro principal com um colega do ambiente: só para ver ou para fazer",
+  "Chat: o arquivo recebido pode ser guardado em Arquivos e, se quiser, ligado a um registro, projeto, caderno ou lista",
+  "Avisos do chat fora da página (Mensagem Inicial), separados dos avisos da agenda: seguem o seu status, com toque próprio, vibração e alerta na tela, tudo ajustável nas configurações do chat",
+  "Chat ao fechar a página: você aparece Ausente e, depois do tempo escolhido, Offline; ao abrir, volta Disponível. Em Configurações do chat: Ao fechar a página",
+  "Toque Inicial: som próprio e discreto ao chegar mensagem, o novo padrão"
  ],
  "historico": [
+  {
+   "version": "1.62.0",
+   "date": "2026-12-17",
+   "notes": [
+    "Registro com menos botões: os 5 principais ficam à vista e o resto vai para o ⋯, separado por seções",
+    "Compartilhar um registro principal com um colega do ambiente: só para ver ou para fazer",
+    "Chat: o arquivo recebido pode ser guardado em Arquivos e, se quiser, ligado a um registro, projeto, caderno ou lista",
+    "Avisos do chat fora da página (Mensagem Inicial), separados dos avisos da agenda: seguem o seu status, com toque próprio, vibração e alerta na tela, tudo ajustável nas configurações do chat",
+    "Chat ao fechar a página: você aparece Ausente e, depois do tempo escolhido, Offline; ao abrir, volta Disponível. Em Configurações do chat: Ao fechar a página",
+    "Toque Inicial: som próprio e discreto ao chegar mensagem, o novo padrão"
+   ]
+  },
   {
    "version": "1.61.0",
    "date": "2026-12-16",
