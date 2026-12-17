@@ -160,7 +160,10 @@ label.chk input{accent-color:var(--accent)}
 .ref.ref-ev svg{color:var(--accent)}
 .ref.ref-pes{padding-left:2px}.ref .rfoto{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:2px;overflow:hidden;background:var(--bg3,var(--border));font-size:8px;flex:none}
 .ref .rfoto img,.menc .mfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ref .rfoto .ini,.menc .mfoto .ini{font-size:8px;font-weight:600;color:var(--muted)}
-.menc .mfoto{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:2px;overflow:hidden;background:var(--bg3,var(--border))}
+/* foto de colega fora do @ (janela de compartilhar): retrato 24x30, como .pfoto.p24 */
+.mfoto{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:30px;border-radius:2px;overflow:hidden;background:var(--hover);box-shadow:0 0 0 1px var(--border);flex:none}
+.mfoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mfoto .ini{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.menc .mfoto{width:20px;height:20px;box-shadow:none;background:var(--bg3,var(--border))}
 .ref:hover{border-color:var(--accent)}
 .ref.ausente{color:var(--faint);text-decoration:line-through}
 #menc.mpop{min-width:320px;max-width:440px;max-height:340px}
@@ -425,6 +428,24 @@ textarea.title-edit{display:block;resize:none;overflow:hidden;color:inherit}
 /* ---------- Toast / misc ---------- */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:var(--r);font-size:13px;box-shadow:var(--shadow);z-index:50;opacity:0;transform:translateX(-50%) translateY(6px);transition:opacity 160ms var(--ease),transform 200ms var(--ease);pointer-events:none;max-width:80vw}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 1.64.0: cartão no canto depois de anexar; formulário de informações do arquivo */
+.anexoq{position:fixed;right:24px;bottom:24px;z-index:60;width:340px;max-width:calc(100vw - 32px);display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 10px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);box-shadow:var(--shadow)}
+.anexoq[hidden]{display:none}
+.anexoq .ic{color:var(--muted);padding-top:1px}.anexoq .ic svg{width:16px;height:16px}
+.anexoq p{margin:0;font-size:13px;line-height:1.45}.anexoq p b{font-weight:600;overflow-wrap:anywhere}
+.anexoq .tools{grid-column:2;display:flex;gap:8px;margin-top:8px}
+html.cel .anexoq{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:auto}
+.fichaed{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 16px;align-items:start;margin:0 0 16px}
+.fichaed>label{padding-top:7px;font-size:13px;color:var(--muted)}
+.fichaed input[type=text],.fichaed textarea,.fichaed select{width:100%;box-sizing:border-box}
+.fichaed textarea{min-height:72px;resize:vertical}
+.fichaed .dica{font-size:12px;color:var(--muted);margin-top:4px}
+.fichaed .ligs{display:grid;gap:8px}
+.fichaed .ligs .row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center}
+.fichaed .ligs .row .ic{color:var(--muted)}.fichaed .ligs .row .ic svg{width:14px;height:14px}
+.fichaed .nomearq{font-size:12px;color:var(--muted);overflow-wrap:anywhere;padding-top:7px}
+.fichapasso{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+html.cel .fichaed{grid-template-columns:1fr;gap:4px}html.cel .fichaed>label{padding-top:8px}
 #dp{position:fixed;opacity:0;width:1px;height:1px;pointer-events:none}
 /* ---------- Visualizador ---------- */
 .viewer{position:fixed;inset:0;z-index:40;background:rgba(15,15,14,.55);display:grid;padding:24px}
@@ -809,10 +830,10 @@ html.cel .pjvinc{grid-template-columns:1fr}html.cel .pjvi{grid-template-columns:
 .pedlista .pedde{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pedlista .tools{display:flex;gap:var(--s1)}
 html.cel .pedlista li{grid-template-columns:minmax(0,1fr)}html.cel .pedlista .tools{justify-content:flex-start}
 /* Etapa 3, passo 3: listas e cadernos compartilhados */
-.pick.pes{grid-template-columns:20px 20px 1fr}
+.pick.pes{grid-template-columns:20px 24px 1fr}
 html.cel .pick.pes,html.cel .compja{min-height:40px}
 .compjas{border:1px solid var(--border);border-radius:var(--r);padding:var(--s1) 0;margin:0 0 var(--s3)}
-.compja{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:var(--s1);align-items:center;min-height:var(--row);padding:0 var(--s2)}
+.compja{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:var(--s1);align-items:center;min-height:var(--row);padding:0 var(--s2)}
 .compja .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comprow{display:grid;grid-template-columns:16px minmax(0,1fr) auto 72px;gap:var(--s2);align-items:center;min-height:32px;padding:0 var(--s1);border-radius:var(--r);cursor:pointer;transition:background .12s var(--ease)}
 .comprow:hover{background:var(--hover)}
@@ -899,6 +920,17 @@ html.cel .fimlinha{grid-template-columns:minmax(0,1fr) auto}html.cel .fimlinha .
 .bolhafmt button{width:34px;height:28px;border:0;border-radius:2px;background:transparent;color:#f4f1ea;font:15px/1 var(--serif,Georgia,serif);cursor:pointer}
 .bolhafmt button:hover{background:rgba(255,255,255,.12)}
 .bolhafmt .mk{padding:1px 4px;background:rgba(242,197,0,.55);color:#1f1f1f;border-radius:1px}
+.bolhafmt .bcita{display:none;width:auto;padding:0 8px;gap:6px;align-items:center;font:500 12px/1 var(--sans,system-ui,sans-serif)}
+.bolhafmt .bcita svg{width:14px;height:14px}
+.bolhafmt.nb .bcita[data-cita="aqui"],.bolhafmt.ler .bcita[data-cita="em"]{display:inline-flex}
+.bolhafmt.nb [data-mk]+.bcita{margin-left:2px;border-left:1px solid rgba(255,255,255,.18);border-radius:0 2px 2px 0}
+.bolhafmt.ler [data-mk]{display:none}
+html.cel .bolhafmt.nb [data-mk]{display:none}
+html[data-theme="dark"] .bolhafmt.nb [data-mk]+.bcita{border-left-color:rgba(0,0,0,.14)}
+.cit-prev{margin:0 0 14px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg2);color:var(--muted);font-size:13px;white-space:pre-wrap;max-height:120px;overflow:auto}
+.citnb{display:grid;gap:2px;max-height:280px;overflow:auto}
+.citnb label{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;padding:6px 4px;border-radius:2px;cursor:pointer}
+.citnb label:hover{background:var(--hover)}
 html[data-theme="dark"] .bolhafmt{background:#f4f1ea}html[data-theme="dark"] .bolhafmt button{color:#1f1f1f}html[data-theme="dark"] .bolhafmt button:hover{background:rgba(0,0,0,.08)}
 @media (prefers-color-scheme:dark){html[data-theme="auto"] .bolhafmt{background:#f4f1ea}html[data-theme="auto"] .bolhafmt button{color:#1f1f1f}html[data-theme="auto"] .bolhafmt button:hover{background:rgba(0,0,0,.08)}}
 
@@ -1025,6 +1057,21 @@ html.cel .nb-bar .grow,html.cel .nb-bar .nb-dica{display:none}
 .nb-doc .mention{--mi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M10.5 5L6 9.5a1.4 1.4 0 0 0 2 2l5-5a2.8 2.8 0 0 0-4-4L3.8 7.7a4.2 4.2 0 0 0 6 6L13.5 10'/%3E%3C/svg%3E")}
 .nb-doc .mention.nb{--mi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6'%3E%3Crect x='3' y='1.8' width='10.5' height='12.4' rx='1.2'/%3E%3Cpath d='M5.5 1.8v12.4'/%3E%3C/svg%3E")}
 .nb-doc .mention.missing{opacity:.55;text-decoration:line-through}
+/* 1.64.0: citação (como no WhatsApp), aviso, tarefa e linha no caderno */
+.nb-doc blockquote{margin:12px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg2);border-radius:0 var(--r) var(--r) 0;color:var(--text)}
+.nb-doc blockquote p{margin:0 0 4px}.nb-doc blockquote>:last-child{margin-bottom:0}
+.nb-doc blockquote .cit-de{font-size:12px;line-height:1.5;font-weight:600;color:var(--accent-strong);margin-bottom:4px}
+.nb-doc blockquote .cit-de .mention,.nb-doc blockquote .cit-de .ref{font-weight:400}
+.nb-doc blockquote.aviso{position:relative;background:none;border:1px solid var(--border);border-left:3px solid var(--muted);border-radius:var(--r);padding:8px 12px 8px 40px}
+.nb-doc blockquote.aviso::before{content:"";position:absolute;left:14px;top:13px;width:16px;height:16px;background:var(--muted);-webkit-mask:var(--ai) center/contain no-repeat;mask:var(--ai) center/contain no-repeat;--ai:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2.2l6.2 11H1.8z'/%3E%3Cpath d='M8 6.5v3M8 11.4v.1'/%3E%3C/svg%3E")}
+.nb-doc hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+.nb-doc ul.tarefas{list-style:none;padding-left:0}
+.nb-doc li.tarefa{position:relative;padding-left:26px;min-height:28px}
+.nb-doc li.tarefa::marker{content:""}
+.nb-doc li.tarefa .tf{position:absolute;left:0;top:.42em;width:16px;height:16px;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:2px;cursor:pointer;user-select:none}
+.nb-doc li.tarefa.feito .tf{background:var(--accent);border-color:var(--accent)}
+.nb-doc li.tarefa.feito .tf::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nb-doc li.tarefa.feito{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
 .nb-view{background:var(--bg);min-height:100%;padding:var(--s5) var(--s6)}
 .nb-view .nb-doc{max-width:760px;margin:0 auto;min-height:0}
 .mpop{position:fixed;z-index:70;width:340px;max-height:300px;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:4px}
@@ -1617,7 +1664,11 @@ const I = {
   share:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2.2M5.2 5L8 2.2 10.8 5"/><path d="M5 7.2H3.5v6.3h9V7.2H11"/></svg>',
   copy:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5" y="5" width="8.5" height="8.5" rx="1"/><path d="M11 5V3.2a.7.7 0 0 0-.7-.7H3.2a.7.7 0 0 0-.7.7v7.1c0 .4.3.7.7.7H5"/></svg>',
   mail:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="M2.5 4.5L8 9l5.5-4.5"/></svg>',
-  print:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7v4h-7z"/></svg>'
+  print:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 6V2.5h7V6M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7v4h-7z"/></svg>',
+  cita:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 4.5h3.5V8H4.6c0 1.6.7 2.4 1.9 2.6v1.6C4.2 12 3 10.4 3 7.8z"/><path d="M9 4.5h3.5V8h-1.9c0 1.6.7 2.4 1.9 2.6v1.6C10.2 12 9 10.4 9 7.8z"/></svg>',
+  aviso:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.5v3M8 11.4v.1"/></svg>',
+  tarefa:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.3 8.2l1.9 1.9 3.6-4"/></svg>',
+  linha:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 8h12"/><path d="M5 4.5h6M5 11.5h6" opacity=".45"/></svg>'
 };
 
 const ICON_SVG = '<svg class="appicon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"> <rect width="512" height="512" rx="32" fill="#1c1b19"/> <rect x="116" y="92" width="284" height="328" rx="4" fill="#f5f0e6"/> <path d="M120 92h38v328h-38a4 4 0 0 1-4-4V96a4 4 0 0 1 4-4z" fill="#e3dac7"/> <g fill="#d9d0bd"><circle cx="200" cy="140" r="4.5"/><circle cx="232" cy="140" r="4.5"/><circle cx="264" cy="140" r="4.5"/><circle cx="296" cy="140" r="4.5"/><circle cx="200" cy="172" r="4.5"/><circle cx="232" cy="172" r="4.5"/><circle cx="264" cy="172" r="4.5"/><circle cx="296" cy="172" r="4.5"/><circle cx="200" cy="204" r="4.5"/><circle cx="232" cy="204" r="4.5"/><circle cx="264" cy="204" r="4.5"/><circle cx="296" cy="204" r="4.5"/><circle cx="328" cy="204" r="4.5"/><circle cx="360" cy="204" r="4.5"/><circle cx="200" cy="364" r="4.5"/><circle cx="232" cy="364" r="4.5"/><circle cx="264" cy="364" r="4.5"/><circle cx="296" cy="364" r="4.5"/><circle cx="328" cy="364" r="4.5"/><circle cx="360" cy="364" r="4.5"/></g> <path d="M322 92h44v118l-22-18-22 18z" fill="#c9982c"/> <rect x="194" y="244" width="36" height="36" fill="#c9982c"/> <rect x="248" y="254" width="116" height="16" fill="#2a2824"/> <rect x="203" y="305" width="18" height="18" fill="#2a2824"/> <rect x="248" y="307" width="84" height="14" fill="#8e8778"/> </svg>';
@@ -1866,6 +1917,7 @@ async function uploadFiles(fileList, link = '', entry = '', caderno = ''){
     } catch(e){ if (e.message !== 'sem pasta') toast('Falha ao gravar ' + f.name); break; }
   }
   if (ok){ save(!caderno); const onde = FS.state === 'granted' ? 'na pasta Agenda Inicial' + (nuvemAtiva() ? ' e no ' + NUV_NOME[nuvemProv()] : '') : 'no ' + NUV_NOME[nuvemProv()]; toast(ok === 1 ? `Arquivo salvo ${onde}.` : `${ok} arquivos salvos ${onde}.`); }
+  if (criados.length) anexoPerguntar(criados);   // 1.64.0: pergunta, sem travar, se quer editar as informações agora
   return criados;
 }
 const relHref = p => p.split('/').map(encodeURIComponent).join('/');
@@ -3599,6 +3651,8 @@ VIEWS.config = () => {
         <div><div class="seg">${[['', 'Compacto'], ['arejado', 'Arejado']].map(([k, t]) => `<button data-act="set-espaco" data-k="${k}" class="${(localStorage.getItem(ESPACO_KEY) || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div><div class="hint">Arejado deixa uma linha em branco entre um registro principal e outro; os itens de dentro continuam juntos. Vale só neste aparelho.</div></div>
         <span class="muted">Prioridades</span>
         <div><label class="chk"><input type="checkbox" data-act="set-priotopo" ${S.settings.prioTopo !== false ? 'checked' : ''}><span>Levar os registros com prioridade para o topo do seu grupo</span></label></div>
+        <span class="muted">Ao anexar</span>
+        <div><label class="chk"><input type="checkbox" data-act="set-pergunta-anexo" ${S.settings.perguntarAnexo !== false ? 'checked' : ''}><span>Perguntar se quero editar as informações do arquivo</span></label></div>
         <span class="muted">Registros concluídos</span>
         <div><label class="chk"><input type="checkbox" data-act="set-concfim" ${S.settings.concluidosFim ? 'checked' : ''}><span>Levar para o fim da lista os concluídos, cancelados, migrados e agendados</span></label></div>
         <span class="muted">Layout</span>
@@ -4137,6 +4191,82 @@ function vPaginaAtual(){ return (() => { const a = $('#pdfv') || $('#vbody .vdoc
 function vAtualizarContagem(){ const el = $('#vmk'); if (el && MK.item) el.textContent = marcasDe(MK.item).length || ''; }
 const marcasTools = () => `<span class="sep"></span><button class="btn icon ghost" data-act="mk-pagina" title="Marcar esta página">${I.bookmark}</button><button class="btn ghost mkinfo" data-act="f-info" title="Informações do documento e marcações">${I.info}<small id="vmk">${MK.item ? (marcasDe(MK.item).length || '') : ''}</small></button>`;
 
+/* ---------------- 1.64.0: depois de anexar ----------------
+   Cartão no canto, sem travar a tela: "X foi salvo. Quer editar as informações do arquivo agora?".
+   Editar agora abre um formulário com título, descrição, ligações (registro, caderno, projeto) e tags; com vários arquivos, um por vez. */
+const ANX = { fila: [], i: 0, t: 0 };
+function anexoPerguntar(recs){
+  if (S.settings.perguntarAnexo === false) return;
+  const ids = recs.filter(r => r.kind !== 'caderno').map(r => r.id); if (!ids.length) return;
+  ANX.fila = ids; ANX.i = 0;
+  let c = $('#anexoq');
+  if (!c){ c = document.createElement('div'); c.id = 'anexoq'; c.className = 'anexoq'; c.setAttribute('role', 'status'); document.body.appendChild(c); }
+  const f = S.files.find(x => x.id === ids[0]);
+  c.innerHTML = `<span class="ic">${I.clip}</span><p>${ids.length === 1 ? `<b>${esc(tituloDe(f))}</b> foi salvo.` : `${ids.length} arquivos foram salvos.`} Quer editar as informações ${ids.length === 1 ? 'do arquivo' : 'dos arquivos'} agora?</p>
+    <div class="tools"><button class="btn primary" data-act="anx-editar">Editar agora</button><button class="btn" data-act="anx-depois">Depois</button></div>`;
+  c.hidden = false;
+  if (!semMovimento()) c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: EASE });
+  clearTimeout(ANX.t); ANX.t = setTimeout(anexoFechar, 15000);
+  c.onmouseenter = () => clearTimeout(ANX.t); c.onmouseleave = () => { clearTimeout(ANX.t); ANX.t = setTimeout(anexoFechar, 6000); };
+}
+function anexoFechar(){ clearTimeout(ANX.t); const c = $('#anexoq'); if (c) c.hidden = true; }
+function fichaEditar(fid, passo = '', total = 0){
+  const f = S.files.find(x => x.id === fid); if (!f) return;
+  const t = today(), d0 = addDays(t, -14), d1 = addDays(t, 30);
+  const regs = S.entries.filter(e => e.type !== 'projeto' && e.text && ((e.date && e.date >= d0 && e.date <= d1) || (f.entries || []).includes(e.id)))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 80);
+  const regAtual = (f.entries || [])[0] || '';
+  const cadAtual = (f.cadernos || [])[0] || '';
+  const pjs = projetos().filter(p => p.status !== 'done' || (p.vinculos || []).some(v => v.t === 'arquivo' && v.id === f.id));
+  const pjAtual = (pjs.find(p => (p.vinculos || []).some(v => v.t === 'arquivo' && v.id === f.id)) || {}).id || '';
+  const opt = (v, txt, sel) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(txt)}</option>`;
+  const ult = passo && +passo === total;
+  modal(`<div data-fid="${f.id}" data-passo="${passo}" data-total="${total}">
+    <h3>Informações do arquivo</h3>
+    ${total > 1 ? `<p class="fichapasso">Arquivo ${passo} de ${total}</p>` : ''}
+    <div class="fichaed">
+      <label>Arquivo</label><div class="nomearq">${esc(f.name)}</div>
+      <label for="fe-titulo">Título</label><div><input type="text" id="fe-titulo" maxlength="120" value="${esc(f.title || sugerirTitulo(f.name).titulo || descricaoDoNome(f.name))}"><div class="dica">O arquivo continua com o mesmo nome na pasta.</div></div>
+      <label for="fe-desc">Descrição</label><textarea id="fe-desc" maxlength="600" placeholder="Do que se trata, de onde veio, o que falta fazer">${esc(f.desc || '')}</textarea>
+      <label>Ligar a</label><div class="ligs">
+        <div class="row"><span class="ic" title="Registro">${bulletSvg({ type: 'task', status: 'open' })}</span><select id="fe-reg" aria-label="Registro">${opt('', 'Nenhum registro', regAtual)}${regs.map(e => opt(e.id, (e.date ? shortDate(e.date) + ': ' : '') + semFmt(e.text).slice(0, 90), regAtual)).join('')}</select></div>
+        <div class="row"><span class="ic" title="Caderno">${I.notebook}</span><select id="fe-cad" aria-label="Caderno">${opt('', 'Nenhum caderno', cadAtual)}${notebooks().map(n => opt(n.id, n.title, cadAtual)).join('')}</select></div>
+        ${pjs.length ? `<div class="row"><span class="ic" title="Projeto">${bulletSvg({ type: 'projeto', status: 'open' })}</span><select id="fe-pj" aria-label="Projeto">${opt('', 'Nenhum projeto', pjAtual)}${pjs.map(p => opt(p.id, semFmt(p.text), pjAtual)).join('')}</select></div>` : ''}
+      </div>
+      <label for="fe-tags">Tags</label><div><input type="text" id="fe-tags" value="${esc((f.tags || []).join(', '))}" placeholder="Separe por vírgula"></div>
+    </div>
+    <div class="tools"><button class="btn" data-act="${total > 1 && !ult ? 'fe-pular' : 'm-close'}">${total > 1 && !ult ? 'Pular' : 'Cancelar'}</button><button class="btn primary" data-act="fe-salvar">${total > 1 && !ult ? 'Salvar e próximo' : 'Salvar'}</button></div>
+  </div>`);
+  setTimeout(() => { const i = $('#fe-titulo'); if (i && !CEL){ i.focus(); i.select(); } }, 30);
+}
+function fichaSalvar(box){
+  const f = S.files.find(x => x.id === box.dataset.fid); if (!f) return;
+  const ti = $('#fe-titulo').value.trim().slice(0, 120);
+  if (!ti || ti === f.name){ delete f.title; delete f.tituloFonte; }
+  else if (ti !== f.title){ f.title = ti; f.tituloFonte = 'voce'; aprenderTitulo(f.name, ti); }
+  const de = $('#fe-desc').value.trim().slice(0, 600); if (de) f.desc = de; else delete f.desc;
+  const reg = $('#fe-reg').value, regAnt = (f.entries || [])[0] || '';
+  if (reg !== regAnt){ f.entries = (f.entries || []).filter(x => x !== regAnt); if (reg && !f.entries.includes(reg)) f.entries.unshift(reg); }
+  const cad = $('#fe-cad').value, cadAnt = (f.cadernos || [])[0] || '';
+  if (cad !== cadAnt){ f.cadernos = (f.cadernos || []).filter(x => x !== cadAnt); if (cad && !f.cadernos.includes(cad)) f.cadernos.unshift(cad); if (!f.cadernos.length) delete f.cadernos; }
+  const pjSel = $('#fe-pj');
+  if (pjSel){ const pj = pjSel.value;   // as opções incluem todo projeto já ligado a este arquivo
+    for (const p of projetos()){ const tem = (p.vinculos || []).some(v => v.t === 'arquivo' && v.id === f.id);
+      if (p.id === pj && !tem) p.vinculos = (p.vinculos || []).concat({ t: 'arquivo', id: f.id });
+      else if (p.id !== pj && tem) p.vinculos = p.vinculos.filter(v => !(v.t === 'arquivo' && v.id === f.id));
+    }
+  }
+  const tags = [...new Set($('#fe-tags').value.split(/[,;]+/).map(x => x.trim().replace(/^#/, '')).filter(Boolean))].slice(0, 20);
+  if (tags.length) f.tags = tags; else delete f.tags;
+  f.updatedAt = Date.now(); save();
+}
+function fichaProximo(box, salvar){
+  if (salvar) fichaSalvar(box);
+  const passo = +box.dataset.passo || 0, total = +box.dataset.total || 0;
+  if (total > 1 && passo < total){ const id = ANX.fila[passo]; if (id) return fichaEditar(id, passo + 1, total); }
+  closeModal(); if (salvar) toast(total > 1 ? 'Informações salvas.' : 'Informações do arquivo salvas.');
+}
+
 /* ---------------- Ficha do documento ---------------- */
 async function fichaDoc(f){
   if (!f) return;
@@ -4153,6 +4283,7 @@ async function fichaDoc(f){
     <h3>${esc(tituloDe(f))}</h3>
     <dl class="kv">
       <dt>Título</dt><dd>${esc(tituloDe(f))} ${f.kind === 'caderno' ? '' : `<button class="btn icon ghost" data-act="f-titulo" title="Mudar o título">${I.pen}</button>`}${f.tituloFonte === 'aprendido' ? '<span class="muted small"> · aprendido</span>' : f.tituloFonte === 'regra' ? '<span class="muted small"> · sugerido</span>' : ''}</dd>
+      ${f.kind === 'caderno' ? '' : `<dt>Descrição</dt><dd>${f.desc ? esc(f.desc) : '<span class="muted">—</span>'} <button class="btn icon ghost" data-act="f-editar-info" title="Editar as informações do arquivo">${I.pen}</button></dd>`}
       <dt>Arquivo</dt><dd>${esc(f.name)} <span class="muted small">· ${esc(extOf(f.name).toUpperCase())} · ${fmtSize(f.size || (disco && disco.size) || 0)}</span></dd>
       <dt>Data do arquivo</dt><dd>${dt(f.modificado || (disco && disco.lastModified))}</dd>
       <dt>Anexado em</dt><dd>${dt(f.addedAt)}</dd>
@@ -5438,7 +5569,13 @@ function bolhaFmt(){
   let b = $('#bolhafmt');
   const t = document.activeElement;
   let rect = null;
-  if (!CEL && ehEditavelFmt(t)){
+  let modo = 'fmt', sl = null;
+  { // 1.64.0: no caderno a bolha também traz Citar (inclusive no celular); num caderno só de leitura, Citar em um caderno
+    const s = getSelection();
+    const no = s.rangeCount && !s.isCollapsed ? (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode) : null;
+    if (no && no.closest && no.closest('#compdoc, .nb-doc.ro') && s.toString().trim()){ const r = s.getRangeAt(0).getBoundingClientRect(); if (r.width){ rect = r; modo = 'ler'; sl = no; } }
+  }
+  if (!rect && (!CEL || (t && t.id === 'nbdoc')) && ehEditavelFmt(t)){
     if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'){
       if (t.selectionEnd > t.selectionStart){ const r = t.getBoundingClientRect(); rect = { top: r.top, left: r.left + Math.min(r.width - 40, 24), width: 80 }; }
     } else {
@@ -5447,16 +5584,23 @@ function bolhaFmt(){
     }
   }
   if (!rect){ if (b) b.hidden = true; return; }
+  if (b && b.dataset.v !== '2'){ b.remove(); b = null; }
   if (!b){
     b = document.createElement('div'); b.id = 'bolhafmt'; b.className = 'bolhafmt'; b.setAttribute('role', 'toolbar');
     b.innerHTML = [['b', '<b>B</b>', 'Negrito (Ctrl+B)'], ['i', '<i>I</i>', 'Itálico (Ctrl+I)'], ['s', '<s>S</s>', 'Tachado'], ['h', '<span class="mk">M</span>', 'Marca-texto']].map(([k, h, tt]) => `<button data-mk="${k}" title="${tt}" aria-label="${tt}">${h}</button>`).join('');
+    b.dataset.v = '2';
+    b.insertAdjacentHTML('beforeend', `<button data-cita="aqui" class="bcita" title="Citar o trecho logo abaixo" aria-label="Citar">${I.cita}<span>Citar</span></button><button data-cita="em" class="bcita" title="Citar este trecho num caderno seu" aria-label="Citar em um caderno">${I.cita}<span>Citar em um caderno</span></button>`);
     b.addEventListener('mousedown', ev => ev.preventDefault());
-    b.addEventListener('click', ev => { const k = ev.target.closest('[data-mk]'); const el = document.activeElement; if (k && ehEditavelFmt(el)){ marcarSelecao(el, MARCAS[k.dataset.mk]); setTimeout(bolhaFmt, 0); } });
+    b.addEventListener('click', ev => {
+      const c = ev.target.closest('[data-cita]');
+      if (c){ if (c.dataset.cita === 'aqui') nbCitar(); else { const s = getSelection(); const tx = s.toString().replace(/\u00a0/g, ' ').trim(); const no = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode); b.hidden = true; if (tx) nbCitarEmEscolher(tx, nbOrigemLeitura(no)); } return; }
+      const k = ev.target.closest('[data-mk]'); const el = document.activeElement; if (k && ehEditavelFmt(el)){ marcarSelecao(el, MARCAS[k.dataset.mk]); setTimeout(bolhaFmt, 0); } });
     document.body.appendChild(b);
   }
   b.hidden = false;
+  b.classList.toggle('ler', modo === 'ler'); b.classList.toggle('nb', modo === 'fmt' && !!t && t.id === 'nbdoc');
   const w = b.offsetWidth || 152, h = b.offsetHeight || 34;
-  let top = rect.top - h - 8; if (top < 8) top = (rect.bottom || rect.top + 24) + 8;
+  let top = rect.top - h - 8; if (top < 8 || CEL) top = (rect.bottom || rect.top + 24) + (CEL ? 36 : 8);   // no celular fica abaixo, longe do menu do sistema
   b.style.top = top + 'px';
   b.style.left = Math.max(8, Math.min(rect.left + (rect.width || 0) / 2 - w / 2, innerWidth - w - 8)) + 'px';
 }
@@ -7855,6 +7999,7 @@ async function mdToHtml(md, readonly){
   await mdLibs();
   const box = document.createElement('div');
   box.innerHTML = window.marked.parse(md || '', { gfm: true, breaks: false });
+  box.querySelectorAll('li input[type=checkbox]').forEach(inp => { const li = inp.closest('li'); li.classList.add('tarefa'); li.classList.toggle('feito', inp.checked); if (li.parentNode) li.parentNode.classList.add('tarefas'); const tf = document.createElement('span'); tf.className = 'tf'; tf.setAttribute('contenteditable', 'false'); li.insertBefore(tf, li.firstChild); inp.remove(); const t = tf.nextSibling; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/^\s+/, ''); });
   sanitize(box);
   box.querySelectorAll('a[href]').forEach(a => {
     let h = a.getAttribute('href') || '';
@@ -7866,6 +8011,7 @@ async function mdToHtml(md, readonly){
     if (m){ const span = document.createElement('a'); span.className = 'mention' + (m[1].startsWith('cadernos/') ? ' nb' : ''); span.dataset.path = m[1]; span.dataset.name = a.textContent; span.textContent = a.textContent; span.setAttribute('contenteditable', 'false'); span.href = '#'; a.replaceWith(span); }
     else { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
   });
+  nbCitasMarcar(box);
   return box.innerHTML;
 }
 let _td = null;
@@ -7877,9 +8023,12 @@ function turndown(){
   _td.addRule('mention', { filter: n => n.nodeName === 'A' && n.classList.contains('mention'), replacement: (c, n) => `[${(n.dataset.name || n.textContent).replace(/[\[\]]/g, '')}](../${encPath(n.dataset.path)})` });
   _td.addRule('underline', { filter: ['u', 'ins'], replacement: c => c.trim() ? `<u>${c}</u>` : c });
   _td.addRule('strike2', { filter: ['s', 'strike', 'del'], replacement: c => c.trim() ? `~~${c}~~` : c });
+  _td.addRule('aviso', { filter: n => n.nodeName === 'BLOCKQUOTE' && n.classList.contains('aviso'), replacement: c => '\n\n> [!WARNING]\n' + c.replace(/^\n+|\n+$/g, '').replace(/^/gm, '> ') + '\n\n' });
+  _td.addRule('tarefaCx', { filter: n => n.nodeName === 'SPAN' && n.classList.contains('tf'), replacement: () => '' });
   _td.addRule('listItem1', { filter: 'li', replacement: (content, node) => {
     const par = node.parentNode; let prefix = '- ';
     if (par.nodeName === 'OL'){ const st = par.getAttribute('start'); const idx = Array.prototype.indexOf.call(par.children, node); prefix = (st ? Number(st) + idx : idx + 1) + '. '; }
+    if (node.classList.contains('tarefa')){ prefix = node.classList.contains('feito') ? '- [x] ' : '- [ ] '; content = content.replace(/^[\s\u00a0]+/, ''); }
     content = content.replace(/^\n+/, '').replace(/\n+$/, '\n').replace(/\n/gm, '\n' + ' '.repeat(prefix.length));
     return prefix + content + (node.nextSibling && !/\n$/.test(content) ? '\n' : '');
   } });
@@ -7895,6 +8044,7 @@ function nbRefreshMentions(d){
 function nbStatus(t){ const el = $('#nb-status'); if (el) el.textContent = t; }
 function nbChanged(){
   const d = $('#nbdoc'); if (!d) return;
+  nbCitasMarcar(d);
   ui.nbHtml = d.innerHTML; NB.dirty = true; nbStatus('Editando…');
   clearTimeout(NB.timer); NB.timer = setTimeout(nbSave, 700);
 }
@@ -7933,14 +8083,185 @@ async function nbRename(newTitle){
   const sub = $('#nb-path'); if (sub) sub.textContent = 'Documentos › Agenda Inicial › ' + f.path.replace('/', ' › ');
 }
 function nbExec(cmd, val){ const d = $('#nbdoc'); if (!d) return; d.focus(); document.execCommand(cmd, false, val); nbChanged(); nbToolbarState(); }
-function nbBlock(tag){ nbExec('formatBlock', tag === 'p' ? 'P' : tag.toUpperCase()); }
+function nbBlock(tag){
+  const b = nbBlocoAtual();
+  if (tag === 'blockquote') return nbQuoteBloco();
+  if (b && b.nodeName === 'BLOCKQUOTE'){   // sair da citação: os parágrafos voltam a ser texto comum
+    const kids = [...b.children]; b.replaceWith(...kids); if (kids[0]) nbCaretFim(kids[0]);
+    if (tag === 'p'){ nbChanged(); nbToolbarState(); return; }
+  }
+  nbExec('formatBlock', tag === 'p' ? 'P' : tag.toUpperCase());
+}
+/* 1.64.0: citação no caderno (como no WhatsApp), aviso, tarefa e linha.
+   Tudo fica em Markdown comum: "> " para citação (a 1ª linha terminada em ":" vira a origem),
+   "> [!WARNING]" para aviso, "- [ ] " e "- [x] " para tarefa e "---" para linha. */
+function nbCitasMarcar(root){
+  if (!root) return;
+  root.querySelectorAll('blockquote').forEach(bq => {
+    const p = bq.firstElementChild, t = p && p.firstChild;
+    if (p && p.nodeName === 'P' && t && t.nodeType === 3 && /^\s*\[!(WARNING|ATENCAO|ATENÇÃO)\]\s*/i.test(t.textContent)){
+      bq.classList.add('aviso'); t.textContent = t.textContent.replace(/^\s*\[![^\]]+\]\s*/, '');
+      if (!p.textContent.trim() && !p.querySelector('img,.mention,a')) p.remove();
+      return;
+    }
+    if (bq.classList.contains('aviso')) return;
+    const de = !!p && p.nodeName === 'P' && bq.children.length > 1 && /:\s*$/.test(p.textContent.replace(/\u00a0/g, ' ')) && p.textContent.length <= 160;
+    [...bq.children].forEach(x => x.classList && x.classList.toggle('cit-de', de && x === p));
+  });
+}
+function nbBlocoAtual(){
+  const d = $('#nbdoc'), s = getSelection(); let n = s.rangeCount ? s.anchorNode : null;
+  if (!d || !n || !d.contains(n) || n === d) return null;
+  while (n && n.parentNode !== d) n = n.parentNode;
+  return n && n.nodeType === 1 ? n : null;
+}
+function nbCaret(node, off){ const r = document.createRange(); r.setStart(node, off == null ? 0 : off); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function nbCaretFim(node){ const r = document.createRange(); r.selectNodeContents(node); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function nbParaDepois(el){ let a = el.nextElementSibling; if (!a || a.nodeName !== 'P' || a.textContent.trim()){ a = document.createElement('p'); a.innerHTML = '<br>'; el.after(a); } return a; }
+/* Transforma o bloco do cursor em citação (sem trecho selecionado) */
+function nbQuoteBloco(){
+  const d = $('#nbdoc'); if (!d) return;
+  let blk = nbBlocoAtual();
+  if (blk && blk.nodeName === 'BLOCKQUOTE') return;
+  const bq = document.createElement('blockquote'), p = document.createElement('p');
+  if (blk && /^(P|DIV|H[1-6])$/.test(blk.nodeName)){ p.innerHTML = blk.innerHTML || '<br>'; blk.replaceWith(bq); }
+  else { p.innerHTML = '<br>'; if (blk) blk.after(bq); else d.appendChild(bq); }
+  bq.appendChild(p); nbParaDepois(bq);
+  nbCaretFim(p); nbCitasMarcar(d); nbChanged(); nbToolbarState();
+}
+/* Citar: com trecho selecionado, o trecho vai para um bloco de citação logo abaixo e o cursor
+   fica na linha seguinte, para o comentário (como responder citando no WhatsApp). */
+function nbCitar(){
+  const d = $('#nbdoc'); if (!d) return;
+  const s = getSelection(); const dentro = s.rangeCount && d.contains(s.anchorNode);
+  const txt = dentro && !s.isCollapsed ? s.toString().replace(/\u00a0/g, ' ').trim() : '';
+  if (!txt){ d.focus(); if (!dentro) nbCaretFim(d.lastElementChild || d); return nbQuoteBloco(); }
+  let blk = s.getRangeAt(0).endContainer; while (blk && blk.parentNode !== d) blk = blk.parentNode;
+  const bq = document.createElement('blockquote');
+  txt.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => { const p = document.createElement('p'); p.textContent = l; bq.appendChild(p); });
+  if (blk && blk !== d) blk.after(bq); else d.appendChild(bq);
+  const a = document.createElement('p'); a.innerHTML = '<br>'; bq.after(a);
+  d.focus(); nbCaret(a, 0); nbCitasMarcar(d); nbChanged();
+  const b = $('#bolhafmt'); if (b) b.hidden = true;
+}
+function nbAviso(){
+  const d = $('#nbdoc'); if (!d) return; d.focus();
+  const blk = nbBlocoAtual();
+  if (blk && blk.nodeName === 'BLOCKQUOTE' && blk.classList.contains('aviso')) return;
+  const bq = document.createElement('blockquote'); bq.className = 'aviso';
+  const p = document.createElement('p');
+  const temTexto = blk && blk.nodeName === 'P' && blk.textContent.trim();
+  p.innerHTML = '<strong>Atenção:</strong>&nbsp;' + (temTexto ? blk.innerHTML : '');
+  if (blk && blk.nodeName === 'P') blk.replaceWith(bq); else if (blk) blk.after(bq); else d.appendChild(bq);
+  bq.appendChild(p); nbParaDepois(bq); nbCaretFim(p); nbChanged();
+}
+function nbTfLi(html){ const li = document.createElement('li'); li.className = 'tarefa'; li.innerHTML = '<span class="tf" contenteditable="false"></span>' + (html || '<br>'); return li; }
+function nbTarefa(){
+  const d = $('#nbdoc'); if (!d) return; d.focus();
+  const blk = nbBlocoAtual();
+  if (blk && blk.nodeName === 'UL' && blk.classList.contains('tarefas')) return;
+  const ul = document.createElement('ul'); ul.className = 'tarefas';
+  const temTexto = blk && /^(P|DIV)$/.test(blk.nodeName) && blk.textContent.trim();
+  const li = nbTfLi(temTexto ? blk.innerHTML : '');
+  ul.appendChild(li);
+  if (blk && /^(P|DIV)$/.test(blk.nodeName)) blk.replaceWith(ul); else if (blk) blk.after(ul); else d.appendChild(ul);
+  nbParaDepois(ul);
+  if (temTexto) nbCaretFim(li); else nbCaret(li, 1);
+  nbChanged();
+}
+function nbLinha(){
+  const d = $('#nbdoc'); if (!d) return; d.focus();
+  const blk = nbBlocoAtual(); const hr = document.createElement('hr');
+  if (blk && blk.nodeName === 'P' && !blk.textContent.trim()) blk.replaceWith(hr); else if (blk) blk.after(hr); else d.appendChild(hr);
+  const a = document.createElement('p'); a.innerHTML = '<br>'; hr.after(a); nbCaret(a, 0); nbChanged();
+}
+/* Enter numa tarefa cria outra; Enter numa tarefa vazia ou na última linha vazia da citação sai dela */
+function nbEnter(ev){
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return false;
+  const d = $('#nbdoc'), s = getSelection(); if (!d || !s.rangeCount || !s.isCollapsed) return false;
+  const el = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode;
+  const li = el.closest && el.closest('li.tarefa');
+  if (li && d.contains(li)){
+    ev.preventDefault();
+    const ul = li.parentNode, vazio = !li.textContent.replace(/\u00a0/g, ' ').trim();
+    if (vazio){
+      const p = document.createElement('p'); p.innerHTML = '<br>';
+      const resto = [...ul.children].slice([...ul.children].indexOf(li) + 1);
+      if (resto.length){ const ul2 = document.createElement('ul'); ul2.className = ul.className; resto.forEach(x => ul2.appendChild(x)); ul.after(ul2); }
+      ul.after(p); li.remove(); if (!ul.children.length) ul.remove();
+      nbCaret(p, 0);
+    } else {
+      const r = s.getRangeAt(0), r2 = document.createRange();
+      r2.setStart(r.startContainer, r.startOffset); r2.setEnd(li, li.childNodes.length);
+      const frag = r2.extractContents();
+      const novo = nbTfLi(''); novo.innerHTML = '<span class="tf" contenteditable="false"></span>';
+      novo.appendChild(frag); novo.querySelectorAll('.tf').forEach((x, i) => { if (i) x.remove(); });
+      if (!novo.textContent.trim()) novo.appendChild(document.createElement('br'));
+      if (!li.textContent.trim() && !li.querySelector('br')) li.appendChild(document.createElement('br'));
+      li.after(novo); nbCaret(novo, 1);
+    }
+    nbChanged(); return true;
+  }
+  const bq = el.closest && el.closest('blockquote');
+  if (bq && d.contains(bq)){
+    const blk = el.closest('p,div,h1,h2,h3');
+    if (blk && blk.parentNode === bq && blk === bq.lastElementChild && !blk.textContent.replace(/\u00a0/g, ' ').trim()){
+      ev.preventDefault();
+      const p = document.createElement('p'); p.innerHTML = '<br>'; bq.after(p); blk.remove();
+      if (!bq.children.length) bq.remove();
+      nbCaret(p, 0); nbCitasMarcar(d); nbChanged(); return true;
+    }
+  }
+  return false;
+}
+/* Clicar na caixinha marca ou desmarca a tarefa (só no caderno que se está editando) */
+document.addEventListener('click', ev => {
+  const tf = ev.target.closest && ev.target.closest('#nbdoc li.tarefa .tf'); if (!tf) return;
+  ev.preventDefault(); tf.parentNode.classList.toggle('feito'); nbChanged();
+});
+/* Citar de um caderno só de leitura (de colega ou aberto no leitor) para um caderno seu */
+function nbOrigemLeitura(no){
+  const comp = no.closest && no.closest('#compdoc');
+  if (comp){ const p = PART.itens[ui.partId] || {}; const nome = semFmt((p.item && p.item.nome) || 'compartilhado'); const pes = p.pessoa || {};
+    return (pes.id ? `[${(pes.nome || 'Colega').replace(/[\[\]]/g, '')}](agenda:pes/${pes.id})` : `**${pes.nome || 'Colega'}**`) + `, no caderno ${nome.replace(/[\[\]*_]/g, '')}:`; }
+  const it = V.list && V.list[V.i];
+  if (it){ const f = S.files.find(x => x.path === it.path); const t = (f && tituloDe(f)) || it.name || 'arquivo';
+    return f ? `${f.kind === 'caderno' ? 'No caderno' : 'Em'} [${t.replace(/[\[\]]/g, '')}](agenda:${f.kind === 'caderno' ? 'cad' : 'arq'}/${f.id}):` : `Em ${t}:`; }
+  return '';
+}
+function nbCitarEmEscolher(texto, cab){
+  const nbs = notebooks();
+  if (!nbs.length) return toast('Crie um caderno primeiro para guardar a citação.');
+  NB.citar = { texto, cab };
+  modal(`<h3>Citar em um caderno</h3>
+    <blockquote class="cit-prev">${esc(texto.length > 240 ? texto.slice(0, 240) + '…' : texto)}</blockquote>
+    <div class="picklist">${nbs.map((f, i) => `<label class="pick"><input type="radio" name="cit-nb" value="${f.id}" ${i ? '' : 'checked'}><span class="ic">${I.notebook}</span><span>${esc(f.title)}</span></label>`).join('')}</div>
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="nb-citar-em">Citar</button></div>`);
+}
+async function nbCitarEm(fid, texto, cab){
+  const f = nbById(fid); if (!f) return;
+  const linhas = texto.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const md = (cab ? '> ' + cab + '\n>\n' : '') + linhas.map(l => '> ' + l).join('\n>\n') + '\n';
+  if (ui.view === 'caderno' && ui.nbId === fid && $('#nbdoc')){
+    const d = $('#nbdoc'); d.insertAdjacentHTML('beforeend', await mdToHtml(md) + '<p><br></p>'); nbChanged();
+  } else {
+    let atual = f.md;
+    if (typeof atual !== 'string' && FS.state === 'granted'){ try { atual = await (await fileOf(f)).text(); } catch(e){} }
+    const novo = String(atual || '').replace(/\s+$/, '') + (atual ? '\n\n' : '') + md;
+    try {
+      if (FS.state === 'granted'){ await writeRel(f.path, new Blob([novo], { type: 'text/markdown' })); f.size = new Blob([novo]).size; f.fileTime = Date.now() + 1500; }
+      f.md = novo; f.updatedAt = Date.now(); if (!f.preview) f.preview = linhas.join(' ').slice(0, 180); save(false);
+    } catch(e){ return toast('Não consegui gravar no caderno: ' + e.message); }
+  }
+  toast(`Citado em ${f.title}.`);
+}
 function nbToolbarState(){
   const bar = $('#nbbar'); if (!bar) return;
   for (const [k, c] of [['bold','bold'],['italic','italic'],['underline','underline'],['strikeThrough','strike'],['insertUnorderedList','ul'],['insertOrderedList','ol']]){
     const b = bar.querySelector(`[data-cmd="${k}"]`); if (b){ let on = false; try { on = document.queryCommandState(k); } catch(e){} b.classList.toggle('on', on); }
   }
   const sel = getSelection(); let n = sel.anchorNode; let tag = 'p';
-  while (n && n.id !== 'nbdoc'){ if (n.nodeType === 1 && /^H[1-3]$/.test(n.nodeName)){ tag = n.nodeName.toLowerCase(); break; } n = n.parentNode; }
+  while (n && n.id !== 'nbdoc'){ if (n.nodeType === 1 && /^(H[1-3]|BLOCKQUOTE)$/.test(n.nodeName) && !(n.classList && n.classList.contains('aviso'))){ tag = n.nodeName.toLowerCase(); break; } n = n.parentNode; }
   const s = $('#nb-block'); if (s) s.value = tag;
 }
 function nbInsertTable(){
@@ -8587,9 +8908,17 @@ function nbAutoFormat(ev){
   if (!blk || blk.nodeName === 'LI') return false;
   const firstText = blk.id === 'nbdoc' ? n : blk.firstChild;
   if (firstText !== n) return false;
-  const map = { '#': 'H1', '##': 'H2', '###': 'H3', '-': 'ul', '*': 'ul', '1.': 'ol' };
+  const map = { '#': 'H1', '##': 'H2', '###': 'H3', '-': 'ul', '*': 'ul', '1.': 'ol', '>': 'bq', '[]': 'tf', '[ ]': 'tf' };
   const k = before; if (!map[k]) return false;
   ev.preventDefault(); nbPopClose();
+  if (map[k] === 'bq' || map[k] === 'tf'){
+    n.textContent = n.textContent.slice(k.length);
+    if (blk.id === 'nbdoc'){ const p = document.createElement('p'); n.replaceWith(p); if (n.textContent) p.appendChild(n); blk = p; }
+    if (!blk.textContent) blk.innerHTML = '<br>';
+    nbCaret(blk, 0);
+    if (map[k] === 'bq') nbQuoteBloco(); else nbTarefa();
+    return true;
+  }
   const rest = n.textContent.slice(k.length);
   let target = n;
   if (blk.id === 'nbdoc'){ const p = document.createElement('p'); n.replaceWith(p); if (rest){ p.textContent = rest; target = p.firstChild; } else { p.innerHTML = '<br>'; target = p; } }
@@ -8653,11 +8982,13 @@ VIEWS.caderno = () => {
     <div data-fid="${f.id}" style="display:flex;align-items:center;gap:var(--s2)"><span class="muted small" style="min-width:56px">Vínculos</span>${linkTags(f)}</div>
     <div id="nb-anexos">${nbAnexosHtml(f)}</div>
     <div class="nb-bar" id="nbbar">
-      <select class="inp" id="nb-block" title="Estilo do parágrafo"><option value="p">Texto</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option></select>
+      <select class="inp" id="nb-block" title="Estilo do parágrafo"><option value="p">Texto</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option><option value="blockquote">Citação</option></select>
       <span class="sep"></span>
       ${tb('bold','bold','Negrito (Ctrl+B)')}${tb('italic','italic','Itálico (Ctrl+I)')}${tb('underline','underline','Sublinhado (Ctrl+U)')}${tb('strikeThrough','strikeT','Tachado')}
       <span class="sep"></span>
       ${tb('insertUnorderedList','ul','Lista com marcadores')}${tb('insertOrderedList','ol','Lista numerada')}
+      <span class="sep"></span>
+      ${tb('cita','cita','Citar: selecione o trecho e toque aqui (ou comece a linha com > e espaço)')}${tb('aviso','aviso','Aviso: caixa para prazo ou atenção')}${tb('tarefa','tarefa','Tarefa com caixinha de marcar (ou comece a linha com [] e espaço)')}${tb('linha','linha','Linha para separar partes')}
       <span class="sep"></span>
       ${tb('link','hlink','Link')}${tb('table','table','Tabela')}${tb('clear','eraser','Limpar formatação')}
       <span class="sep"></span>
@@ -8921,7 +9252,8 @@ const ACT = {
   'comp-equipe': () => { closeModal(); go('equipe'); },
   'comp-ver': a => { ui.partId = a.dataset.id; go('compart'); },
   'comp-sair': () => compSair(),
-  'nb-cmd': a => { const c = a.dataset.cmd; if (c === 'link') return nbLink(); if (c === 'table') return nbInsertTable(); if (c === 'clear'){ nbExec('removeFormat'); nbBlock('p'); return; } nbExec(c); },
+  'nb-citar-em': () => { const r = $('input[name="cit-nb"]:checked'); const c = NB.citar; closeModal(); if (r && c) nbCitarEm(r.value, c.texto, c.cab); NB.citar = null; },
+  'nb-cmd': a => { const c = a.dataset.cmd; if (c === 'link') return nbLink(); if (c === 'table') return nbInsertTable(); if (c === 'cita') return nbCitar(); if (c === 'aviso') return nbAviso(); if (c === 'tarefa') return nbTarefa(); if (c === 'linha') return nbLinha(); if (c === 'clear'){ nbExec('removeFormat'); nbBlock('p'); return; } nbExec(c); },
   'nb-del': async () => {
     const f = nbById(ui.nbId); if (!f || !confirm(`Excluir o caderno "${f.title}"? O arquivo ${f.name} será apagado da pasta.`)) return;
     try { const parts = f.path.split('/'); const n = parts.pop(); await (await dirAt(parts.join('/'), false)).removeEntry(n); } catch(e){}
@@ -8951,6 +9283,12 @@ const ACT = {
   'mk-ir': a => { const fid = a.closest('[data-fid]').dataset.fid, f = S.files.find(x => x.id === fid); closeModal(); if (MK.item === f && !$('#viewer').hidden){ const pg = $(`#vbody [data-pagina="${a.dataset.p}"]`); if (pg) pg.scrollIntoView({ block: 'start' }); return; } V.pagina = +a.dataset.p; openViewer([f], 0); },
   'f-info': a => { const el = a.closest('[data-fid]'); const f = el ? S.files.find(x => x.id === el.dataset.fid) : MK.item || V.list[V.i]; fichaDoc(f); },
   'ficha-abrir': a => { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); closeModal(); if (f) openViewer([f], 0); },
+  'anx-editar': () => { anexoFechar(); const n = ANX.fila.length; if (n) fichaEditar(ANX.fila[0], n > 1 ? 1 : '', n > 1 ? n : 0); },
+  'anx-depois': () => anexoFechar(),
+  'fe-salvar': a => fichaProximo(a.closest('[data-fid]'), true),
+  'fe-pular': a => fichaProximo(a.closest('[data-fid]'), false),
+  'f-editar-info': a => { ANX.fila = []; fichaEditar(a.closest('[data-fid]').dataset.fid); },
+  'set-pergunta-anexo': a => { S.settings.perguntarAnexo = a.checked; save(); },
   'f-titulo': a => { const f = S.files.find(x => x.id === a.closest('[data-fid]').dataset.fid); if (f) definirTitulo(f); },
   'nb-anexar': () => { nbGuardarCursor(); const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.onchange = () => nbAnexar(inp.files); inp.click(); },
   'nb-anexo': (a, ev) => { ev && ev.preventDefault(); const f = S.files.find(x => x.id === a.dataset.fid); if (f) openViewer([f], 0); },
@@ -9402,6 +9740,7 @@ document.addEventListener('keydown', ev => {
       if (ev.key === 'Escape'){ ev.preventDefault(); return nbPopClose(); }
     }
     if (ev.key === 'Tab' && nbTableTab(ev)) return;
+    if (nbEnter(ev)) return;
     if (nbAutoFormat(ev)) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's'){ ev.preventDefault(); NB.dirty = true; nbSave(); }
     return;
