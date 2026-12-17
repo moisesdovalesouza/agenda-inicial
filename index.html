@@ -8812,7 +8812,7 @@ VIEWS.compart = () => {
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
     <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
-    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · ${podeEditar(p) ? 'pode editar' : 'só leitura'}${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' - ' + esc(p.ambiente) : ''} - ${podeEditar(p) ? 'pode editar' : 'só leitura'}${p.atualizado_em ? ' - atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
     ${corpo}
     ${ultEd ? `<p class="muted small ceult">${ultEd}</p>` : ''}
   </div>`;
