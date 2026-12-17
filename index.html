@@ -1032,6 +1032,21 @@ html.cel .nb-bar .grow,html.cel .nb-bar .nb-dica{display:none}
 .mpop .it.on,.mpop .it:hover{background:var(--hover)}
 .mpop .it.danger,.mpop .it.danger .ic{color:var(--danger)}
 .tag.compselo svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
+.gatipo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.gatipo label{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
+.gatipo label:has(input:checked){border-color:var(--accent);background:var(--bg2)}
+.gatipo input{margin:0;accent-color:var(--accent)}
+.gasel{display:flex;flex-direction:column;gap:4px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.gasel select{width:100%;height:32px;color:var(--text)}
+.vbar .vguardar{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px}
+.vbar .vguardar svg{width:16px;height:16px}
+.vbar .vguardar.ok{color:var(--muted)}
+html.cel .vbar .vguardar span{display:none}
+.chat-imgw{position:relative;display:inline-block;max-width:224px}
+.chat-imgw .chat-g{position:absolute;top:4px;right:4px;background:var(--bg);border:1px solid var(--border)}
+.chat-carq-a.chat-g{align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:2px;background:none;border:0;cursor:pointer}
+.chat-imgw .chat-carq-a.chat-g{background:var(--bg);border:1px solid var(--border)}
+.chat-carq-a.chat-g:hover,.chat-carq-a.chat-g:focus-visible{color:var(--text);background:var(--bg2)}
 .compmodo{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
 .compmodo label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:8px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
 .compmodo label b{display:block;font-weight:500}
@@ -1514,6 +1529,7 @@ function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.cl
 
 /* ---------------- Ícones ---------------- */
 const I = {
+  guardar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v6.5M5.5 6.5 8 9l2.5-2.5"/><path d="M2.5 9.5v3h11v-3M2.5 9.5h3l1 1.5h3l1-1.5h3"/></svg>',
   layers:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5l5.5 3L8 8.5l-5.5-3z"/><path d="M2.5 8.2L8 11.2l5.5-3M2.5 10.9L8 13.9l5.5-3"/></svg>',
   menu:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>',
   bell:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>',
@@ -3257,7 +3273,7 @@ VIEWS.lista = () => {
     if (ui.hideDone && it.done) return '';
     const sub = items.slice(i + 1, listRange(items, i));
     const pr = sub.length ? `<span class="tag ${sub.every(x => x.done) ? '' : 'acc'}" title="Subitens concluídos">${sub.filter(x => x.done).length}/${sub.length}</span>` : '';
-    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
+    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${(f => f ? `<a class="fchip" href="#" data-act="nb-anexo" data-fid="${f.id}" title="Visualizar ${esc(f.name)}">${I.clip}<span>${esc(tituloDe(f))}</span></a>` : '')(it.arq && S.files.find(x => x.id === it.arq))}${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
   }).join('');
   return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn icon ghost" data-act="comp-modal" data-tipo="lista" title="Compartilhar com colegas (só leitura)">${I.team}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
@@ -6486,19 +6502,78 @@ function chatArquivoHtml(m){
   if (!a) return `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')}</span>`;
   if (a.audio || /^audio\//.test(a.tipo)) return chatPlayerHtml(m);
   const dados = `data-ca="anexo" data-u="${esc(a.url || '')}" data-n="${esc(a.nome)}" data-t="${esc(a.tipo || '')}"`;
-  if (/^image\//.test(a.tipo) && a.url) return `<button type="button" class="chat-img" ${dados} title="${esc('Abrir ' + a.nome)}" aria-label="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></button>`;
+  const guardar = `<button type="button" class="chat-carq-a chat-g" data-ca="guardar" data-u="${esc(a.url || '')}" data-n="${esc(a.nome)}" data-t="${esc(a.tipo || '')}" title="${esc('Guardar na agenda: ' + a.nome)}" aria-label="${esc('Guardar na agenda: ' + a.nome)}">${CHAT_IC.guardar}</button>`;
+  if (/^image\//.test(a.tipo) && a.url) return `<span class="chat-imgw"><button type="button" class="chat-img" ${dados} title="${esc('Abrir ' + a.nome)}" aria-label="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></button>${guardar}</span>`;
   const pdf = a.tipo === 'application/pdf', sub = `${esc((a.nome.split('.').pop() || '').toUpperCase().slice(0, 6))} · ${chatTam(a.tamanho)}`;
   if (!a.url) return `<span class="chat-carq"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></span>`;
-  return `<span class="chat-carq"><button type="button" class="chat-carq-abrir" ${dados} title="${esc('Abrir ' + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></button><a class="chat-carq-a" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" download="${esc(a.nome)}" title="${esc('Baixar ' + a.nome)}" aria-label="${esc('Baixar ' + a.nome)}">${CHAT_IC.baixar}</a></span>`;
+  return `<span class="chat-carq"><button type="button" class="chat-carq-abrir" ${dados} title="${esc('Abrir ' + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></button><a class="chat-carq-a" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" download="${esc(a.nome)}" title="${esc('Baixar ' + a.nome)}" aria-label="${esc('Baixar ' + a.nome)}">${CHAT_IC.baixar}</a>${guardar}</span>`;
 }
 /* Anexo do chat no leitor da agenda: traz uma cópia para a memória e abre por cima da página (sem sair dela). */
 const CHAT_EXT = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'text/plain': 'txt' };
-function chatAbrirAnexo(d){
+function chatItemDe(d){
   const url = d.u || '';
-  if (!/^(https:|blob:)/.test(url)) return;
+  if (!/^(https:|blob:)/.test(url)) return null;
   let nome = d.n || 'anexo';
   if (!/\.[a-z0-9]{1,5}$/i.test(nome) && CHAT_EXT[(d.t || '').split(';')[0]]) nome += '.' + CHAT_EXT[(d.t || '').split(';')[0]];
-  openViewer([{ name: nome, chatUrl: url, chatTipo: d.t || '', origem: 'anexo do chat' }], 0);
+  return { name: nome, chatUrl: url, chatTipo: d.t || '', origem: 'anexo do chat' };
+}
+function chatAbrirAnexo(d){ const it = chatItemDe(d); if (it) openViewer([it], 0); }
+/* Guardar na agenda um anexo recebido no chat: vai para Arquivos (pasta e nuvem) e, se quiser,
+   fica anexado também a um registro, projeto, caderno ou lista. */
+const GA = { item: null, tipo: '' };
+const GA_TIPOS = [['', 'Só em Arquivos'], ['registro', 'Registro'], ['projeto', 'Projeto'], ['caderno', 'Caderno'], ['lista', 'Lista']];
+const GA_ROTULO = { registro: 'Qual registro', projeto: 'Qual projeto', caderno: 'Qual caderno', lista: 'Qual lista' };
+const GA_VAZIO = { registro: 'Ainda não há registros com data.', projeto: 'Ainda não há projetos.', caderno: 'Ainda não há cadernos.', lista: 'Ainda não há listas.' };
+const gaGuardado = it => it && (S.files.find(f => f.id === it.guardado) || S.files.find(f => f.deChat && f.deChat === it.chatUrl && f.kind !== 'caderno')) || null;
+function gaItens(t){
+  if (t === 'registro'){
+    const h = today(), dist = d => Math.abs(new Date(d + 'T12:00') - new Date(h + 'T12:00'));
+    return S.entries.filter(e => !e.parent && !e.termo && e.date && e.type !== 'projeto' && !['migrated', 'scheduled', 'cancelled'].includes(e.status))
+      .sort((a, b) => dist(a.date) - dist(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 200)
+      .map(e => ({ id: e.id, nome: `${shortDate(e.date)}${e.time ? ' ' + e.time : ''} - ${semRef(semFmt(e.text))}` }));
+  }
+  if (t === 'projeto') return S.entries.filter(e => e.type === 'projeto' && !e.termo && e.status !== 'cancelled').map(e => ({ id: e.id, nome: semRef(semFmt(e.text)) }));
+  if (t === 'caderno') return notebooks().map(f => ({ id: f.id, nome: f.title || f.name }));
+  if (t === 'lista') return S.lists.map(l => ({ id: l.id, nome: l.title || 'Sem título' }));
+  return [];
+}
+function gaAbrir(item){ if (!item) return; GA.item = item; GA.tipo = ''; gaDesenhar(); }
+function gaDesenhar(){
+  const it = GA.item, t = GA.tipo, its = t ? gaItens(t) : [], ja = gaGuardado(it);
+  const onde = temLocal() ? 'na pasta Agenda Inicial' + (nuvemAtiva() ? ' e no ' + NUV_NOME[nuvemProv()] : '') : nuvemAtiva() ? 'no ' + NUV_NOME[nuvemProv()] : '';
+  const aviso = ja ? `Este arquivo já está em Arquivos${onde ? ', ' + onde : ''}. Escolha onde mais ele deve aparecer.`
+    : onde ? `O arquivo fica em Arquivos, ${onde}. Se quiser, ele aparece também em um registro, projeto, caderno ou lista.`
+    : CEL ? 'Para guardar pelo celular, conecte uma nuvem em Ajustes: Sincronização.' : 'Ao guardar, a agenda pede para conectar a pasta Agenda Inicial deste computador.';
+  modal(`<div class="gam"><div class="kicker">${esc(it.name)}</div><h3>Guardar na agenda</h3><p>${aviso}</p>
+    <div class="gatipo" role="radiogroup" aria-label="Anexar também a">${GA_TIPOS.filter(([k]) => !(ja && !k)).map(([k, n]) => `<label><input type="radio" name="ga-tipo" value="${k}" ${k === t ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    ${t ? (its.length ? `<label class="gasel"><span>${GA_ROTULO[t]}</span><select class="inp" id="ga-alvo">${its.map(x => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select></label>` : `<div class="empty">${GA_VAZIO[t]}</div>`) : ''}
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="ga-ok" ${(t && !its.length) || (ja && !t) || (!onde && CEL) ? 'disabled' : ''}>${ja ? 'Anexar' : 'Guardar'}</button></div></div>`);
+  if (ja && !t){ GA.tipo = 'registro'; return gaDesenhar(); }
+}
+async function gaGuardar(){
+  const it = GA.item, t = GA.tipo, sel = $('#ga-alvo'), alvo = t && sel ? sel.value : '';
+  if (!it || (t && !alvo)) return;
+  const nomeAlvo = t && sel ? sel.options[sel.selectedIndex].textContent : '';
+  const b = $('#modalbox [data-act="ga-ok"]'); if (b){ b.disabled = true; b.textContent = 'Guardando…'; }
+  const e = t === 'registro' ? byId(alvo) : null;
+  let rec = gaGuardado(it), novo = false;
+  if (!rec){
+    let file;
+    try { file = it.file || await chatBaixarAnexo(it); } catch(er){ closeModal(); toast(er.message); return; }
+    const criados = await uploadFiles([file], e ? (e.date || '') : '', e ? e.id : '', t === 'caderno' ? alvo : '');
+    rec = criados && criados[0];
+    if (!rec){ closeModal(); return; }
+    rec.deChat = it.chatUrl; novo = true;
+  } else {
+    if (e && !(rec.entries || []).includes(e.id)) rec.entries = (rec.entries || []).concat(e.id);
+    if (t === 'caderno' && !(rec.cadernos || []).includes(alvo)) rec.cadernos = (rec.cadernos || []).concat(alvo);
+  }
+  it.guardado = rec.id;
+  if (t === 'projeto'){ const p = byId(alvo); if (p && !(p.vinculos || []).some(v => v.t === 'arquivo' && v.id === rec.id)) p.vinculos = (p.vinculos || []).concat({ t: 'arquivo', id: rec.id }); }
+  if (t === 'lista'){ const l = S.lists.find(x => x.id === alvo); if (l && !l.items.some(i => i.arq === rec.id)){ l.items.push({ id: uid(), text: tituloDe(rec) || rec.name, done: false, level: 0, arq: rec.id }); l.updatedAt = Date.now(); } }
+  closeModal(); save();
+  toast(t ? `${novo ? 'Guardado em Arquivos e anexado' : 'Anexado'} a ${t === 'lista' ? 'lista' : t === 'caderno' ? 'caderno' : t === 'projeto' ? 'projeto' : 'registro'}: ${nomeAlvo}.` : 'Guardado em Arquivos.');
+  const vb = $('#vbar [data-act="v-guardar"]'); if (vb && V.list[V.i] === it){ vb.classList.add('ok'); vb.title = 'Já está na agenda: anexar a outro lugar'; const sp = vb.querySelector('span'); if (sp) sp.textContent = 'Guardado'; }
 }
 async function chatBaixarAnexo(item){
   let r;
@@ -6536,6 +6611,7 @@ async function chatGravarAudio(sec){
 
 /* --- tela (o campo de texto, a busca e a mensagem pessoal não são refeitos enquanto se escreve) --- */
 const CHAT_IC = {
+  guardar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v6.5M5.5 6.5 8 9l2.5-2.5"/><path d="M2.5 9.5v3h11v-3M2.5 9.5h3l1 1.5h3l1-1.5h3"/></svg>',
   chat: '<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
   menos: '<svg viewBox="0 0 16 16"><path d="M4 8h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
@@ -6926,6 +7002,7 @@ function chatClique(e){
   else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
   else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
   else if (ac === 'anexo'){ e.preventDefault(); chatAbrirAnexo(b.dataset); }
+  else if (ac === 'guardar'){ e.preventDefault(); gaAbrir(chatItemDe(b.dataset)); }
   else if (ac === 'clipe'){ b.closest('.chat-conv').querySelector('.chat-sel').click(); }
   else if (ac === 'gravar'){ const sec = b.closest('.chat-conv'); if (!sec._gravando) chatGravarAudio(sec); }
   else if (ac === 'tocar'){ chatTocar(b.closest('.chat-player')); }
@@ -7016,6 +7093,7 @@ function vBar(item, extra = ''){
     <div class="tools">
       ${n > 1 ? `<button class="btn icon ghost" data-act="v-prev" title="Anterior (←)">${I.left}</button><span class="zv">${V.i + 1}/${n}</span><button class="btn icon ghost" data-act="v-next" title="Próximo (→)">${I.right}</button><span class="sep"></span>` : ''}
       ${extra}
+      ${item.chatUrl ? `<button class="btn ghost vguardar${gaGuardado(item) ? ' ok' : ''}" data-act="v-guardar" title="${gaGuardado(item) ? 'Já está na agenda: anexar a outro lugar' : 'Guardar em Arquivos e anexar a um registro, projeto, caderno ou lista'}">${I.guardar}<span>${gaGuardado(item) ? 'Guardado' : 'Guardar na agenda'}</span></button><span class="sep"></span>` : ''}
       ${item.path && (temLocal() || !item.nuvem) ? officeBtn(item.path) : ''}
       ${item.path && (temLocal() || !item.nuvem) ? fileActs(item.path) : ''}
       ${!temLocal() && item.nuvem && item.nuvem.url ? `<button class="btn icon ghost" data-act="v-nuvem" title="Abrir no ${NUV_NOME[item.nuvem.prov]}">${I.cloud}</button>` : ''}
@@ -8707,6 +8785,8 @@ const ACT = {
   'v-sheet': a => { V.sheet = +a.dataset.i; renderSheet(); $('#vbody').scrollTop = 0; },
   'v-imgfull': a => a.closest('.vimg').classList.toggle('full'),
   'v-tab': () => openWindow(V.list[V.i]),
+  'v-guardar': () => gaAbrir(V.list[V.i]),
+  'ga-ok': () => gaGuardar(),
   'v-sub': (a, ev) => { if (ev) ev.preventDefault(); vAbrirDentro(+a.dataset.i); },
   'v-subdl': a => vBaixarDentro(+a.dataset.i),
   'v-voltar': () => vVoltar(),
@@ -9208,6 +9288,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
   if (t.name === 'comp-modo' && ui.comp){ ui.comp.modo = t.value; }
+  if (t.name === 'ga-tipo' && GA.item){ GA.tipo = t.value; gaDesenhar(); }
   if (t.dataset && t.dataset.comp && ui.comp){ if (t.checked) ui.comp.quer.add(t.dataset.comp); else ui.comp.quer.delete(t.dataset.comp); const b = $('[data-act="comp-ok"]'); if (b) b.disabled = !ui.comp.quer.size; }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
   if (t.dataset && t.dataset.pick){ if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); const h = $('.pickhead span'); if (h) h.textContent = ui.pick.size + ' selecionado(s)'; }
