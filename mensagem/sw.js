@@ -1,6 +1,6 @@
-/* Mensagem Inicial: avisos do chat da Agenda Inicial fora da página.
-   Registro próprio (escopo ./mensagem/), separado do sw.js da agenda: inscrição própria no navegador,
-   ícone e etiqueta próprios, sem misturar com os avisos da agenda ou do Termo.
+/* Mensagem Inicial: avisos do chat fora da página (mesmo arquivo na Agenda Inicial e no Termo Inicial).
+   Registro próprio (escopo ./mensagem/), separado do sw.js do app: inscrição própria no navegador,
+   ícone e etiqueta próprios, sem misturar com os outros avisos do app.
    O servidor (msagem, convex/pacoteAvisos.ts) já decide pelo status de quem recebe:
    som e vibração, aviso silencioso ou nada. O texto da mensagem nunca vem no aviso. */
 const BASE = new URL('../', self.registration.scope).href;
