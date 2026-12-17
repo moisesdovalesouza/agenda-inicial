@@ -256,6 +256,7 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .entry .acts button{width:26px;height:24px;border:0;background:transparent;border-radius:2px;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .entry .acts button:hover{background:var(--hover);color:var(--text)}
 .entry .acts svg{width:14px;height:14px}
+.entry .acts button.sec{display:none}
 .entry.done .txt,.entry.cancelled .txt{color:var(--faint)}
 .entry.cancelled .txt{text-decoration:line-through}
 .entry.done .txt{text-decoration:line-through;text-decoration-color:var(--faint)}
@@ -687,6 +688,7 @@ html.cel .emob svg{width:18px;height:18px}
 .folha .fi svg{width:18px;height:18px;color:var(--muted)}
 .folha .fi:disabled{opacity:.4}
 .folha .fi.danger,.folha .fi.danger svg{color:var(--danger)}
+.folha .fh{padding:16px 4px 4px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
 .folha .fpar{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 /* janelas viram folhas no celular */
 html.cel .modal{align-items:flex-end;padding:0}
@@ -1028,6 +1030,15 @@ html.cel .nb-bar .grow,html.cel .nb-bar .nb-dica{display:none}
 .mpop .it{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;min-height:30px;padding:0 8px;border-radius:2px;cursor:pointer;font-size:13px}
 .mpop .it span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpop .it.on,.mpop .it:hover{background:var(--hover)}
+.mpop .it.danger,.mpop .it.danger .ic{color:var(--danger)}
+.tag.compselo svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
+.compmodo{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.compmodo label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:8px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
+.compmodo label b{display:block;font-weight:500}
+.compreg{list-style:none;margin:0;padding:0}
+.compreg li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:4px 0 4px calc(var(--d,0) * 24px)}
+.compreg li svg{width:14px;height:14px;margin-top:3px}
+.compreg li.done .t{text-decoration:line-through;color:var(--muted)}
 .mpop .none{padding:8px;color:var(--faint);font-size:13px}
 .foot-note{margin-top:var(--s6);padding-top:var(--s2);border-top:1px solid var(--border);font-size:11px;color:var(--faint)}
 /* ---------- Subtarefas ---------- */
@@ -2283,6 +2294,7 @@ function projetoRow(e, opt, cls, depth){
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
   if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
   { const r = respostasDe(e); if (r) meta.push(r); }
+  { const c = !e.parent && compCom('registro_leitura', e); if (c) meta.push(`<span class="tag compselo" title="Compartilhado para ver com ${esc(c)}">${I.team}${esc(c)}</span>`); }
   return `<li class="${cls} projeto" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span><span class="bul" data-act="proj-abrir" data-id="${e.id}" title="Abrir o projeto">${bulletSvg(e)}</span>
     <span class="txt" data-act="e-txt"><b class="tmtp">Projeto</b> <span class="t">${fmtRico(e.text)}</span></span>
@@ -2576,15 +2588,21 @@ function menuEntrada(btn, e){
   const ic = t => bulletSvg({ type: t, status: 'open' });
   const d = depthOf(e), g = irmaosDe(e), i = g.indexOf(e);
   const it = (act, icon, t, kb, extra = '', on = false, off = false) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}${off ? ' style="opacity:.4;pointer-events:none"' : ''}><span class="ic">${icon}</span><span>${t}</span><span class="kb">${kb || ''}</span></div>`;
-  el.innerHTML = `<div class="h">Tipo</div>` + ['task','event','note', ...(e.parent ? TIPOS_LISTA : [])].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
+  // 1.62.0: as ações que não ficam à vista (botões .sec do registro) entram aqui em seções; no celular, a folha já as mostra.
+  const li = btn.closest('.entry'); ui.menuLi = li || null;
+  const secs = li ? [...li.querySelectorAll('.acts button.sec')] : [];
+  const run = b => `<div class="it${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="e-run" data-alvo="${b.dataset.act}"><span class="ic">${b.innerHTML}</span><span>${esc(b.title)}</span><span class="kb"></span></div>`;
+  const secao = (g, nome, extra = '') => { const bs = CEL ? [] : secs.filter(b => b.dataset.g === g); return bs.length || extra ? `<div class="h">${nome}</div>` + bs.map(run).join('') + extra : ''; };
+  const tipoPos = e.date ? `<div class="h">Tipo</div>` + ['task','event','note', ...(e.parent ? TIPOS_LISTA : [])].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
     + `<div class="sep"></div><div class="h">Posição e nível</div>`
     + it('e-cima', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7"/></svg>', 'Mover para cima', 'Alt ↑', '', false, i <= 0)
     + it('e-baixo', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>', 'Mover para baixo', 'Alt ↓', '', false, i >= g.length - 1)
     + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab · Alt →', '', false, i <= 0 || d >= MAXSUB)
     + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab · Alt ←', '', false, !d)
     + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`
-    + (e.type !== 'event' ? `<div class="sep"></div>` + it('e-vinc-ev', I.link, 'Vincular a evento…', '') : '')
-    + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '');
+    + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '') : '';
+  const vinc = e.date && e.type !== 'event' ? it('e-vinc-ev', I.link, 'Vincular a evento…', '') : '';
+  el.innerHTML = [secao('org', 'Organizar', CEL ? '' : vinc), tipoPos + (CEL ? vinc : ''), secao('data', 'Data e agenda'), secao('fim', 'Encerrar')].filter(Boolean).join('<div class="sep"></div>');
   const r = btn.getBoundingClientRect(), h = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -2681,25 +2699,35 @@ function chipsEvento(e){
   for (const id of e.eventos || []){ const v = byId(id); if (v) h += `<a class="fchip" href="#" data-act="ev-abrir" data-id="${id}" title="Evento vinculado">${bulletSvg({ type: 'event', status: 'open' })}<span>${esc(semFmt(v.text))}</span></a>`; }
   return h;
 }
+/* Ações do registro (1.62.0, decisão do Moisés em 17/12): até 5 botões principais à vista e o ⋯ com o resto, em seções.
+   Cada ação: [chave, título, ícone, grupo]. Grupo 'p' fica à vista; os outros ficam no ⋯ (o botão continua no quadro,
+   escondido, para o menu e a folha do celular acionarem a mesma ação). */
+const ACOES_SECOES = [['org', 'Organizar'], ['data', 'Data e agenda'], ['fim', 'Encerrar']];
+function acoesRegistro(e, depth){
+  const a = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen, 'p']];
+  if (e.type === 'task' && e.status === 'open') a.push(['done', 'Concluir', I.check, 'p']);
+  if (e.status === 'done') a.push(['reopen', 'Reabrir', I.sync, 'p']);
+  if (e.type === 'event') a.push(['evento', 'Abrir a página do evento', I.open, 'p']);
+  if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) a.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask, 'p']);
+  if (e.status === 'open') a.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock, 'p']);
+  a.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star, 'p']);
+  a.push(['tag', 'Classificar com tag', I.hash, 'org']);
+  if (e.status === 'open' && e.date) a.push(['attach', 'Anexar arquivo a este registro', I.clip, 'org']);
+  if (!depth && !e.partilha && e.date && !['migrated','scheduled'].includes(e.status)) a.push(['compart', compComTodos(e) ? 'Compartilhado com ' + compComTodos(e) : 'Compartilhar com colegas', I.team, 'org']);
+  if (!depth && e.status === 'open' && e.type !== 'note') a.push(['tomorrow', 'Migrar para o próximo dia útil', I.migrate, 'data']);
+  if (!depth && e.type !== 'note' && gOn() && e.date && !e.gId && e.status === 'open') a.push(['gpush', `Enviar ao Google Agenda (${S.google.calName || 'Cagece'})`, I.g, 'data']);
+  if (e.status === 'open' || e.status === 'cancelled') a.push(['cancel', e.status === 'cancelled' ? 'Restaurar' : 'Cancelar (irrelevante)', I.strike, 'fim']);
+  a.push(['del', 'Excluir', I.trash, 'fim']);
+  a.push(['mais', 'Mais ações: organizar, tipo, posição, data e encerrar', I.dots, 'p']);
+  return a;
+}
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
   if (e.termo) return termoRow(e, opt, cls, depth);
   if (e.type === 'projeto') return projetoRow(e, opt, cls, depth);
-  const acts = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen]];
-  if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
-  if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
-  if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) acts.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask]);
-  if (e.type === 'event') acts.push(['evento', 'Abrir a página do evento', I.open]);
-  if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate]);
-  if (e.status === 'open') acts.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock]);
-  if (e.status === 'open' && e.date) acts.push(['attach','Anexar arquivo a esta tarefa',I.clip]);
-  acts.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star], ['tag','Classificar com tag',I.hash]);
-  if (e.date) acts.push(['mais','Tipo, posição e nível',I.dots]);
-  if (!depth && e.type !== 'note' && gOn() && e.date && !e.gId && e.status === 'open') acts.push(['gpush',`Enviar ao Google Agenda (${S.google.calName || 'Cagece'})`,I.g]);
-  if (e.status === 'open' || e.status === 'cancelled') acts.push(['cancel', e.status === 'cancelled' ? 'Restaurar' : 'Cancelar (irrelevante)', I.strike]);
-  acts.push(['del','Excluir',I.trash]);
+  const acts = acoesRegistro(e, depth);
   const meta = [];
   const pr = progressOf(e);
   if (pr) meta.push(`<span class="tag ${pr.done === pr.total ? '' : 'acc'}" title="Subtarefas concluídas">${pr.done}/${pr.total}</span>`);
@@ -2709,6 +2737,7 @@ function entryRow(e, opt = {}){
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
   if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
   { const r = respostasDe(e); if (r) meta.push(r); }
+  { const c = !e.parent && compCom('registro_leitura', e); if (c) meta.push(`<span class="tag compselo" title="Compartilhado para ver com ${esc(c)}">${I.team}${esc(c)}</span>`); }
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
@@ -2719,7 +2748,7 @@ function entryRow(e, opt = {}){
     <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}${e.dataFim ? ' → ' + shortDate(e.dataFim) : ''}</span>` : ''}<span class="t">${fmtRico(e.text)}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length || chipsEvento(e) ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${chipsEvento(e)}${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
-    <span class="acts">${acts.map(([a,t,ic]) => `<button data-act="e-${a}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
+    <span class="acts">${acts.map(([a, t, ic, g]) => `<button data-act="e-${a}" title="${t}"${g !== 'p' ? ` class="sec" data-g="${g}"` : ''}>${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
   </li>`;
 }
 /* Item do Termo como registro: o tipo à frente, o número do processo e o cliente discretos; ações do Termo. */
@@ -7782,8 +7811,8 @@ function partilhasAgendar(){ clearTimeout(partilhaTimer); partilhaTimer = setTim
 /* Envia (ou reenvia) os registros com pessoas mencionadas cujo texto mudou desde o último envio. */
 async function partilhasEnviar(){
   if (!CLOUD.user || partilhasEnviar.busy) return;
-  const fila = S.entries.filter(e => !e.termo && e.text && e.text.includes('](pes:')).map(e => {
-    const ps = pessoasNoTexto(e.text); if (!ps.length) return null;
+  const fila = S.entries.filter(e => !e.termo && e.text && (e.text.includes('](pes:') || (e.fazer || []).length)).map(e => {
+    const ps = [...pessoasNoTexto(e.text), ...(e.fazer || [])].filter((p, i, a) => a.findIndex(q => q.id === p.id) === i); if (!ps.length) return null;
     const h = hashStr(e.text + '|' + (e.date || '') + '|' + (e.time || '') + '|' + ps.map(p => p.id).sort().join());
     return e.envio && e.envio.h === h ? null : { e, ps, h };
   }).filter(Boolean);
@@ -7797,6 +7826,8 @@ async function partilhasEnviar(){
       try {
         const r = await partilhaRpc('enviar', { ambiente: amb, para: ps.map(p => p.id), tipo: 'registro', origem_id: e.id, item });
         const env = (r && r.enviados) || [];
+        for (const x of env) PART.itens[x.id] = Object.assign(PART.itens[x.id] || {}, x);   // 1.62.0: a janela Compartilhar mostra o estado já
+        if (env.length) partGuardar();
         const novos = ps.filter(p => !(e.envio && (e.envio.para || []).includes(p.id)));
         e.envio = { h, para: ps.map(p => p.id), em: Date.now(), modos: Object.fromEntries(env.map(x => [x.pessoa && x.pessoa.id, x.modo])) };
         if (novos.length){
@@ -7923,8 +7954,11 @@ function respostasDe(e){
    modo 'compartilhado', estado 'aceito'), com a cópia em item: lista { nome, resumo, itens:[{t,d,n}], notas };
    caderno { nome, resumo, md, cortado }. O objeto guarda o.compart = { para:[uuid], h } e, ao mudar, reenvia sozinho.
    Quem recebe vê em Arquivos › Compartilhados comigo, só leitura (tela 'compart'), e pode tirar da sua lista. */
-const COMP_NOME = { lista: 'lista', caderno: 'caderno', arquivo: 'arquivo' };
-const compObj = (tipo, id) => tipo === 'lista' ? S.lists.find(l => l.id === id) : tipo === 'arquivo' ? S.files.find(f => f.id === id && f.kind !== 'caderno') : nbById(id);
+const COMP_NOME = { lista: 'lista', caderno: 'caderno', arquivo: 'arquivo', registro_leitura: 'registro' };
+/* 1.62.0: registro principal compartilhado com colegas (tipo 'registro_leitura', migração 0011). "Só para ver": a cópia
+   de leitura aparece em Arquivos › Compartilhados comigo e acompanha o que mudar, subitens inclusive (e.compart).
+   "Para a pessoa fazer": a pessoa entra em e.fazer e o registro segue o caminho da menção @ (pedido ou designado). */
+const compObj = (tipo, id) => tipo === 'registro_leitura' ? ((e => e && !e.parent && !e.termo ? e : null)(byId(id))) : tipo === 'lista' ? S.lists.find(l => l.id === id) : tipo === 'arquivo' ? S.files.find(f => f.id === id && f.kind !== 'caderno') : nbById(id);
 /* 3b (1.54.0): arquivo compartilhado = permissão de leitura no Drive/OneDrive do dono para o e-mail da pessoa (decisão de 14/12).
    O id da permissão fica em o.compart.perm[pessoa], para tirar ao parar. Quem recebe abre na página do Drive/OneDrive. */
 const compArqPronto = f => !!(f && f.nuvem && f.nuvem.id && f.nuvem.prov);
@@ -7947,6 +7981,12 @@ async function compRevogar(f, permId){
   } catch(e){ if (!/404|not ?found|não encontr/i.test(e.message || '')) throw e; }
 }
 function compItem(tipo, o){
+  if (tipo === 'registro_leitura'){
+    const d0 = depthOf(o);
+    return { nome: semFmt(semRef(o.text || '')).slice(0, 300) || 'Registro', texto: String(o.text || '').slice(0, 5000), tipo: o.type, data: o.date || null, hora: o.time || null, fim: o.end || null,
+      status: o.status, prio: !!o.prio, tags: (o.tags || []).slice(0, 20),
+      subitens: subtree(o).slice(0, 200).map(x => ({ t: String(x.text || '').slice(0, 2000), tipo: x.type, st: x.status, n: depthOf(x) - d0 - 1 })) };
+  }
   if (tipo === 'lista'){
     const itens = (o.items || []).slice(0, 1000).map(i => ({ t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
     return { nome: o.title || 'Sem título', resumo: itens.filter(i => !i.d).slice(0, 4).map(i => semFmt(semRef(i.t))).join(' · ').slice(0, 140), itens, notas: String(o.notes || '').slice(0, 20000) };
@@ -7983,7 +8023,7 @@ async function compEnviar(tipo, o, para){
 /* Depois de cada save: o que mudou vai de novo para quem já recebeu (sem novo aviso no sininho). */
 async function compReenviar(){
   if (!CLOUD.user || compReenviar.busy) return;
-  const fila = [...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o]), ...S.files.filter(f => f.kind !== 'caderno' && compArqPronto(f)).map(o => ['arquivo', o])]
+  const fila = [...S.entries.filter(e => e.compart && !e.parent && !e.termo).map(o => ['registro_leitura', o]), ...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o]), ...S.files.filter(f => f.kind !== 'caderno' && compArqPronto(f)).map(o => ['arquivo', o])]
     .filter(([t, o]) => o.compart && (o.compart.para || []).length && !(t === 'caderno' && typeof o.md !== 'string') && compHash(t, o) !== o.compart.h);
   if (!fila.length) return;
   compReenviar.busy = true;
@@ -8000,6 +8040,11 @@ async function compParar(tipo, o, pessoaId){
     }
   }
   if (o.compart) o.compart.para = (o.compart.para || []).filter(id => pessoaId && id !== pessoaId);
+  if (tipo === 'registro_leitura' && (o.fazer || []).length){
+    const sai = o.fazer.filter(x => !pessoaId || x.id === pessoaId).map(x => x.id);
+    for (const p of compEnviados('registro', o.id).filter(p => p.pessoa && sai.includes(p.pessoa.id) && p.estado !== 'cancelado')){ try { Object.assign(p, await partilhaRpc('cancelar', { id: p.id })); } catch(e){ console.warn('cancelar', e); } }
+    o.fazer = o.fazer.filter(x => !sai.includes(x.id)); if (!o.fazer.length) delete o.fazer;
+  }
   partGuardar();
 }
 /* Selo nos seus compartilhados: com quem está. */
@@ -8009,21 +8054,32 @@ function compCom(tipo, o){
   const nomes = ps.map(id => { const p = PES.lista.find(x => x.id === id) || ((compEnviados(tipo, o.id).find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || {}; return String(p.nome || 'colega').split(' ')[0]; });
   return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
 }
+function compComTodos(e){
+  const ids = [...new Set([...((e.compart && e.compart.para) || []), ...(e.fazer || []).map(x => x.id)])];
+  if (!ids.length) return '';
+  const nomes = ids.map(id => String((PES.lista.find(x => x.id === id) || (e.fazer || []).find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]);
+  return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+}
 function compModal(tipo, id){
   const o = compObj(tipo, id); if (!o) return;
-  ui.comp = { tipo, id, quer: new Set() };
+  const reg = tipo === 'registro_leitura';
+  ui.comp = { tipo, id, quer: new Set(), modo: (ui.comp && ui.comp.id === id && ui.comp.modo) || 'ver' };
   const nome = COMP_NOME[tipo], art = tipo === 'lista' ? 'a' : 'o';
   if (tipo === 'arquivo' && !compArqPronto(o)) return modal(`<h3>Compartilhar o arquivo</h3><p>${nuvemProv() ? 'Este arquivo ainda não subiu para o ' + NUV_NOME[nuvemProv()] + '. Ele sobe sozinho com a agenda aberta no computador onde foi anexado; depois, é só compartilhar.' : 'Arquivos são compartilhados pelo Google Drive ou OneDrive. Ligue a sincronização em Configurações › Conexões.'}</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   if (!CLOUD.user) return modal(`<h3>Compartilhar ${art} ${nome}</h3><p>Para compartilhar com colegas, entre com o Google (ou conecte este aparelho por código).</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
-  const ja = new Set((o.compart && o.compart.para) || []);
-  const env = compEnviados(tipo, o.id);
+  const ja = new Set([...((o.compart && o.compart.para) || []), ...(reg ? (o.fazer || []).map(x => x.id) : [])]);
+  const env = compEnviados(tipo, o.id), envFazer = reg ? compEnviados('registro', o.id) : [];
   const pes = pessoasDaAgenda(agDe(o) || '');
-  const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || { nome: 'Colega' };
+  const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || (reg && (o.fazer || []).find(x => x.id === id)) || { nome: 'Colega' };
     const st = (env.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
-    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
+    const faz = reg && (o.fazer || []).some(x => x.id === id), stf = faz && (envFazer.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
+    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${faz ? 'vai fazer' + (stf ? ': ' + (ESTADO_TXT[stf] || stf) : '') : st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
   const livres = pes.filter(p => !ja.has(p.id));
   modal(`<h3>Compartilhar ${art} ${nome}</h3>
-    <p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>
+    ${reg ? `<p class="muted">${esc(semFmt(semRef(o.text || '')).slice(0, 120))}</p>${livres.length ? `<div class="compmodo">
+      <label><input type="radio" name="comp-modo" value="ver" ${ui.comp.modo === 'ver' ? 'checked' : ''}><span><b>Só para ver</b><span class="muted small">Aparece para a pessoa em Arquivos › Compartilhados comigo, com os subitens. O que você mudar chega sozinho.</span></span></label>
+      <label><input type="radio" name="comp-modo" value="fazer" ${ui.comp.modo === 'fazer' ? 'checked' : ''}><span><b>Para a pessoa fazer</b><span class="muted small">Vai como na menção com @: pedido para aceitar, ou direto na agenda dela se a sua função permitir.</span></span></label>
+    </div>` : ''}` : `<p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>`}
     ${ja.size ? `<div class="sec-h"><h2>Com quem está</h2></div><div class="compjas">${[...ja].map(linhaJa).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec-h"><h2>${ja.size ? 'Compartilhar com mais' : 'Com quem'}</h2></div><div class="picklist" id="comp-pes">${livres.map(p => `<label class="pick pes"><input type="checkbox" data-comp="${esc(p.id)}">${fotoPessoa(p, 'mfoto')}<span>${esc(p.nome)}<span class="faint small"> · ${esc((FUNCOES[((p.ambientes || [])[0] || {}).funcao] || ''))}</span></span></label>`).join('')}</div>`
       : !ja.size ? `<div class="banner info"><div><b>Ninguém para compartilhar ainda</b><span class="muted">${PES.falhou ? 'Não consegui ler os colegas agora. Tente de novo daqui a pouco.' : 'Compartilha-se com colegas de um ambiente de trabalho. Convide em Equipe › Convidar.'}</span></div><div class="tools"><button class="btn" data-act="comp-equipe">${I.team}Equipe</button></div></div>` : ''}
@@ -8034,6 +8090,12 @@ async function compConfirmar(){
   const c = ui.comp; if (!c) return; const o = compObj(c.tipo, c.id); if (!o) return closeModal();
   const para = [...c.quer]; if (!para.length) return;
   const b = $('[data-act="comp-ok"]'); if (b){ b.disabled = true; b.textContent = 'Enviando…'; }
+  if (c.tipo === 'registro_leitura' && c.modo === 'fazer'){
+    const fz = o.fazer || [];
+    for (const id of para) if (!fz.some(x => x.id === id)) fz.push({ id, nome: String((PES.lista.find(x => x.id === id) || {}).nome || 'Colega') });
+    o.fazer = fz; delete o.envio;   // força o reenvio com as pessoas novas
+    closeModal(); save(false); await partilhasEnviar(); render(false); return;
+  }
   try {
     await compEnviar(c.tipo, o, para); closeModal(); save(false);
     const nomes = para.map(id => String((PES.lista.find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]).join(', ');
@@ -8043,18 +8105,23 @@ async function compConfirmar(){
 }
 /* Quem recebe: Arquivos › Compartilhados comigo. */
 const compIconeArq = it => { const x = extOf((it && it.arquivo) || '').toLowerCase(); return /^docx?$|^odt$|^rtf$/.test(x) ? I.word : /^xlsx?$|^ods$|^csv$/.test(x) ? I.excel : /^pptx?$|^odp$/.test(x) ? I.powerpoint : x === 'pdf' ? I.pdf : I.files; };
-const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && (p.tipo === 'lista' || p.tipo === 'caderno' || p.tipo === 'arquivo') && p.estado === 'aceito')
+const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && ['lista', 'caderno', 'arquivo', 'registro_leitura'].includes(p.tipo) && p.estado === 'aceito')
   .sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')));
 function compSecao(){
   const ps = compRecebidos(); if (!ps.length) return '';
-  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : p.tipo === 'arquivo' ? compIconeArq(p.item) : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
+  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : p.tipo === 'arquivo' ? compIconeArq(p.item) : p.tipo === 'registro_leitura' ? bulletSvg({ type: (p.item && p.item.tipo) || 'task', status: (p.item && p.item.status) || 'open' }) : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
 }
 VIEWS.compart = () => {
   const p = PART.itens[ui.partId];
   if (!p || p.estado !== 'aceito'){ ui.view = 'arquivos'; return VIEWS.arquivos(); }
-  const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', de = (p.pessoa && p.pessoa.nome) || 'colega';
+  const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', reg = p.tipo === 'registro_leitura', de = (p.pessoa && p.pessoa.nome) || 'colega';
   let corpo;
-  if (arq){
+  if (reg){
+    const ST = { open: 'em aberto', done: 'concluído', cancelled: 'cancelado', migrated: 'migrado', scheduled: 'agendado' };
+    const subs = it.subitens || [];
+    corpo = `<div class="sec"><dl class="kv"><dt>Tipo</dt><dd>${esc(NOME_TIPO[it.tipo] || 'Registro')}${it.prio ? ' - prioridade' : ''}</dd>${it.data ? `<dt>Quando</dt><dd>${brDate(it.data)}${it.hora ? ' - ' + esc(it.hora) + (it.fim ? ' até ' + esc(it.fim) : '') : ''}</dd>` : ''}<dt>Situação</dt><dd>${ST[it.status] || 'em aberto'}</dd>${(it.tags || []).length ? `<dt>Tags</dt><dd>${it.tags.map(t => tagChip(t)).join('')}</dd>` : ''}</dl></div>
+      ${subs.length ? `<div class="sec"><div class="sec-h"><h2>Itens dentro</h2></div><ul class="compreg">${subs.map(x => `<li class="${x.st === 'done' ? 'done' : ''}" style="--d:${Math.max(0, x.n || 0)}">${bulletSvg({ type: x.tipo || 'task', status: x.st || 'open' })}<span class="t">${fmtTexto(esc(semFmt(semRef(x.t || ''))))}</span></li>`).join('')}</ul></div>` : ''}`;
+  } else if (arq){
     const onde = NUV_NOME[it.prov] || 'Google Drive';
     corpo = `<div class="sec"><dl class="kv"><dt>Arquivo</dt><dd>${esc(it.arquivo || '')} <span class="muted small">· ${esc(extOf(it.arquivo || '').toUpperCase())}${it.tamanho ? ' · ' + fmtSize(it.tamanho) : ''}</span></dd><dt>Onde está</dt><dd>${esc(onde)} de ${esc(de)}</dd></dl>
       <div class="tools" style="justify-content:flex-start">${it.url ? `<a class="btn primary" href="${esc(it.url)}" target="_blank" rel="noopener">${I.cloud}Abrir no ${esc(onde)}</a>` : ''}</div>
@@ -8065,12 +8132,12 @@ VIEWS.compart = () => {
       <div class="sec">${itens.map(i => `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}</div>
       ${it.notas ? `<div class="sec"><div class="sec-h"><h2>Notas</h2></div><div class="compnotas">${fmtTexto(esc(it.notas)).replace(/\n/g, '<br>')}</div></div>` : ''}`;
   } else corpo = `<div class="nb-doc ler" id="compdoc"></div>${it.cortado ? '<p class="muted small">O caderno é grande e chegou só até aqui. Peça a quem enviou para dividir em partes.</p>' : ''}`;
-  if (!lista) setTimeout(compMontar, 0);
+  if (!lista && !reg && !arq) setTimeout(compMontar, 0);
   return topbar(esc(semFmt(it.nome || 'Compartilhado')), `<button class="btn ghost" data-act="comp-sair" title="Tirar da sua lista de compartilhados (quem enviou continua com o original)">${I.x}${CEL ? 'Tirar' : 'Tirar da minha lista'}</button>`) + `
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
     <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
-    <p class="sub compde">${lista ? I.list : arq ? I.cloud : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
     ${corpo}
   </div>`;
 };
@@ -8831,6 +8898,12 @@ const ACT = {
     setTimeout(() => $('#qtext') && $('#qtext').focus(), 250);
   },
   'folha-fechar': () => fecharFolha(),
+  'e-run': (a, ev) => {   // item do ⋯: aciona o botão escondido do registro (mesma ação de antes)
+    ev.stopPropagation(); const alvo = a.dataset.alvo, li = ui.menuLi; closeMenu();
+    const b = li && li.isConnected && li.querySelector(`.acts [data-act="${alvo}"]`);
+    if (b) setTimeout(() => b.dispatchEvent(new MouseEvent('click', { bubbles: true })), 0);
+  },
+  'e-compart': a => compModal('registro_leitura', a.closest('.entry').dataset.id),
   'folha-run': (a, ev) => {
     const alvo = a.dataset.alvo, id = a.dataset.id; fecharFolha();
     if (id){
@@ -8845,10 +8918,13 @@ const ACT = {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     if (e.termo) return escEditavel(e) ? escEditarModal(e) : escInfo(e);
-    const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
-    const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
+    const it = b => `<button class="fi${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="folha-run" data-alvo="${b.dataset.act}" data-id="${e.id}">${b.innerHTML}<span>${esc(b.dataset.act === 'e-mais' ? 'Tipo, posição e nível' : b.title)}</span></button>`;
+    // 1.62.0: as mesmas seções do ⋯ do computador. "Tipo, posição e nível" só para registros com data.
+    const bs = [...li.querySelectorAll('.acts [data-act]')];
+    const princ = bs.filter(b => !b.classList.contains('sec') && (b.dataset.act !== 'e-mais' || e.date));
+    const grupo = (g, nome) => { const x = bs.filter(b => b.dataset.g === g); return x.length ? `<div class="fh">${nome}</div>` + x.map(it).join('') : ''; };
     folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
-      <div class="flista">${acts.join('')}</div>`, 'facoes');
+      <div class="flista">${princ.map(it).join('')}${ACOES_SECOES.map(([g, n]) => grupo(g, n)).join('')}</div>`, 'facoes');
   },
   'sino': (a, ev) => { ev.stopPropagation(); if (CEL){ go('avisos'); if (CLOUD.user){ notifPuxar(); ambPuxar(); } return; } NT.aberto ? sinoFechar() : sinoAbrir(); },
   'nt-todas': () => { marcarLidas([...avisosDoDia().filter(x => x.conta).map(x => x.id), ...NT.itens.filter(n => !n.lida).map(n => 'srv:' + n.id)]); notifRpc('lidas').then(notifAplicar).catch(() => {}); },
@@ -8937,7 +9013,7 @@ const ACT = {
   'e-sched': (a, ev) => { const e = byId(a.closest('.entry').dataset.id); pickDate(v => { if (!e.date){ e.date = v; e.month = v.slice(0,7); for (const x of [e, ...subtree(e)]){ x.date = v; x.month = e.month; moveFiles(x.id, x.id, v); } if (e.gId) gPush(e, true); } else migrateTo(e, v, true); save(); toast('Agendada para ' + brDate(v) + '.'); }, e.date || today(), ev); },
   'e-time': a => { const e = byId(a.closest('.entry').dataset.id); const v = prompt('Horário (ex.: 14:30 ou 14:30-15:30). Deixe vazio para remover.', e.time ? e.time + (e.end ? '-' + e.end : '') : ''); if (v === null) return; const m = v.trim().match(/^(\d{1,2})[:h]?(\d{2})?\s*(?:[-–a]\s*(\d{1,2})[:h]?(\d{2})?)?$/); if (!v.trim()){ e.time = ''; e.end = ''; } else if (m){ e.time = `${pad(+m[1])}:${pad(+(m[2] || 0))}`; e.end = m[3] ? `${pad(+m[3])}:${pad(+(m[4] || 0))}` : ''; } else return toast('Horário não reconhecido.'); save(); if (e.gId) gPush(e, true); },
   'e-gpush': a => { const e = byId(a.closest('.entry').dataset.id); gPush(e); },
-  'e-del': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (deleteEntry(e)) save(); },
+  'e-del': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; const comp = e.compart && (e.compart.para || []).length; if (deleteEntry(e)){ if (comp) compParar('registro_leitura', e); save(); } },
   'e-txt': (a, ev) => {
     if (DRAG.suprimir || SEGURA.suprimir) return;
     if (ev.target.closest('[data-act="e-time"]')) return;
@@ -9131,6 +9207,7 @@ document.addEventListener('change', async ev => {
   if (t.id === 'nuvemProv'){ S.settings.nuvemProv = t.value === 'nenhuma' ? '' : t.value; save(false); await nuvemConectadas(true); render(false); }
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
+  if (t.name === 'comp-modo' && ui.comp){ ui.comp.modo = t.value; }
   if (t.dataset && t.dataset.comp && ui.comp){ if (t.checked) ui.comp.quer.add(t.dataset.comp); else ui.comp.quer.delete(t.dataset.comp); const b = $('[data-act="comp-ok"]'); if (b) b.disabled = !ui.comp.quer.size; }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
   if (t.dataset && t.dataset.pick){ if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); const h = $('.pickhead span'); if (h) h.textContent = ui.pick.size + ' selecionado(s)'; }
