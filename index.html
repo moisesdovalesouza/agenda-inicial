@@ -1303,6 +1303,12 @@ button.chat-grupo:hover{color:var(--text)}
 /* chamar atenção: a janela balança, curto */
 @keyframes chat-balanca{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .chat-conv.balanca{animation:chat-balanca .5s ease-in-out}
+.chat.sacode .chat-lado,.chat.sacode .chat-conv{animation:chat-balanca .5s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.chat.sacode .chat-lado,.chat.sacode .chat-conv{animation:none}}
+.chat-avisos{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 8px}
+.chat-avisos .chat-nota{margin:8px 0 0}
+.chat-toque{display:flex;gap:8px}
+.chat-toque select{flex:1;min-width:0}
 .chat-msgs{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 16px;overflow-y:auto;background:var(--bg2)}
 .chat .cm{display:flex;flex-direction:column;align-items:flex-start;max-width:85%}
 .chat .cm.nova{margin-top:8px}
@@ -4457,7 +4463,7 @@ function sinoAtualizar(){
   $$('.sino').forEach(b => { const c = b.querySelector('.nb'); if (c){ c.textContent = n > 99 ? '99+' : n; c.hidden = !n; } b.title = n ? `Notificações (${n} nova${n === 1 ? '' : 's'})` : 'Notificações'; });
   if (NT.aberto) sinoDesenhar();
   if (CEL){ renderTabbar(); const m = $('#mavisos'); if (m) m.innerHTML = sinoConteudo(); }
-  if ('setAppBadge' in navigator){ try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){} }
+  chatSelo();
 }
 const sinoBtn = () => { const n = sinoContagem(); return `<button class="btn icon ghost sino" data-act="sino" title="Notificações" aria-label="Notificações">${I.bell}<span class="nb" ${n ? '' : 'hidden'}>${n > 99 ? '99+' : n}</span></button>`; };
 const NT_ICONE = { pend: () => I.migrate, event: () => bulletSvg({ type: 'event', status: 'open' }), futuro: () => I.list, ponto: () => I.clock, versao: () => I.dl, entrou: () => I.team, funcao: () => I.team, removido: () => I.team, convite: () => I.mail };
@@ -5756,6 +5762,7 @@ async function cloudLogout(){
   if (!confirm('Sair da conta nesta agenda? Os dados continuam neste computador e na nuvem; só a sincronização para.')) return;
   if (CLOUD.via !== 'ponte'){ try { await (await cloudClient()).auth.signOut(); } catch(e){} }
   try { localStorage.removeItem(PONTE_KEY); } catch(e){}
+  if (typeof chatDesinscrever === 'function' && chatLer('avisos', false)) await chatDesinscrever();
   CLOUD.user = null; CLOUD.via = 'direto'; ui.chaveNova = ''; CLOUD.state = 'off'; SYNC = { sent: {}, pulled: '1970-01-01T00:00:00Z' }; saveSync();
   try { const p = JSON.parse(localStorage.getItem(syncKey('')) || '{}'); delete p.user; localStorage.setItem(syncKey(''), JSON.stringify(p)); } catch(e){}
   marcarConta(null); render(); mostrarPortao();
@@ -6261,7 +6268,8 @@ const CHAT_URL = 'https://canny-clam-396.convex.cloud';
 const CHAT_K = 'agendaInicial.chat';
 const CHAT = { cli: null, api: null, dono: '', entrando: false, pronto: false, aviso: '', contatos: null, eu: null, aberto: false, abas: [], conv: {}, subs: {}, filtro: 'todos', busca: '', menu: false, tentativa: 0, vivo: 0,
   tela: 'lista', verFora: false, pisca: {}, balanca: null, vistas: new Set(), naoAntes: null, desde: Date.now(), entrada: false,
-  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes' },
+  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes',
+    avisoDisponivel: 'som', avisoInvisivel: 'som', avisoAusente: 'silencioso', avisoOcupado: 'silencioso', toque: 'sino', vibrar: true, alertaTela: true },
   secoes: [], aba: 'todos', fechados: ['todos/offline', 'colegas/offline', 'amigos/offline'],
   cartao: null, cartaoDados: undefined, cartaoAncora: null, cartaoMsg: '' };
 const CHAT_ST = { online: 'Disponível', away: 'Ausente', busy: 'Ocupado', invisible: 'Invisível', offline: 'Offline' };
@@ -6344,7 +6352,7 @@ async function chatIniciar(){
       await chatEntrarCom(cred);
     }
     CHAT.cli.setAuth(chatToken);
-    CHAT.subs.contatos = CHAT.cli.onUpdate(CHAT.api.pacote.contatos, {}, r => { CHAT.contatos = (r && r.contatos) || []; CHAT.offline = !!(r && r.offline); CHAT.aviso = ''; chatNovidades(); chatRender(); chatLidas(); }, () => {});
+    CHAT.subs.contatos = CHAT.cli.onUpdate(CHAT.api.pacote.contatos, {}, r => { CHAT.contatos = (r && r.contatos) || []; CHAT.offline = !!(r && r.offline); CHAT.aviso = ''; chatNovidades(); chatRender(); chatLidas(); chatSelo(); }, () => {});
     CHAT.subs.eu = CHAT.cli.onUpdate(CHAT.api.pacote.meuStatus, {}, r => { CHAT.eu = r; chatEntrada(); chatRender(); }, () => {});
     CHAT.subs.secoes = CHAT.cli.onUpdate(CHAT.api.pacote.secoes, {}, r => { CHAT.secoes = r || []; chatRender(); }, () => {});
     CHAT.subs.prefs = CHAT.cli.onUpdate(CHAT.api.pacote.preferencias, {}, r => { if (r) CHAT.prefs = { ...CHAT.prefs, ...r }; CHAT.prefsOk = true; chatEntrada(); chatRender(); }, () => {});
@@ -6355,6 +6363,8 @@ async function chatIniciar(){
     clearInterval(CHAT.timer);
     CHAT.timer = setInterval(() => { if (document.visibilityState === 'visible' && CHAT.cli) CHAT.cli.mutation(CHAT.api.userStatus.updateLastSeen, {}).catch(() => {}); }, 60000);
     CHAT.abas.filter(a => !a.min).forEach(a => chatAssinar(a.id));
+    if (chatAvisosLigados()) chatInscrever(false).catch(() => {});
+    if (CHAT.abrirCom){ const x = CHAT.abrirCom; CHAT.abrirCom = null; chatAbrirCom(x); }
   } catch(e){
     console.warn('chat', e);
     CHAT.pronto = false; CHAT.aviso = 'Não foi possível entrar no chat agora. Tento de novo em instantes.';
@@ -6373,6 +6383,7 @@ async function chatRenovarColegas(){
   try { const cred = await chatCredencial(); if (cred) await CHAT.cli.action(CHAT.api.pacote.atualizar, cred); } catch(e){}
 }
 function chatSair(){
+  if (chatLer('avisos', false)) chatDesinscrever();
   Object.values(CHAT.subs).forEach(u => { try { u(); } catch(e){} });
   CHAT.subs = {}; CHAT.conv = {}; CHAT.contatos = null; CHAT.eu = null; CHAT.pronto = false; CHAT.dono = ''; CHAT.entrada = false; CHAT.prefsOk = false; CHAT.naoAntes = null; CHAT.pisca = {}; CHAT.cartao = null; CHAT.cartaoDados = undefined;
   clearInterval(CHAT.timer); try { localStorage.removeItem(CHAT_K + '.tokens'); } catch(e){}
@@ -6640,19 +6651,144 @@ function chatVisiveis(){
   return (CHAT.contatos || []).filter(c => (p.amigos || c.tipo !== 'amigo') && (p.semConta || c.userId) && (c.tipo === 'amigo' || !c.tags.length || c.tags.some(t => !p.lugaresOcultos.includes(t))));
 }
 const chatTags = () => [...new Set((CHAT.contatos || []).flatMap(c => c.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-/** Som curto e discreto: duas notas para mensagem nova, quatro para chamar atenção. */
-function chatSom(tipo){
-  if (!CHAT.prefs.som) return;
+/* --- Avisos do chat (etapa 4, 17/12): a mesma regra do msagem, ajustável nas configurações. Disponível e Invisível tocam
+   e vibram; Ausente e Ocupado só dão aviso silencioso; Offline, nada. Fora da página, o aviso vem de um registro próprio
+   (mensagem/sw.js, "Mensagem Inicial"), separado dos avisos da agenda; o servidor (msagem/convex/pacoteAvisos.ts) aplica a
+   mesma regra. Com a página na frente, quem avisa é o próprio chat (toque escolhido, vibração e balanço). --- */
+const CHAT_VAPID = 'BGndOru3jkh3Jb_qDEm2PUiscjL68sweafB-rBVsJkbYXms0g0QWEZTH7NmiPELKlmG7w8ZEZ9Uq3fH89rR1Qr0';
+const CHAT_MODOS = [['som', 'Tocar e vibrar'], ['silencioso', 'Só aviso silencioso'], ['nada', 'Nada']];
+const CHAT_TOQUES = [['sino', 'Sino'], ['gota', 'Gota'], ['pulso', 'Pulso']];
+const CHAT_AVST = [['avisoDisponivel', 'online', 'Disponível'], ['avisoInvisivel', 'invisible', 'Invisível'], ['avisoAusente', 'away', 'Ausente'], ['avisoOcupado', 'busy', 'Ocupado']];
+/** Notas de cada toque: [frequência, início, duração, forma, frequência final]. Diferentes do som do msagem. */
+const CHAT_TOQUE = {
+  sino: [[1318, 0, 0.6, 'triangle'], [1760, 0.12, 0.5, 'triangle']],
+  gota: [[1600, 0, 0.14, 'sine', 700], [1250, 0.16, 0.12, 'sine', 600]],
+  pulso: [[740, 0, 0.07, 'square'], [740, 0.11, 0.07, 'square'], [988, 0.22, 0.09, 'square']],
+};
+const CHAT_VIBRA = { mensagem: [120, 60, 120], atencao: [300, 100, 300, 100, 600] };
+/** Como avisar no meu status de agora (mesma regra do servidor). */
+function chatModo(){
+  const s = (CHAT.eu && CHAT.eu.status) || 'online';
+  if (s === 'offline') return 'nada';
+  const k = (CHAT_AVST.find(x => x[1] === s) || CHAT_AVST[0])[0];
+  return CHAT.prefs[k] || 'som';
+}
+/** Toque do chat: uma vez para mensagem nova, duas (mais forte) para chamar atenção. */
+function chatSom(tipo, toque, forcar){
+  if (!forcar && !CHAT.prefs.som) return;
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    (tipo === 'atencao' ? [660, 520, 660, 520] : [880, 1175]).forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.12);
+    const notas = CHAT_TOQUE[toque || CHAT.prefs.toque] || CHAT_TOQUE.sino, vezes = tipo === 'atencao' ? 2 : 1;
+    let fim = 0;
+    for (let r = 0; r < vezes; r++) notas.forEach(([f, ini, dur, forma, f2]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + r * 0.45 + ini;
+      const pico = (forma === 'square' ? 0.03 : 0.09) * (tipo === 'atencao' ? 1.4 : 1);
+      o.type = forma; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+      fim = Math.max(fim, r * 0.45 + ini + dur);
     });
-    setTimeout(() => ac.close(), 800);
+    setTimeout(() => ac.close(), (fim + 0.3) * 1000);
   } catch(e){}
+}
+/** Mensagem nova ou chamada de atenção: som, vibração e alerta na tela, conforme o meu status e as configurações. */
+function chatAlertar(tipo){
+  const modo = chatModo(), ativa = document.visibilityState === 'visible' && document.hasFocus();
+  // Página fora de foco com os avisos ligados neste aparelho: quem toca é o aviso do sistema (sem som em dobro).
+  if (modo === 'som' && (ativa || !chatAvisosLigados())){
+    chatSom(tipo);
+    if (CEL && CHAT.prefs.vibrar && navigator.vibrate){ try { navigator.vibrate(CHAT_VIBRA[tipo] || CHAT_VIBRA.mensagem); } catch(e){} }
+  }
+  if (CHAT.prefs.alertaTela && modo !== 'nada'){
+    if (!ativa) chatPiscarTitulo(tipo);
+    if (tipo === 'atencao') chatSacudir();
+  }
+  chatSelo();
+}
+/** Título da aba piscando até a pessoa voltar para a agenda. */
+function chatPiscarTitulo(tipo){
+  const txt = tipo === 'atencao' ? 'Chamaram a sua atenção' : 'Nova mensagem no chat';
+  if (CHAT.tituloTimer){ CHAT.tituloTxt = txt; return; }
+  CHAT.tituloOrig = document.title; CHAT.tituloTxt = txt; let i = 0;
+  document.title = txt;
+  CHAT.tituloTimer = setInterval(() => { document.title = i++ % 2 ? CHAT.tituloOrig : CHAT.tituloTxt; }, 1000);
+}
+function chatPararTitulo(){
+  if (!CHAT.tituloTimer) return;
+  clearInterval(CHAT.tituloTimer); CHAT.tituloTimer = null;
+  document.title = CHAT.tituloOrig;
+}
+window.addEventListener('focus', chatPararTitulo);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.hasFocus()) chatPararTitulo(); });
+/** Balança o chat inteiro (o navegador não deixa sacudir a janela do sistema). */
+function chatSacudir(){
+  const r = $('#chat'); if (!r) return;
+  r.classList.remove('sacode'); void r.offsetWidth; r.classList.add('sacode');
+  setTimeout(() => r.classList.remove('sacode'), 1100);
+}
+/** Mensagens não lidas do chat (contatos visíveis). */
+function chatNaoLidas(){
+  try { return CHAT.offline || !CHAT.contatos ? 0 : chatVisiveis().reduce((s, c) => s + (c.naoLidas || 0), 0); } catch(e){ return 0; }
+}
+/** Número no ícone do app: avisos da agenda mais mensagens não lidas do chat. */
+function chatSelo(){
+  if (!('setAppBadge' in navigator)) return;
+  let n = chatNaoLidas(); try { n += sinoContagem(); } catch(e){}
+  try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){}
+}
+/* Avisos neste aparelho (inscrição própria; liga e desliga por aparelho, a regra por status vale em todos). */
+const chatPodeAvisar = () => /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const chatAvisosLigados = () => chatPodeAvisar() && Notification.permission === 'granted' && !!chatLer('avisos', false);
+function chatChave64(b){
+  const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+async function chatInscrever(pedir){
+  if (!chatPodeAvisar() || !CHAT.cli) return false;
+  if (Notification.permission !== 'granted'){
+    if (!pedir) return false;
+    if (await Notification.requestPermission() !== 'granted') return false;
+  }
+  const reg = await navigator.serviceWorker.register('mensagem/sw.js', { scope: 'mensagem/' });
+  const sw = reg.installing || reg.waiting || reg.active;
+  if (sw && sw.state !== 'activated') await new Promise(ok => { const f = () => { if (sw.state === 'activated'){ sw.removeEventListener('statechange', f); ok(); } }; sw.addEventListener('statechange', f); setTimeout(ok, 10000); });
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chatChave64(CHAT_VAPID) }));
+  const j = sub.toJSON();
+  await CHAT.cli.mutation(CHAT.api.pacote.inscreverAvisos, { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, app: 'agenda' });
+  chatGravar('avisos', true);
+  return true;
+}
+/** Desliga os avisos neste aparelho (também ao sair da conta ou trocar de pessoa). */
+async function chatDesinscrever(){
+  chatGravar('avisos', false);
+  try {
+    const reg = chatPodeAvisar() && await navigator.serviceWorker.getRegistration('mensagem/');
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (sub){ if (CHAT.cli) await CHAT.cli.mutation(CHAT.api.pacote.cancelarAvisos, { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+  } catch(e){}
+}
+function chatAvisosLinha(){
+  let est, bt = '';
+  if (!chatPodeAvisar()) est = /iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, os avisos só aparecem com a agenda instalada na tela de início.' : 'Este navegador não mostra avisos fora da página.';
+  else if (Notification.permission === 'denied') est = 'O navegador bloqueou os avisos desta página. Libere nas permissões do site e volte aqui.';
+  else if (chatAvisosLigados()){ est = 'Ligados neste aparelho. Chegam com o nome e o ícone Mensagem Inicial, separados dos avisos da agenda.'; bt = '<button class="btn" data-ca="avisos-desligar">Desligar</button>'; }
+  else { est = 'Desligados neste aparelho. Ao ligar, o navegador pede a sua permissão.'; bt = '<button class="btn primary" data-ca="avisos-ligar">Ligar avisos</button>'; }
+  return `<div class="chat-avisos"><p class="chat-nota">${est}</p>${bt}</div>`;
+}
+/** Abre a conversa com quem mandou (clique no aviso do sistema ou endereço ?chat=). */
+function chatAbrirCom(id){
+  if (!/^[\w-]{1,64}$/.test(id || '')) return;
+  if (!CHAT.pronto){ CHAT.abrirCom = id; return; }
+  CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id);
+  CHAT.aberto = true; chatRender(); chatLidas();
+}
+if (EMB_Q.get('chat') && !EMB_Q.has('embutido')){
+  CHAT.abrirCom = EMB_Q.get('chat');
+  try { const u = new URL(location.href); u.searchParams.delete('chat'); history.replaceState(history.state, '', u); } catch(e){}
+}
+if ('serviceWorker' in navigator && !EMB_Q.has('embutido')){
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.tipo === 'mi-abrir') chatAbrirCom(d.de); });
+  try { navigator.serviceWorker.startMessages(); } catch(e){}
 }
 function chatRaiz(){
   let r = $('#chat');
@@ -6742,7 +6878,13 @@ function chatRenderConfig(box, ver){
     ${tags.length ? '<p class="chat-nota">Lugares na lista</p>' + tags.map(t => chatChave('lugar', t, '', !p.lugaresOcultos.includes(t), t)).join('') : ''}
     <h4 class="chat-grupo">Conversas</h4>
     ${chatChave('enterEnvia', 'Enter envia a mensagem', p.enterEnvia ? 'Shift+Enter quebra a linha' : 'Ctrl+Enter envia; Enter quebra a linha', p.enterEnvia)}
-    ${chatChave('som', 'Som ao chegar mensagem', 'Também ao chamarem a sua atenção', p.som)}
+    <h4 class="chat-grupo">Avisos</h4>
+    ${chatAvisosLinha()}
+    ${CHAT_AVST.map(([k, , n]) => `<label class="chat-campo"><span>Quando eu estiver ${n}</span><select data-cfg="${k}">${CHAT_MODOS.map(([v, t]) => `<option value="${v}" ${p[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
+    <div class="chat-campo"><span>Toque</span><span class="chat-toque"><select data-cfg="toque" aria-label="Toque">${CHAT_TOQUES.map(([v, t]) => `<option value="${v}" ${p.toque === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-ca="ouvir-toque">Ouvir</button></span></div>
+    ${chatChave('som', 'Som com a agenda na frente', 'O toque escolhido, também ao chamarem a sua atenção', p.som)}
+    ${chatChave('vibrar', 'Vibrar o celular', 'Só no Android: o iPhone não deixa vibrar pelo navegador', p.vibrar)}
+    ${chatChave('alertaTela', 'Alerta na tela', 'Pisca o título da aba e balança o chat quando chamam a sua atenção', p.alertaTela)}
     <h4 class="chat-grupo">Janela</h4>
     ${chatChave('abrirAberto', 'Começar com a lista aberta', '', p.abrirAberto)}
     ${chatChave('compacta', 'Lista compacta', 'Linhas mais baixas, só com o nome', p.compacta)}
@@ -6928,7 +7070,7 @@ function chatNovidades(){
     if (!ab){ CHAT.abas.push({ id, min: true }); }
     if (!visivel) CHAT.pisca[id] = Date.now();
   }
-  chatSalvarAbas(); chatSom('mensagem');
+  chatSalvarAbas(); chatAlertar('mensagem');
 }
 /** Chamaram a sua atenção: abre a conversa de quem chamou e ela balança. */
 function chatAtencoes(l){
@@ -6937,7 +7079,7 @@ function chatAtencoes(l){
   if (!nova) return;
   CHAT.abas = [...CHAT.abas.filter(a => a.id !== nova.de), { id: nova.de }]; chatSalvarAbas(); chatAssinar(nova.de);
   if (CEL) CHAT.aberto = true;
-  delete CHAT.pisca[nova.de]; CHAT.balanca = nova.de; chatSom('atencao'); chatRender(); chatLidas();
+  delete CHAT.pisca[nova.de]; CHAT.balanca = nova.de; chatAlertar('atencao'); chatRender(); chatLidas();
 }
 function chatPrefs(p){
   CHAT.prefs = { ...CHAT.prefs, ...p }; chatRender();
@@ -6952,7 +7094,7 @@ function chatRecadoSalvar(inp, cfg){
 const chatMsgErro = x => String(x && x.message || x).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível.';
 function chatMudou(e){
   const el = e.target, k = el.dataset.cfg; if (!k || k === 'recado') return;
-  if (k === 'entrarComo' || k === 'todos' || k === 'offline') chatPrefs({ [k]: el.value });
+  if (k === 'entrarComo' || k === 'todos' || k === 'offline' || k === 'toque' || CHAT_AVST.some(x => x[0] === k)){ chatPrefs({ [k]: el.value }); if (k === 'toque') chatSom('mensagem', el.value, true); }
   else if (k === 'secnome'){ const v = el.value.trim(); if (v) CHAT.cli.mutation(CHAT.api.pacote.renomearSecao, { id: el.dataset.id, nome: v }).catch(x => toast(chatMsgErro(x))); }
   else if (k === 'secnova') return;
   else if (k === 'secaoAmigo'){ const v = el.value; if (v === '+'){ CHAT.cartaoNova = true; chatRender(); return; } CHAT.cartaoSecao = v; CHAT.cli.mutation(CHAT.api.pacote.moverAmigo, v ? { amigo: CHAT.cartao, secao: v } : { amigo: CHAT.cartao }).catch(x => { CHAT.cartaoMsg = '!' + chatMsgErro(x); chatRender(); }); }
@@ -6991,6 +7133,9 @@ function chatClique(e){
   }
   else if (ac === 'config'){ CHAT.tela = 'config'; chatRender(); }
   else if (ac === 'voltar-cfg'){ CHAT.tela = 'lista'; chatRender(); }
+  else if (ac === 'ouvir-toque') chatSom('mensagem', CHAT.prefs.toque, true);
+  else if (ac === 'avisos-ligar'){ b.disabled = true; chatInscrever(true).then(ok => { if (ok) toast('Avisos do chat ligados neste aparelho.'); chatRender(); }, x => { toast('Não foi possível ligar os avisos: ' + chatMsgErro(x)); chatRender(); }); }
+  else if (ac === 'avisos-desligar'){ b.disabled = true; chatDesinscrever().then(() => { toast('Avisos do chat desligados neste aparelho.'); chatRender(); }); }
   else if (ac === 'aba'){ CHAT.aba = b.dataset.f; chatGravar('aba', CHAT.aba); chatRenderLista(); }
   else if (ac === 'sec'){ const k = b.dataset.k; CHAT.fechados = CHAT.fechados.includes(k) ? CHAT.fechados.filter(x => x !== k) : [...CHAT.fechados, k]; chatGravar('fechados', CHAT.fechados); chatRenderLista(); }
   else if (ac === 'sec-criar'){ const inp = b.closest('.chat-secl').querySelector('input'), v = inp.value.trim(); if (v) CHAT.cli.mutation(CHAT.api.pacote.criarSecao, { nome: v }).then(() => { inp.value = ''; }, x => toast(chatMsgErro(x))); }
