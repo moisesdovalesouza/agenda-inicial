@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const codigo = fs.readFileSync(path.join(__dirname, '..', 'mensagem', 'sw.js'), 'utf8');
 const falhas = []; const ok = (c, m) => { console.log((c ? 'OK  ' : 'FALHA ') + m); if (!c) falhas.push(m); };
 
-function montar(janelas){
+function montar(janelas, script = 'https://moises.github.io/agenda-inicial/mensagem/sw.js'){
   const ouvintes = {}, avisos = [], abertas = [], recados = [];
   const self = {
     registration: { scope: 'https://moises.github.io/agenda-inicial/mensagem/', showNotification: async (t, o) => avisos.push([t, o]) },
@@ -14,6 +14,7 @@ function montar(janelas){
     },
     addEventListener: (n, f) => { ouvintes[n] = f; }, skipWaiting(){},
   };
+  self.location = { href: script };
   vm.runInNewContext(codigo, { self, URL, console });
   const disparar = async (n, e) => { let p; ouvintes[n]({ ...e, waitUntil: x => { p = x; } }); await p; };
   return { disparar, avisos, abertas, recados };
@@ -65,6 +66,14 @@ const base = { tipo: 'mensagem-inicial', app: 'agenda', title: 'Judite Lima', bo
   t = montar([j]);
   await t.disparar('notificationclick', { notification: { data: { de: 'u1' }, close(){} } });
   ok(t.abertas.length === 0 && t.recados[0][1].tipo === 'mi-abrir' && t.recados[0][1].de === 'u1', 'clique com a agenda aberta: traz para a frente e abre a conversa');
+
+  // Termo: registra com ?abrir=escritorio (a página inicial redireciona quem já entrou)
+  t = montar([], 'https://termo.exemplo/mensagem/sw.js?abrir=escritorio');
+  await t.disparar('notificationclick', { notification: { data: { de: 'u9' }, close(){} } });
+  ok(t.abertas[0] === 'https://moises.github.io/agenda-inicial/escritorio?chat=u9', 'Termo: abre na página do escritório, na conversa');
+  t = montar([], 'https://x/mensagem/sw.js?abrir=//mal.com');
+  await t.disparar('notificationclick', { notification: { data: { de: 'u9' }, close(){} } });
+  ok(t.abertas[0] === 'https://moises.github.io/agenda-inicial/?chat=u9', 'ignora destino estranho');
 
   console.log(falhas.length ? `\n${falhas.length} FALHA(S)` : '\nTUDO OK');
   process.exit(falhas.length ? 1 : 0);

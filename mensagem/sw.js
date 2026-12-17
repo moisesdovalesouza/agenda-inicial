@@ -6,6 +6,8 @@
 const BASE = new URL('../', self.registration.scope).href;
 const ICONE = new URL('icone-192.png', self.registration.scope).href;
 const SELO = new URL('selo-96.png', self.registration.scope).href;
+// Página que abre ao tocar no aviso com o app fechado (o Termo registra com ?abrir=escritorio).
+const ABRIR = BASE + ((new URL(self.location.href).searchParams.get('abrir') || '').match(/^[a-z0-9/-]{0,40}$/) || [''])[0];
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -49,6 +51,6 @@ self.addEventListener('notificationclick', e => {
       c.postMessage({ tipo: 'mi-abrir', de });
       return;
     }
-    await self.clients.openWindow(BASE + (de ? '?chat=' + encodeURIComponent(de) : ''));
+    await self.clients.openWindow(ABRIR + (de ? '?chat=' + encodeURIComponent(de) : ''));
   })());
 });
