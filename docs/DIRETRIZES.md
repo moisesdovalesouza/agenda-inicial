@@ -366,3 +366,9 @@ Valem para o app inteiro.
 - Status com a página fechada (1.62.0): a página manda `pacote.sinal({ visivel, instalado })` a cada 60 s; o servidor (`pacotePresenca`) mostra Ausente 3 min depois do último sinal e Offline depois de "Ao fechar a página" (`CHAT_AO_FECHAR`: na hora, 30 min, 1 h padrão, 2 h, 4 h). App instalado segue a regra do msagem. Ao abrir, "Ao abrir ficar" (padrão Disponível; o antigo "com o último status" vale como Disponível até a pessoa escolher de novo).
 - Toque Inicial (1.62.0, `CHAT_TOQUE.inicial`): Lá (880 Hz) e Mi (1318,5 Hz) em seno, com um gêmeo levemente desafinado e um toque curto de martelo; "chamar atenção" toca duas vezes. Com a página fechada vale o som do sistema; no Android a pessoa pode escolher `mensagem/toque-inicial.wav` nas configurações de notificação do Chrome.
 - Separadores em textos novos da tela: só "-" ou ":" (nunca "·", "/" ou "|").
+
+## Chat no celular: menu, engrenagem e teclado (1.62.1, aprovado em 17/12)
+- O menu de status (.chat-menu) abre com left:0 a partir do status, para caber na tela; no fim, separador e o item "Configurações do chat" (data-ca="config").
+- CHAT_IC.engrenagem: engrenagem de 8 dentes (a anterior parecia um sol). O Termo usa o mesmo desenho.
+- chatViewport(): com o teclado do Android aberto, visualViewport grava --chat-vt (offsetTop) e --chat-vh (height); no celular, .chat-lista e .chat-conv.cel usam top/height dessas variáveis, então o cabeçalho fica no alto e a barra de escrever logo acima do teclado. Se a conversa estava no fim, continua no fim.
+- Teste: testes/teste_menu_status_jsdom.cjs (PC e CEL=1).
