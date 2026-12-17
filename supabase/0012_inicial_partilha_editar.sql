@@ -1,4 +1,4 @@
--- 0012 (Agenda 1.64.0): compartilhar para editar junto. PREPARADA, AINDA NÃO APLICADA: aplicar só com o sim do Moisés.
+-- 0012 (Agenda 1.64.0): compartilhar para editar junto. Aplicada em 17/12/2026, com o sim do Moisés.
 -- Cada agenda continua sendo de uma pessoa só. Quem recebe com "Pode editar" manda a mudança para cá; ela vai na hora
 -- para a cópia de todos que receberam o mesmo item e entra numa fila para o app do dono juntar no original
 -- (o dono reenvia a versão juntada, como já faz hoje). Lista, projeto e registro: as mudanças vão por item
