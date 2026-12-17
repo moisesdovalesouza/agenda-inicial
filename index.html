@@ -256,6 +256,7 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .entry .acts button{width:26px;height:24px;border:0;background:transparent;border-radius:2px;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
 .entry .acts button:hover{background:var(--hover);color:var(--text)}
 .entry .acts svg{width:14px;height:14px}
+.entry .acts button.sec{display:none}
 .entry.done .txt,.entry.cancelled .txt{color:var(--faint)}
 .entry.cancelled .txt{text-decoration:line-through}
 .entry.done .txt{text-decoration:line-through;text-decoration-color:var(--faint)}
@@ -687,6 +688,7 @@ html.cel .emob svg{width:18px;height:18px}
 .folha .fi svg{width:18px;height:18px;color:var(--muted)}
 .folha .fi:disabled{opacity:.4}
 .folha .fi.danger,.folha .fi.danger svg{color:var(--danger)}
+.folha .fh{padding:16px 4px 4px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
 .folha .fpar{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 /* janelas viram folhas no celular */
 html.cel .modal{align-items:flex-end;padding:0}
@@ -1028,6 +1030,30 @@ html.cel .nb-bar .grow,html.cel .nb-bar .nb-dica{display:none}
 .mpop .it{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;min-height:30px;padding:0 8px;border-radius:2px;cursor:pointer;font-size:13px}
 .mpop .it span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpop .it.on,.mpop .it:hover{background:var(--hover)}
+.mpop .it.danger,.mpop .it.danger .ic{color:var(--danger)}
+.tag.compselo svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
+.gatipo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.gatipo label{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
+.gatipo label:has(input:checked){border-color:var(--accent);background:var(--bg2)}
+.gatipo input{margin:0;accent-color:var(--accent)}
+.gasel{display:flex;flex-direction:column;gap:4px;margin:0 0 16px;font-size:13px;color:var(--muted)}
+.gasel select{width:100%;height:32px;color:var(--text)}
+.vbar .vguardar{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px}
+.vbar .vguardar svg{width:16px;height:16px}
+.vbar .vguardar.ok{color:var(--muted)}
+html.cel .vbar .vguardar span{display:none}
+.chat-imgw{position:relative;display:inline-block;max-width:224px}
+.chat-imgw .chat-g{position:absolute;top:4px;right:4px;background:var(--bg);border:1px solid var(--border)}
+.chat-carq-a.chat-g{align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:2px;background:none;border:0;cursor:pointer}
+.chat-imgw .chat-carq-a.chat-g{background:var(--bg);border:1px solid var(--border)}
+.chat-carq-a.chat-g:hover,.chat-carq-a.chat-g:focus-visible{color:var(--text);background:var(--bg2)}
+.compmodo{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.compmodo label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:8px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
+.compmodo label b{display:block;font-weight:500}
+.compreg{list-style:none;margin:0;padding:0}
+.compreg li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;padding:4px 0 4px calc(var(--d,0) * 24px)}
+.compreg li svg{width:14px;height:14px;margin-top:3px}
+.compreg li.done .t{text-decoration:line-through;color:var(--muted)}
 .mpop .none{padding:8px;color:var(--faint);font-size:13px}
 .foot-note{margin-top:var(--s6);padding-top:var(--s2);border-top:1px solid var(--border);font-size:11px;color:var(--faint)}
 /* ---------- Subtarefas ---------- */
@@ -1277,6 +1303,12 @@ button.chat-grupo:hover{color:var(--text)}
 /* chamar atenção: a janela balança, curto */
 @keyframes chat-balanca{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .chat-conv.balanca{animation:chat-balanca .5s ease-in-out}
+.chat.sacode .chat-lado,.chat.sacode .chat-conv{animation:chat-balanca .5s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.chat.sacode .chat-lado,.chat.sacode .chat-conv{animation:none}}
+.chat-avisos{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 8px}
+.chat-avisos .chat-nota{margin:8px 0 0}
+.chat-toque{display:flex;gap:8px}
+.chat-toque select{flex:1;min-width:0}
 .chat-msgs{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 16px;overflow-y:auto;background:var(--bg2)}
 .chat .cm{display:flex;flex-direction:column;align-items:flex-start;max-width:85%}
 .chat .cm.nova{margin-top:8px}
@@ -1300,6 +1332,8 @@ button.chat-grupo:hover{color:var(--text)}
 .chat-cfgc{flex:1;overflow-y:auto;padding-bottom:16px}
 .chat-nota{margin:8px 16px 0;font-size:var(--fs-s);line-height:16px;color:var(--muted)}
 .chat-campo{display:flex;flex-direction:column;gap:4px;padding:4px 16px;font-size:var(--fs-s);color:var(--muted)}
+.chat-campo small{font-size:var(--fs-s);line-height:16px;color:var(--muted)}
+.chat-campo small a{color:inherit;text-decoration:underline}
 .chat-campo input,.chat-campo select{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);color:var(--text);font:inherit;font-size:var(--fs)}
 .chat-op{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 16px;cursor:pointer}
 .chat-op:hover{background:var(--hover)}
@@ -1463,7 +1497,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.61.0';    // versão do programa
+const APP_RELEASE = '1.62.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1503,6 +1537,7 @@ function toast(msg, ms = 2600){ const t = $('#toast'); t.textContent = msg; t.cl
 
 /* ---------------- Ícones ---------------- */
 const I = {
+  guardar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v6.5M5.5 6.5 8 9l2.5-2.5"/><path d="M2.5 9.5v3h11v-3M2.5 9.5h3l1 1.5h3l1-1.5h3"/></svg>',
   layers:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M8 2.5l5.5 3L8 8.5l-5.5-3z"/><path d="M2.5 8.2L8 11.2l5.5-3M2.5 10.9L8 13.9l5.5-3"/></svg>',
   menu:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>',
   bell:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1H3z"/><path d="M6.6 14a1.5 1.5 0 0 0 2.8 0"/></svg>',
@@ -2283,6 +2318,7 @@ function projetoRow(e, opt, cls, depth){
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
   if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
   { const r = respostasDe(e); if (r) meta.push(r); }
+  { const c = !e.parent && compCom('registro_leitura', e); if (c) meta.push(`<span class="tag compselo" title="Compartilhado para ver com ${esc(c)}">${I.team}${esc(c)}</span>`); }
   return `<li class="${cls} projeto" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span><span class="bul" data-act="proj-abrir" data-id="${e.id}" title="Abrir o projeto">${bulletSvg(e)}</span>
     <span class="txt" data-act="e-txt"><b class="tmtp">Projeto</b> <span class="t">${fmtRico(e.text)}</span></span>
@@ -2576,15 +2612,21 @@ function menuEntrada(btn, e){
   const ic = t => bulletSvg({ type: t, status: 'open' });
   const d = depthOf(e), g = irmaosDe(e), i = g.indexOf(e);
   const it = (act, icon, t, kb, extra = '', on = false, off = false) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}${off ? ' style="opacity:.4;pointer-events:none"' : ''}><span class="ic">${icon}</span><span>${t}</span><span class="kb">${kb || ''}</span></div>`;
-  el.innerHTML = `<div class="h">Tipo</div>` + ['task','event','note', ...(e.parent ? TIPOS_LISTA : [])].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
+  // 1.62.0: as ações que não ficam à vista (botões .sec do registro) entram aqui em seções; no celular, a folha já as mostra.
+  const li = btn.closest('.entry'); ui.menuLi = li || null;
+  const secs = li ? [...li.querySelectorAll('.acts button.sec')] : [];
+  const run = b => `<div class="it${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="e-run" data-alvo="${b.dataset.act}"><span class="ic">${b.innerHTML}</span><span>${esc(b.title)}</span><span class="kb"></span></div>`;
+  const secao = (g, nome, extra = '') => { const bs = CEL ? [] : secs.filter(b => b.dataset.g === g); return bs.length || extra ? `<div class="h">${nome}</div>` + bs.map(run).join('') + extra : ''; };
+  const tipoPos = e.date ? `<div class="h">Tipo</div>` + ['task','event','note', ...(e.parent ? TIPOS_LISTA : [])].map(t => it('e-tipo', ic(t), NOME_TIPO[t], '', `data-t="${t}"`, e.type === t)).join('')
     + `<div class="sep"></div><div class="h">Posição e nível</div>`
     + it('e-cima', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5v-9M4.5 7L8 3.5 11.5 7"/></svg>', 'Mover para cima', 'Alt ↑', '', false, i <= 0)
     + it('e-baixo', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5v9M4.5 9L8 12.5 11.5 9"/></svg>', 'Mover para baixo', 'Alt ↓', '', false, i >= g.length - 1)
     + it('e-nivel-mais', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M3 7l2 1.5L3 10"/></svg>', 'Para dentro do item acima', 'Tab · Alt →', '', false, i <= 0 || d >= MAXSUB)
     + it('e-nivel-menos', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h10M7 8h6M7 12h6M5 7L3 8.5 5 10"/></svg>', 'Para o nível de cima', 'Shift Tab · Alt ←', '', false, !d)
     + `<div class="h" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--faint)">Ou arraste pelo símbolo do registro.</div>`
-    + (e.type !== 'event' ? `<div class="sep"></div>` + it('e-vinc-ev', I.link, 'Vincular a evento…', '') : '')
-    + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '');
+    + (e.type === 'numerado' ? `<div class="sep"></div><div class="h">Numeração</div>` + EST_NUM.map(([k, t]) => it('e-numest', '', t, '', `data-k="${k}"`, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '') : '';
+  const vinc = e.date && e.type !== 'event' ? it('e-vinc-ev', I.link, 'Vincular a evento…', '') : '';
+  el.innerHTML = [secao('org', 'Organizar', CEL ? '' : vinc), tipoPos + (CEL ? vinc : ''), secao('data', 'Data e agenda'), secao('fim', 'Encerrar')].filter(Boolean).join('<div class="sep"></div>');
   const r = btn.getBoundingClientRect(), h = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(r.right - el.offsetWidth, innerWidth - el.offsetWidth - 8)) + 'px';
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
@@ -2681,25 +2723,35 @@ function chipsEvento(e){
   for (const id of e.eventos || []){ const v = byId(id); if (v) h += `<a class="fchip" href="#" data-act="ev-abrir" data-id="${id}" title="Evento vinculado">${bulletSvg({ type: 'event', status: 'open' })}<span>${esc(semFmt(v.text))}</span></a>`; }
   return h;
 }
+/* Ações do registro (1.62.0, decisão do Moisés em 17/12): até 5 botões principais à vista e o ⋯ com o resto, em seções.
+   Cada ação: [chave, título, ícone, grupo]. Grupo 'p' fica à vista; os outros ficam no ⋯ (o botão continua no quadro,
+   escondido, para o menu e a folha do celular acionarem a mesma ação). */
+const ACOES_SECOES = [['org', 'Organizar'], ['data', 'Data e agenda'], ['fim', 'Encerrar']];
+function acoesRegistro(e, depth){
+  const a = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen, 'p']];
+  if (e.type === 'task' && e.status === 'open') a.push(['done', 'Concluir', I.check, 'p']);
+  if (e.status === 'done') a.push(['reopen', 'Reabrir', I.sync, 'p']);
+  if (e.type === 'event') a.push(['evento', 'Abrir a página do evento', I.open, 'p']);
+  if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) a.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask, 'p']);
+  if (e.status === 'open') a.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock, 'p']);
+  a.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star, 'p']);
+  a.push(['tag', 'Classificar com tag', I.hash, 'org']);
+  if (e.status === 'open' && e.date) a.push(['attach', 'Anexar arquivo a este registro', I.clip, 'org']);
+  if (!depth && !e.partilha && e.date && !['migrated','scheduled'].includes(e.status)) a.push(['compart', compComTodos(e) ? 'Compartilhado com ' + compComTodos(e) : 'Compartilhar com colegas', I.team, 'org']);
+  if (!depth && e.status === 'open' && e.type !== 'note') a.push(['tomorrow', 'Migrar para o próximo dia útil', I.migrate, 'data']);
+  if (!depth && e.type !== 'note' && gOn() && e.date && !e.gId && e.status === 'open') a.push(['gpush', `Enviar ao Google Agenda (${S.google.calName || 'Cagece'})`, I.g, 'data']);
+  if (e.status === 'open' || e.status === 'cancelled') a.push(['cancel', e.status === 'cancelled' ? 'Restaurar' : 'Cancelar (irrelevante)', I.strike, 'fim']);
+  a.push(['del', 'Excluir', I.trash, 'fim']);
+  a.push(['mais', 'Mais ações: organizar, tipo, posição, data e encerrar', I.dots, 'p']);
+  return a;
+}
 function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
   if (e.termo) return termoRow(e, opt, cls, depth);
   if (e.type === 'projeto') return projetoRow(e, opt, cls, depth);
-  const acts = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen]];
-  if (e.type === 'task' && e.status === 'open') acts.push(['done','Concluir',I.check]);
-  if (e.status === 'done') acts.push(['reopen','Reabrir',I.sync]);
-  if (!['migrated','scheduled','cancelled'].includes(e.status) && depth < MAXSUB) acts.push(['sub', `Adicionar item dentro (nível ${depth + 1} de ${MAXSUB}): subtarefa, nota ou evento`, I.subtask]);
-  if (e.type === 'event') acts.push(['evento', 'Abrir a página do evento', I.open]);
-  if (!depth && e.status === 'open' && e.type !== 'note') acts.push(['tomorrow','Migrar para o próximo dia útil',I.migrate]);
-  if (e.status === 'open') acts.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock]);
-  if (e.status === 'open' && e.date) acts.push(['attach','Anexar arquivo a esta tarefa',I.clip]);
-  acts.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star], ['tag','Classificar com tag',I.hash]);
-  if (e.date) acts.push(['mais','Tipo, posição e nível',I.dots]);
-  if (!depth && e.type !== 'note' && gOn() && e.date && !e.gId && e.status === 'open') acts.push(['gpush',`Enviar ao Google Agenda (${S.google.calName || 'Cagece'})`,I.g]);
-  if (e.status === 'open' || e.status === 'cancelled') acts.push(['cancel', e.status === 'cancelled' ? 'Restaurar' : 'Cancelar (irrelevante)', I.strike]);
-  acts.push(['del','Excluir',I.trash]);
+  const acts = acoesRegistro(e, depth);
   const meta = [];
   const pr = progressOf(e);
   if (pr) meta.push(`<span class="tag ${pr.done === pr.total ? '' : 'acc'}" title="Subtarefas concluídas">${pr.done}/${pr.total}</span>`);
@@ -2709,6 +2761,7 @@ function entryRow(e, opt = {}){
   if (e.gId) meta.push('<span class="tag g" title="Sincronizado com o Google Agenda">Google</span>');
   if (e.partilha) meta.push(`<span class="tag pdtag" title="${e.partilha.modo === 'designado' ? 'Designado' : 'Pedido aceito'} por ${esc(e.partilha.deNome || '')}${e.partilha.cancelado ? ' (cancelado por quem enviou)' : ''}">de ${esc(String(e.partilha.deNome || '').split(' ')[0])}${e.partilha.cancelado ? ' · cancelado' : ''}</span>`);
   { const r = respostasDe(e); if (r) meta.push(r); }
+  { const c = !e.parent && compCom('registro_leitura', e); if (c) meta.push(`<span class="tag compselo" title="Compartilhado para ver com ${esc(c)}">${I.team}${esc(c)}</span>`); }
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
@@ -2719,7 +2772,7 @@ function entryRow(e, opt = {}){
     <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}${e.dataFim ? ' → ' + shortDate(e.dataFim) : ''}</span>` : ''}<span class="t">${fmtRico(e.text)}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length || chipsEvento(e) ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${chipsEvento(e)}${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
-    <span class="acts">${acts.map(([a,t,ic]) => `<button data-act="e-${a}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
+    <span class="acts">${acts.map(([a, t, ic, g]) => `<button data-act="e-${a}" title="${t}"${g !== 'p' ? ` class="sec" data-g="${g}"` : ''}>${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
   </li>`;
 }
 /* Item do Termo como registro: o tipo à frente, o número do processo e o cliente discretos; ações do Termo. */
@@ -3228,7 +3281,7 @@ VIEWS.lista = () => {
     if (ui.hideDone && it.done) return '';
     const sub = items.slice(i + 1, listRange(items, i));
     const pr = sub.length ? `<span class="tag ${sub.every(x => x.done) ? '' : 'acc'}" title="Subitens concluídos">${sub.filter(x => x.done).length}/${sub.length}</span>` : '';
-    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
+    return `<div class="check ${it.done ? 'done' : ''}" data-iid="${it.id}" style="--d:${it.level || 0}">${hasKids ? `<button class="tog ${it.collapsed ? '' : 'open'}" data-act="li-fold" title="${it.collapsed ? 'Expandir' : 'Recolher'} subitens">${I.chev}</button>` : ''}<input type="checkbox" data-act="li-toggle" ${it.done ? 'checked' : ''}><span class="txt" contenteditable="${CEL ? 'false' : 'true'}" data-li-edit data-cru="${esc(it.text)}">${fmtTexto(esc(it.text))}</span><span class="meta">${(f => f ? `<a class="fchip" href="#" data-act="nb-anexo" data-fid="${f.id}" title="Visualizar ${esc(f.name)}">${I.clip}<span>${esc(tituloDe(f))}</span></a>` : '')(it.arq && S.files.find(x => x.id === it.arq))}${tagsTexto(it.text).map(t => tagChip(t)).join('')}${hasKids && it.collapsed ? `<span class="tag fold" data-act="li-fold">+${sub.length}</span>` : pr}</span>${CEL ? `<button class="lmob" data-act="li-folha" aria-label="Ações do item">${I.dots}</button>` : ''}<span class="ops">${(it.level || 0) < MAXSUB ? `<button data-act="li-sub" title="Adicionar subitem (nível ${(it.level || 0) + 1} de ${MAXSUB})">${I.subtask}</button>` : ''}<button data-act="li-del" title="Excluir">${I.trash}</button></span></div>`;
   }).join('');
   return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn icon ghost" data-act="comp-modal" data-tipo="lista" title="Compartilhar com colegas (só leitura)">${I.team}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
@@ -4412,7 +4465,7 @@ function sinoAtualizar(){
   $$('.sino').forEach(b => { const c = b.querySelector('.nb'); if (c){ c.textContent = n > 99 ? '99+' : n; c.hidden = !n; } b.title = n ? `Notificações (${n} nova${n === 1 ? '' : 's'})` : 'Notificações'; });
   if (NT.aberto) sinoDesenhar();
   if (CEL){ renderTabbar(); const m = $('#mavisos'); if (m) m.innerHTML = sinoConteudo(); }
-  if ('setAppBadge' in navigator){ try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){} }
+  chatSelo();
 }
 const sinoBtn = () => { const n = sinoContagem(); return `<button class="btn icon ghost sino" data-act="sino" title="Notificações" aria-label="Notificações">${I.bell}<span class="nb" ${n ? '' : 'hidden'}>${n > 99 ? '99+' : n}</span></button>`; };
 const NT_ICONE = { pend: () => I.migrate, event: () => bulletSvg({ type: 'event', status: 'open' }), futuro: () => I.list, ponto: () => I.clock, versao: () => I.dl, entrou: () => I.team, funcao: () => I.team, removido: () => I.team, convite: () => I.mail };
@@ -5711,6 +5764,7 @@ async function cloudLogout(){
   if (!confirm('Sair da conta nesta agenda? Os dados continuam neste computador e na nuvem; só a sincronização para.')) return;
   if (CLOUD.via !== 'ponte'){ try { await (await cloudClient()).auth.signOut(); } catch(e){} }
   try { localStorage.removeItem(PONTE_KEY); } catch(e){}
+  if (typeof chatDesinscrever === 'function' && chatLer('avisos', false)) await chatDesinscrever();
   CLOUD.user = null; CLOUD.via = 'direto'; ui.chaveNova = ''; CLOUD.state = 'off'; SYNC = { sent: {}, pulled: '1970-01-01T00:00:00Z' }; saveSync();
   try { const p = JSON.parse(localStorage.getItem(syncKey('')) || '{}'); delete p.user; localStorage.setItem(syncKey(''), JSON.stringify(p)); } catch(e){}
   marcarConta(null); render(); mostrarPortao();
@@ -6216,7 +6270,8 @@ const CHAT_URL = 'https://canny-clam-396.convex.cloud';
 const CHAT_K = 'agendaInicial.chat';
 const CHAT = { cli: null, api: null, dono: '', entrando: false, pronto: false, aviso: '', contatos: null, eu: null, aberto: false, abas: [], conv: {}, subs: {}, filtro: 'todos', busca: '', menu: false, tentativa: 0, vivo: 0,
   tela: 'lista', verFora: false, pisca: {}, balanca: null, vistas: new Set(), naoAntes: null, desde: Date.now(), entrada: false,
-  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes' },
+  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'online', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes',
+    avisoDisponivel: 'som', avisoInvisivel: 'som', avisoAusente: 'silencioso', avisoOcupado: 'silencioso', avisoFechado: 'silencioso', aoFechar: 60, toque: 'inicial', vibrar: true, alertaTela: true },
   secoes: [], aba: 'todos', fechados: ['todos/offline', 'colegas/offline', 'amigos/offline'],
   cartao: null, cartaoDados: undefined, cartaoAncora: null, cartaoMsg: '' };
 const CHAT_ST = { online: 'Disponível', away: 'Ausente', busy: 'Ocupado', invisible: 'Invisível', offline: 'Offline' };
@@ -6299,7 +6354,7 @@ async function chatIniciar(){
       await chatEntrarCom(cred);
     }
     CHAT.cli.setAuth(chatToken);
-    CHAT.subs.contatos = CHAT.cli.onUpdate(CHAT.api.pacote.contatos, {}, r => { CHAT.contatos = (r && r.contatos) || []; CHAT.offline = !!(r && r.offline); CHAT.aviso = ''; chatNovidades(); chatRender(); chatLidas(); }, () => {});
+    CHAT.subs.contatos = CHAT.cli.onUpdate(CHAT.api.pacote.contatos, {}, r => { CHAT.contatos = (r && r.contatos) || []; CHAT.offline = !!(r && r.offline); CHAT.aviso = ''; chatNovidades(); chatRender(); chatLidas(); chatSelo(); }, () => {});
     CHAT.subs.eu = CHAT.cli.onUpdate(CHAT.api.pacote.meuStatus, {}, r => { CHAT.eu = r; chatEntrada(); chatRender(); }, () => {});
     CHAT.subs.secoes = CHAT.cli.onUpdate(CHAT.api.pacote.secoes, {}, r => { CHAT.secoes = r || []; chatRender(); }, () => {});
     CHAT.subs.prefs = CHAT.cli.onUpdate(CHAT.api.pacote.preferencias, {}, r => { if (r) CHAT.prefs = { ...CHAT.prefs, ...r }; CHAT.prefsOk = true; chatEntrada(); chatRender(); }, () => {});
@@ -6308,8 +6363,14 @@ async function chatIniciar(){
     CHAT.pronto = true; CHAT.aviso = 'Carregando contatos…';
     chatRenovarColegas();
     clearInterval(CHAT.timer);
-    CHAT.timer = setInterval(() => { if (document.visibilityState === 'visible' && CHAT.cli) CHAT.cli.mutation(CHAT.api.userStatus.updateLastSeen, {}).catch(() => {}); }, 60000);
+    // Sinal de página aberta a cada minuto, também escondida: sem ele por 3 min, a página conta como fechada
+    // (Ausente, depois Offline, conforme "Ao fechar a página"). Instalada como app, vale a regra do msagem.
+    const sinal = () => { if (CHAT.cli) CHAT.cli.mutation(CHAT.api.pacote.sinal, { visivel: document.visibilityState === 'visible', instalado: chatInstalada() }).catch(() => {}); };
+    sinal();
+    CHAT.timer = setInterval(sinal, 60000);
     CHAT.abas.filter(a => !a.min).forEach(a => chatAssinar(a.id));
+    if (chatAvisosLigados()) chatInscrever(false).catch(() => {});
+    if (CHAT.abrirCom){ const x = CHAT.abrirCom; CHAT.abrirCom = null; chatAbrirCom(x); }
   } catch(e){
     console.warn('chat', e);
     CHAT.pronto = false; CHAT.aviso = 'Não foi possível entrar no chat agora. Tento de novo em instantes.';
@@ -6328,6 +6389,7 @@ async function chatRenovarColegas(){
   try { const cred = await chatCredencial(); if (cred) await CHAT.cli.action(CHAT.api.pacote.atualizar, cred); } catch(e){}
 }
 function chatSair(){
+  if (chatLer('avisos', false)) chatDesinscrever();
   Object.values(CHAT.subs).forEach(u => { try { u(); } catch(e){} });
   CHAT.subs = {}; CHAT.conv = {}; CHAT.contatos = null; CHAT.eu = null; CHAT.pronto = false; CHAT.dono = ''; CHAT.entrada = false; CHAT.prefsOk = false; CHAT.naoAntes = null; CHAT.pisca = {}; CHAT.cartao = null; CHAT.cartaoDados = undefined;
   clearInterval(CHAT.timer); try { localStorage.removeItem(CHAT_K + '.tokens'); } catch(e){}
@@ -6457,19 +6519,78 @@ function chatArquivoHtml(m){
   if (!a) return `<span class="cmt carq">Arquivo: ${esc(m.arquivo || 'anexo')}</span>`;
   if (a.audio || /^audio\//.test(a.tipo)) return chatPlayerHtml(m);
   const dados = `data-ca="anexo" data-u="${esc(a.url || '')}" data-n="${esc(a.nome)}" data-t="${esc(a.tipo || '')}"`;
-  if (/^image\//.test(a.tipo) && a.url) return `<button type="button" class="chat-img" ${dados} title="${esc('Abrir ' + a.nome)}" aria-label="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></button>`;
+  const guardar = `<button type="button" class="chat-carq-a chat-g" data-ca="guardar" data-u="${esc(a.url || '')}" data-n="${esc(a.nome)}" data-t="${esc(a.tipo || '')}" title="${esc('Guardar na agenda: ' + a.nome)}" aria-label="${esc('Guardar na agenda: ' + a.nome)}">${CHAT_IC.guardar}</button>`;
+  if (/^image\//.test(a.tipo) && a.url) return `<span class="chat-imgw"><button type="button" class="chat-img" ${dados} title="${esc('Abrir ' + a.nome)}" aria-label="${esc('Abrir ' + a.nome)}"><img src="${esc(a.url)}" alt="${esc(a.nome)}" loading="lazy"></button>${guardar}</span>`;
   const pdf = a.tipo === 'application/pdf', sub = `${esc((a.nome.split('.').pop() || '').toUpperCase().slice(0, 6))} · ${chatTam(a.tamanho)}`;
   if (!a.url) return `<span class="chat-carq"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></span>`;
-  return `<span class="chat-carq"><button type="button" class="chat-carq-abrir" ${dados} title="${esc('Abrir ' + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></button><a class="chat-carq-a" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" download="${esc(a.nome)}" title="${esc('Baixar ' + a.nome)}" aria-label="${esc('Baixar ' + a.nome)}">${CHAT_IC.baixar}</a></span>`;
+  return `<span class="chat-carq"><button type="button" class="chat-carq-abrir" ${dados} title="${esc('Abrir ' + a.nome)}"><span class="chat-carq-ic">${pdf ? I.pdf : I.clip}</span><span class="chat-carq-t"><span class="chat-carq-n">${esc(a.nome)}</span><span class="csub">${sub}</span></span></button><a class="chat-carq-a" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" download="${esc(a.nome)}" title="${esc('Baixar ' + a.nome)}" aria-label="${esc('Baixar ' + a.nome)}">${CHAT_IC.baixar}</a>${guardar}</span>`;
 }
 /* Anexo do chat no leitor da agenda: traz uma cópia para a memória e abre por cima da página (sem sair dela). */
 const CHAT_EXT = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mpeg': 'mp3', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'text/plain': 'txt' };
-function chatAbrirAnexo(d){
+function chatItemDe(d){
   const url = d.u || '';
-  if (!/^(https:|blob:)/.test(url)) return;
+  if (!/^(https:|blob:)/.test(url)) return null;
   let nome = d.n || 'anexo';
   if (!/\.[a-z0-9]{1,5}$/i.test(nome) && CHAT_EXT[(d.t || '').split(';')[0]]) nome += '.' + CHAT_EXT[(d.t || '').split(';')[0]];
-  openViewer([{ name: nome, chatUrl: url, chatTipo: d.t || '', origem: 'anexo do chat' }], 0);
+  return { name: nome, chatUrl: url, chatTipo: d.t || '', origem: 'anexo do chat' };
+}
+function chatAbrirAnexo(d){ const it = chatItemDe(d); if (it) openViewer([it], 0); }
+/* Guardar na agenda um anexo recebido no chat: vai para Arquivos (pasta e nuvem) e, se quiser,
+   fica anexado também a um registro, projeto, caderno ou lista. */
+const GA = { item: null, tipo: '' };
+const GA_TIPOS = [['', 'Só em Arquivos'], ['registro', 'Registro'], ['projeto', 'Projeto'], ['caderno', 'Caderno'], ['lista', 'Lista']];
+const GA_ROTULO = { registro: 'Qual registro', projeto: 'Qual projeto', caderno: 'Qual caderno', lista: 'Qual lista' };
+const GA_VAZIO = { registro: 'Ainda não há registros com data.', projeto: 'Ainda não há projetos.', caderno: 'Ainda não há cadernos.', lista: 'Ainda não há listas.' };
+const gaGuardado = it => it && (S.files.find(f => f.id === it.guardado) || S.files.find(f => f.deChat && f.deChat === it.chatUrl && f.kind !== 'caderno')) || null;
+function gaItens(t){
+  if (t === 'registro'){
+    const h = today(), dist = d => Math.abs(new Date(d + 'T12:00') - new Date(h + 'T12:00'));
+    return S.entries.filter(e => !e.parent && !e.termo && e.date && e.type !== 'projeto' && !['migrated', 'scheduled', 'cancelled'].includes(e.status))
+      .sort((a, b) => dist(a.date) - dist(b.date) || (a.time || '99').localeCompare(b.time || '99')).slice(0, 200)
+      .map(e => ({ id: e.id, nome: `${shortDate(e.date)}${e.time ? ' ' + e.time : ''} - ${semRef(semFmt(e.text))}` }));
+  }
+  if (t === 'projeto') return S.entries.filter(e => e.type === 'projeto' && !e.termo && e.status !== 'cancelled').map(e => ({ id: e.id, nome: semRef(semFmt(e.text)) }));
+  if (t === 'caderno') return notebooks().map(f => ({ id: f.id, nome: f.title || f.name }));
+  if (t === 'lista') return S.lists.map(l => ({ id: l.id, nome: l.title || 'Sem título' }));
+  return [];
+}
+function gaAbrir(item){ if (!item) return; GA.item = item; GA.tipo = ''; gaDesenhar(); }
+function gaDesenhar(){
+  const it = GA.item, t = GA.tipo, its = t ? gaItens(t) : [], ja = gaGuardado(it);
+  const onde = temLocal() ? 'na pasta Agenda Inicial' + (nuvemAtiva() ? ' e no ' + NUV_NOME[nuvemProv()] : '') : nuvemAtiva() ? 'no ' + NUV_NOME[nuvemProv()] : '';
+  const aviso = ja ? `Este arquivo já está em Arquivos${onde ? ', ' + onde : ''}. Escolha onde mais ele deve aparecer.`
+    : onde ? `O arquivo fica em Arquivos, ${onde}. Se quiser, ele aparece também em um registro, projeto, caderno ou lista.`
+    : CEL ? 'Para guardar pelo celular, conecte uma nuvem em Ajustes: Sincronização.' : 'Ao guardar, a agenda pede para conectar a pasta Agenda Inicial deste computador.';
+  modal(`<div class="gam"><div class="kicker">${esc(it.name)}</div><h3>Guardar na agenda</h3><p>${aviso}</p>
+    <div class="gatipo" role="radiogroup" aria-label="Anexar também a">${GA_TIPOS.filter(([k]) => !(ja && !k)).map(([k, n]) => `<label><input type="radio" name="ga-tipo" value="${k}" ${k === t ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    ${t ? (its.length ? `<label class="gasel"><span>${GA_ROTULO[t]}</span><select class="inp" id="ga-alvo">${its.map(x => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select></label>` : `<div class="empty">${GA_VAZIO[t]}</div>`) : ''}
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="ga-ok" ${(t && !its.length) || (ja && !t) || (!onde && CEL) ? 'disabled' : ''}>${ja ? 'Anexar' : 'Guardar'}</button></div></div>`);
+  if (ja && !t){ GA.tipo = 'registro'; return gaDesenhar(); }
+}
+async function gaGuardar(){
+  const it = GA.item, t = GA.tipo, sel = $('#ga-alvo'), alvo = t && sel ? sel.value : '';
+  if (!it || (t && !alvo)) return;
+  const nomeAlvo = t && sel ? sel.options[sel.selectedIndex].textContent : '';
+  const b = $('#modalbox [data-act="ga-ok"]'); if (b){ b.disabled = true; b.textContent = 'Guardando…'; }
+  const e = t === 'registro' ? byId(alvo) : null;
+  let rec = gaGuardado(it), novo = false;
+  if (!rec){
+    let file;
+    try { file = it.file || await chatBaixarAnexo(it); } catch(er){ closeModal(); toast(er.message); return; }
+    const criados = await uploadFiles([file], e ? (e.date || '') : '', e ? e.id : '', t === 'caderno' ? alvo : '');
+    rec = criados && criados[0];
+    if (!rec){ closeModal(); return; }
+    rec.deChat = it.chatUrl; novo = true;
+  } else {
+    if (e && !(rec.entries || []).includes(e.id)) rec.entries = (rec.entries || []).concat(e.id);
+    if (t === 'caderno' && !(rec.cadernos || []).includes(alvo)) rec.cadernos = (rec.cadernos || []).concat(alvo);
+  }
+  it.guardado = rec.id;
+  if (t === 'projeto'){ const p = byId(alvo); if (p && !(p.vinculos || []).some(v => v.t === 'arquivo' && v.id === rec.id)) p.vinculos = (p.vinculos || []).concat({ t: 'arquivo', id: rec.id }); }
+  if (t === 'lista'){ const l = S.lists.find(x => x.id === alvo); if (l && !l.items.some(i => i.arq === rec.id)){ l.items.push({ id: uid(), text: tituloDe(rec) || rec.name, done: false, level: 0, arq: rec.id }); l.updatedAt = Date.now(); } }
+  closeModal(); save();
+  toast(t ? `${novo ? 'Guardado em Arquivos e anexado' : 'Anexado'} a ${t === 'lista' ? 'lista' : t === 'caderno' ? 'caderno' : t === 'projeto' ? 'projeto' : 'registro'}: ${nomeAlvo}.` : 'Guardado em Arquivos.');
+  const vb = $('#vbar [data-act="v-guardar"]'); if (vb && V.list[V.i] === it){ vb.classList.add('ok'); vb.title = 'Já está na agenda: anexar a outro lugar'; const sp = vb.querySelector('span'); if (sp) sp.textContent = 'Guardado'; }
 }
 async function chatBaixarAnexo(item){
   let r;
@@ -6507,6 +6628,7 @@ async function chatGravarAudio(sec){
 
 /* --- tela (o campo de texto, a busca e a mensagem pessoal não são refeitos enquanto se escreve) --- */
 const CHAT_IC = {
+  guardar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v6.5M5.5 6.5 8 9l2.5-2.5"/><path d="M2.5 9.5v3h11v-3M2.5 9.5h3l1 1.5h3l1-1.5h3"/></svg>',
   chat: '<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
   menos: '<svg viewBox="0 0 16 16"><path d="M4 8h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
@@ -6535,19 +6657,154 @@ function chatVisiveis(){
   return (CHAT.contatos || []).filter(c => (p.amigos || c.tipo !== 'amigo') && (p.semConta || c.userId) && (c.tipo === 'amigo' || !c.tags.length || c.tags.some(t => !p.lugaresOcultos.includes(t))));
 }
 const chatTags = () => [...new Set((CHAT.contatos || []).flatMap(c => c.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-/** Som curto e discreto: duas notas para mensagem nova, quatro para chamar atenção. */
-function chatSom(tipo){
-  if (!CHAT.prefs.som) return;
+/* --- Avisos do chat (etapa 4, 17/12): a mesma regra do msagem, ajustável nas configurações. Disponível e Invisível tocam
+   e vibram; Ausente e Ocupado só dão aviso silencioso; Offline, nada. Fora da página, o aviso vem de um registro próprio
+   (mensagem/sw.js, "Mensagem Inicial"), separado dos avisos da agenda; o servidor (msagem/convex/pacoteAvisos.ts) aplica a
+   mesma regra. Com a página na frente, quem avisa é o próprio chat (toque escolhido, vibração e balanço). --- */
+const CHAT_VAPID = 'BGndOru3jkh3Jb_qDEm2PUiscjL68sweafB-rBVsJkbYXms0g0QWEZTH7NmiPELKlmG7w8ZEZ9Uq3fH89rR1Qr0';
+const CHAT_MODOS = [['som', 'Tocar e vibrar'], ['silencioso', 'Só aviso silencioso'], ['nada', 'Nada']];
+const CHAT_TOQUES = [['inicial', 'Inicial (do Pacote)'], ['sino', 'Sino'], ['gota', 'Gota'], ['pulso', 'Pulso']];
+/** Ao fechar a página (sem app instalado): minutos como Ausente antes de aparecer Offline. */
+const CHAT_AO_FECHAR = [[0, 'Ficar offline na hora'], [30, 'Ausente por 30 min, depois offline'], [60, 'Ausente por 1 h, depois offline'], [120, 'Ausente por 2 h, depois offline'], [240, 'Ausente por 4 h, depois offline']];
+/** A Agenda roda como app instalado? */
+const chatInstalada = () => !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
+const CHAT_AVST = [['avisoDisponivel', 'online', 'Disponível'], ['avisoInvisivel', 'invisible', 'Invisível'], ['avisoAusente', 'away', 'Ausente'], ['avisoOcupado', 'busy', 'Ocupado'], ['avisoFechado', 'fechado', 'offline com a página fechada']];
+/** Notas de cada toque: [frequência, início, duração, forma, frequência final, volume]. Diferentes do som do msagem.
+    "inicial": o toque do Pacote, igual no Termo (src/lib/chat/avisos.ts): lá e mi em seno puro, cada nota com uma gêmea
+    levemente desafinada e um toque curto e baixo no agudo. */
+const CHAT_TOQUE = {
+  inicial: [
+    [880, 0, 0.55, 'sine'], [881.8, 0, 0.55, 'sine', 0, 0.45], [3520, 0, 0.04, 'sine', 0, 0.2],
+    [1318.5, 0.13, 0.75, 'sine'], [1321.2, 0.13, 0.75, 'sine', 0, 0.45], [5274, 0.13, 0.04, 'sine', 0, 0.15],
+  ],
+  sino: [[1318, 0, 0.6, 'triangle'], [1760, 0.12, 0.5, 'triangle']],
+  gota: [[1600, 0, 0.14, 'sine', 700], [1250, 0.16, 0.12, 'sine', 600]],
+  pulso: [[740, 0, 0.07, 'square'], [740, 0.11, 0.07, 'square'], [988, 0.22, 0.09, 'square']],
+};
+const CHAT_VIBRA = { mensagem: [120, 60, 120], atencao: [300, 100, 300, 100, 600] };
+/** Como avisar no meu status de agora (mesma regra do servidor). */
+function chatModo(){
+  const s = (CHAT.eu && CHAT.eu.status) || 'online';
+  if (s === 'offline') return 'nada';
+  const k = (CHAT_AVST.find(x => x[1] === s) || CHAT_AVST[0])[0];
+  return CHAT.prefs[k] || 'som';
+}
+/** Toque do chat: uma vez para mensagem nova, duas (mais forte) para chamar atenção. */
+function chatSom(tipo, toque, forcar){
+  if (!forcar && !CHAT.prefs.som) return;
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    (tipo === 'atencao' ? [660, 520, 660, 520] : [880, 1175]).forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
-      o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.12);
+    const notas = CHAT_TOQUE[toque || CHAT.prefs.toque] || CHAT_TOQUE.inicial, vezes = tipo === 'atencao' ? 2 : 1;
+    let fim = 0;
+    for (let r = 0; r < vezes; r++) notas.forEach(([f, ini, dur, forma, f2, vol]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + r * 0.45 + ini;
+      const pico = (forma === 'square' ? 0.03 : 0.09) * (vol || 1) * (tipo === 'atencao' ? 1.4 : 1);
+      o.type = forma; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+      fim = Math.max(fim, r * 0.45 + ini + dur);
     });
-    setTimeout(() => ac.close(), 800);
+    setTimeout(() => ac.close(), (fim + 0.3) * 1000);
   } catch(e){}
+}
+/** Mensagem nova ou chamada de atenção: som, vibração e alerta na tela, conforme o meu status e as configurações. */
+function chatAlertar(tipo){
+  const modo = chatModo(), ativa = document.visibilityState === 'visible' && document.hasFocus();
+  // Página fora de foco com os avisos ligados neste aparelho: quem toca é o aviso do sistema (sem som em dobro).
+  if (modo === 'som' && (ativa || !chatAvisosLigados())){
+    chatSom(tipo);
+    if (CEL && CHAT.prefs.vibrar && navigator.vibrate){ try { navigator.vibrate(CHAT_VIBRA[tipo] || CHAT_VIBRA.mensagem); } catch(e){} }
+  }
+  if (CHAT.prefs.alertaTela && modo !== 'nada'){
+    if (!ativa) chatPiscarTitulo(tipo);
+    if (tipo === 'atencao') chatSacudir();
+  }
+  chatSelo();
+}
+/** Título da aba piscando até a pessoa voltar para a agenda. */
+function chatPiscarTitulo(tipo){
+  const txt = tipo === 'atencao' ? 'Chamaram a sua atenção' : 'Nova mensagem no chat';
+  if (CHAT.tituloTimer){ CHAT.tituloTxt = txt; return; }
+  CHAT.tituloOrig = document.title; CHAT.tituloTxt = txt; let i = 0;
+  document.title = txt;
+  CHAT.tituloTimer = setInterval(() => { document.title = i++ % 2 ? CHAT.tituloOrig : CHAT.tituloTxt; }, 1000);
+}
+function chatPararTitulo(){
+  if (!CHAT.tituloTimer) return;
+  clearInterval(CHAT.tituloTimer); CHAT.tituloTimer = null;
+  document.title = CHAT.tituloOrig;
+}
+window.addEventListener('focus', chatPararTitulo);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.hasFocus()) chatPararTitulo(); });
+/** Balança o chat inteiro (o navegador não deixa sacudir a janela do sistema). */
+function chatSacudir(){
+  const r = $('#chat'); if (!r) return;
+  r.classList.remove('sacode'); void r.offsetWidth; r.classList.add('sacode');
+  setTimeout(() => r.classList.remove('sacode'), 1100);
+}
+/** Mensagens não lidas do chat (contatos visíveis). */
+function chatNaoLidas(){
+  try { return CHAT.offline || !CHAT.contatos ? 0 : chatVisiveis().reduce((s, c) => s + (c.naoLidas || 0), 0); } catch(e){ return 0; }
+}
+/** Número no ícone do app: avisos da agenda mais mensagens não lidas do chat. */
+function chatSelo(){
+  if (!('setAppBadge' in navigator)) return;
+  let n = chatNaoLidas(); try { n += sinoContagem(); } catch(e){}
+  try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e){}
+}
+/* Avisos neste aparelho (inscrição própria; liga e desliga por aparelho, a regra por status vale em todos). */
+const chatPodeAvisar = () => /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const chatAvisosLigados = () => chatPodeAvisar() && Notification.permission === 'granted' && !!chatLer('avisos', false);
+function chatChave64(b){
+  const s = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+async function chatInscrever(pedir){
+  if (!chatPodeAvisar() || !CHAT.cli) return false;
+  if (Notification.permission !== 'granted'){
+    if (!pedir) return false;
+    if (await Notification.requestPermission() !== 'granted') return false;
+  }
+  const reg = await navigator.serviceWorker.register('mensagem/sw.js', { scope: 'mensagem/' });
+  const sw = reg.installing || reg.waiting || reg.active;
+  if (sw && sw.state !== 'activated') await new Promise(ok => { const f = () => { if (sw.state === 'activated'){ sw.removeEventListener('statechange', f); ok(); } }; sw.addEventListener('statechange', f); setTimeout(ok, 10000); });
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chatChave64(CHAT_VAPID) }));
+  const j = sub.toJSON();
+  await CHAT.cli.mutation(CHAT.api.pacote.inscreverAvisos, { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, app: 'agenda' });
+  chatGravar('avisos', true);
+  return true;
+}
+/** Desliga os avisos neste aparelho (também ao sair da conta ou trocar de pessoa). */
+async function chatDesinscrever(){
+  chatGravar('avisos', false);
+  try {
+    const reg = chatPodeAvisar() && await navigator.serviceWorker.getRegistration('mensagem/');
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (sub){ if (CHAT.cli) await CHAT.cli.mutation(CHAT.api.pacote.cancelarAvisos, { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
+  } catch(e){}
+}
+function chatAvisosLinha(){
+  let est, bt = '';
+  if (!chatPodeAvisar()) est = /iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, os avisos só aparecem com a agenda instalada na tela de início.' : 'Este navegador não mostra avisos fora da página.';
+  else if (Notification.permission === 'denied') est = 'O navegador bloqueou os avisos desta página. Libere nas permissões do site e volte aqui.';
+  else if (chatAvisosLigados()){ est = 'Ligados neste aparelho. Chegam com o nome e o ícone Mensagem Inicial, separados dos avisos da agenda.'; bt = '<button class="btn" data-ca="avisos-desligar">Desligar</button>'; }
+  else { est = 'Desligados neste aparelho. Ao ligar, o navegador pede a sua permissão.'; bt = '<button class="btn primary" data-ca="avisos-ligar">Ligar avisos</button>'; }
+  return `<div class="chat-avisos"><p class="chat-nota">${est}</p>${bt}</div>`;
+}
+/** Abre a conversa com quem mandou (clique no aviso do sistema ou endereço ?chat=). */
+function chatAbrirCom(id){
+  if (!/^[\w-]{1,64}$/.test(id || '')) return;
+  if (!CHAT.pronto){ CHAT.abrirCom = id; return; }
+  CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id);
+  CHAT.aberto = true; chatRender(); chatLidas();
+}
+if (EMB_Q.get('chat') && !EMB_Q.has('embutido')){
+  CHAT.abrirCom = EMB_Q.get('chat');
+  try { const u = new URL(location.href); u.searchParams.delete('chat'); history.replaceState(history.state, '', u); } catch(e){}
+}
+if ('serviceWorker' in navigator && !EMB_Q.has('embutido')){
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data || {}; if (d.tipo === 'mi-abrir') chatAbrirCom(d.de); });
+  try { navigator.serviceWorker.startMessages(); } catch(e){}
 }
 function chatRaiz(){
   let r = $('#chat');
@@ -6626,7 +6883,8 @@ function chatRenderConfig(box, ver){
     <p class="chat-nota">Valem na Agenda, no Termo e em todos os seus aparelhos.</p>
     <h4 class="chat-grupo">Você</h4>
     <label class="chat-campo"><span>Mensagem pessoal</span><input data-cfg="recado" maxlength="80" value="${esc((CHAT.eu && CHAT.eu.statusMessage) || '')}" placeholder="Aparece sob o seu nome para colegas e amigos"></label>
-    <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['ultimo', 'Com o último status usado'], ['online', 'Disponível'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['online', 'Disponível'], ['ultimo', 'Com o último status usado'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="chat-campo"><span>Ao fechar a página</span><select data-cfg="aoFechar">${CHAT_AO_FECHAR.map(([v, n]) => `<option value="${v}" ${+p.aoFechar === v ? 'selected' : ''}>${n}</option>`).join('')}</select><small>Vale com a Agenda ou o Termo abertos no navegador. Instalados como app, você fica como no msagem: Ausente depois de 10 min.</small></label>
     ${chatChave('mostrarVisto', 'Mostrar quando estive online', 'No seu cartão: “online há 20 min”. Não diz se você viu a conversa', p.mostrarVisto)}
     <h4 class="chat-grupo">Lista</h4>
     <label class="chat-campo"><span>Aba Todos</span><select data-cfg="todos">${[['secoes', 'Por seções (Trabalho e Amigos)'], ['status', 'Só Disponíveis e Offline']].map(([v, n]) => `<option value="${v}" ${p.todos === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -6637,7 +6895,13 @@ function chatRenderConfig(box, ver){
     ${tags.length ? '<p class="chat-nota">Lugares na lista</p>' + tags.map(t => chatChave('lugar', t, '', !p.lugaresOcultos.includes(t), t)).join('') : ''}
     <h4 class="chat-grupo">Conversas</h4>
     ${chatChave('enterEnvia', 'Enter envia a mensagem', p.enterEnvia ? 'Shift+Enter quebra a linha' : 'Ctrl+Enter envia; Enter quebra a linha', p.enterEnvia)}
-    ${chatChave('som', 'Som ao chegar mensagem', 'Também ao chamarem a sua atenção', p.som)}
+    <h4 class="chat-grupo">Avisos</h4>
+    ${chatAvisosLinha()}
+    ${CHAT_AVST.map(([k, , n]) => `<label class="chat-campo"><span>Quando eu estiver ${n}</span><select data-cfg="${k}">${CHAT_MODOS.map(([v, t]) => `<option value="${v}" ${p[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
+    <div class="chat-campo"><span>Toque</span><span class="chat-toque"><select data-cfg="toque" aria-label="Toque">${CHAT_TOQUES.map(([v, t]) => `<option value="${v}" ${p.toque === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-ca="ouvir-toque">Ouvir</button></span>${/Android/i.test(navigator.userAgent) ? '<small>No Android, os avisos com a página fechada usam o som do sistema. Para ouvir o toque Inicial neles, <a href="mensagem/toque-inicial.wav" download>baixe o toque</a> e escolha-o no som das notificações do navegador ou do app.</small>' : ''}</div>
+    ${chatChave('som', 'Som com a agenda na frente', 'O toque escolhido, também ao chamarem a sua atenção', p.som)}
+    ${chatChave('vibrar', 'Vibrar o celular', 'Só no Android: o iPhone não deixa vibrar pelo navegador', p.vibrar)}
+    ${chatChave('alertaTela', 'Alerta na tela', 'Pisca o título da aba e balança o chat quando chamam a sua atenção', p.alertaTela)}
     <h4 class="chat-grupo">Janela</h4>
     ${chatChave('abrirAberto', 'Começar com a lista aberta', '', p.abrirAberto)}
     ${chatChave('compacta', 'Lista compacta', 'Linhas mais baixas, só com o nome', p.compacta)}
@@ -6823,7 +7087,7 @@ function chatNovidades(){
     if (!ab){ CHAT.abas.push({ id, min: true }); }
     if (!visivel) CHAT.pisca[id] = Date.now();
   }
-  chatSalvarAbas(); chatSom('mensagem');
+  chatSalvarAbas(); chatAlertar('mensagem');
 }
 /** Chamaram a sua atenção: abre a conversa de quem chamou e ela balança. */
 function chatAtencoes(l){
@@ -6832,7 +7096,7 @@ function chatAtencoes(l){
   if (!nova) return;
   CHAT.abas = [...CHAT.abas.filter(a => a.id !== nova.de), { id: nova.de }]; chatSalvarAbas(); chatAssinar(nova.de);
   if (CEL) CHAT.aberto = true;
-  delete CHAT.pisca[nova.de]; CHAT.balanca = nova.de; chatSom('atencao'); chatRender(); chatLidas();
+  delete CHAT.pisca[nova.de]; CHAT.balanca = nova.de; chatAlertar('atencao'); chatRender(); chatLidas();
 }
 function chatPrefs(p){
   CHAT.prefs = { ...CHAT.prefs, ...p }; chatRender();
@@ -6847,7 +7111,8 @@ function chatRecadoSalvar(inp, cfg){
 const chatMsgErro = x => String(x && x.message || x).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível.';
 function chatMudou(e){
   const el = e.target, k = el.dataset.cfg; if (!k || k === 'recado') return;
-  if (k === 'entrarComo' || k === 'todos' || k === 'offline') chatPrefs({ [k]: el.value });
+  if (k === 'aoFechar'){ chatPrefs({ aoFechar: +el.value }); return; }
+  if (k === 'entrarComo' || k === 'todos' || k === 'offline' || k === 'toque' || CHAT_AVST.some(x => x[0] === k)){ chatPrefs({ [k]: el.value }); if (k === 'toque') chatSom('mensagem', el.value, true); }
   else if (k === 'secnome'){ const v = el.value.trim(); if (v) CHAT.cli.mutation(CHAT.api.pacote.renomearSecao, { id: el.dataset.id, nome: v }).catch(x => toast(chatMsgErro(x))); }
   else if (k === 'secnova') return;
   else if (k === 'secaoAmigo'){ const v = el.value; if (v === '+'){ CHAT.cartaoNova = true; chatRender(); return; } CHAT.cartaoSecao = v; CHAT.cli.mutation(CHAT.api.pacote.moverAmigo, v ? { amigo: CHAT.cartao, secao: v } : { amigo: CHAT.cartao }).catch(x => { CHAT.cartaoMsg = '!' + chatMsgErro(x); chatRender(); }); }
@@ -6886,6 +7151,9 @@ function chatClique(e){
   }
   else if (ac === 'config'){ CHAT.tela = 'config'; chatRender(); }
   else if (ac === 'voltar-cfg'){ CHAT.tela = 'lista'; chatRender(); }
+  else if (ac === 'ouvir-toque') chatSom('mensagem', CHAT.prefs.toque, true);
+  else if (ac === 'avisos-ligar'){ b.disabled = true; chatInscrever(true).then(ok => { if (ok) toast('Avisos do chat ligados neste aparelho.'); chatRender(); }, x => { toast('Não foi possível ligar os avisos: ' + chatMsgErro(x)); chatRender(); }); }
+  else if (ac === 'avisos-desligar'){ b.disabled = true; chatDesinscrever().then(() => { toast('Avisos do chat desligados neste aparelho.'); chatRender(); }); }
   else if (ac === 'aba'){ CHAT.aba = b.dataset.f; chatGravar('aba', CHAT.aba); chatRenderLista(); }
   else if (ac === 'sec'){ const k = b.dataset.k; CHAT.fechados = CHAT.fechados.includes(k) ? CHAT.fechados.filter(x => x !== k) : [...CHAT.fechados, k]; chatGravar('fechados', CHAT.fechados); chatRenderLista(); }
   else if (ac === 'sec-criar'){ const inp = b.closest('.chat-secl').querySelector('input'), v = inp.value.trim(); if (v) CHAT.cli.mutation(CHAT.api.pacote.criarSecao, { nome: v }).then(() => { inp.value = ''; }, x => toast(chatMsgErro(x))); }
@@ -6897,6 +7165,7 @@ function chatClique(e){
   else if (ac === 'desminimizar'){ CHAT.abas = [...CHAT.abas.filter(a => a.id !== id), { id }]; delete CHAT.pisca[id]; chatSalvarAbas(); chatAssinar(id); chatRender(); chatLidas(); }
   else if (ac === 'enviar'){ chatEnviar(b.closest('.chat-conv')); }
   else if (ac === 'anexo'){ e.preventDefault(); chatAbrirAnexo(b.dataset); }
+  else if (ac === 'guardar'){ e.preventDefault(); gaAbrir(chatItemDe(b.dataset)); }
   else if (ac === 'clipe'){ b.closest('.chat-conv').querySelector('.chat-sel').click(); }
   else if (ac === 'gravar'){ const sec = b.closest('.chat-conv'); if (!sec._gravando) chatGravarAudio(sec); }
   else if (ac === 'tocar'){ chatTocar(b.closest('.chat-player')); }
@@ -6987,6 +7256,7 @@ function vBar(item, extra = ''){
     <div class="tools">
       ${n > 1 ? `<button class="btn icon ghost" data-act="v-prev" title="Anterior (←)">${I.left}</button><span class="zv">${V.i + 1}/${n}</span><button class="btn icon ghost" data-act="v-next" title="Próximo (→)">${I.right}</button><span class="sep"></span>` : ''}
       ${extra}
+      ${item.chatUrl ? `<button class="btn ghost vguardar${gaGuardado(item) ? ' ok' : ''}" data-act="v-guardar" title="${gaGuardado(item) ? 'Já está na agenda: anexar a outro lugar' : 'Guardar em Arquivos e anexar a um registro, projeto, caderno ou lista'}">${I.guardar}<span>${gaGuardado(item) ? 'Guardado' : 'Guardar na agenda'}</span></button><span class="sep"></span>` : ''}
       ${item.path && (temLocal() || !item.nuvem) ? officeBtn(item.path) : ''}
       ${item.path && (temLocal() || !item.nuvem) ? fileActs(item.path) : ''}
       ${!temLocal() && item.nuvem && item.nuvem.url ? `<button class="btn icon ghost" data-act="v-nuvem" title="Abrir no ${NUV_NOME[item.nuvem.prov]}">${I.cloud}</button>` : ''}
@@ -7782,8 +8052,8 @@ function partilhasAgendar(){ clearTimeout(partilhaTimer); partilhaTimer = setTim
 /* Envia (ou reenvia) os registros com pessoas mencionadas cujo texto mudou desde o último envio. */
 async function partilhasEnviar(){
   if (!CLOUD.user || partilhasEnviar.busy) return;
-  const fila = S.entries.filter(e => !e.termo && e.text && e.text.includes('](pes:')).map(e => {
-    const ps = pessoasNoTexto(e.text); if (!ps.length) return null;
+  const fila = S.entries.filter(e => !e.termo && e.text && (e.text.includes('](pes:') || (e.fazer || []).length)).map(e => {
+    const ps = [...pessoasNoTexto(e.text), ...(e.fazer || [])].filter((p, i, a) => a.findIndex(q => q.id === p.id) === i); if (!ps.length) return null;
     const h = hashStr(e.text + '|' + (e.date || '') + '|' + (e.time || '') + '|' + ps.map(p => p.id).sort().join());
     return e.envio && e.envio.h === h ? null : { e, ps, h };
   }).filter(Boolean);
@@ -7797,6 +8067,8 @@ async function partilhasEnviar(){
       try {
         const r = await partilhaRpc('enviar', { ambiente: amb, para: ps.map(p => p.id), tipo: 'registro', origem_id: e.id, item });
         const env = (r && r.enviados) || [];
+        for (const x of env) PART.itens[x.id] = Object.assign(PART.itens[x.id] || {}, x);   // 1.62.0: a janela Compartilhar mostra o estado já
+        if (env.length) partGuardar();
         const novos = ps.filter(p => !(e.envio && (e.envio.para || []).includes(p.id)));
         e.envio = { h, para: ps.map(p => p.id), em: Date.now(), modos: Object.fromEntries(env.map(x => [x.pessoa && x.pessoa.id, x.modo])) };
         if (novos.length){
@@ -7923,8 +8195,11 @@ function respostasDe(e){
    modo 'compartilhado', estado 'aceito'), com a cópia em item: lista { nome, resumo, itens:[{t,d,n}], notas };
    caderno { nome, resumo, md, cortado }. O objeto guarda o.compart = { para:[uuid], h } e, ao mudar, reenvia sozinho.
    Quem recebe vê em Arquivos › Compartilhados comigo, só leitura (tela 'compart'), e pode tirar da sua lista. */
-const COMP_NOME = { lista: 'lista', caderno: 'caderno', arquivo: 'arquivo' };
-const compObj = (tipo, id) => tipo === 'lista' ? S.lists.find(l => l.id === id) : tipo === 'arquivo' ? S.files.find(f => f.id === id && f.kind !== 'caderno') : nbById(id);
+const COMP_NOME = { lista: 'lista', caderno: 'caderno', arquivo: 'arquivo', registro_leitura: 'registro' };
+/* 1.62.0: registro principal compartilhado com colegas (tipo 'registro_leitura', migração 0011). "Só para ver": a cópia
+   de leitura aparece em Arquivos › Compartilhados comigo e acompanha o que mudar, subitens inclusive (e.compart).
+   "Para a pessoa fazer": a pessoa entra em e.fazer e o registro segue o caminho da menção @ (pedido ou designado). */
+const compObj = (tipo, id) => tipo === 'registro_leitura' ? ((e => e && !e.parent && !e.termo ? e : null)(byId(id))) : tipo === 'lista' ? S.lists.find(l => l.id === id) : tipo === 'arquivo' ? S.files.find(f => f.id === id && f.kind !== 'caderno') : nbById(id);
 /* 3b (1.54.0): arquivo compartilhado = permissão de leitura no Drive/OneDrive do dono para o e-mail da pessoa (decisão de 14/12).
    O id da permissão fica em o.compart.perm[pessoa], para tirar ao parar. Quem recebe abre na página do Drive/OneDrive. */
 const compArqPronto = f => !!(f && f.nuvem && f.nuvem.id && f.nuvem.prov);
@@ -7947,6 +8222,12 @@ async function compRevogar(f, permId){
   } catch(e){ if (!/404|not ?found|não encontr/i.test(e.message || '')) throw e; }
 }
 function compItem(tipo, o){
+  if (tipo === 'registro_leitura'){
+    const d0 = depthOf(o);
+    return { nome: semFmt(semRef(o.text || '')).slice(0, 300) || 'Registro', texto: String(o.text || '').slice(0, 5000), tipo: o.type, data: o.date || null, hora: o.time || null, fim: o.end || null,
+      status: o.status, prio: !!o.prio, tags: (o.tags || []).slice(0, 20),
+      subitens: subtree(o).slice(0, 200).map(x => ({ t: String(x.text || '').slice(0, 2000), tipo: x.type, st: x.status, n: depthOf(x) - d0 - 1 })) };
+  }
   if (tipo === 'lista'){
     const itens = (o.items || []).slice(0, 1000).map(i => ({ t: String(i.text || '').slice(0, 2000), d: !!i.done, n: i.level || 0 }));
     return { nome: o.title || 'Sem título', resumo: itens.filter(i => !i.d).slice(0, 4).map(i => semFmt(semRef(i.t))).join(' · ').slice(0, 140), itens, notas: String(o.notes || '').slice(0, 20000) };
@@ -7983,7 +8264,7 @@ async function compEnviar(tipo, o, para){
 /* Depois de cada save: o que mudou vai de novo para quem já recebeu (sem novo aviso no sininho). */
 async function compReenviar(){
   if (!CLOUD.user || compReenviar.busy) return;
-  const fila = [...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o]), ...S.files.filter(f => f.kind !== 'caderno' && compArqPronto(f)).map(o => ['arquivo', o])]
+  const fila = [...S.entries.filter(e => e.compart && !e.parent && !e.termo).map(o => ['registro_leitura', o]), ...S.lists.map(o => ['lista', o]), ...notebooks().map(o => ['caderno', o]), ...S.files.filter(f => f.kind !== 'caderno' && compArqPronto(f)).map(o => ['arquivo', o])]
     .filter(([t, o]) => o.compart && (o.compart.para || []).length && !(t === 'caderno' && typeof o.md !== 'string') && compHash(t, o) !== o.compart.h);
   if (!fila.length) return;
   compReenviar.busy = true;
@@ -8000,6 +8281,11 @@ async function compParar(tipo, o, pessoaId){
     }
   }
   if (o.compart) o.compart.para = (o.compart.para || []).filter(id => pessoaId && id !== pessoaId);
+  if (tipo === 'registro_leitura' && (o.fazer || []).length){
+    const sai = o.fazer.filter(x => !pessoaId || x.id === pessoaId).map(x => x.id);
+    for (const p of compEnviados('registro', o.id).filter(p => p.pessoa && sai.includes(p.pessoa.id) && p.estado !== 'cancelado')){ try { Object.assign(p, await partilhaRpc('cancelar', { id: p.id })); } catch(e){ console.warn('cancelar', e); } }
+    o.fazer = o.fazer.filter(x => !sai.includes(x.id)); if (!o.fazer.length) delete o.fazer;
+  }
   partGuardar();
 }
 /* Selo nos seus compartilhados: com quem está. */
@@ -8009,21 +8295,32 @@ function compCom(tipo, o){
   const nomes = ps.map(id => { const p = PES.lista.find(x => x.id === id) || ((compEnviados(tipo, o.id).find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || {}; return String(p.nome || 'colega').split(' ')[0]; });
   return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
 }
+function compComTodos(e){
+  const ids = [...new Set([...((e.compart && e.compart.para) || []), ...(e.fazer || []).map(x => x.id)])];
+  if (!ids.length) return '';
+  const nomes = ids.map(id => String((PES.lista.find(x => x.id === id) || (e.fazer || []).find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]);
+  return nomes.length > 3 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
+}
 function compModal(tipo, id){
   const o = compObj(tipo, id); if (!o) return;
-  ui.comp = { tipo, id, quer: new Set() };
+  const reg = tipo === 'registro_leitura';
+  ui.comp = { tipo, id, quer: new Set(), modo: (ui.comp && ui.comp.id === id && ui.comp.modo) || 'ver' };
   const nome = COMP_NOME[tipo], art = tipo === 'lista' ? 'a' : 'o';
   if (tipo === 'arquivo' && !compArqPronto(o)) return modal(`<h3>Compartilhar o arquivo</h3><p>${nuvemProv() ? 'Este arquivo ainda não subiu para o ' + NUV_NOME[nuvemProv()] + '. Ele sobe sozinho com a agenda aberta no computador onde foi anexado; depois, é só compartilhar.' : 'Arquivos são compartilhados pelo Google Drive ou OneDrive. Ligue a sincronização em Configurações › Conexões.'}</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   if (!CLOUD.user) return modal(`<h3>Compartilhar ${art} ${nome}</h3><p>Para compartilhar com colegas, entre com o Google (ou conecte este aparelho por código).</p><div class="tools"><button class="btn primary" data-act="m-close">Entendi</button></div>`);
-  const ja = new Set((o.compart && o.compart.para) || []);
-  const env = compEnviados(tipo, o.id);
+  const ja = new Set([...((o.compart && o.compart.para) || []), ...(reg ? (o.fazer || []).map(x => x.id) : [])]);
+  const env = compEnviados(tipo, o.id), envFazer = reg ? compEnviados('registro', o.id) : [];
   const pes = pessoasDaAgenda(agDe(o) || '');
-  const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || { nome: 'Colega' };
+  const linhaJa = id => { const p = PES.lista.find(x => x.id === id) || ((env.find(x => x.pessoa && x.pessoa.id === id) || {}).pessoa) || (reg && (o.fazer || []).find(x => x.id === id)) || { nome: 'Colega' };
     const st = (env.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
-    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
+    const faz = reg && (o.fazer || []).some(x => x.id === id), stf = faz && (envFazer.find(x => x.pessoa && x.pessoa.id === id) || {}).estado;
+    return `<div class="compja">${fotoPessoa(p, 'mfoto')}<span class="nm">${esc(p.nome)}</span><span class="muted small">${faz ? 'vai fazer' + (stf ? ': ' + (ESTADO_TXT[stf] || stf) : '') : st === 'recusado' ? 'tirou da lista' : 'pode ver'}</span><button class="btn ghost mini" data-act="comp-parar" data-p="${esc(id)}">Parar</button></div>`; };
   const livres = pes.filter(p => !ja.has(p.id));
   modal(`<h3>Compartilhar ${art} ${nome}</h3>
-    <p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>
+    ${reg ? `<p class="muted">${esc(semFmt(semRef(o.text || '')).slice(0, 120))}</p>${livres.length ? `<div class="compmodo">
+      <label><input type="radio" name="comp-modo" value="ver" ${ui.comp.modo === 'ver' ? 'checked' : ''}><span><b>Só para ver</b><span class="muted small">Aparece para a pessoa em Arquivos › Compartilhados comigo, com os subitens. O que você mudar chega sozinho.</span></span></label>
+      <label><input type="radio" name="comp-modo" value="fazer" ${ui.comp.modo === 'fazer' ? 'checked' : ''}><span><b>Para a pessoa fazer</b><span class="muted small">Vai como na menção com @: pedido para aceitar, ou direto na agenda dela se a sua função permitir.</span></span></label>
+    </div>` : ''}` : `<p class="muted">Só para leitura. ${tipo === 'arquivo' ? `O arquivo aparece para a pessoa em <b>Arquivos › Compartilhados comigo</b> e abre no ${NUV_NOME[o.nuvem.prov]}: a agenda dá permissão de leitura para o e-mail dela (que precisa entrar com essa conta).` : `${tipo === 'lista' ? 'A lista aparece' : 'O caderno aparece'} para a pessoa em <b>Arquivos › Compartilhados comigo</b>, e o que você mudar chega sozinho.`}</p>`}
     ${ja.size ? `<div class="sec-h"><h2>Com quem está</h2></div><div class="compjas">${[...ja].map(linhaJa).join('')}</div>` : ''}
     ${livres.length ? `<div class="sec-h"><h2>${ja.size ? 'Compartilhar com mais' : 'Com quem'}</h2></div><div class="picklist" id="comp-pes">${livres.map(p => `<label class="pick pes"><input type="checkbox" data-comp="${esc(p.id)}">${fotoPessoa(p, 'mfoto')}<span>${esc(p.nome)}<span class="faint small"> · ${esc((FUNCOES[((p.ambientes || [])[0] || {}).funcao] || ''))}</span></span></label>`).join('')}</div>`
       : !ja.size ? `<div class="banner info"><div><b>Ninguém para compartilhar ainda</b><span class="muted">${PES.falhou ? 'Não consegui ler os colegas agora. Tente de novo daqui a pouco.' : 'Compartilha-se com colegas de um ambiente de trabalho. Convide em Equipe › Convidar.'}</span></div><div class="tools"><button class="btn" data-act="comp-equipe">${I.team}Equipe</button></div></div>` : ''}
@@ -8034,6 +8331,12 @@ async function compConfirmar(){
   const c = ui.comp; if (!c) return; const o = compObj(c.tipo, c.id); if (!o) return closeModal();
   const para = [...c.quer]; if (!para.length) return;
   const b = $('[data-act="comp-ok"]'); if (b){ b.disabled = true; b.textContent = 'Enviando…'; }
+  if (c.tipo === 'registro_leitura' && c.modo === 'fazer'){
+    const fz = o.fazer || [];
+    for (const id of para) if (!fz.some(x => x.id === id)) fz.push({ id, nome: String((PES.lista.find(x => x.id === id) || {}).nome || 'Colega') });
+    o.fazer = fz; delete o.envio;   // força o reenvio com as pessoas novas
+    closeModal(); save(false); await partilhasEnviar(); render(false); return;
+  }
   try {
     await compEnviar(c.tipo, o, para); closeModal(); save(false);
     const nomes = para.map(id => String((PES.lista.find(x => x.id === id) || {}).nome || 'colega').split(' ')[0]).join(', ');
@@ -8043,18 +8346,23 @@ async function compConfirmar(){
 }
 /* Quem recebe: Arquivos › Compartilhados comigo. */
 const compIconeArq = it => { const x = extOf((it && it.arquivo) || '').toLowerCase(); return /^docx?$|^odt$|^rtf$/.test(x) ? I.word : /^xlsx?$|^ods$|^csv$/.test(x) ? I.excel : /^pptx?$|^odp$/.test(x) ? I.powerpoint : x === 'pdf' ? I.pdf : I.files; };
-const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && (p.tipo === 'lista' || p.tipo === 'caderno' || p.tipo === 'arquivo') && p.estado === 'aceito')
+const compRecebidos = () => Object.values(PART.itens).filter(p => p.recebido && ['lista', 'caderno', 'arquivo', 'registro_leitura'].includes(p.tipo) && p.estado === 'aceito')
   .sort((a, b) => String(b.atualizado_em || '').localeCompare(String(a.atualizado_em || '')));
 function compSecao(){
   const ps = compRecebidos(); if (!ps.length) return '';
-  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : p.tipo === 'arquivo' ? compIconeArq(p.item) : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
+  return `<div class="sec compsec"><div class="sec-h"><h2>Compartilhados comigo</h2></div>${ps.map(p => `<div class="comprow" data-act="comp-ver" data-id="${esc(p.id)}" title="Abrir (só leitura)"><span class="ic">${p.tipo === 'lista' ? I.list : p.tipo === 'arquivo' ? compIconeArq(p.item) : p.tipo === 'registro_leitura' ? bulletSvg({ type: (p.item && p.item.tipo) || 'task', status: (p.item && p.item.status) || 'open' }) : I.notebook}</span><span class="nm">${fmtTexto(esc((p.item && p.item.nome) || 'Sem título'))}</span><span class="de">${esc(String((p.pessoa && p.pessoa.nome) || '').split(' ')[0])}${p.ambiente ? ' · ' + esc(p.ambiente) : ''}</span><span class="dt">${p.atualizado_em ? shortDate(ymd(new Date(p.atualizado_em))) : ''}</span></div>`).join('')}</div>`;
 }
 VIEWS.compart = () => {
   const p = PART.itens[ui.partId];
   if (!p || p.estado !== 'aceito'){ ui.view = 'arquivos'; return VIEWS.arquivos(); }
-  const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', de = (p.pessoa && p.pessoa.nome) || 'colega';
+  const it = p.item || {}, lista = p.tipo === 'lista', arq = p.tipo === 'arquivo', reg = p.tipo === 'registro_leitura', de = (p.pessoa && p.pessoa.nome) || 'colega';
   let corpo;
-  if (arq){
+  if (reg){
+    const ST = { open: 'em aberto', done: 'concluído', cancelled: 'cancelado', migrated: 'migrado', scheduled: 'agendado' };
+    const subs = it.subitens || [];
+    corpo = `<div class="sec"><dl class="kv"><dt>Tipo</dt><dd>${esc(NOME_TIPO[it.tipo] || 'Registro')}${it.prio ? ' - prioridade' : ''}</dd>${it.data ? `<dt>Quando</dt><dd>${brDate(it.data)}${it.hora ? ' - ' + esc(it.hora) + (it.fim ? ' até ' + esc(it.fim) : '') : ''}</dd>` : ''}<dt>Situação</dt><dd>${ST[it.status] || 'em aberto'}</dd>${(it.tags || []).length ? `<dt>Tags</dt><dd>${it.tags.map(t => tagChip(t)).join('')}</dd>` : ''}</dl></div>
+      ${subs.length ? `<div class="sec"><div class="sec-h"><h2>Itens dentro</h2></div><ul class="compreg">${subs.map(x => `<li class="${x.st === 'done' ? 'done' : ''}" style="--d:${Math.max(0, x.n || 0)}">${bulletSvg({ type: x.tipo || 'task', status: x.st || 'open' })}<span class="t">${fmtTexto(esc(semFmt(semRef(x.t || ''))))}</span></li>`).join('')}</ul></div>` : ''}`;
+  } else if (arq){
     const onde = NUV_NOME[it.prov] || 'Google Drive';
     corpo = `<div class="sec"><dl class="kv"><dt>Arquivo</dt><dd>${esc(it.arquivo || '')} <span class="muted small">· ${esc(extOf(it.arquivo || '').toUpperCase())}${it.tamanho ? ' · ' + fmtSize(it.tamanho) : ''}</span></dd><dt>Onde está</dt><dd>${esc(onde)} de ${esc(de)}</dd></dl>
       <div class="tools" style="justify-content:flex-start">${it.url ? `<a class="btn primary" href="${esc(it.url)}" target="_blank" rel="noopener">${I.cloud}Abrir no ${esc(onde)}</a>` : ''}</div>
@@ -8065,12 +8373,12 @@ VIEWS.compart = () => {
       <div class="sec">${itens.map(i => `<div class="check ler ${i.d ? 'done' : ''}" style="--d:${i.n || 0}"><input type="checkbox" disabled ${i.d ? 'checked' : ''}><span class="txt">${fmtTexto(esc(i.t))}</span></div>`).join('') || '<div class="empty">Lista vazia.</div>'}</div>
       ${it.notas ? `<div class="sec"><div class="sec-h"><h2>Notas</h2></div><div class="compnotas">${fmtTexto(esc(it.notas)).replace(/\n/g, '<br>')}</div></div>` : ''}`;
   } else corpo = `<div class="nb-doc ler" id="compdoc"></div>${it.cortado ? '<p class="muted small">O caderno é grande e chegou só até aqui. Peça a quem enviou para dividir em partes.</p>' : ''}`;
-  if (!lista) setTimeout(compMontar, 0);
+  if (!lista && !reg && !arq) setTimeout(compMontar, 0);
   return topbar(esc(semFmt(it.nome || 'Compartilhado')), `<button class="btn ghost" data-act="comp-sair" title="Tirar da sua lista de compartilhados (quem enviou continua com o original)">${I.x}${CEL ? 'Tirar' : 'Tirar da minha lista'}</button>`) + `
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="arquivos" style="color:inherit;text-decoration:none">Compartilhados comigo</a></div>
     <h1 class="title">${fmtTexto(esc(it.nome || 'Sem título'))}</h1>
-    <p class="sub compde">${lista ? I.list : arq ? I.cloud : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
+    <p class="sub compde">${lista ? I.list : arq ? I.cloud : reg ? I.team : I.notebook}<span>${lista ? 'Lista' : arq ? 'Arquivo' : reg ? 'Registro' : 'Caderno'} de <b>${esc(de)}</b>${p.ambiente ? ' · ' + esc(p.ambiente) : ''} · só leitura${p.atualizado_em ? ' · atualizado em ' + brDate(ymd(new Date(p.atualizado_em))) : ''}</span></p>
     ${corpo}
   </div>`;
 };
@@ -8640,6 +8948,8 @@ const ACT = {
   'v-sheet': a => { V.sheet = +a.dataset.i; renderSheet(); $('#vbody').scrollTop = 0; },
   'v-imgfull': a => a.closest('.vimg').classList.toggle('full'),
   'v-tab': () => openWindow(V.list[V.i]),
+  'v-guardar': () => gaAbrir(V.list[V.i]),
+  'ga-ok': () => gaGuardar(),
   'v-sub': (a, ev) => { if (ev) ev.preventDefault(); vAbrirDentro(+a.dataset.i); },
   'v-subdl': a => vBaixarDentro(+a.dataset.i),
   'v-voltar': () => vVoltar(),
@@ -8831,6 +9141,12 @@ const ACT = {
     setTimeout(() => $('#qtext') && $('#qtext').focus(), 250);
   },
   'folha-fechar': () => fecharFolha(),
+  'e-run': (a, ev) => {   // item do ⋯: aciona o botão escondido do registro (mesma ação de antes)
+    ev.stopPropagation(); const alvo = a.dataset.alvo, li = ui.menuLi; closeMenu();
+    const b = li && li.isConnected && li.querySelector(`.acts [data-act="${alvo}"]`);
+    if (b) setTimeout(() => b.dispatchEvent(new MouseEvent('click', { bubbles: true })), 0);
+  },
+  'e-compart': a => compModal('registro_leitura', a.closest('.entry').dataset.id),
   'folha-run': (a, ev) => {
     const alvo = a.dataset.alvo, id = a.dataset.id; fecharFolha();
     if (id){
@@ -8845,10 +9161,13 @@ const ACT = {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     if (e.termo) return escEditavel(e) ? escEditarModal(e) : escInfo(e);
-    const it = (alvo, ic, t) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${t}</span></button>`;
-    const acts = [...li.querySelectorAll('.acts [data-act]')].map(b => it(b.dataset.act, b.innerHTML, b.title));
+    const it = b => `<button class="fi${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="folha-run" data-alvo="${b.dataset.act}" data-id="${e.id}">${b.innerHTML}<span>${esc(b.dataset.act === 'e-mais' ? 'Tipo, posição e nível' : b.title)}</span></button>`;
+    // 1.62.0: as mesmas seções do ⋯ do computador. "Tipo, posição e nível" só para registros com data.
+    const bs = [...li.querySelectorAll('.acts [data-act]')];
+    const princ = bs.filter(b => !b.classList.contains('sec') && (b.dataset.act !== 'e-mais' || e.date));
+    const grupo = (g, nome) => { const x = bs.filter(b => b.dataset.g === g); return x.length ? `<div class="fh">${nome}</div>` + x.map(it).join('') : ''; };
     folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
-      <div class="flista">${acts.join('')}</div>`, 'facoes');
+      <div class="flista">${princ.map(it).join('')}${ACOES_SECOES.map(([g, n]) => grupo(g, n)).join('')}</div>`, 'facoes');
   },
   'sino': (a, ev) => { ev.stopPropagation(); if (CEL){ go('avisos'); if (CLOUD.user){ notifPuxar(); ambPuxar(); } return; } NT.aberto ? sinoFechar() : sinoAbrir(); },
   'nt-todas': () => { marcarLidas([...avisosDoDia().filter(x => x.conta).map(x => x.id), ...NT.itens.filter(n => !n.lida).map(n => 'srv:' + n.id)]); notifRpc('lidas').then(notifAplicar).catch(() => {}); },
@@ -8937,7 +9256,7 @@ const ACT = {
   'e-sched': (a, ev) => { const e = byId(a.closest('.entry').dataset.id); pickDate(v => { if (!e.date){ e.date = v; e.month = v.slice(0,7); for (const x of [e, ...subtree(e)]){ x.date = v; x.month = e.month; moveFiles(x.id, x.id, v); } if (e.gId) gPush(e, true); } else migrateTo(e, v, true); save(); toast('Agendada para ' + brDate(v) + '.'); }, e.date || today(), ev); },
   'e-time': a => { const e = byId(a.closest('.entry').dataset.id); const v = prompt('Horário (ex.: 14:30 ou 14:30-15:30). Deixe vazio para remover.', e.time ? e.time + (e.end ? '-' + e.end : '') : ''); if (v === null) return; const m = v.trim().match(/^(\d{1,2})[:h]?(\d{2})?\s*(?:[-–a]\s*(\d{1,2})[:h]?(\d{2})?)?$/); if (!v.trim()){ e.time = ''; e.end = ''; } else if (m){ e.time = `${pad(+m[1])}:${pad(+(m[2] || 0))}`; e.end = m[3] ? `${pad(+m[3])}:${pad(+(m[4] || 0))}` : ''; } else return toast('Horário não reconhecido.'); save(); if (e.gId) gPush(e, true); },
   'e-gpush': a => { const e = byId(a.closest('.entry').dataset.id); gPush(e); },
-  'e-del': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (deleteEntry(e)) save(); },
+  'e-del': a => { const e = byId(a.closest('.entry').dataset.id); if (!e) return; const comp = e.compart && (e.compart.para || []).length; if (deleteEntry(e)){ if (comp) compParar('registro_leitura', e); save(); } },
   'e-txt': (a, ev) => {
     if (DRAG.suprimir || SEGURA.suprimir) return;
     if (ev.target.closest('[data-act="e-time"]')) return;
@@ -9131,6 +9450,8 @@ document.addEventListener('change', async ev => {
   if (t.id === 'nuvemProv'){ S.settings.nuvemProv = t.value === 'nenhuma' ? '' : t.value; save(false); await nuvemConectadas(true); render(false); }
   if (t.id === 'nb-block'){ nbBlock(t.value); }
   if (t.id === 'nb-title'){ nbRename(t.value.replace(/\s*\n\s*/g, ' ').trim()); }
+  if (t.name === 'comp-modo' && ui.comp){ ui.comp.modo = t.value; }
+  if (t.name === 'ga-tipo' && GA.item){ GA.tipo = t.value; gaDesenhar(); }
   if (t.dataset && t.dataset.comp && ui.comp){ if (t.checked) ui.comp.quer.add(t.dataset.comp); else ui.comp.quer.delete(t.dataset.comp); const b = $('[data-act="comp-ok"]'); if (b) b.disabled = !ui.comp.quer.size; }
   if (t.dataset && t.dataset.att){ if (t.checked) ui.att.add(t.dataset.att); else ui.att.delete(t.dataset.att); }
   if (t.dataset && t.dataset.pick){ if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); const h = $('.pickhead span'); if (h) h.textContent = ui.pick.size + ' selecionado(s)'; }
