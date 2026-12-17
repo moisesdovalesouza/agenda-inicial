@@ -1,12 +1,19 @@
 {
- "version": "1.62.1",
+ "version": "1.62.2",
  "date": "2026-12-17",
  "notes": [
-  "Chat no celular: o menu de status abre dentro da tela e tem o atalho Configurações do chat",
-  "Engrenagem das configurações do chat redesenhada, agora com dentes",
-  "Com o teclado aberto, a conversa e a lista ficam acima dele, com o cabeçalho fixo no alto"
+  "Ações do registro no celular: nomes curtos na folha, sem quebrar a linha (Adicionar item dentro, Quando: data e horário, Cancelar)",
+  "Tipo, posição e nível no celular: abre numa folha com botões grandes (Subir, Descer, Voltar um nível, Virar subitem), como nas listas, sem os atalhos de teclado do computador"
  ],
  "historico": [
+  {
+   "version": "1.62.2",
+   "date": "2026-12-17",
+   "notes": [
+    "Ações do registro no celular: nomes curtos na folha, sem quebrar a linha (Adicionar item dentro, Quando: data e horário, Cancelar)",
+    "Tipo, posição e nível no celular: abre numa folha com botões grandes (Subir, Descer, Voltar um nível, Virar subitem), como nas listas, sem os atalhos de teclado do computador"
+   ]
+  },
   {
    "version": "1.62.1",
    "date": "2026-12-17",

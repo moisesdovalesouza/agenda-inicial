@@ -690,6 +690,8 @@ html.cel .emob svg{width:18px;height:18px}
 .folha .fi.danger,.folha .fi.danger svg{color:var(--danger)}
 .folha .fh{padding:16px 4px 4px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
 .folha .fpar{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.folha .fi.on,.folha .fi.on svg{color:var(--accent-strong)}
+.folha .fi .fnum{font-family:var(--mono);font-size:13px;color:var(--muted)}
 /* janelas viram folhas no celular */
 html.cel .modal{align-items:flex-end;padding:0}
 html.cel .modal .box{width:100%;max-width:none;max-height:90dvh;overflow:auto;margin:0;border-radius:12px 12px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -1501,7 +1503,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.62.1';    // versão do programa
+const APP_RELEASE = '1.62.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2636,6 +2638,21 @@ function menuEntrada(btn, e){
   el.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
 }
 
+/* Celular (1.62.2): "Tipo, posição e nível" numa folha, como as ações do item da lista (botões de 48 px, Subir/Descer
+   e Voltar um nível/Virar subitem lado a lado, sem atalhos de teclado). O que não vale fica apagado, sem sumir. */
+function folhaTipo(e){
+  const d = depthOf(e), g = irmaosDe(e), i = g.indexOf(e);
+  const b = (op, ic, t, extra = '', ok = true, on = false) => `<button class="fi${on ? ' on' : ''}" data-act="ef" data-op="${op}" data-id="${e.id}" ${extra}${ok ? '' : ' disabled'}>${ic}<span>${t}</span></button>`;
+  const tipos = ['task', 'event', 'note', ...(e.parent ? TIPOS_LISTA : [])].map(t => b('tipo', bulletSvg({ type: t, status: 'open' }), NOME_TIPO[t], `data-t="${t}"`, true, e.type === t)).join('');
+  const num = e.type === 'numerado' ? `<div class="fh">Numeração</div>` + EST_NUM.map(([k, t]) => b('numest', `<span class="fnum">${esc(k)}.</span>`, esc(t.replace(/\s+/g, ' ')), `data-k="${k}"`, true, estiloNum(sequenciaNum(e).run[0]) === k)).join('') : '';
+  folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div>
+    <div class="flista"><div class="fh">Tipo</div>${tipos}
+      <div class="fh">Posição e nível</div>
+      <div class="fpar">${b('mover', I.up, 'Subir', 'data-d="-1"', i > 0)}${b('mover', I.down, 'Descer', 'data-d="1"', i < g.length - 1)}</div>
+      <div class="fpar">${b('nivel', I.outdent, 'Voltar um nível', 'data-d="-1"', !!d)}${b('nivel', I.indent, 'Virar subitem', 'data-d="1"', i > 0 && d < MAXSUB)}</div>
+      ${num}${e.type !== 'event' ? `<div class="fh">Evento</div>` + b('vinc', I.link, 'Vincular a evento…') : ''}
+    </div>`, 'facoes');
+}
 /* Arrastar pelo símbolo: acima/abaixo de outro registro do mesmo dia; à direita do texto, entra nele. */
 const DRAG = { e: null, li: null, ini: null, alvo: null, linha: null, suprimir: false };
 document.addEventListener('pointerdown', ev => {
@@ -2729,7 +2746,14 @@ function chipsEvento(e){
 }
 /* Ações do registro (1.62.0, decisão do Moisés em 17/12): até 5 botões principais à vista e o ⋯ com o resto, em seções.
    Cada ação: [chave, título, ícone, grupo]. Grupo 'p' fica à vista; os outros ficam no ⋯ (o botão continua no quadro,
-   escondido, para o menu e a folha do celular acionarem a mesma ação). */
+   escondido, para o menu e a folha do celular acionarem a mesma ação).
+   1.62.2: na folha do celular, o nome curto de ACOES_CURTO (o título longo quebrava em duas linhas). */
+const ACOES_CURTO = { sub: 'Adicionar item dentro', quando: 'Quando: data e horário', attach: 'Anexar arquivo', gpush: 'Enviar ao Google Agenda' };
+function acaoCurta(a, t){
+  if (a === 'prio') return t.startsWith('Tirar') ? 'Tirar a prioridade' : 'Marcar como prioridade';
+  if (a === 'cancel') return t === 'Restaurar' ? t : 'Cancelar';
+  return ACOES_CURTO[a] || t;
+}
 const ACOES_SECOES = [['org', 'Organizar'], ['data', 'Data e agenda'], ['fim', 'Encerrar']];
 function acoesRegistro(e, depth){
   const a = [['edit', CEL ? 'Editar o texto' : 'Editar o texto (ou duplo clique nele)', I.pen, 'p']];
@@ -2776,7 +2800,7 @@ function entryRow(e, opt = {}){
     <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time" data-act="e-time">${e.time}${e.end ? '–' + e.end : ''}${e.dataFim ? ' → ' + shortDate(e.dataFim) : ''}</span>` : ''}<span class="t">${fmtRico(e.text)}</span></span>
     <span class="meta">${meta.join('')}</span>
     ${(fs => fs.length || (e.tags || []).length || chipsEvento(e) ? `<span class="fchips" data-tk="registro" data-tid="${e.id}">${chipsEvento(e)}${(e.tags || []).map(t => tagChip(t)).join('')}${fs.map(f => `<a class="fchip" href="#" data-act="f-chip" data-e="${e.id}" data-fid="${f.id}" title="${f.kind === 'caderno' ? 'Abrir o caderno ' + esc(f.title || f.name) : 'Visualizar ' + esc(f.name)}">${f.kind === 'caderno' ? I.notebook : I.clip}<span>${esc(f.kind === 'caderno' ? (f.title || f.name) : tituloDe(f))}</span></a>`).join('')}</span>` : '')(filesOf(e.id))}
-    <span class="acts">${acts.map(([a, t, ic, g]) => `<button data-act="e-${a}" title="${t}"${g !== 'p' ? ` class="sec" data-g="${g}"` : ''}>${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
+    <span class="acts">${acts.map(([a, t, ic, g]) => `<button data-act="e-${a}" title="${t}"${CEL && acaoCurta(a, t) !== t ? ` data-c="${esc(acaoCurta(a, t))}"` : ''}${g !== 'p' ? ` class="sec" data-g="${g}"` : ''}>${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do registro">${I.dots}</button>` : ''}
   </li>`;
 }
 /* Item do Termo como registro: o tipo à frente, o número do processo e o cliente discretos; ações do Termo. */
@@ -9176,7 +9200,7 @@ const ACT = {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
     if (e.termo) return escEditavel(e) ? escEditarModal(e) : escInfo(e);
-    const it = b => `<button class="fi${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="folha-run" data-alvo="${b.dataset.act}" data-id="${e.id}">${b.innerHTML}<span>${esc(b.dataset.act === 'e-mais' ? 'Tipo, posição e nível' : b.title)}</span></button>`;
+    const it = b => `<button class="fi${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="folha-run" data-alvo="${b.dataset.act}" data-id="${e.id}">${b.innerHTML}<span>${esc(b.dataset.act === 'e-mais' ? 'Tipo, posição e nível' : b.dataset.c || b.title)}</span></button>`;
     // 1.62.0: as mesmas seções do ⋯ do computador. "Tipo, posição e nível" só para registros com data.
     const bs = [...li.querySelectorAll('.acts [data-act]')];
     const princ = bs.filter(b => !b.classList.contains('sec') && (b.dataset.act !== 'e-mais' || e.date));
@@ -9257,7 +9281,17 @@ const ACT = {
     if (await ambAcao('excluir', { ambiente: a.id, confirmo: a.nome }, 'Ambiente excluído.')) trocarAmbiente('');
   },
   'amb-sair': async () => { const a = ambAtual(); if (!confirm(`Sair de ${a.nome}? Para voltar, alguém precisa convidar você de novo.`)) return; if (await ambAcao('remover', { ambiente: a.id, usuario: AMB.eu.id }, 'Você saiu do ambiente.')) trocarAmbiente(''); },
-  'e-mais': (a, ev) => { ev.stopPropagation(); const e = byId(a.closest('.entry').dataset.id); if (!e) return; if ($('#fmenu') && $('#fmenu').dataset.eid === e.id){ closeMenu(); return; } menuEntrada(a, e); },
+  'e-mais': (a, ev) => { ev.stopPropagation(); const e = byId(a.closest('.entry').dataset.id); if (!e) return; if (CEL) return folhaTipo(e); if ($('#fmenu') && $('#fmenu').dataset.eid === e.id){ closeMenu(); return; } menuEntrada(a, e); },
+  'ef': a => {   // folha "Tipo, posição e nível" do celular
+    const e = byId(a.dataset.id), op = a.dataset.op; fecharFolha(); if (!e) return;
+    setTimeout(() => {
+      if (op === 'tipo') mudarTipo(e, a.dataset.t);
+      else if (op === 'mover') moverVertical(e, +a.dataset.d);
+      else if (op === 'nivel') indentEntry(e, +a.dataset.d);
+      else if (op === 'numest'){ sequenciaNum(e).run.forEach(x => { x.numEst = a.dataset.k; }); save(); }
+      else if (op === 'vinc') evVincModal(e.id);
+    }, 30);
+  },
   'e-numest': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (!e) return; sequenciaNum(e).run.forEach(x => { x.numEst = a.dataset.k; }); save(); },
   'e-tipo': a => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) mudarTipo(e, a.dataset.t); },
   'e-cima': () => { const e = byId($('#fmenu').dataset.eid); closeMenu(); if (e) moverVertical(e, -1); },
