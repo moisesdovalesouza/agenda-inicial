@@ -1332,6 +1332,8 @@ button.chat-grupo:hover{color:var(--text)}
 .chat-cfgc{flex:1;overflow-y:auto;padding-bottom:16px}
 .chat-nota{margin:8px 16px 0;font-size:var(--fs-s);line-height:16px;color:var(--muted)}
 .chat-campo{display:flex;flex-direction:column;gap:4px;padding:4px 16px;font-size:var(--fs-s);color:var(--muted)}
+.chat-campo small{font-size:var(--fs-s);line-height:16px;color:var(--muted)}
+.chat-campo small a{color:inherit;text-decoration:underline}
 .chat-campo input,.chat-campo select{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:2px;background:var(--bg2);color:var(--text);font:inherit;font-size:var(--fs)}
 .chat-op{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 16px;cursor:pointer}
 .chat-op:hover{background:var(--hover)}
@@ -6268,8 +6270,8 @@ const CHAT_URL = 'https://canny-clam-396.convex.cloud';
 const CHAT_K = 'agendaInicial.chat';
 const CHAT = { cli: null, api: null, dono: '', entrando: false, pronto: false, aviso: '', contatos: null, eu: null, aberto: false, abas: [], conv: {}, subs: {}, filtro: 'todos', busca: '', menu: false, tentativa: 0, vivo: 0,
   tela: 'lista', verFora: false, pisca: {}, balanca: null, vistas: new Set(), naoAntes: null, desde: Date.now(), entrada: false,
-  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'ultimo', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes',
-    avisoDisponivel: 'som', avisoInvisivel: 'som', avisoAusente: 'silencioso', avisoOcupado: 'silencioso', toque: 'sino', vibrar: true, alertaTela: true },
+  prefs: { amigos: true, semConta: true, lugaresOcultos: [], entrarComo: 'online', enterEnvia: true, som: true, abrirAberto: false, compacta: false, mostrarVisto: true, offline: 'separado', todos: 'secoes',
+    avisoDisponivel: 'som', avisoInvisivel: 'som', avisoAusente: 'silencioso', avisoOcupado: 'silencioso', avisoFechado: 'silencioso', aoFechar: 60, toque: 'inicial', vibrar: true, alertaTela: true },
   secoes: [], aba: 'todos', fechados: ['todos/offline', 'colegas/offline', 'amigos/offline'],
   cartao: null, cartaoDados: undefined, cartaoAncora: null, cartaoMsg: '' };
 const CHAT_ST = { online: 'Disponível', away: 'Ausente', busy: 'Ocupado', invisible: 'Invisível', offline: 'Offline' };
@@ -6361,7 +6363,11 @@ async function chatIniciar(){
     CHAT.pronto = true; CHAT.aviso = 'Carregando contatos…';
     chatRenovarColegas();
     clearInterval(CHAT.timer);
-    CHAT.timer = setInterval(() => { if (document.visibilityState === 'visible' && CHAT.cli) CHAT.cli.mutation(CHAT.api.userStatus.updateLastSeen, {}).catch(() => {}); }, 60000);
+    // Sinal de página aberta a cada minuto, também escondida: sem ele por 3 min, a página conta como fechada
+    // (Ausente, depois Offline, conforme "Ao fechar a página"). Instalada como app, vale a regra do msagem.
+    const sinal = () => { if (CHAT.cli) CHAT.cli.mutation(CHAT.api.pacote.sinal, { visivel: document.visibilityState === 'visible', instalado: chatInstalada() }).catch(() => {}); };
+    sinal();
+    CHAT.timer = setInterval(sinal, 60000);
     CHAT.abas.filter(a => !a.min).forEach(a => chatAssinar(a.id));
     if (chatAvisosLigados()) chatInscrever(false).catch(() => {});
     if (CHAT.abrirCom){ const x = CHAT.abrirCom; CHAT.abrirCom = null; chatAbrirCom(x); }
@@ -6657,10 +6663,20 @@ const chatTags = () => [...new Set((CHAT.contatos || []).flatMap(c => c.tags))].
    mesma regra. Com a página na frente, quem avisa é o próprio chat (toque escolhido, vibração e balanço). --- */
 const CHAT_VAPID = 'BGndOru3jkh3Jb_qDEm2PUiscjL68sweafB-rBVsJkbYXms0g0QWEZTH7NmiPELKlmG7w8ZEZ9Uq3fH89rR1Qr0';
 const CHAT_MODOS = [['som', 'Tocar e vibrar'], ['silencioso', 'Só aviso silencioso'], ['nada', 'Nada']];
-const CHAT_TOQUES = [['sino', 'Sino'], ['gota', 'Gota'], ['pulso', 'Pulso']];
-const CHAT_AVST = [['avisoDisponivel', 'online', 'Disponível'], ['avisoInvisivel', 'invisible', 'Invisível'], ['avisoAusente', 'away', 'Ausente'], ['avisoOcupado', 'busy', 'Ocupado']];
-/** Notas de cada toque: [frequência, início, duração, forma, frequência final]. Diferentes do som do msagem. */
+const CHAT_TOQUES = [['inicial', 'Inicial (do Pacote)'], ['sino', 'Sino'], ['gota', 'Gota'], ['pulso', 'Pulso']];
+/** Ao fechar a página (sem app instalado): minutos como Ausente antes de aparecer Offline. */
+const CHAT_AO_FECHAR = [[0, 'Ficar offline na hora'], [30, 'Ausente por 30 min, depois offline'], [60, 'Ausente por 1 h, depois offline'], [120, 'Ausente por 2 h, depois offline'], [240, 'Ausente por 4 h, depois offline']];
+/** A Agenda roda como app instalado? */
+const chatInstalada = () => !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
+const CHAT_AVST = [['avisoDisponivel', 'online', 'Disponível'], ['avisoInvisivel', 'invisible', 'Invisível'], ['avisoAusente', 'away', 'Ausente'], ['avisoOcupado', 'busy', 'Ocupado'], ['avisoFechado', 'fechado', 'offline com a página fechada']];
+/** Notas de cada toque: [frequência, início, duração, forma, frequência final, volume]. Diferentes do som do msagem.
+    "inicial": o toque do Pacote, igual no Termo (src/lib/chat/avisos.ts): lá e mi em seno puro, cada nota com uma gêmea
+    levemente desafinada e um toque curto e baixo no agudo. */
 const CHAT_TOQUE = {
+  inicial: [
+    [880, 0, 0.55, 'sine'], [881.8, 0, 0.55, 'sine', 0, 0.45], [3520, 0, 0.04, 'sine', 0, 0.2],
+    [1318.5, 0.13, 0.75, 'sine'], [1321.2, 0.13, 0.75, 'sine', 0, 0.45], [5274, 0.13, 0.04, 'sine', 0, 0.15],
+  ],
   sino: [[1318, 0, 0.6, 'triangle'], [1760, 0.12, 0.5, 'triangle']],
   gota: [[1600, 0, 0.14, 'sine', 700], [1250, 0.16, 0.12, 'sine', 600]],
   pulso: [[740, 0, 0.07, 'square'], [740, 0.11, 0.07, 'square'], [988, 0.22, 0.09, 'square']],
@@ -6678,11 +6694,11 @@ function chatSom(tipo, toque, forcar){
   if (!forcar && !CHAT.prefs.som) return;
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const notas = CHAT_TOQUE[toque || CHAT.prefs.toque] || CHAT_TOQUE.sino, vezes = tipo === 'atencao' ? 2 : 1;
+    const notas = CHAT_TOQUE[toque || CHAT.prefs.toque] || CHAT_TOQUE.inicial, vezes = tipo === 'atencao' ? 2 : 1;
     let fim = 0;
-    for (let r = 0; r < vezes; r++) notas.forEach(([f, ini, dur, forma, f2]) => {
+    for (let r = 0; r < vezes; r++) notas.forEach(([f, ini, dur, forma, f2, vol]) => {
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + r * 0.45 + ini;
-      const pico = (forma === 'square' ? 0.03 : 0.09) * (tipo === 'atencao' ? 1.4 : 1);
+      const pico = (forma === 'square' ? 0.03 : 0.09) * (vol || 1) * (tipo === 'atencao' ? 1.4 : 1);
       o.type = forma; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
@@ -6867,7 +6883,8 @@ function chatRenderConfig(box, ver){
     <p class="chat-nota">Valem na Agenda, no Termo e em todos os seus aparelhos.</p>
     <h4 class="chat-grupo">Você</h4>
     <label class="chat-campo"><span>Mensagem pessoal</span><input data-cfg="recado" maxlength="80" value="${esc((CHAT.eu && CHAT.eu.statusMessage) || '')}" placeholder="Aparece sob o seu nome para colegas e amigos"></label>
-    <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['ultimo', 'Com o último status usado'], ['online', 'Disponível'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="chat-campo"><span>Ao abrir a Agenda ou o Termo, ficar</span><select data-cfg="entrarComo">${[['online', 'Disponível'], ['ultimo', 'Com o último status usado'], ['invisible', 'Invisível']].map(([v, n]) => `<option value="${v}" ${p.entrarComo === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="chat-campo"><span>Ao fechar a página</span><select data-cfg="aoFechar">${CHAT_AO_FECHAR.map(([v, n]) => `<option value="${v}" ${+p.aoFechar === v ? 'selected' : ''}>${n}</option>`).join('')}</select><small>Vale com a Agenda ou o Termo abertos no navegador. Instalados como app, você fica como no msagem: Ausente depois de 10 min.</small></label>
     ${chatChave('mostrarVisto', 'Mostrar quando estive online', 'No seu cartão: “online há 20 min”. Não diz se você viu a conversa', p.mostrarVisto)}
     <h4 class="chat-grupo">Lista</h4>
     <label class="chat-campo"><span>Aba Todos</span><select data-cfg="todos">${[['secoes', 'Por seções (Trabalho e Amigos)'], ['status', 'Só Disponíveis e Offline']].map(([v, n]) => `<option value="${v}" ${p.todos === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -6881,7 +6898,7 @@ function chatRenderConfig(box, ver){
     <h4 class="chat-grupo">Avisos</h4>
     ${chatAvisosLinha()}
     ${CHAT_AVST.map(([k, , n]) => `<label class="chat-campo"><span>Quando eu estiver ${n}</span><select data-cfg="${k}">${CHAT_MODOS.map(([v, t]) => `<option value="${v}" ${p[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
-    <div class="chat-campo"><span>Toque</span><span class="chat-toque"><select data-cfg="toque" aria-label="Toque">${CHAT_TOQUES.map(([v, t]) => `<option value="${v}" ${p.toque === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-ca="ouvir-toque">Ouvir</button></span></div>
+    <div class="chat-campo"><span>Toque</span><span class="chat-toque"><select data-cfg="toque" aria-label="Toque">${CHAT_TOQUES.map(([v, t]) => `<option value="${v}" ${p.toque === v ? 'selected' : ''}>${t}</option>`).join('')}</select><button class="btn" data-ca="ouvir-toque">Ouvir</button></span>${/Android/i.test(navigator.userAgent) ? '<small>No Android, os avisos com a página fechada usam o som do sistema. Para ouvir o toque Inicial neles, <a href="mensagem/toque-inicial.wav" download>baixe o toque</a> e escolha-o no som das notificações do navegador ou do app.</small>' : ''}</div>
     ${chatChave('som', 'Som com a agenda na frente', 'O toque escolhido, também ao chamarem a sua atenção', p.som)}
     ${chatChave('vibrar', 'Vibrar o celular', 'Só no Android: o iPhone não deixa vibrar pelo navegador', p.vibrar)}
     ${chatChave('alertaTela', 'Alerta na tela', 'Pisca o título da aba e balança o chat quando chamam a sua atenção', p.alertaTela)}
@@ -7094,6 +7111,7 @@ function chatRecadoSalvar(inp, cfg){
 const chatMsgErro = x => String(x && x.message || x).replace(/^[\s\S]*Uncaught (Convex)?Error:\s*/, '').split('\n')[0] || 'Não foi possível.';
 function chatMudou(e){
   const el = e.target, k = el.dataset.cfg; if (!k || k === 'recado') return;
+  if (k === 'aoFechar'){ chatPrefs({ aoFechar: +el.value }); return; }
   if (k === 'entrarComo' || k === 'todos' || k === 'offline' || k === 'toque' || CHAT_AVST.some(x => x[0] === k)){ chatPrefs({ [k]: el.value }); if (k === 'toque') chatSom('mensagem', el.value, true); }
   else if (k === 'secnome'){ const v = el.value.trim(); if (v) CHAT.cli.mutation(CHAT.api.pacote.renomearSecao, { id: el.dataset.id, nome: v }).catch(x => toast(chatMsgErro(x))); }
   else if (k === 'secnova') return;
