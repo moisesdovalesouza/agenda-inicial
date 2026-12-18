@@ -167,6 +167,7 @@ Valem para o app inteiro.
 - **Concluir uma pendência** registra como feita hoje. **Agendar** tira do período e põe no dia.
 - **Projeto:** bloco "Planejamento" na página do projeto, com os passos que têm período, nos mesmos grupos, e um campo para planejar um passo novo (Sem data, Esta semana, Próxima semana, Este mês, Próximo mês). Período que passa do prazo final: avisa e aceita.
 - Testes em `testes/teste_pendencias_periodo.cjs` (lógica, sem navegador: `node testes/teste_pendencias_periodo.cjs`).
+- **Linhas de período (`.jrow`) seguem a regra do símbolo na primeira linha** (1.66.1): no computador, símbolo, rótulo e botões ficam centrados a 16 px do alto da linha (a primeira linha do texto), também com o texto em duas linhas; no celular, o símbolo e o ⋯ acompanham a primeira linha. Em Pendências, as linhas de dia (`.prow`) e as de período começam na mesma coluna (sem recuo lateral). As opções de mês e semana (Nova pendência e Quando) usam `accent-color: var(--accent)`, como as outras caixas. Teste de tela em `testes/teste_revisao_pendencias.py` (Hoje, Pendências, Nova pendência e Planejamento; 1440 e 390 px, claro e escuro).
 
 ### Subregistro com data própria (decisão do Moisés em 09/12)
 - Um subregistro pode ter a sua data pelo **Quando** (agora disponível em qualquer registro aberto). Continua ligado ao principal (`e.dataPropria`).
