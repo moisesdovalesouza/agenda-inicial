@@ -32,6 +32,7 @@ Regras de desenho, comportamento e trabalho, decididas com o Moisés. Valem para
 - **iPhone sem ampliar ao escrever** (1.49.1): os campos usam letra de 14 px, e o Safari ampliaria a página ao tocar neles. Só no iOS (iPhone e iPad) o viewport leva `maximum-scale=1`, que tira esse aumento sem bloquear a pinça; no Android e no computador, o viewport fica como está (lá bloquearia a pinça). Teste em `testes/teste_revisao_celular.py`.
 - **Cartões no celular não espremem o nome:** em linhas com nome e selos (cartões de Projetos), no celular os selos vão para a linha de baixo e o nome e o resumo quebram a linha, em vez de cortar com reticências.
 - **Referências discretas na linha própria no celular:** o número do processo e o cliente dos itens do Termo ficam numa linha abaixo do título, sem o "·" de separação (no computador, seguem na mesma linha, depois do "·").
+- **Textos que dependem do aparelho dizem a verdade dele** (1.66.2): o subtítulo de Configurações diz onde os dados ficam (`ondeFicaSalvo()`: pasta e nuvem, só o aparelho e a nuvem, ou só o aparelho — no celular não há pasta); a dica de instalar usa o mesmo passo da janela de instalar (`passoInstalar()`: Safari no iPhone e iPad, menu ⋮ no Android, barra de endereço no computador).
 - **Preferências por aparelho:** tamanho do texto (zoom), layout e espaço entre registros (Compacto ou Arejado; o Arejado põe uma linha de 24 px entre registros principais, com os itens de dentro juntos).
 
 ## 3. Transições
@@ -184,6 +185,7 @@ Valem para o app inteiro.
 - **Faixa discreta no Hoje:** projetos com prazo final nos próximos 7 dias (ou atrasados) e projetos em curso com passo para o dia.
 - Funcionam em todas as agendas e no modo Todas as agendas (com o selo). Testes em `testes/teste_projetos.py`.
 - **Faixa no Calendário (1.57.0):** cada projeto é uma faixa do início ao prazo final (`calProjetos`, `calFaixa`), em pistas fixas para seguir na mesma altura de um dia ao outro (as pistas vazias da semana ficam como espaço). No computador: faixa cinza discreta de 18 px que encosta nas bordas da célula, com o símbolo ◇ e o nome no dia do início e no começo de cada semana, "Prazo final" em amarelo no último dia; clicar abre o projeto. Em curso (sem prazo final): do início até hoje, com o fim aberto (esmaece); concluído: esmaecido. Projetos do Termo (audiência ou reunião com tarefas ligadas) também. No máximo 2 pistas por semana; o resto entra no "+N". O projeto não se repete como item no prazo final. **No celular:** linha de 3 px embaixo do número (amarela no prazo final), sem nome e sem clique próprio (tocar abre o dia). Teste em `testes/teste_projeto_calendario.py`.
+- **Nome da faixa por cima dos dias seguintes (1.66.2):** no computador, o nome do projeto vai do dia em que aparece até o fim do trecho na semana (`--n` dias, medidos em `cqw` do `.cal`), por cima das células seguintes, em vez de cortar na largura de um dia; se o trecho acaba no prazo final, para antes do "Prazo final" (`--pjr`); o que não cabe termina em reticências. Clicar no nome, mesmo sobre o dia seguinte, abre o projeto. Por isso as células do calendário não cortam o conteúdo (`overflow: visible`). Teste em `testes/teste_revisao_calendario.py`.
 - Próximo: demandas do Termo como projetos do escritório (todas as que têm algo aberto); audiência com tarefas ligadas como projeto pequeno, com início na primeira tarefa ligada (normalmente avisar o cliente) e prazo final no compromisso.
 
 ### Todas as agendas (modo, decisão do Moisés em 09/12)
@@ -266,6 +268,7 @@ Valem para o app inteiro.
 - **Com a nuvem ligada, a pasta é só cópia:** a agenda nunca é substituída pelo arquivo da pasta (antes, `checkDiskChanged` substituía e a sincronização apagava na nuvem o que faltava no arquivo; foi a causa provável da perda de 08–09/12).
 - **Lixeira:** o que é apagado fica 30 dias neste aparelho (`agendaInicial.lixeira[@ambiente]`). Configurações › Dados e arquivos › **Recuperar registros apagados** mostra a Lixeira e, no computador com a pasta, as cópias diárias (`dados/backups`) dos últimos 21 dias; o recuperado volta também para os outros aparelhos.
 - "Levar para o ambiente" marca de propósito tudo o que sai da agenda de origem como apagado.
+- A janela "Recuperar registros apagados" mostra cada linha em colunas: caixa, símbolo do registro, data e texto, e a origem (Lixeira ou cópia da pasta) à direita (`label.recrow`, que precisa vencer o `label.chk`).
 - Testes em `testes/teste_perda.py`.
 
 ### Equipe sem ambientes (decisão do Moisés em 10/12)

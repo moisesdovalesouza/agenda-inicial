@@ -1,11 +1,21 @@
 {
- "version": "1.66.1",
- "date": "2026-12-18",
+ "version": "1.66.2",
+ "date": "2026-12-19",
  "notes": [
-  "Pendências com período: o símbolo, o prazo e os botões ficam na altura da primeira linha do texto, também quando ele ocupa duas linhas (no Hoje, em Pendências e no Planejamento do projeto)",
-  "Nova pendência e Quando: a escolha do mês e da semana usa o amarelo da agenda"
+  "Calendário: o nome do projeto na faixa aparece inteiro, por cima dos dias seguintes da semana, e para antes do Prazo final",
+  "Configurações: o texto do alto diz onde seus dados ficam de verdade (no celular, neste aparelho e na nuvem), e a dica de instalar segue o aparelho (no iPhone, pelo Safari)",
+  "Recuperar registros apagados: cada linha mostra o símbolo do registro, com a origem à direita"
  ],
  "historico": [
+  {
+   "version": "1.66.2",
+   "date": "2026-12-19",
+   "notes": [
+    "Calendário: o nome do projeto na faixa aparece inteiro, por cima dos dias seguintes da semana, e para antes do Prazo final",
+    "Configurações: o texto do alto diz onde seus dados ficam de verdade (no celular, neste aparelho e na nuvem), e a dica de instalar segue o aparelho (no iPhone, pelo Safari)",
+    "Recuperar registros apagados: cada linha mostra o símbolo do registro, com a origem à direita"
+   ]
+  },
   {
    "version": "1.66.1",
    "date": "2026-12-18",

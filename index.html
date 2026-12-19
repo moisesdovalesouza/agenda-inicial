@@ -279,9 +279,9 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .dotgrid{background-image:radial-gradient(var(--border) 1px, transparent 1.2px);background-size:16px 16px;background-position:8px 8px}
 
 /* ---------- Calendar ---------- */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--border);border-left:1px solid var(--border);container-type:inline-size}
 .cal .wd{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:var(--s1) var(--s2);border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2)}
-.cal .cell{min-height:112px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:var(--s1) 6px var(--s2);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:1px}
+.cal .cell{min-height:112px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:var(--s1) 6px var(--s2);cursor:pointer;overflow:visible;display:flex;flex-direction:column;gap:1px;min-width:0}
 .cal .cell:hover{background:var(--bg2)}
 .cal .cell.out{background:var(--bg2)}
 .cal .cell.out .n{color:var(--faint)}
@@ -299,7 +299,8 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .cal .more{font-size:11px;color:var(--muted)}
 .cal .it.pjb{display:flex;align-items:center;gap:4px;height:18px;margin:0 -6px;padding:0 6px;font-size:11px;color:var(--text);background:color-mix(in srgb, var(--muted) 15%, transparent);cursor:pointer;flex:none}
 .cal .it.pjb .b{display:inline-flex;width:12px;flex:none;color:var(--muted)}.cal .it.pjb .b svg{width:12px;height:12px}
-.cal .it.pjb .pjn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cal .it.pjb{overflow:visible}
+.cal .it.pjb .pjn{flex:none;min-width:0;max-width:100%;max-width:calc(var(--n, 1) * 100cqw / 7 - var(--pjr, 0px) - 30px);overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
 .cal .it.pjb .pjd{margin-left:auto;font-size:10px;font-weight:600;color:var(--accent-strong);flex:none}
 .cal .it.pjb.ini{margin-left:0;padding-left:3px;border-left:2px solid var(--muted);border-radius:2px 0 0 2px}
 .cal .it.pjb.fim{margin-right:0;border-radius:0 2px 2px 0}
@@ -909,8 +910,8 @@ html.cel .check.ler{grid-template-columns:24px minmax(0,1fr)}
 .entry.termo .tmref .sep{font-style:normal}html.cel .entry.termo .tmref{display:block;line-height:24px}html.cel .entry.termo .tmref .sep{display:none}
 .agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
-.recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
-.recrow.sub{padding-left:var(--s5)}.recrow .rt small{color:var(--muted);margin-right:6px}.recrow:last-child{border-bottom:0}
+label.recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
+.recrow.sub{padding-left:var(--s5)}.recrow .rt small{color:var(--muted);margin-right:6px}.recrow>small{white-space:nowrap}.recrow:last-child{border-bottom:0}
 .trow.feito .tt{color:var(--muted);text-decoration:line-through}.trow .tb[data-act]{cursor:pointer;height:32px}.trow .tb[data-act]:hover{color:var(--accent-strong)}
 .qag{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}.qag .seg{flex-wrap:wrap}.qag .seg button{height:28px}.qag .seg button[disabled]{opacity:.45;cursor:default}
 .todas .qlog{margin-bottom:8px}
@@ -1602,7 +1603,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.66.1';    // versão do programa
+const APP_RELEASE = '1.66.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1772,6 +1773,20 @@ function save(renderAfter = true){
 
 /* ---------------- Pasta do sistema (File System Access) ---------------- */
 const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+/* Como instalar a agenda neste aparelho (iPhone e iPad pelo Safari; Android e computador pelo menu do navegador). */
+function passoInstalar(){
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return ios ? 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
+    : IS_MOBILE ? 'Abra o menu do navegador (<b>⋮</b>) e toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.'
+    : 'Clique no ícone de instalar na ponta direita da barra de endereço ou abra o menu do navegador (<b>⋮</b>) › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>.';
+}
+/* Onde os dados ficam guardados, para o subtítulo de Configurações (pasta só no computador que a autorizou). */
+function ondeFicaSalvo(){
+  const pasta = FS.state === 'granted';
+  if (CLOUD.user) return pasta ? 'Salvo na pasta Agenda Inicial, em Documentos, e na sua conta na nuvem.' : 'Salvo neste aparelho e na sua conta na nuvem.';
+  return pasta ? 'Tudo fica salvo na pasta Agenda Inicial, em Documentos, no seu computador.'
+    : fsSupported ? 'Salvo neste navegador até você autorizar a pasta Agenda Inicial, em Documentos.' : 'Salvo neste aparelho.';
+}
 /* Dois layouts: computador (barra lateral) e celular (abas embaixo, como o Notion no celular).
    Automático: celular em telefones; tablets e computadores ficam com o layout de computador. */
 const LAYOUT_KEY = 'agendaInicial.layout';
@@ -3250,11 +3265,15 @@ function calProjetos(ini, fim){
   for (const x of vis){ let k = fins.findIndex(f => f < x.a); if (k < 0){ k = fins.length; fins.push(x.b); } else fins[k] = x.b; x.pista = k; }
   return vis;
 }
+/* O nome do projeto vai do dia em que aparece até o fim do trecho na semana (--n dias), por cima das células seguintes;
+   se o trecho acaba no prazo final, deixa o lugar do "Prazo final" (--pjr). */
 function calFaixa(x, s, col){
   const ini = s === x.a, fim = s === x.b, dd = s === x.dd, rot = ini || col === 0;
+  const n = rot ? Math.max(1, Math.min(7 - col, Math.round((parse(x.b) - parse(s)) / 864e5) + 1)) : 1;
+  const sty = rot ? ` style="--n:${n}${x.dd && x.dd === x.b && n === Math.round((parse(x.b) - parse(s)) / 864e5) + 1 ? ';--pjr:64px' : ''}"` : '';
   const cls = `it pjb${ini ? ' ini' : ''}${fim ? (x.aberto ? ' aberto' : ' fim') : ''}${dd ? ' dd' : ''}${x.done ? ' done' : ''}`;
   const tit = `Projeto: ${x.titulo} · ${shortDate(x.a)}${x.dd ? ' até o prazo final, ' + shortDate(x.dd) : x.done ? ' a ' + shortDate(x.b) : ', em curso'}`;
-  return `<div class="${cls}" data-act="${x.act}" data-id="${esc(x.id)}" title="${esc(tit)}">${rot ? `<span class="b">${bulletSvg({ type: 'projeto', status: x.done ? 'done' : 'open' })}</span><span class="pjn">${esc(x.titulo)}</span>` : ''}${dd ? '<span class="pjd">Prazo final</span>' : ''}</div>`;
+  return `<div class="${cls}" data-act="${x.act}" data-id="${esc(x.id)}" title="${esc(tit)}">${rot ? `<span class="b">${bulletSvg({ type: 'projeto', status: x.done ? 'done' : 'open' })}</span><span class="pjn"${sty}>${esc(x.titulo)}</span>` : ''}${dd ? '<span class="pjd">Prazo final</span>' : ''}</div>`;
 }
 VIEWS.cal = () => {
   const mk = ui.month, start = calStart(mk), t = today();
@@ -3663,7 +3682,7 @@ VIEWS.config = () => {
   <div class="page">
     <div class="kicker">Sistema</div>
     <h1 class="title">Configurações</h1>
-    <p class="sub">${CLOUD.user ? 'Salvo na pasta Agenda Inicial, em Documentos, e na sua conta na nuvem.' : 'Tudo fica salvo na pasta Agenda Inicial, em Documentos, no seu computador.'}</p>
+    <p class="sub">${ondeFicaSalvo()}</p>
 
     <div class="sec"><div class="sec-h"><h2>Aplicativo</h2></div>
       <div class="appcard">${ICON_SVG}<div><b style="font-family:var(--serif);font-size:17px">Agenda Inicial · versão ${APP_RELEASE}</b><div class="muted small">${isStandalone() ? 'Instalada como aplicativo.' : 'Aberta no navegador.'} As versões novas chegam sozinhas: ao abrir a agenda com internet, ela já carrega a mais recente.</div>
@@ -3671,7 +3690,7 @@ VIEWS.config = () => {
           ${window._bip ? `<button class="btn primary" data-act="pwa-install">Instalar aplicativo</button>` : ''}
           <button class="btn" data-act="up-check">${I.sync}Verificar versão</button>
         </div>
-        ${!isStandalone() && !window._bip ? '<p class="hint">Para instalar: no Chrome, menu ⋮ › Transmitir, salvar e compartilhar › Instalar página como app (ou o ícone de instalação na barra de endereço).</p>' : ''}
+        ${!isStandalone() && !window._bip ? `<p class="hint">Para instalar: ${passoInstalar().replace(/^./, c => c.toLowerCase())}</p>` : ''}
       </div></div>
       ${UP.notes && UP.notes.length ? `<div class="card nvcard" style="margin-top:var(--s2)"><b>Novidades da versão ${APP_RELEASE}</b><ul>${UP.notes.slice(0, 3).map(n => `<li>${esc(partirNota(n)[0])}</li>`).join('')}</ul><a href="#" data-act="go-novidades">${UP.notes.length > 3 ? `Ver tudo (mais ${UP.notes.length - 3})` : 'Ver detalhes'} e as versões anteriores</a></div>` : ''}
       <p class="hint">Seus dados pessoais e as opções dos PDFs ficam em <a href="#" data-act="go" data-v="perfil">Perfil e PDFs</a>.</p>
@@ -9627,11 +9646,7 @@ const ACT = {
   'import-old': () => importOldFolder(),
   'pwa-install': async () => {
     if (window._bip){ window._bip.prompt(); const r = await window._bip.userChoice; window._bip = null; if (r && r.outcome === 'accepted'){ try { localStorage.setItem(INST_KEY, '1'); } catch(e){} } render(false); return; }
-    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const passo = ios ? 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
-      : IS_MOBILE ? 'Abra o menu do navegador (<b>⋮</b>) e toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.'
-      : 'Clique no ícone de instalar na ponta direita da barra de endereço ou abra o menu do navegador (<b>⋮</b>) › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>.';
-    modal(`<h3>Instalar como aplicativo</h3><p>${passo}</p><p class="muted small">Depois de instalada, a agenda abre com ícone próprio, em janela própria, e este botão some.</p><div class="tools"><button class="btn" data-act="inst-ja">Já instalei</button><button class="btn primary" data-act="m-close">Entendi</button></div>`);
+    modal(`<h3>Instalar como aplicativo</h3><p>${passoInstalar()}</p><p class="muted small">Depois de instalada, a agenda abre com ícone próprio, em janela própria, e este botão some.</p><div class="tools"><button class="btn" data-act="inst-ja">Já instalei</button><button class="btn primary" data-act="m-close">Entendi</button></div>`);
   },
   'inst-ja': () => { try { localStorage.setItem(INST_KEY, '1'); } catch(e){} closeModal(); renderSide(); },
   'f-view': (a, ev) => {
