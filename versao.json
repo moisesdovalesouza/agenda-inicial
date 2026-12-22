@@ -1,12 +1,25 @@
 {
- "version": "1.66.2",
- "date": "2026-12-19",
+ "version": "1.67.0",
+ "date": "2026-12-22",
  "notes": [
-  "Calendário: o nome do projeto na faixa aparece inteiro, por cima dos dias seguintes da semana, e para antes do Prazo final",
-  "Configurações: o texto do alto diz onde seus dados ficam de verdade (no celular, neste aparelho e na nuvem), e a dica de instalar segue o aparelho (no iPhone, pelo Safari)",
-  "Recuperar registros apagados: cada linha mostra o símbolo do registro, com a origem à direita"
+  "Busca em tudo: Buscar no alto do menu ou Ctrl+K procura em registros, projetos, cadernos, listas, arquivos, anotações do dia e tags, sem precisar de acento. Ver todos abre a página Busca, que procura também dentro dos arquivos",
+  "Menu recolhível: o botão no alto do menu, ou Ctrl+\\, deixa só os ícones, com o nome ao passar o mouse. As listas ficam num ícone só. No computador",
+  "Atalhos nos campos: um ? discreto no fim dos campos de texto mostra os atalhos daquele campo ao passar o mouse ou clicar. A lista completa está em Configurações, Atalhos de teclado",
+  "Virar caderno: quando um registro, somado aos itens de dentro, passa de 600 caracteres, aparece o botão Virar caderno. O caderno leva o texto, as tarefas com caixinha, as tags e as citações, e dá para desfazer. O limite muda em Configurações",
+  "Projeto a partir de uma tag: na página da tag, Criar projeto com esta tag leva os registros abertos como passos (cada um no seu dia) e liga os cadernos, listas e arquivos ao projeto"
  ],
  "historico": [
+  {
+   "version": "1.67.0",
+   "date": "2026-12-22",
+   "notes": [
+    "Busca em tudo: Buscar no alto do menu ou Ctrl+K procura em registros, projetos, cadernos, listas, arquivos, anotações do dia e tags, sem precisar de acento. Ver todos abre a página Busca, que procura também dentro dos arquivos",
+    "Menu recolhível: o botão no alto do menu, ou Ctrl+\\, deixa só os ícones, com o nome ao passar o mouse. As listas ficam num ícone só. No computador",
+    "Atalhos nos campos: um ? discreto no fim dos campos de texto mostra os atalhos daquele campo ao passar o mouse ou clicar. A lista completa está em Configurações, Atalhos de teclado",
+    "Virar caderno: quando um registro, somado aos itens de dentro, passa de 600 caracteres, aparece o botão Virar caderno. O caderno leva o texto, as tarefas com caixinha, as tags e as citações, e dá para desfazer. O limite muda em Configurações",
+    "Projeto a partir de uma tag: na página da tag, Criar projeto com esta tag leva os registros abertos como passos (cada um no seu dia) e liga os cadernos, listas e arquivos ao projeto"
+   ]
+  },
   {
    "version": "1.66.2",
    "date": "2026-12-19",

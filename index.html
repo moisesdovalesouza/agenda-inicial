@@ -1575,6 +1575,119 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
 .chat.cel .chat-busca,.chat-conv.cel textarea{height:36px;font-size:16px}
 .chat-conv.cel textarea{height:auto;min-height:36px}
 @media print{.chat{display:none}}
+/* ---------- 1.67.0: busca em tudo ---------- */
+.sbusca{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:var(--s2);align-items:center;width:calc(100% - 2 * var(--s2));margin:0 var(--s2) var(--s2);height:32px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--muted);font-size:13px;text-align:left;cursor:pointer}
+.sbusca:hover{border-color:var(--faint);color:var(--text)}
+.sbusca svg{width:14px;height:14px}
+.sbusca .kbd{font-size:10px;line-height:16px}
+html.cel .sbusca .kbd{display:none}
+.bgp{position:fixed;inset:0;z-index:80;background:rgba(20,18,14,.28);display:flex;justify-content:center;align-items:flex-start;padding:12vh var(--s3) var(--s3)}
+.bgbox{width:min(640px,100%);max-height:72vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.bgcab{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:var(--s2);align-items:center;height:48px;padding:0 var(--s3);border-bottom:1px solid var(--border)}
+.bgcab svg{width:16px;height:16px;color:var(--muted)}
+.bgcab input{border:0;outline:0;background:transparent;font-size:16px;height:46px;padding:0;min-width:0}
+.bgfil{display:flex;gap:var(--s1);flex-wrap:wrap;padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.bgfil button{height:24px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.bgfil button.on{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.bgfil button small{margin-left:4px;color:var(--faint)}
+.bgres{overflow:auto;padding:var(--s1) 0 var(--s2);flex:1}
+.bgh{display:flex;justify-content:space-between;align-items:flex-end;height:var(--row);padding:0 var(--s3) 4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bgh small{font-weight:400;letter-spacing:0;color:var(--faint)}
+.bgit{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:var(--s2);align-items:start;padding:6px var(--s3);cursor:pointer}
+.bgit>svg,.bgit>.bgic svg{width:14px;height:14px;margin-top:3px;color:var(--muted)}
+.bgit .bgic{display:block;width:16px;height:20px}
+.bgit .bgt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px}
+.bgit .bgs{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;color:var(--muted)}
+.bgit.feito .bgt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--faint)}
+.bgit.on,.bgit:hover{background:var(--hover)}
+.bgit.on{box-shadow:inset 2px 0 0 var(--accent)}
+.bgit mark,.bgpag mark{background:var(--accent-bg);color:inherit;padding:0}
+.bgmais{padding:4px var(--s3) 6px calc(var(--s3) + 24px);font-size:12px;color:var(--muted);cursor:pointer}
+.bgmais:hover,.bgmais.on{color:var(--text);text-decoration:underline}
+.bgvazio{padding:var(--s4) var(--s3);color:var(--muted);font-size:13px}
+.bgpe{display:flex;gap:var(--s3);padding:6px var(--s3);border-top:1px solid var(--border);font-size:11px;color:var(--faint)}
+.bgpe .kbd{margin-right:3px}
+.bgpag .bgcampo{display:grid;grid-template-columns:16px minmax(0,1fr);gap:var(--s2);align-items:center;height:36px;padding:0 var(--s2);border:1px solid var(--border);border-radius:var(--r);background:var(--bg);margin-bottom:var(--s2);position:relative}
+.bgpag .bgcampo svg{width:16px;height:16px;color:var(--muted)}
+.bgpag .bgcampo input{border:0;outline:0;background:transparent;height:34px;padding:0;min-width:0;font-size:15px}
+.bgpag .bgfil{padding:0 0 var(--s3);border:0}
+.bgpag .bgres{overflow:visible;padding:0}
+.bgpag .bgh{padding-left:0;padding-right:0;border-bottom:1px solid var(--border);margin-top:var(--s3)}
+.bgpag .bgit{padding-left:0;padding-right:0}
+.bgpag .bgit.on{box-shadow:none}
+.bgst{font-size:12px;color:var(--faint);padding:4px 0}
+.entry.achado{animation:achado 1.8s ease-out}
+@keyframes achado{0%,40%{background:var(--accent-bg)}100%{background:transparent}}
+html.cel .bgp{padding:0}
+html.cel .bgbox{width:100%;max-height:none;height:100%;border:0;border-radius:0}
+html.cel .bgpe{display:none}
+
+/* ---------- 1.67.0: menu recolhível (só no computador) ---------- */
+.brand{grid-template-columns:28px minmax(0,1fr) auto}
+.brand .sidetog{width:24px;height:24px;color:var(--faint)}
+.brand .sidetog:hover{color:var(--text)}
+.brand .sidetog svg{width:14px;height:14px}
+.app{transition:grid-template-columns var(--dur, .18s) var(--ease, ease)}
+@media (max-width:900px){.brand .sidetog{display:none}}
+@media (min-width:901px){
+  html.side-mini{--side-w:56px}
+  html.side-mini .brand{grid-template-columns:28px;justify-content:center;row-gap:var(--s2);padding:var(--s3) 0 var(--s2)}
+  html.side-mini .brand>div:not(.mark){display:none}
+  html.side-mini .brand .sidetog{justify-self:center}
+  html.side-mini .ambsel,html.side-mini .sbusca{grid-template-columns:16px;justify-content:center;width:32px;margin:0 auto var(--s2);padding:0}
+  html.side-mini .ambsel>span,html.side-mini .ambsel>.dd,html.side-mini .sbusca>span{display:none}
+  html.side-mini .logo-wide{display:none}
+  html.side-mini .nav{padding:var(--s2) 0}
+  html.side-mini .nav a{grid-template-columns:20px;justify-content:center;width:36px;margin-left:auto;margin-right:auto;padding:0}
+  html.side-mini .nav a>span,html.side-mini .nav a>.cnt,html.side-mini .nav a>.pill{display:none}
+  html.side-mini .nav a{position:relative}
+  html.side-mini .nav a.tem::after{content:"";position:absolute;top:6px;right:5px;width:4px;height:4px;background:var(--accent)}
+  html.side-mini .nav .grp{height:0;margin:var(--s2) var(--s3);padding:0;border-top:1px solid var(--border);font-size:0}
+  html.side-mini .install{padding:0 0 var(--s2);display:flex;justify-content:center}
+  html.side-mini .install .btn{width:32px;padding:0;justify-content:center;font-size:0;gap:0}
+  html.side-mini .install .btn svg{width:14px;height:14px}
+  html.side-mini .side-foot{padding:var(--s2) 0}
+  html.side-mini .side-foot .who{grid-template-columns:32px;grid-template-rows:auto auto;grid-template-areas:"f" "b";row-gap:var(--s1);justify-content:center;justify-items:center}
+  html.side-mini .side-foot .who img,html.side-mini .side-foot .who .ini{width:32px;height:40px;font-size:11px}
+  html.side-mini .side-foot .who-t{display:none}
+}
+#fmenu.listamenu{width:260px}
+
+/* ---------- 1.67.0: ? de atalhos no fim dos campos ---------- */
+.kq{position:absolute;z-index:3;width:18px;height:18px;padding:0;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--faint);font:600 11px/16px var(--font);text-align:center;cursor:help;opacity:.85}
+.kq:hover,.kq.on{color:var(--text);border-color:var(--faint);opacity:1}
+.kq-campo{padding-right:28px !important}
+html.cel .kq{display:none}
+.kqcard{position:fixed;z-index:90;width:300px;padding:10px 12px 8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);font-size:12px;line-height:1.5;color:var(--muted)}
+.kqcard .kqh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.kqcard .kql{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;align-items:baseline}
+.kqcard .kql .kbd{justify-self:start;white-space:nowrap}
+.kqcard .kql>span:not(.kbd){color:var(--text)}
+.kqcard .kqpe{display:flex;justify-content:space-between;gap:var(--s2);margin-top:8px;padding-top:6px;border-top:1px solid var(--border)}
+.kqcard .kqpe a{color:var(--muted);font-size:12px}
+.kqcard .kqpe a:hover{color:var(--text)}
+.kqcard .kqdica{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--muted)}
+.atalhos-cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--s3) var(--s4)}
+.atalhos-cfg h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.atalhos-cfg .kql{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:13px}
+.atalhos-cfg .kql .kbd{justify-self:start;white-space:nowrap}
+
+/* ---------- 1.67.0: virar caderno ---------- */
+.entry .meta .nbvirar{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);background:transparent;color:var(--muted);font-size:11px;cursor:pointer}
+.entry .meta .nbvirar:hover{color:var(--text);border-color:var(--faint)}
+.entry .meta .nbvirar svg{width:12px;height:12px}
+.cadvm .opc{display:grid;gap:var(--s2);margin:var(--s3) 0}
+.cadvm .opc label{display:grid;grid-template-columns:16px minmax(0,1fr);gap:var(--s2);align-items:start;padding:var(--s2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer}
+.cadvm .opc label:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}
+.cadvm .opc input{margin:3px 0 0}
+.cadvm .opc small{display:block;color:var(--muted);font-size:12px}
+#toast .tbtn{margin-left:var(--s3);padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* ---------- 1.67.0: projeto a partir de uma tag ---------- */
+.projm .levar{margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--border)}
+.projm .levar b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.projm .levar .chk small{color:var(--muted);margin-left:4px}
+
 </style>
 </head>
 <body>
@@ -1603,7 +1716,7 @@ a.chat-carq-a:hover,a.chat-carq-a:focus-visible{color:var(--text);background:var
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.66.2';    // versão do programa
+const APP_RELEASE = '1.67.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2452,15 +2565,15 @@ function projetoRow(e, opt, cls, depth){
   </li>`;
 }
 function abrirProjeto(id){ ui.projId = id; closeModal(); closeMenu(); go('projeto'); }
-function projModal(p){
-  const novo = !p;
-  modal(`<div class="projm" data-id="${p ? p.id : ''}"><div class="kicker">${novo ? 'Novo' : 'Editar'}</div><h3>Projeto</h3>
-    <div class="mform"><label>Nome<input class="inp" id="pj-nome" maxlength="160" value="${esc(p ? semFmt(p.text) : '')}" placeholder="Ex.: Mudança do escritório"></label>
-      <div class="dupla"><label>Início<input class="inp" type="date" id="pj-ini" value="${p ? (p.inicio || '') : today()}"></label>
+function projModal(p, pre){
+  const novo = !p; pre = novo && pre ? pre : null;
+  modal(`<div class="projm" data-id="${p ? p.id : ''}"${pre ? ` data-tag="${esc(pre.tag)}"` : ''}><div class="kicker">${novo ? (pre ? 'Novo, a partir de #' + esc(pre.tag) : 'Novo') : 'Editar'}</div><h3>Projeto</h3>
+    <div class="mform"><label>Nome<input class="inp" id="pj-nome" maxlength="160" value="${esc(p ? semFmt(p.text) : pre ? pre.nome : '')}" placeholder="Ex.: Mudança do escritório"></label>
+      <div class="dupla"><label>Início<input class="inp" type="date" id="pj-ini" value="${p ? (p.inicio || '') : pre ? pre.inicio : today()}"></label>
       <label>Prazo final <small class="muted">opcional</small><input class="inp" type="date" id="pj-fim" value="${p && p.date ? p.date : ''}"></label></div>
       <div class="pjsemprazo"><button type="button" class="btn ghost" data-act="pj-sem-prazo" ${p && p.date ? '' : 'hidden'}>${I.x || ''}Tirar o prazo final</button></div>
       <label class="chk"><input type="checkbox" id="pj-prio" ${p && p.prio ? 'checked' : ''}><span>Prioridade</span></label>
-      <p class="hint">Sem prazo final, o projeto fica "em curso" e os passos vão surgindo quando for preciso.${novo && TODAS.on ? ` Vai para a agenda ${esc(nomeAgenda(qAgenda()))}.` : ''}</p></div>
+      <p class="hint">Sem prazo final, o projeto fica "em curso" e os passos vão surgindo quando for preciso.${novo && TODAS.on ? ` Vai para a agenda ${esc(nomeAgenda(qAgenda()))}.` : ''}</p>${pre ? projTagHtml(pre.tag) : ''}</div>
     <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="pj-ok">${novo ? 'Criar projeto' : 'Salvar'}</button></div></div>`);
   setTimeout(() => $('#pj-nome') && $('#pj-nome').focus(), 30);
 }
@@ -2472,8 +2585,11 @@ function projSalvar(){
   let p = box.dataset.id && byId(box.dataset.id);
   if (p){ p.text = nome; p.inicio = ini; p.prio = prio; if ((p.date || null) !== fim){ if (fim) moverData(p, fim); else { p.date = null; p.month = null; } } }
   else { p = addEntry({ type: 'projeto', text: nome, date: fim, inicio: ini, vinculos: [], prio }); if (!fim) p.month = null; if (TODAS.on){ TODAS.tag.set(p, qAgenda()); } }
+  let daTag = null;
+  if (box.dataset.tag && !box.dataset.id) daTag = projTagAplicar(p, box.dataset.tag, new Set($$('.projm [data-levar]:checked').map(c => c.dataset.levar)));
   const depois = fim ? subtree(p).filter(x => x.date && x.date > fim).length : 0;
   closeModal(); save(false); abrirProjeto(p.id);
+  if (daTag && (daTag.passos || daTag.vinculos)) toast(`Projeto criado com ${[daTag.passos ? `${daTag.passos} ${daTag.passos === 1 ? 'passo' : 'passos'}` : '', daTag.vinculos ? `${daTag.vinculos} ${daTag.vinculos === 1 ? 'vínculo' : 'vínculos'}` : ''].filter(Boolean).join(' e ')}.`);
   if (depois) toast(`Atenção: ${depois} ${depois === 1 ? 'passo está' : 'passos estão'} depois do prazo final.`);
 }
 /* Vínculos: cadernos, listas, arquivos e itens do registro futuro. */
@@ -2885,6 +3001,7 @@ function acoesRegistro(e, depth){
   if (e.status === 'open') a.push(['quando', 'Quando: data, horário, término e evento no calendário', I.clock, 'p']);
   a.push(['prio', e.prio ? 'Tirar a prioridade' : 'Marcar como prioridade (vai para o topo)', I.star, 'p']);
   a.push(['tag', 'Classificar com tag', I.hash, 'org']);
+  if (podeVirarCaderno(e)) a.push(['caderno', `Virar caderno (passou de ${cadLimite()} caracteres)`, I.notebook, 'org']);
   if (e.status === 'open' && e.date) a.push(['attach', 'Anexar arquivo a este registro', I.clip, 'org']);
   if (!depth && !e.partilha && e.date && !['migrated','scheduled'].includes(e.status)) a.push(['compart', compComTodos(e) ? 'Compartilhado com ' + compComTodos(e) : 'Compartilhar com colegas', I.team, 'org']);
   if (!depth && e.status === 'open' && e.type !== 'note') a.push(['tomorrow', 'Migrar para o próximo dia útil', I.migrate, 'data']);
@@ -2913,6 +3030,7 @@ function entryRow(e, opt = {}){
   { const r = respostasDe(e); if (r) meta.push(r); }
   { const c = !e.parent && compCom('registro_leitura', e); if (c) meta.push(`<span class="tag compselo" title="Compartilhado para ver com ${esc(c)}">${I.team}${esc(c)}</span>`); }
   if (TODAS.on && !depth) meta.push(seloAgenda(e));
+  if (podeVirarCaderno(e) && !podeVirarCaderno(e.parent && byId(e.parent))) meta.push(`<button class="nbvirar" data-act="e-caderno" title="Este registro passou de ${cadLimite()} caracteres: transformar em caderno">${I.notebook}Virar caderno</button>`);
   const nk = kids(e.id).length;
   if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold" title="Mostrar os itens recolhidos">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
   const dica = lista ? (e.type === 'caixa' ? 'Item de lista: clique para marcar ou desmarcar' : 'Item de lista numerada') + ' · arraste para mudar de posição' : (e.type === 'task' ? 'Tarefa: clique para concluir ou reabrir' : e.type === 'event' ? 'Evento: clique para marcar como realizado' : 'Nota') + (e.date ? ' · arraste para mudar de posição ou de nível' : '');
@@ -3002,14 +3120,17 @@ function renderTabbar(){
 }
 function renderSideDesk(){
   const p = pontoInfo();
-  const nav = (v, ic, label, extra = '') => `<a class="${ui.view === v ? 'on' : ''}" data-act="go" data-v="${v}">${I[ic]}<span>${label}</span>${extra}</a>`;
+  aplicarMini(); const mini = sideMini();
+  const nav = (v, ic, label, extra = '') => { const n = extra.replace(/<[^>]+>/g, '').trim(); return `<a class="${[ui.view === v ? 'on' : '', n ? 'tem' : ''].join(' ').trim()}" data-act="go" data-v="${v}"${mini ? ` title="${esc(label + (n ? ': ' + n : ''))}"` : ''}>${I[ic]}<span>${label}</span>${extra}</a>`; };
   const openToday = S.entries.filter(e => e.date === today() && e.type === 'task' && e.status === 'open').length;
   $('#side').innerHTML = `
     <div class="brand">
       <div class="mark">${ICON_SVG}</div>
       <div><b>Agenda Inicial</b><small>v${APP_RELEASE}</small></div>
+      <button class="btn icon ghost sidetog" data-act="side-mini" title="${mini ? 'Abrir o menu' : 'Recolher o menu, deixando só os ícones'} (Ctrl+\\)" aria-label="${mini ? 'Abrir o menu' : 'Recolher o menu'}">${mini ? I.sideAbrir : I.sideFechar}</button>
     </div>
     <button class="ambsel" data-act="amb-menu" title="Trocar de ambiente de trabalho">${TODAS.on ? `${I.layers}<span><b>Todas as agendas</b></span>` : ehEscAg(AMB_ATUAL) ? `${I.escritorio}<span><b>${esc(escNome(AMB_ATUAL))}</b> · Termo</span>` : (a => a ? `${I.team}<span><b>${esc(a.nome)}</b>${esc(setorNome(a, a.setor_id) ? ' · ' + setorNome(a, a.setor_id) : '')}</span>` : `${I.user}<span><b>Agenda pessoal</b>${esc(S.profile.empresa ? ' · ' + S.profile.empresa : '')}</span>`)(ambAtual())}${AMB.convites.length ? `<span class="cnt acc">${AMB.convites.length}</span>` : ''}<svg class="dd" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg></button>
+    <button class="sbusca" data-act="bg-abrir" title="Buscar em tudo (Ctrl+K)" aria-label="Buscar em tudo">${I.search}<span>Buscar</span><span class="kbd">Ctrl+K</span></button>
     ${S.settings.logo ? `<div class="logo-wide"><img src="${S.settings.logo}" alt="Logo"></div>` : ''}
     <nav class="nav">
       ${nav('hoje','today','Hoje', openToday ? `<span class="cnt">${openToday}</span>` : '')}
@@ -3023,13 +3144,13 @@ function renderSideDesk(){
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
       ${(AMB_ATUAL && !ehEscAg(AMB_ATUAL)) || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
       <div class="grp">Listas</div>
-      ${S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
-      <a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>
+      ${mini ? `<a data-act="side-listas" class="${ui.view === 'lista' ? 'on' : ''}" title="Listas: ${S.lists.length}">${I.list}<span>Listas</span></a>` : S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
+      ${mini ? '' : `<a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>`}
       <div class="grp">Sistema</div>
       ${nav('perfil','user','Perfil e PDFs')}
       ${nav('config','gear','Configurações')}
     </nav>
-    ${UP.newer ? `<div class="install"><button class="btn primary" data-act="up-check">Nova versão ${esc(UP.newer.version)} · recarregar</button></div>` : ''}
+    ${UP.newer ? `<div class="install"><button class="btn primary" data-act="up-check"${mini ? ` title="Nova versão ${esc(UP.newer.version)}: recarregar"` : ''}>${mini ? I.sync : ''}Nova versão ${esc(UP.newer.version)} · recarregar</button></div>` : ''}
     ${mostrarInstalar() ? `<div class="install"><button class="btn" data-act="pwa-install" title="Instala a agenda como aplicativo, com ícone próprio e janela sem a barra do navegador">${I.dl}Instalar como aplicativo</button></div>` : ''}
     <div class="side-foot">
       <div class="who" data-act="go" data-v="perfil" title="${esc(['Abrir o perfil', S.profile.email, S.profile.matricula && 'Mat. ' + S.profile.matricula].filter(Boolean).join(' · '))}">${S.profile.foto ? `<img src="${esc(S.profile.foto)}" alt="">` : `<span class="ini">${esc(iniciais(S.profile.name))}</span>`}<span class="who-t"><b>${esc(S.profile.name || 'Complete o seu perfil')}</b>${situacaoLinha()}</span><button class="btn icon ghost" data-act="theme" title="Tema: ${S.settings.theme === 'auto' ? 'automático' : S.settings.theme === 'dark' ? 'escuro' : 'claro'}">${themeIcon()}</button></div>
@@ -3037,6 +3158,7 @@ function renderSideDesk(){
 }
 function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="btn ghost icon mob-menu" data-act="side-toggle" title="Menu" aria-label="Abrir o menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><div class="crumbs" style="flex:1"><span class="cr-pre">Agenda / </span><b>${crumb}</b></div><div class="tools">${tools}${sinoBtn()}</div></div>`; }
 function render(withG = true){
+  ui._tamVer = (ui._tamVer || 0) + 1;
   if (TODAS.on && TODAS.dirty) todasRecompor();
   if (ESC.lista.length){ escInjetar(); if (escAgendasNaTela().length && CLOUD.user) setTimeout(escBuscarAgendas, 0); }
   if (DRAG.ativo){ DRAG.pend = DRAG.pend || withG ? true : false; DRAG.pendR = true; return; }
@@ -3050,6 +3172,7 @@ function render(withG = true){
   ui.rendering = false;
   notasFormatadas();
   if (ui.view === 'arquivos' && $('#fres')) buscaArquivosTela();
+  if (ui.view === 'busca') bgPagina();
   main.scrollTop = st;
   if (ui.focusItem){ const el = $(`.check[data-iid="${ui.focusItem}"] .txt`); ui.focusItem = null; if (el) liEditar(el); }
   if (ui.subFor && $('#subtext') && ui.focusSub){ ui.focusSub = false; $('#subtext').focus(); }
@@ -3064,6 +3187,7 @@ function render(withG = true){
   if (withG) loadGForView();
   if (ui.cxw) cxwAtualizar();
   futPopAtualizar();
+  kqMontar();
 }
 /* Transições (diretriz: curtas, discretas, só para mostrar o que mudou de lugar; nada de quique ou exagero).
    Linhas que mudam de posição deslizam até o lugar novo; linhas novas surgem com um leve esmaecer. */
@@ -3412,7 +3536,7 @@ VIEWS.tag = () => {
   const docs = S.files.filter(f => f.kind !== 'caderno' && tem('arquivo', f));
   const lis = S.lists.filter(l => tem('lista', l));
   const total = reg.length + cads.length + docs.length + lis.length;
-  return topbar(`<a href="#" data-act="go-tags" style="color:inherit">Tags</a> / #${esc(ui.tag || '')}`) + `<div class="page">
+  return topbar(`<a href="#" data-act="go-tags" style="color:inherit">Tags</a> / #${esc(ui.tag || '')}`, `<button class="btn" data-act="pj-tag" data-tag="${esc(ui.tag || '')}" title="Criar um projeto com o que tem esta tag">${I.projeto}${CEL ? 'Criar projeto' : 'Criar projeto com esta tag'}</button>`) + `<div class="page">
     <div class="kicker"><a href="#" data-act="go-tags" style="color:inherit;text-decoration:none">Tags</a></div>
     <h1 class="title">#${esc(ui.tag || '')}</h1>
     <p class="sub">${total} ite${total === 1 ? 'm' : 'ns'} com esta tag</p>
@@ -3445,7 +3569,7 @@ VIEWS.lista = () => {
     <input class="title-edit" id="ltitle" value="${esc(l.title)}" placeholder="Sem título">
     <p class="sub">${open} em aberto · ${done} concluído${done === 1 ? '' : 's'}${compCom('lista', l) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="lista" title="Com quem está compartilhada">${I.team}${esc(compCom('lista', l))}</a>` : ''}</p>
     <div class="tagline" data-tk="lista" data-tid="${l.id}" style="margin:calc(-1 * var(--s3)) 0 var(--s4)">${tagLine('lista', l.id, l)}${tagsTexto(textoDe('lista', l)).filter(t => !(l.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div>
-    <div class="qlog" style="grid-template-columns:1fr auto auto"><input class="txt" id="litext" placeholder="Novo item… (Enter)">${dicaBtn(`Formatação: selecione um trecho e use a barrinha que aparece. Ao editar um item: <span class="kbd">Enter</span> cria o próximo · <span class="kbd">Tab</span> transforma em subitem · <span class="kbd">Shift+Tab</span> volta um nível · até ${MAXSUB} níveis.`)}<button class="btn primary" data-act="li-add">Adicionar</button></div>
+    <div class="qlog" style="grid-template-columns:1fr auto"><input class="txt" id="litext" placeholder="Novo item… (Enter)"><button class="btn primary" data-act="li-add">Adicionar</button></div>
     <div class="sec">${rows || '<div class="empty">Lista vazia.</div>'}<div class="addfim lfim" data-act="li-add-fim">${I.plus}<span>Novo item</span></div></div>
     ${done ? `<div style="margin-top:var(--s2)"><button class="btn ghost" data-act="li-clear">Limpar concluídos</button></div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Notas</h2></div><textarea class="notes autosize dotgrid" id="lnotes" placeholder="Anotações desta lista…">${esc(l.notes)}</textarea></div>
@@ -3729,6 +3853,8 @@ VIEWS.config = () => {
         <div><label class="chk"><input type="checkbox" data-act="set-priotopo" ${S.settings.prioTopo !== false ? 'checked' : ''}><span>Levar os registros com prioridade para o topo do seu grupo</span></label></div>
         <span class="muted">Ao anexar</span>
         <div><label class="chk"><input type="checkbox" data-act="set-pergunta-anexo" ${S.settings.perguntarAnexo !== false ? 'checked' : ''}><span>Perguntar se quero editar as informações do arquivo</span></label></div>
+        <span class="muted">Virar caderno</span>
+        <div><div class="seg">${CAD_LIMITES.map(n => `<button data-act="set-cad-limite" data-n="${n}" class="${cadLimite() === n ? 'on' : ''}">${n}</button>`).join('')}</div><div class="hint">Quando um registro, somado aos itens de dentro, passa desse número de caracteres, aparece o botão Virar caderno.</div></div>
         <span class="muted">Registros concluídos</span>
         <div><label class="chk"><input type="checkbox" data-act="set-concfim" ${S.settings.concluidosFim ? 'checked' : ''}><span>Levar para o fim da lista os concluídos, cancelados, migrados e agendados</span></label></div>
         <span class="muted">Layout</span>
@@ -3743,6 +3869,7 @@ VIEWS.config = () => {
       <p class="hint">A imagem é copiada para <i>assets/</i> na pasta do sistema. Ela aparece na barra lateral e no cabeçalho dos PDFs. A agenda indica em todas as telas que é de uso pessoal.</p>
     </div>
 
+    ${CEL ? '' : `<div class="sec" id="atalhos"><div class="sec-h"><h2>Atalhos de teclado</h2></div>${atalhosConfigHtml()}</div>`}
     <div class="sec"><div class="sec-h"><h2>Feriados</h2></div>
       <label class="chk"><input type="checkbox" id="city-hol" ${S.settings.cityHolidays ? 'checked' : ''}>Considerar feriados do Ceará (19/3 e 25/3) e de Fortaleza (15/8)</label>
       <p class="hint" style="margin-bottom:var(--s2)">Já considerados: feriados nacionais, Carnaval, Sexta-feira Santa e Corpus Christi. Inclua abaixo pontos facultativos ou recessos da Companhia.</p>
@@ -9526,7 +9653,7 @@ function qlogHtml(){ return `    <div>${qAgendaHtml()}
         </div>
         <input class="txt" id="qtext" placeholder="Registro rápido: tarefa, compromisso ou nota…" autocomplete="off">
         <input class="inp time" id="qtime" type="time" title="Horário (opcional)">
-        <span class="qx">${gOn() ? `<label class="chk small" title="Também criar na agenda ${esc(S.google.calName || 'Cagece')} do Google"><input type="checkbox" id="qg" ${S.google.pushDefault ? 'checked' : ''}>Google</label>` : ''}${dicaBtn(DICA_REG())}</span>
+        <span class="qx">${gOn() ? `<label class="chk small" title="Também criar na agenda ${esc(S.google.calName || 'Cagece')} do Google"><input type="checkbox" id="qg" ${S.google.pushDefault ? 'checked' : ''}>Google</label>` : ''}</span>
         <button class="btn primary" data-act="qadd">Adicionar</button>
       </div>
     </div>
@@ -10170,6 +10297,496 @@ const ACT = {
     t.onblur = () => { if (!ui.rendering && !MENC.el) fin(true); };
   }
 };
+
+/* ================= 1.67.0 (pedidos do Moisés em 21/12/2026, desenho aprovado em 22/12) =================
+   1. Busca em tudo (Ctrl+K): registros, projetos, cadernos, listas, arquivos, anotações do dia e tags.
+   2. Menu lateral recolhível só com ícones (Ctrl+\), lembrado por aparelho; não vale no celular nem dentro do Termo.
+   3. ? discreto no fim dos campos de texto, com os atalhos daquele campo (só no computador, com largura para isso).
+   4. Virar caderno: registro (com os de dentro) acima do limite de caracteres (600 por padrão) vira caderno.
+   5. Projeto a partir de uma tag: na página da tag, os registros abertos viram passos e o resto vira vínculo. */
+
+I.search = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 13.5 13.5"/></svg>';
+I.sideFechar = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10"/><path d="M6 3v10M10.5 6.5 9 8l1.5 1.5"/></svg>';
+I.sideAbrir = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="11" height="10"/><path d="M6 3v10M9 6.5 10.5 8 9 9.5"/></svg>';
+
+/* ---------- 2. Menu recolhível ---------- */
+const MINI_KEY = 'agendaInicial.menuRecolhido';
+const sideMini = () => { if (CEL || EMB) return false; try { return localStorage.getItem(MINI_KEY) === '1'; } catch(e){ return false; } };
+function aplicarMini(){ document.documentElement.classList.toggle('side-mini', sideMini()); }
+function alternarMini(){
+  try { localStorage.setItem(MINI_KEY, sideMini() ? '0' : '1'); } catch(e){}
+  closeMenu(); aplicarMini(); renderSide();
+  setTimeout(kqMontar, 220);
+}
+function listasMenu(btn){
+  closeMenu();
+  const el = document.createElement('div'); el.id = 'fmenu'; el.className = 'mpop menu emenu listamenu'; document.body.appendChild(el);
+  el.innerHTML = '<div class="h">Listas</div>' + S.lists.map(l => `<div class="it${ui.view === 'lista' && ui.listId === l.id ? ' on' : ''}" data-act="lista-ir" data-id="${l.id}"><span class="ic">${I.list}</span><span>${esc(l.title || 'Sem título')}</span><span class="kb">${l.items.filter(i => !i.done).length || ''}</span></div>`).join('')
+    + `<div class="sep"></div><div class="it" data-act="lista-nova"><span class="ic">${I.plus}</span><span>Nova lista</span><span></span></div>`;
+  const r = btn.getBoundingClientRect();
+  el.style.left = (r.right + 6) + 'px';
+  el.style.top = Math.max(8, Math.min(r.top - 4, innerHeight - el.offsetHeight - 8)) + 'px';
+}
+
+/* ---------- 1. Busca em tudo ---------- */
+const BG = { q: '', filtro: 'tudo', sel: 0, t: 0 };
+const BG_GRUPOS = [['registro', 'Registros'], ['projeto', 'Projetos'], ['caderno', 'Cadernos'], ['lista', 'Listas'], ['arquivo', 'Arquivos'], ['dia', 'Anotações do dia'], ['tag', 'Tags']];
+const BG_PLURAL = { registro: ['registro', 'registros'], projeto: ['projeto', 'projetos'], caderno: ['caderno', 'cadernos'], lista: ['lista', 'listas'], arquivo: ['arquivo', 'arquivos'], dia: ['anotação', 'anotações'], tag: ['tag', 'tags'] };
+const bgTermos = q => simplesTxt(q || '').split(/\s+/).filter(Boolean);
+/* Texto simplificado letra a letra, para achar a posição do trecho no texto original. */
+const bgSimples = t => [...String(t)].map(c => { const s = simplesTxt(c); return s.length === 1 ? s : c.toLowerCase().slice(0, 1) || c; }).join('');
+const bgCasa = (txt, termos) => { const s = simplesTxt(txt); return termos.every(t => s.includes(t)); };
+function bgRealce(txt, termos){
+  const t = String(txt || ''), s = bgSimples(t), marca = new Array(t.length).fill(false);
+  for (const x of termos){ let i = s.indexOf(x); while (i >= 0 && x){ for (let j = i; j < i + x.length && j < t.length; j++) marca[j] = true; i = s.indexOf(x, i + x.length); } }
+  let h = '', on = false;
+  [...t].forEach((c, i) => { if (marca[i] && !on){ h += '<mark>'; on = true; } else if (!marca[i] && on){ h += '</mark>'; on = false; } h += esc(c); });
+  return h + (on ? '</mark>' : '');
+}
+function bgTrecho(txt, termos, n = 110){
+  const t = String(txt || '').replace(/\s+/g, ' ').trim(), s = bgSimples(t);
+  let i = -1; for (const x of termos){ i = s.indexOf(x); if (i >= 0) break; }
+  if (i < 0 || t.length <= n) return t.slice(0, n) + (t.length > n ? '…' : '');
+  const ini = Math.max(0, i - 36);
+  return (ini ? '…' : '') + t.slice(ini, ini + n) + (ini + n < t.length ? '…' : '');
+}
+const mdLimpo = md => String(md || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\]\([^)]*\)/g, ']').replace(/^>\s?\[![A-Z]+\]\s*$/gm, '').replace(/[#*_>`~=\[\]|]/g, ' ').replace(/^\s*-\s+/gm, '').replace(/\s+/g, ' ').trim();
+const ondeDoRegistro = e => e.date ? shortDate(e.date) : e.month ? monthName(e.month) : 'Sem data';
+function bgBuscar(q){
+  const termos = bgTermos(q), r = {}; BG_GRUPOS.forEach(([k]) => { r[k] = []; });
+  if (!termos.length) return r;
+  for (const e of S.entries){
+    if (e.type === 'projeto'){
+      if (bgCasa([semFmt(e.text), e.desc || '', (e.tags || []).join(' ')].join(' '), termos)) r.projeto.push({ tipo: 'projeto', id: e.id, o: e, tit: semFmt(e.text), sub: e.desc && bgCasa(e.desc, termos) ? bgTrecho(semFmt(e.desc), termos) : projFalta(e), feito: e.status === 'done' });
+      continue;
+    }
+    let extra = '';
+    if (e.termo && e.termo.item){ const i = e.termo.item; try { extra = [i.rotulo, i.tipo, i.clientes, escNumero(i)].filter(Boolean).join(' '); } catch(_){} }
+    const base = semFmt(e.text);
+    if (!bgCasa([base, semFmt(e.desc || ''), e.local || '', (e.tags || []).join(' '), extra].join(' '), termos)) continue;
+    const pai = e.parent && byId(e.parent);
+    r.registro.push({ tipo: 'registro', id: e.id, o: e, tit: base || '(sem texto)', sub: [ondeDoRegistro(e), e.time || '', pai ? 'dentro de ' + semFmt(pai.text) : '', e.termo ? 'Termo' : '', !bgCasa(base, termos) && e.desc ? bgTrecho(semFmt(e.desc), termos, 70) : ''].filter(Boolean).join(' - '), feito: fechado(e) === 1, data: e.date || (e.month ? e.month + '-00' : '') });
+  }
+  r.registro.sort((a, b) => (a.feito - b.feito) || (b.data || '').localeCompare(a.data || ''));
+  for (const f of notebooks()){
+    const corpo = mdLimpo(f.md || f.preview || '');
+    if (bgCasa([f.title || '', corpo, (f.tags || []).join(' ')].join(' '), termos)) r.caderno.push({ tipo: 'caderno', id: f.id, o: f, tit: f.title || f.name, sub: bgCasa(corpo, termos) ? bgTrecho(corpo, termos) : (f.preview || '').slice(0, 110) });
+  }
+  for (const l of S.lists){
+    const itens = (l.items || []).map(i => semFmt(i.text || ''));
+    if (!bgCasa([l.title || '', l.notes || '', itens.join(' '), (l.tags || []).join(' ')].join(' '), termos)) continue;
+    const it = itens.find(x => bgCasa(x, termos));
+    r.lista.push({ tipo: 'lista', id: l.id, o: l, tit: l.title || 'Sem título', sub: it ? bgTrecho(it, termos) : `${itens.length} ${itens.length === 1 ? 'item' : 'itens'}` });
+  }
+  for (const f of arquivos()){
+    const info = [f.name, f.title || '', f.desc || '', (f.tags || []).join(' ')].join(' ');
+    if (bgCasa(info, termos)) r.arquivo.push({ tipo: 'arquivo', id: f.id, o: f, tit: tituloDe(f), sub: f.desc && bgCasa(f.desc, termos) ? bgTrecho(f.desc, termos) : f.name !== tituloDe(f) ? f.name : (f.date ? shortDate(f.date) : '') });
+  }
+  for (const [d, x] of Object.entries(S.days || {})){
+    if (x && x.notes && bgCasa(x.notes, termos)) r.dia.push({ tipo: 'dia', id: d, o: x, tit: longDate(d) + (d.slice(0, 4) !== today().slice(0, 4) ? ' de ' + d.slice(0, 4) : ''), sub: bgTrecho(x.notes, termos) });
+  }
+  r.dia.sort((a, b) => b.id.localeCompare(a.id));
+  for (const t of todasTags()) if (bgCasa(t.nome, termos)) r.tag.push({ tipo: 'tag', id: t.nome, tit: '#' + t.nome, sub: `${t.n} ${t.n === 1 ? 'item' : 'itens'}` });
+  return r;
+}
+function bgIcone(x){
+  if (x.tipo === 'registro') return `<span class="bgic">${bulletSvg({ type: x.o.type === 'caixa' || x.o.type === 'numerado' ? 'task' : x.o.type, status: x.o.status })}</span>`;
+  return { projeto: I.projeto, caderno: I.notebook, lista: I.list, arquivo: I.clip, dia: I.today, tag: I.hash }[x.tipo] || '';
+}
+function bgItemHtml(x, termos, i){
+  return `<div class="bgit${x.feito ? ' feito' : ''}" data-act="bg-ir" data-tipo="${x.tipo}" data-id="${esc(x.id)}" data-i="${i}">${bgIcone(x)}<span class="bgt">${bgRealce(x.tit, termos)}</span>${x.sub ? `<span class="bgs">${bgRealce(x.sub, termos)}</span>` : ''}</div>`;
+}
+function bgFiltrosHtml(r, pagina){
+  const tot = k => k === 'tudo' ? BG_GRUPOS.reduce((s, [g]) => s + r[g].length, 0) : r[k].length;
+  return [['tudo', 'Tudo'], ...BG_GRUPOS.filter(([k]) => k !== 'dia' && k !== 'tag')].map(([k, n]) => `<button type="button" data-act="bg-filtro" data-k="${k}" class="${BG.filtro === k ? 'on' : ''}">${n}${BG.q.trim() ? `<small>${tot(k)}</small>` : ''}</button>`).join('');
+}
+function bgResultadosHtml(r, termos, pagina){
+  let h = '', i = 0;
+  const grupos = BG_GRUPOS.filter(([k]) => BG.filtro === 'tudo' || BG.filtro === k || (BG.filtro === 'registro' && k === 'dia'));
+  const lim = pagina ? 300 : BG.filtro === 'tudo' ? 5 : 40;
+  for (const [k, nome] of grupos){
+    const l = r[k]; if (!l.length) continue;
+    h += `<div class="bgh" data-g="${k}"><span>${nome}</span><small>${l.length}</small></div>`;
+    for (const x of l.slice(0, lim)) h += bgItemHtml(x, termos, i++);
+    if (l.length > lim) h += `<div class="bgmais" data-act="bg-todos" data-g="${k}" data-i="${i++}">Ver ${l.length === 1 ? 'o' : `os ${l.length}`} ${BG_PLURAL[k][l.length === 1 ? 0 : 1]}</div>`;
+  }
+  if (pagina && (BG.filtro === 'tudo' || BG.filtro === 'arquivo') && termos.length && arquivos().length) h += `<div id="bg-conteudo"></div><div class="bgst" id="bg-st"></div>`;
+  if (!h){
+    if (!termos.length) return pagina ? '' : '<div class="bgvazio">Escreva para procurar em registros, projetos, cadernos, listas, arquivos, anotações do dia e tags.</div>';
+    return `<div class="bgvazio">Nada encontrado para “${esc(BG.q.trim())}”.${pagina ? '' : `${arquivos().length ? ` <a href="#" data-act="bg-todos" data-g="arquivo">Procurar dentro dos arquivos</a>` : ''}`}</div>`;
+  }
+  if (!pagina && termos.length && arquivos().length && (BG.filtro === 'tudo' || BG.filtro === 'arquivo')) h += `<div class="bgmais" data-act="bg-todos" data-g="arquivo" data-i="${i++}">Procurar também dentro dos arquivos</div>`;
+  return h;
+}
+function bgAbrirPainel(){
+  if ($('#bgp')){ $('#bg-q') && $('#bg-q').select(); return; }
+  closeMenu(); kqFechar();
+  const el = document.createElement('div'); el.id = 'bgp'; el.className = 'bgp';
+  el.innerHTML = `<div class="bgbox" role="dialog" aria-label="Buscar em tudo">
+    <div class="bgcab">${I.search}<input id="bg-q" type="search" placeholder="Buscar em registros, projetos, cadernos, listas e arquivos" autocomplete="off" aria-label="Buscar em tudo" value="${esc(BG.q)}">${CEL ? `<button class="btn ghost" data-act="bg-fechar">Fechar</button>` : '<span class="kbd">Esc</span>'}</div>
+    <div class="bgfil" id="bg-fil"></div>
+    <div class="bgres" id="bg-res"></div>
+    <div class="bgpe"><span><span class="kbd">↑</span><span class="kbd">↓</span>escolher</span><span><span class="kbd">Enter</span>abrir</span><span><span class="kbd">Ctrl+Enter</span>ver todos</span><span><span class="kbd">Esc</span>fechar</span></div>
+  </div>`;
+  document.body.appendChild(el);
+  BG.sel = 0; bgAtualizar();
+  const q = $('#bg-q'); q.focus(); q.select();
+  if (!semMovimento()) el.querySelector('.bgbox').animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE });
+}
+function bgFechar(){ const el = $('#bgp'); if (el) el.remove(); }
+function bgAtualizar(){
+  const r = bgBuscar(BG.q), termos = bgTermos(BG.q);
+  const fil = $('#bg-fil'), res = $('#bg-res'); if (!res) return;
+  fil.innerHTML = bgFiltrosHtml(r); res.innerHTML = bgResultadosHtml(r, termos, false);
+  BG.sel = Math.min(BG.sel, Math.max(0, $$('#bg-res [data-i]').length - 1)); bgMarcar();
+}
+function bgMarcar(){
+  const its = $$('#bgp [data-i]');
+  its.forEach((x, i) => x.classList.toggle('on', i === BG.sel));
+  const on = its[BG.sel]; if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function bgAbrirItem(tipo, id){
+  bgFechar();
+  if (tipo === 'registro'){
+    const e = byId(id); if (!e) return toast('Esse registro não está mais na agenda.');
+    for (let p = e.parent && byId(e.parent), n = 0; p && n < 20; p = p.parent && byId(p.parent), n++) if (p.collapsed) p.collapsed = false;
+    let alvo = e; while (!alvo.date && alvo.parent && byId(alvo.parent)) alvo = byId(alvo.parent);
+    if (alvo.date){ ui.date = alvo.date; ui.keepDate = true; go('hoje'); }
+    else if (alvo.type === 'projeto') abrirProjeto(alvo.id);
+    else if (alvo.month){ go('futuro'); }
+    else go('pendencias');
+    bgRealcar(id); return;
+  }
+  if (tipo === 'projeto') return abrirProjeto(id);
+  if (tipo === 'caderno') return nbOpen(id);
+  if (tipo === 'lista'){ ui.listId = id; ui.view = 'lista'; render(); $('#main').scrollTop = 0; return; }
+  if (tipo === 'arquivo'){ const f = S.files.find(x => x.id === id); if (f) abrirArquivo(f, arquivos()); return; }
+  if (tipo === 'dia'){ ui.date = id; ui.keepDate = true; go('hoje'); setTimeout(() => { const n = $('#daynotes'); if (n){ const v = n.nextElementSibling; (v && v.classList.contains('notas-vista') ? v : n).scrollIntoView({ block: 'center' }); } }, 80); return; }
+  if (tipo === 'tag'){ ui.tag = id; ui.view = 'tag'; render(); $('#main').scrollTop = 0; }
+}
+function bgRealcar(id){
+  setTimeout(() => { const li = $(`#main .entry[data-id="${id}"]`); if (!li) return; li.scrollIntoView({ block: 'center' }); li.classList.remove('achado'); void li.offsetWidth; li.classList.add('achado'); setTimeout(() => li.classList.remove('achado'), 1900); }, 80);
+}
+function bgVerTodos(g){
+  bgFechar(); BG.filtro = g || BG.filtro; ui.bq = BG.q; go('busca');
+}
+VIEWS.busca = () => {
+  BG.q = ui.bq || BG.q || '';
+  return topbar('Busca') + `<div class="page bgpag">
+    <div class="kicker">Agenda</div>
+    <h1 class="title">Busca</h1>
+    <div class="bgcampo">${I.search}<input id="bgp-q" type="search" placeholder="Buscar em registros, projetos, cadernos, listas e arquivos" autocomplete="off" aria-label="Buscar em tudo" value="${esc(BG.q)}"></div>
+    <div class="bgfil" id="bgp-fil"></div>
+    <div class="bgres" id="bgp-res"></div>
+  </div>`;
+};
+function bgPagina(){
+  const res = $('#bgp-res'); if (!res) return;
+  const r = bgBuscar(BG.q), termos = bgTermos(BG.q);
+  $('#bgp-fil').innerHTML = bgFiltrosHtml(r, true); res.innerHTML = bgResultadosHtml(r, termos, true);
+  const cont = $('#bg-conteudo'); if (!cont) { BUSCA.token++; return; }
+  const ja = new Set(r.arquivo.map(x => x.id)); let n = 0, i = $$('#bgp-res [data-i]').length;
+  const st = $('#bg-st');
+  buscarArquivos(BG.q.trim(), arquivos().filter(f => !ja.has(f.id)), (f, onde, tr) => {
+    if (ja.has(f.id) || onde !== 'conteudo') return; ja.add(f.id); n++;
+    if (n === 1) cont.insertAdjacentHTML('beforeend', `<div class="bgh"><span>Dentro dos arquivos</span><small id="bg-cn"></small></div>`);
+    cont.insertAdjacentHTML('beforeend', bgItemHtml({ tipo: 'arquivo', id: f.id, o: f, tit: tituloDe(f), sub: tr ? 'no conteúdo: ' + tr : 'no conteúdo' }, termos, i++));
+    const cn = $('#bg-cn'); if (cn) cn.textContent = n;
+  }, (k, tot, semPasta) => { if (!st) return; st.textContent = k < tot ? `Procurando dentro dos arquivos (${k} de ${tot})…` : n ? '' : 'Nada mais dentro dos arquivos.'; });
+}
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'bg-q'){ BG.q = t.value; BG.sel = 0; clearTimeout(BG.t); BG.t = setTimeout(bgAtualizar, 80); }
+  if (t.id === 'bgp-q'){ BG.q = ui.bq = t.value; clearTimeout(BG.t); BG.t = setTimeout(bgPagina, 200); }
+});
+document.addEventListener('keydown', ev => {
+  const k = ev.key;
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && k.toLowerCase() === 'k'){
+    if (ev.target && ev.target.closest && ev.target.closest('#chat')) return;
+    ev.preventDefault(); ev.stopPropagation(); bgAbrirPainel(); return;
+  }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (k === '\\' || ev.code === 'Backslash') && !CEL && !EMB){ ev.preventDefault(); alternarMini(); return; }
+  if (!$('#bgp')) return;
+  const its = $$('#bgp [data-i]');
+  if (k === 'Escape'){ ev.preventDefault(); ev.stopImmediatePropagation(); bgFechar(); return; }
+  if (k === 'ArrowDown' || k === 'ArrowUp'){ ev.preventDefault(); ev.stopImmediatePropagation(); if (its.length){ BG.sel = (BG.sel + (k === 'ArrowDown' ? 1 : -1) + its.length) % its.length; bgMarcar(); } return; }
+  if (k === 'Enter'){
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    if (ev.ctrlKey || ev.metaKey) return bgVerTodos();
+    const on = its[BG.sel]; if (on) on.click();
+  }
+}, true);
+document.addEventListener('mousedown', ev => { const p = $('#bgp'); if (p && ev.target === p) bgFechar(); }, true);
+
+/* ---------- 3. ? de atalhos no fim dos campos ---------- */
+const KQ_FMT = [['Ctrl+B', 'negrito'], ['Ctrl+I', 'itálico'], ['Ctrl+Shift+S', 'tachado'], ['Ctrl+Shift+H', 'marca-texto']];
+const KQ = {
+  qlog: { t: 'Registro rápido', l: () => [['Enter', 'registra'], ['14h', 'no começo, já põe o horário'], ['#tag', 'classifica'], ['@', 'cita evento, arquivo, caderno ou pessoa'], ...KQ_FMT, ['N', 'fora de um campo, no Hoje, vem para cá']], dica: () => DICA_REG() },
+  registro: { t: 'Editando o registro', l: () => [['Enter', 'abre um registro logo abaixo'], ['Enter', 'num registro vazio, volta um nível'], ['Tab', 'põe dentro do registro de cima'], ['Shift+Tab', 'volta um nível'], ['Alt+↑', 'sobe'], ['Alt+↓', 'desce'], ['Alt+←', 'volta um nível'], ['Alt+→', 'vira item de dentro'], ['Esc', 'termina a edição'], ['@', 'cita'], ...KQ_FMT] },
+  sub: { t: 'Item dentro', l: () => [['Enter', 'adiciona'], ['Enter', 'com o campo vazio, encerra'], ['Esc', 'encerra'], ['14h', 'no começo, já põe o horário'], ['@', 'cita'], ...KQ_FMT] },
+  passo: { t: 'Passo do projeto', l: () => [['Enter', 'adiciona o passo'], ['14h', 'no começo, já põe o horário'], ['@', 'cita'], ...KQ_FMT] },
+  listaNova: { t: 'Novo item da lista', l: () => [['Enter', 'adiciona'], ...KQ_FMT], dica: () => `Formatação: selecione um trecho e use a barrinha que aparece. Ao editar um item: <span class="kbd">Enter</span> cria o próximo, <span class="kbd">Tab</span> transforma em subitem e <span class="kbd">Shift+Tab</span> volta um nível, até ${MAXSUB} níveis.` },
+  listaItem: { t: 'Item da lista', l: () => [['Enter', 'cria o próximo'], ['Tab', 'vira subitem'], ['Shift+Tab', 'volta um nível'], ['Alt+↑', 'sobe com os subitens'], ['Alt+↓', 'desce com os subitens'], ['Alt+←', 'volta um nível'], ['Alt+→', 'vira subitem'], ['Backspace', 'num item vazio, apaga'], ...KQ_FMT] },
+  futuro: { t: 'Registro futuro', l: () => [['Enter', 'registra no mês'], ['14h', 'no começo, já põe o horário'], ['@', 'cita'], ...KQ_FMT] },
+  pendencia: { t: 'Nova pendência', l: () => [['Enter', 'adiciona sem data'], ...KQ_FMT] },
+  texto: { t: 'Anotação', l: () => [...KQ_FMT, ['#tag', 'classifica']] },
+  textoCita: { t: 'Descrição', l: () => [['@', 'cita evento, arquivo, caderno ou pessoa'], ['#tag', 'classifica'], ...KQ_FMT] },
+  titulo: { t: 'Título do evento', l: () => [['Enter', 'termina'], ...KQ_FMT] },
+  busca: { t: 'Busca', l: () => [['↑ ↓', 'escolhe'], ['Enter', 'abre'], ['Ctrl+Enter', 'mostra todos'], ['Esc', 'fecha'], ['Ctrl+K', 'abre a busca de qualquer tela']] },
+};
+const KQ_GERAIS = [['Ctrl+K', 'busca em tudo'], ['Ctrl+\\', 'recolhe ou abre o menu'], ['N', 'no Hoje, vai para o registro rápido'], ['T', 'volta para hoje'], ['← →', 'no Hoje, dia anterior e seguinte']];
+/* Campos fixos da tela: [seletor, atalhos]. Os que só aparecem ao editar (registro e item de lista) entram no foco. */
+const KQ_CAMPOS = [['#qtext', 'qlog'], ['#subtext', 'sub'], ['#pj-passo', 'passo'], ['#litext', 'listaNova'], ['[data-fadd]', 'futuro'], ['#pd-novo', 'pendencia'], ['#daynotes', 'texto'], ['#lnotes', 'texto'], ['#pj-desc', 'textoCita'], ['#ev-desc', 'textoCita'], ['#ev-tit', 'titulo'], ['#bgp-q', 'busca']];
+const KQ_MIN = 240;
+const KQS = { t: 0, fixo: false, b: null };
+const kqVisivel = el => { const v = el.nextElementSibling; return el.offsetWidth || !(v && v.classList.contains('notas-vista')) ? el : v; };
+function kqPor(el, k, ancora){
+  if (CEL || !el || !el.isConnected) return;
+  const alvo = ancora || el;
+  if (alvo._kq && alvo._kq.isConnected){ kqPos(alvo._kq); return; }
+  if (kqVisivel(alvo).offsetWidth < KQ_MIN) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'kq'; b.tabIndex = -1; b.textContent = '?'; b.dataset.k = k; b.setAttribute('aria-label', 'Atalhos de teclado');
+  b._alvo = alvo; alvo._kq = b; alvo.classList.add('kq-campo');
+  const par = alvo.parentElement || document.body;
+  if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+  par.appendChild(b);
+  kqPos(b);
+}
+function kqPos(b){
+  const a0 = b._alvo; if (!a0 || !a0.isConnected){ b.remove(); return; }
+  const a = kqVisivel(a0);
+  if (a !== a0) a.classList.add('kq-campo');
+  if (a.offsetWidth < KQ_MIN){ b.hidden = true; return; } b.hidden = false;
+  const alto = a.tagName === 'TEXTAREA' || a.offsetHeight > 44;
+  b.style.left = (a.offsetLeft + a.offsetWidth - 24) + 'px';
+  b.style.top = (a.offsetTop + (alto ? 6 : Math.max(0, (a.offsetHeight - 18) / 2))) + 'px';
+}
+function kqMontar(){
+  for (const b of $$('.kq')) if (!b._alvo || !b._alvo.isConnected) b.remove();
+  if (CEL) return;
+  for (const [sel, k] of KQ_CAMPOS) for (const el of $$(sel)) kqPor(el, k);
+  for (const b of $$('.kq')) kqPos(b);
+}
+function kqTirar(alvo){ if (alvo && alvo._kq){ if (KQS.b === alvo._kq) kqFechar(); alvo._kq.remove(); alvo._kq = null; alvo.classList.remove('kq-campo'); } }
+function kqFechar(){ const c = $('#kqcard'); if (c) c.remove(); if (KQS.b) KQS.b.classList.remove('on'); KQS.b = null; KQS.fixo = false; }
+function kqLinhas(l){ return l.map(([k, t]) => `<span class="kbd">${esc(k)}</span><span>${esc(t)}</span>`).join(''); }
+function kqCartao(b, fixo){
+  if (KQS.b === b && $('#kqcard')){ if (fixo) KQS.fixo = true; return; }
+  kqFechar();
+  const d = KQ[b.dataset.k]; if (!d) return;
+  const el = document.createElement('div'); el.id = 'kqcard'; el.className = 'kqcard'; el.setAttribute('role', 'tooltip');
+  el.innerHTML = `<div class="kqh">${esc(d.t)}</div><div class="kql">${kqLinhas(d.l())}</div><div class="kqpe">${d.dica ? '<a href="#" data-act="kq-dica">Mais dicas</a>' : '<span></span>'}<a href="#" data-act="kq-todos">Todos os atalhos</a></div>`;
+  document.body.appendChild(el);
+  KQS.b = b; KQS.fixo = !!fixo; b.classList.add('on');
+  kqCartaoPos();
+}
+function kqCartaoPos(){
+  const el = $('#kqcard'), b = KQS.b; if (!el || !b) return;
+  const r = b.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  el.style.top = (r.bottom + 6 + h > innerHeight - 8 ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+}
+document.addEventListener('mousedown', ev => {
+  const b = ev.target.closest && ev.target.closest('.kq');
+  if (b){ ev.preventDefault(); ev.stopPropagation(); if (KQS.b === b && KQS.fixo) kqFechar(); else kqCartao(b, true); return; }
+  if ($('#kqcard') && !(ev.target.closest && ev.target.closest('#kqcard'))) kqFechar();
+}, true);
+document.addEventListener('mouseover', ev => {
+  const b = ev.target.closest && ev.target.closest('.kq, #kqcard');
+  if (b){ clearTimeout(KQS.t); if (b.classList.contains('kq') && !KQS.fixo) kqCartao(b, false); return; }
+  if (KQS.b && !KQS.fixo){ clearTimeout(KQS.t); KQS.t = setTimeout(() => { if (!KQS.fixo) kqFechar(); }, 250); }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('#kqcard')){ kqFechar(); } }, true);
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if (CEL || !t || !t.closest) return;
+  const li = t.closest('.entry[data-id]');
+  if (li && t.classList.contains('t') && (t.isContentEditable || t.contentEditable === 'true' || t.getAttribute('contenteditable') === 'true')) return setTimeout(() => kqPor(t, 'registro', t.closest('.txt')), 0);
+  if (t.hasAttribute && t.hasAttribute('data-li-edit')) return setTimeout(() => kqPor(t, 'listaItem'), 0);
+  if (KQ_CAMPOS.some(([s]) => t.matches(s))) setTimeout(kqMontar, 0);
+});
+document.addEventListener('focusout', ev => {
+  const t = ev.target; if (!t || !t.closest) return;
+  const txt = t.classList.contains('t') && t.closest('.entry[data-id]') ? t.closest('.txt') : t.hasAttribute && t.hasAttribute('data-li-edit') ? t : null;
+  if (txt) setTimeout(() => { if (document.activeElement !== t) kqTirar(txt); }, 120);
+  else if (KQ_CAMPOS.some(([s]) => t.matches(s))) setTimeout(kqMontar, 0);
+});
+window.addEventListener('resize', () => { clearTimeout(kqMontar.t); kqMontar.t = setTimeout(() => { kqMontar(); kqCartaoPos(); }, 120); });
+document.addEventListener('scroll', () => { if ($('#kqcard')) kqCartaoPos(); }, true);
+document.addEventListener('input', ev => { const t = ev.target; if (t && t._kq) kqPos(t._kq); else if (t && t.classList && t.classList.contains('t')){ const x = t.closest && t.closest('.txt'); if (x && x._kq) kqPos(x._kq); } });
+function atalhosConfigHtml(){
+  const bloco = (t, l) => `<div><h3>${esc(t)}</h3><div class="kql">${kqLinhas(l)}</div></div>`;
+  return `<div class="atalhos-cfg">${bloco('Em qualquer tela', KQ_GERAIS)}${['qlog', 'registro', 'sub', 'listaItem', 'busca', 'textoCita'].map(k => bloco(KQ[k].t, KQ[k].l())).join('')}</div>
+    <p class="hint">No computador, o <span class="kbd">?</span> no fim de cada campo mostra os atalhos daquele campo.</p>`;
+}
+
+/* ---------- 4. Virar caderno ---------- */
+const CAD_LIMITES = [400, 600, 1000];
+const cadLimite = () => +S.settings.cadernoLimite || 600;
+const TAM = { ver: -1, m: new Map() };
+function tamRegistro(e){
+  if (TAM.ver !== ui._tamVer){ TAM.ver = ui._tamVer; TAM.m = new Map(); }
+  if (TAM.m.has(e.id)) return TAM.m.get(e.id);
+  let n = semFmt(e.text || '').length + semFmt(e.desc || '').length;
+  for (const k of kids(e.id)) n += tamRegistro(k);
+  TAM.m.set(e.id, n); return n;
+}
+const podeVirarCaderno = e => !!e && !e.termo && e.type !== 'projeto' && !e.partilha && tamRegistro(e) >= cadLimite();
+const enviadoAColegas = k => typeof PART !== 'undefined' && Object.values(PART.itens || {}).some(p => !p.recebido && p.origem_id === k.id);
+/* Itens de dentro que ficam no registro mesmo levando: data própria, Google Agenda, compartilhados ou enviados a colegas
+   (e os que estão acima deles, para não perder o caminho). */
+function cadFica(e){
+  const st = subtree(e), fica = new Set();
+  for (const k of st) if ((k.dataPropria && k.date && k.date !== e.date) || k.gId || k.compart || k.partilha || k.termo || enviadoAColegas(k)){
+    for (let x = k, n = 0; x && x.id !== e.id && n < 20; x = byId(x.parent), n++) fica.add(x.id);
+  }
+  return fica;
+}
+function cadTitulo(e){
+  const t = semFmt(e.text || '').split('\n')[0].replace(/\s+/g, ' ').trim() || 'Caderno sem título';
+  if (t.length <= 90) return t;
+  const c = t.slice(0, 90); const i = c.lastIndexOf(' ');
+  return (i > 50 ? c.slice(0, i) : c).replace(/[\s,;:.-]+$/, '') + '…';
+}
+const txtMd = t => String(t || '').replace(REF_RE, (m, n, tp, id) => `[${n.replace(/[\[\]]/g, '')}](agenda:${tp}/${id})`);
+function cadMd(e){
+  const out = [], tit = cadTitulo(e), corpo = semFmt(e.text || '').trim();
+  if (corpo !== tit) out.push(txtMd(e.text).trim(), '');
+  const quando = [e.date ? longDate(e.date) + (e.date.slice(0, 4) !== today().slice(0, 4) ? ' de ' + e.date.slice(0, 4) : '') : e.month ? monthName(e.month) : '', e.time ? e.time + (e.end ? ' às ' + e.end : '') : ''].filter(Boolean).join(', ');
+  if (quando) out.push(`*${quando}*`, '');
+  if (e.local) out.push('Lugar: ' + e.local, '');
+  if (e.desc) out.push(txtMd(e.desc).trim(), '');
+  const linhas = [];
+  const andar = (p, ind) => {
+    let num = 0;
+    for (const k of kids(p.id)){
+      let mk;
+      if (k.type === 'numerado') mk = `${++num}. `;
+      else if (k.type === 'caixa') mk = k.check ? '- [x] ' : '- [ ] ';
+      else if (k.type === 'task') mk = k.status === 'done' ? '- [x] ' : k.status === 'open' ? '- [ ] ' : '- ';
+      else mk = '- ';
+      let t = txtMd(k.text).trim() || '(sem texto)';
+      if (k.status === 'cancelled') t = `~~${t}~~`;
+      const pre = [k.date && k.date !== e.date ? shortDate(k.date) : '', k.time || ''].filter(Boolean).join(' ');
+      if (pre) t = `${pre}: ${t}`;
+      if ((k.status === 'migrated' || k.status === 'scheduled') && k.to) t += ` (levado para ${shortDate(k.to)})`;
+      if (k.type === 'event') t = (k.status === 'done' ? 'Evento realizado: ' : 'Evento: ') + t;
+      const pad = ' '.repeat(ind);
+      linhas.push(pad + mk + t.replace(/\n/g, '\n' + pad + ' '.repeat(mk.length)));
+      if (k.desc) linhas.push(pad + ' '.repeat(mk.length) + txtMd(k.desc).trim().replace(/\n/g, ' '));
+      andar(k, ind + mk.length);
+    }
+  };
+  andar(e, 0);
+  if (linhas.length) out.push(...linhas, '');
+  const arqs = [e, ...subtree(e)].flatMap(x => filesOf(x.id)).filter((f, i, a) => f.kind !== 'caderno' && a.indexOf(f) === i);
+  if (arqs.length) out.push('Arquivos:', '', ...arqs.map(f => `- [${tituloDe(f).replace(/[\[\]]/g, '')}](agenda:arq/${f.id})`), '');
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+function cadVirarModal(e){
+  if (!podeVirarCaderno(e)) return;
+  const st = subtree(e), fica = cadFica(e), n = tamRegistro(e);
+  modal(`<div class="cadvm" data-id="${e.id}"><div class="kicker">Virar caderno</div><h3>${esc(cadTitulo(e))}</h3>
+    <p class="muted">${n.toLocaleString('pt-BR')} caracteres${st.length ? ` em ${st.length + 1} itens` : ''}. O caderno guarda o texto${st.length ? ', os itens de dentro em lista (as tarefas com caixinha, marcada ou não)' : ''}, as #tags e as citações.</p>
+    ${st.length ? `<div class="opc">
+      <label><input type="radio" name="cadv" value="levar" checked><span>Levar os itens de dentro para o caderno<small>O registro fica no dia, com o caderno ligado a ele</small></span></label>
+      <label><input type="radio" name="cadv" value="copiar"><span>Só copiar para o caderno<small>O registro e os itens de dentro ficam como estão</small></span></label>
+    </div>${fica.size ? `<p class="hint">${fica.size === 1 ? 'Um item fica' : fica.size + ' itens ficam'} no registro mesmo levando, por ter data própria, estar no Google Agenda ou estar com colegas.</p>` : ''}` : ''}
+    <div class="tools"><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="cadv-ok">Criar o caderno</button></div></div>`);
+}
+function toastAcoes(msg, botoes, ms = 9000){
+  const t = $('#toast'); t.innerHTML = esc(msg) + botoes.map(([n, k]) => `<button class="tbtn" data-act="toast-acao" data-k="${k}">${esc(n)}</button>`).join('');
+  t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => { t.classList.remove('on'); ui._toastAcoes = null; }, ms);
+}
+async function cadVirar(e, modo){
+  const md = cadMd(e), tit = cadTitulo(e);
+  const f = await nbCreate(tit, e.id); if (!f) return;
+  f.md = md; f.size = new Blob([md]).size; f.updatedAt = Date.now(); f.preview = mdLimpo(md).slice(0, 180);
+  const tags = new Map(); for (const x of [e, ...subtree(e)]) for (const t of x.tags || []) tags.set(tagKey(t), t);
+  if (tags.size) f.tags = [...tags.values()];
+  if (FS.state === 'granted'){ try { await writeRel(f.path, new Blob([md], { type: 'text/markdown' })); f.fileTime = Date.now() + 1500; } catch(err){ toast('O caderno foi criado, mas não consegui gravar na pasta: ' + err.message, 6000); } }
+  let sai = [], arqAntes = [];
+  if (modo === 'levar'){
+    const fica = cadFica(e); sai = subtree(e).filter(k => !fica.has(k.id));
+    const ids = new Set(sai.map(k => k.id));
+    for (const g of S.files) if ((g.entries || []).some(x => ids.has(x))){ arqAntes.push([g, [...g.entries], g.link]); g.entries = [...new Set(g.entries.map(x => ids.has(x) ? e.id : x))]; }
+    S.entries = S.entries.filter(x => !ids.has(x.id));
+  }
+  save();
+  ui._toastAcoes = {
+    abrir: () => nbOpen(f.id),
+    desfazer: async () => {
+      for (const k of sai) if (!byId(k.id)){ S.entries.push(k); if (SYNC.apagados) delete SYNC.apagados['registro:' + k.id]; }
+      for (const [g, ents, lk] of arqAntes){ g.entries = ents; g.link = lk; }
+      if (FS.state === 'granted'){ try { const parts = f.path.split('/'); const nm = parts.pop(); await (await dirAt(parts.join('/'), false)).removeEntry(nm); } catch(_){} }
+      S.files = S.files.filter(x => x !== f);
+      if (ui.view === 'caderno' && ui.nbId === f.id){ NB.dirty = false; ui.view = 'hoje'; }
+      save(); toast('Desfeito: o registro voltou como estava.');
+    }
+  };
+  toastAcoes(`Caderno criado${sai.length ? `, com ${sai.length === 1 ? 'o item de dentro' : `os ${sai.length} itens de dentro`}` : ''}.`, [['Abrir', 'abrir'], ['Desfazer', 'desfazer']]);
+}
+
+/* ---------- 5. Projeto a partir de uma tag ---------- */
+function tagItens(tag){
+  const k = tagKey(tag), tem = (tipo, o) => tagsDe(tipo, o).some(t => tagKey(t) === k);
+  const ag = TODAS.on ? qAgenda() : null, mesma = o => !TODAS.on || (TODAS.tag.get(o) || '') === (ag || '');
+  const abertos = S.entries.filter(e => !e.parent && !e.termo && e.type !== 'projeto' && !e.partilha && e.status === 'open' && tem('registro', e) && mesma(e));
+  return {
+    passos: abertos.filter(e => e.date || !e.month),
+    futuro: abertos.filter(e => e.month && !e.date),
+    cads: notebooks().filter(f => tem('caderno', f) && mesma(f)),
+    lis: S.lists.filter(l => tem('lista', l) && mesma(l)),
+    docs: arquivos().filter(f => tem('arquivo', f) && mesma(f)),
+  };
+}
+const nomeDaTag = t => { const s = String(t).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
+function projTagHtml(tag){
+  const x = tagItens(tag), n = (l, um, v) => `${l.length} ${l.length === 1 ? um : v}`, vv = l => l.length === 1 ? 'vira vínculo' : 'viram vínculos';
+  const linha = (k, l, txt, dica) => l.length ? `<label class="chk"><input type="checkbox" data-levar="${k}" checked><span>${txt}${dica ? `<small>${dica}</small>` : ''}</span></label>` : '';
+  const h = linha('passos', x.passos, n(x.passos, 'registro aberto vira passo', 'registros abertos viram passos'), 'cada um continua no dia dele')
+    + linha('futuro', x.futuro, n(x.futuro, 'item do registro futuro', 'itens do registro futuro'), vv(x.futuro))
+    + linha('cads', x.cads, n(x.cads, 'caderno', 'cadernos'), vv(x.cads))
+    + linha('lis', x.lis, n(x.lis, 'lista', 'listas'), vv(x.lis))
+    + linha('docs', x.docs, n(x.docs, 'arquivo', 'arquivos'), vv(x.docs));
+  return `<div class="levar"><b>Levar junto, com #${esc(tag)}</b>${h || '<span class="muted small">Nada aberto com esta tag para levar. O projeto nasce vazio, com a tag.</span>'}${TODAS.on ? `<p class="hint">Só entram os itens da agenda ${esc(nomeAgenda(qAgenda()))}.</p>` : ''}</div>`;
+}
+function projTagAbrir(tag){
+  const x = tagItens(tag), datas = x.passos.map(e => e.date).filter(Boolean).sort();
+  const ini = datas.length && datas[0] < today() ? datas[0] : today();
+  projModal(null, { tag, nome: nomeDaTag(tag), inicio: ini });
+}
+function projTagAplicar(p, tag, marcados){
+  const x = tagItens(tag); let passos = 0;
+  if (marcados.has('passos')) for (const e of x.passos){ e.parent = p.id; e.ord = null; if (e.date && e.date !== p.date) e.dataPropria = true; passos++; }
+  p.vinculos = p.vinculos || [];
+  const vinc = (t, l) => { for (const o of l) if (!p.vinculos.some(v => v.t === t && v.id === o.id)) p.vinculos.push({ t, id: o.id }); };
+  if (marcados.has('futuro')) vinc('futuro', x.futuro);
+  if (marcados.has('cads')) vinc('caderno', x.cads);
+  if (marcados.has('lis')) vinc('lista', x.lis);
+  if (marcados.has('docs')) vinc('arquivo', x.docs);
+  p.tags = [...new Set([...(p.tags || []), tag])];
+  return { passos, vinculos: p.vinculos.length };
+}
+
+Object.assign(ACT, {
+  'side-mini': (a, ev) => { ev && ev.stopPropagation(); alternarMini(); },
+  'side-listas': (a, ev) => { ev && ev.stopPropagation(); if ($('#fmenu.listamenu')) return closeMenu(); listasMenu(a); },
+  'lista-ir': a => { closeMenu(); ui.listId = a.dataset.id; ui.view = 'lista'; render(); },
+  'lista-nova': () => { closeMenu(); ACT['list-new'] && ACT['list-new'](); },
+  'bg-abrir': (a, ev) => { ev && ev.preventDefault(); bgAbrirPainel(); },
+  'bg-fechar': () => bgFechar(),
+  'bg-filtro': a => { BG.filtro = a.dataset.k; BG.sel = 0; if ($('#bgp')){ bgAtualizar(); $('#bg-q').focus(); } else bgPagina(); },
+  'bg-ir': a => bgAbrirItem(a.dataset.tipo, a.dataset.id),
+  'bg-todos': (a, ev) => { ev && ev.preventDefault(); bgVerTodos(a.dataset.g); },
+  'kq-todos': (a, ev) => { ev && ev.preventDefault(); kqFechar(); go('config'); setTimeout(() => { const s = $('#atalhos'); if (s) s.scrollIntoView({ block: 'start' }); }, 60); },
+  'kq-dica': (a, ev) => { ev && ev.preventDefault(); const c = $('#kqcard'), d = KQS.b && KQ[KQS.b.dataset.k]; if (!c || !d || !d.dica) return; KQS.fixo = true; const x = c.querySelector('.kqdica'); if (x) x.remove(); else c.querySelector('.kqpe').insertAdjacentHTML('beforebegin', `<div class="kqdica">${d.dica()}</div>`); kqCartaoPos(); },
+  'e-caderno': (a, ev) => { ev && ev.stopPropagation(); cadVirarModal(byId(a.closest('.entry').dataset.id)); },
+  'cadv-ok': async () => { const box = $('.cadvm'), e = box && byId(box.dataset.id); if (!e) return closeModal(); const r = box.querySelector('input[name="cadv"]:checked'); closeModal(); await cadVirar(e, r ? r.value : 'copiar'); },
+  'set-cad-limite': a => { S.settings.cadernoLimite = +a.dataset.n; save(); },
+  'toast-acao': a => { const f = ui._toastAcoes && ui._toastAcoes[a.dataset.k]; $('#toast').classList.remove('on'); ui._toastAcoes = null; if (f) f(); },
+  'pj-tag': a => projTagAbrir(a.dataset.tag || ui.tag),
+});
 document.addEventListener('mousedown', ev => {
   const sh = ev.target.closest('#fmenu .it[data-sh]');
   if (sh){ ev.preventDefault(); const p = $('#fmenu').dataset.p, k = sh.dataset.sh; closeMenu(); if (k === 'win') shareWindows(p); else localAction(k, p); return; }
@@ -10354,7 +10971,7 @@ function embMenu(){
   const vi = (vv, rotulo, c) => it('v:' + vv, rotulo, c, v === vv);
   const amb = TODAS.on ? 'Todas as agendas' : ehEscAg(AMB_ATUAL) ? escNome(AMB_ATUAL) : (a => a ? a.nome : 'Agenda pessoal')(ambAtual());
   const bp = bancoPendencias(), pend = pendencias().length + bp.periodo.length + bp.atras.length, temPend = pend || bp.adiante.length || bp.semData.length, aviso = sinoContagem();
-  const principal = [it('a:amb-menu', '⇄ ' + amb, AMB.convites.length, false)];
+  const principal = [it('a:amb-menu', '⇄ ' + amb, AMB.convites.length, false), it('a:bg-abrir', 'Buscar')];
   if (CEL) principal.push(it('a:m-novo', '+ Novo registro'));
   principal.push(vi('hoje', 'Hoje', S.entries.filter(e => e.date === today() && e.type === 'task' && e.status === 'open').length),
     vi('cal', 'Calendário'), vi('futuro', 'Registro futuro'),
@@ -10376,7 +10993,7 @@ function embIr(id){
   const [tp, ...r] = String(id).split(':'), val = r.join(':');
   if (tp === 'v' && VIEWS_HASH.includes(val)) go(val);
   else if (tp === 'l' && S.lists.some(l => l.id === val)){ ui.listId = val; go('lista'); }
-  else if (tp === 'a' && ['amb-menu', 'list-new', 'm-novo'].includes(val)){
+  else if (tp === 'a' && ['amb-menu', 'list-new', 'm-novo', 'bg-abrir'].includes(val)){
     const a = document.createElement('button'); a.dataset.act = val;
     if (val === 'amb-menu'){ a.style.cssText = 'position:fixed;left:8px;top:8px;width:1px;height:1px;opacity:0'; document.body.appendChild(a); setTimeout(() => a.remove(), 50); }
     ACT[val](a, { stopPropagation(){}, preventDefault(){} });
