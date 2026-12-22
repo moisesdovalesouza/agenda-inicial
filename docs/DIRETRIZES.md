@@ -411,3 +411,9 @@ Valem para o app inteiro.
 - **Menus que abrem ao lado do menu recolhido** começam fora da faixa dele (6 px depois da borda).
 - **Rótulos curtos ao lado do texto** (linhas de período, `.jrow .jr`): coluna de 192 px e uma linha só, com reticências; o rótulo depende da data ("Próxima semana: 28/12 a 01/01") e não pode quebrar e descer.
 - Teste `testes/teste_revisao_busca.py` (1440 e 390 px, claro e escuro).
+
+## Barras de rolagem discretas (1.67.2, aprovado em 22/12)
+- color-scheme no :root conforme o tema (claro, escuro e automático): barras e campos do sistema seguem o tema.
+- Computador: todas as barras finas (scrollbar-width thin), puxador var(--border) sobre fundo transparente, var(--faint) com o mouse sobre a área; ::-webkit-scrollbar de 8 px sem setas para navegadores antigos. Quem já esconde a barra (.nb-bar, .chat-filtros, .bgfil no celular) continua escondendo.
+- Menu lateral: barra transparente até o mouse passar sobre o menu, com scrollbar-gutter stable. Menu recolhido: sem barra (56 px não comportam a barra com os ícones no centro); rola pela rodinha.
+- Celular: sem mudança (barras do sistema).

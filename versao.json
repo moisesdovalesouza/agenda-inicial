@@ -1,15 +1,17 @@
 {
- "version": "1.67.1",
+ "version": "1.67.2",
  "date": "2026-12-22",
  "notes": [
-  "Busca no celular: os filtros ficam numa linha só, que rola, e o título do resultado aparece em até duas linhas, sem cortar",
-  "Busca nos cadernos: o trecho mostra as tags com o # (#consignado) e separa o título do texto",
-  "Projeto a partir de uma tag: Início e Prazo final na mesma altura, e as opções de Levar junto separadas e alinhadas",
-  "Atalhos de teclado: as descrições começam na mesma coluna em todos os blocos, em Configurações e no cartão do ?",
-  "Pendências: o rótulo do período (Próxima semana: 28/12 a 01/01) não quebra mais em duas linhas",
-  "Menu recolhido: o menu das listas abre fora da faixa do menu"
+  "Barras de rolagem discretas no computador: finas, sem setas, no cinza do layout e seguindo o tema claro ou escuro. No menu lateral, a barra só aparece com o mouse sobre ele; no menu recolhido ela some, e a rodinha do mouse continua rolando"
  ],
  "historico": [
+  {
+   "version": "1.67.2",
+   "date": "2026-12-22",
+   "notes": [
+    "Barras de rolagem discretas no computador: finas, sem setas, no cinza do layout e seguindo o tema claro ou escuro. No menu lateral, a barra só aparece com o mouse sobre ele; no menu recolhido ela some, e a rodinha do mouse continua rolando"
+   ]
+  },
   {
    "version": "1.67.1",
    "date": "2026-12-22",

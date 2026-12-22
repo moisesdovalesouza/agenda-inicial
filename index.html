@@ -1693,6 +1693,27 @@ html.cel .kq{display:none}
 .projm .levar>b{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .projm .levar .chk small{color:var(--muted)}
 
+/* ---------- 1.67.2: barras de rolagem discretas (pedido do Moisés em 22/12) ----------
+   color-scheme faz as barras e os campos do sistema seguirem o tema; no computador, barras finas, sem setas,
+   no cinza das bordas, um pouco mais escuras com o mouse sobre a área. Celular: barras do sistema. */
+:root{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+@media (prefers-color-scheme: dark){html[data-theme="auto"]{color-scheme:dark}}
+html:not(.cel) *{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+html:not(.cel) *:hover{scrollbar-color:var(--faint) transparent}
+html:not(.cel) ::-webkit-scrollbar{width:8px;height:8px}
+html:not(.cel) ::-webkit-scrollbar-track,html:not(.cel) ::-webkit-scrollbar-corner{background:transparent}
+html:not(.cel) ::-webkit-scrollbar-thumb{background:var(--border);border-radius:var(--r)}
+html:not(.cel) ::-webkit-scrollbar-thumb:hover{background:var(--faint)}
+html:not(.cel) ::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* Menu lateral: a barra só aparece com o mouse sobre o menu; o espaço fica reservado para nada pular. */
+html:not(.cel) .side .nav{scrollbar-gutter:stable;scrollbar-color:transparent transparent}
+html:not(.cel) .side .nav:hover{scrollbar-color:var(--border) transparent}
+html:not(.cel) .side .nav::-webkit-scrollbar-thumb{background:transparent}
+html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border)}
+/* Menu recolhido: 56 px não comportam a barra sem tirar os ícones do centro; a rodinha do mouse continua rolando. */
+@media (min-width:901px){html.side-mini .side .nav{scrollbar-width:none;scrollbar-gutter:auto}html.side-mini .side .nav::-webkit-scrollbar{display:none}}
+
 </style>
 </head>
 <body>
@@ -1721,7 +1742,7 @@ html.cel .kq{display:none}
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.67.1';    // versão do programa
+const APP_RELEASE = '1.67.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
