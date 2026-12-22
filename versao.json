@@ -1,14 +1,27 @@
 {
- "version": "1.67.0",
+ "version": "1.67.1",
  "date": "2026-12-22",
  "notes": [
-  "Busca em tudo: Buscar no alto do menu ou Ctrl+K procura em registros, projetos, cadernos, listas, arquivos, anotações do dia e tags, sem precisar de acento. Ver todos abre a página Busca, que procura também dentro dos arquivos",
-  "Menu recolhível: o botão no alto do menu, ou Ctrl+\\, deixa só os ícones, com o nome ao passar o mouse. As listas ficam num ícone só. No computador",
-  "Atalhos nos campos: um ? discreto no fim dos campos de texto mostra os atalhos daquele campo ao passar o mouse ou clicar. A lista completa está em Configurações, Atalhos de teclado",
-  "Virar caderno: quando um registro, somado aos itens de dentro, passa de 600 caracteres, aparece o botão Virar caderno. O caderno leva o texto, as tarefas com caixinha, as tags e as citações, e dá para desfazer. O limite muda em Configurações",
-  "Projeto a partir de uma tag: na página da tag, Criar projeto com esta tag leva os registros abertos como passos (cada um no seu dia) e liga os cadernos, listas e arquivos ao projeto"
+  "Busca no celular: os filtros ficam numa linha só, que rola, e o título do resultado aparece em até duas linhas, sem cortar",
+  "Busca nos cadernos: o trecho mostra as tags com o # (#consignado) e separa o título do texto",
+  "Projeto a partir de uma tag: Início e Prazo final na mesma altura, e as opções de Levar junto separadas e alinhadas",
+  "Atalhos de teclado: as descrições começam na mesma coluna em todos os blocos, em Configurações e no cartão do ?",
+  "Pendências: o rótulo do período (Próxima semana: 28/12 a 01/01) não quebra mais em duas linhas",
+  "Menu recolhido: o menu das listas abre fora da faixa do menu"
  ],
  "historico": [
+  {
+   "version": "1.67.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Busca no celular: os filtros ficam numa linha só, que rola, e o título do resultado aparece em até duas linhas, sem cortar",
+    "Busca nos cadernos: o trecho mostra as tags com o # (#consignado) e separa o título do texto",
+    "Projeto a partir de uma tag: Início e Prazo final na mesma altura, e as opções de Levar junto separadas e alinhadas",
+    "Atalhos de teclado: as descrições começam na mesma coluna em todos os blocos, em Configurações e no cartão do ?",
+    "Pendências: o rótulo do período (Próxima semana: 28/12 a 01/01) não quebra mais em duas linhas",
+    "Menu recolhido: o menu das listas abre fora da faixa do menu"
+   ]
+  },
   {
    "version": "1.67.0",
    "date": "2026-12-22",
