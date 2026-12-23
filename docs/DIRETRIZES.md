@@ -417,3 +417,11 @@ Valem para o app inteiro.
 - Computador: todas as barras finas (scrollbar-width thin), puxador var(--border) sobre fundo transparente, var(--faint) com o mouse sobre a área; ::-webkit-scrollbar de 8 px sem setas para navegadores antigos. Quem já esconde a barra (.nb-bar, .chat-filtros, .bgfil no celular) continua escondendo.
 - Menu lateral: barra transparente até o mouse passar sobre o menu, com scrollbar-gutter stable. Menu recolhido: sem barra (56 px não comportam a barra com os ícones no centro); rola pela rodinha.
 - Celular: sem mudança (barras do sistema).
+
+## Revisão da página do evento, do Menu do celular e do Ponto (1.67.3, tarefa diária de 23/12)
+- **Quando do evento no celular em linhas fixas** (`.evq` em grade de 3 colunas): a data na largura toda; início, "até" e término numa linha; a data de término (ou "+ outra data de término") na linha de baixo. Campos que andam juntos não podem quebrar deixando a palavra de ligação solta no fim da linha. No computador, tudo numa linha só.
+- **Na página do próprio evento, o chip dele não se repete** nos registros vinculados (`chipsEvento` pula o evento aberto); a citação @ no texto continua, porque é parte do texto.
+- **Menu do celular numa margem só:** seletor de agenda, Buscar (48 px) e as linhas do menu começam e terminam na margem de 16 px da página (`.mmenu .nav` sem recuo próprio).
+- **Texto que mistura palavras e elementos dentro de `label.chk`** vai num `<span>`, para os pedaços (itálico, parêntese) não virarem itens separados com espaço entre eles.
+- Rótulo com valor: "Prazo vencido: terça-feira" (dois-pontos), não "em · terça-feira".
+- Teste `testes/teste_revisao_evento.py` (1440 e 390 px, claro e escuro).

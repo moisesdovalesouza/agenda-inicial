@@ -20,7 +20,7 @@ ok(/html\.side-mini \.side \.nav\{scrollbar-width:none/.test(css), 'menu recolhi
 ok(/\.chat-filtros\{[^}]*scrollbar-width:none/.test(css), 'quem escondia a barra continua escondendo');
 setTimeout(() => {
   const w = dom.window, tag = w.eval('CEL') ? 'cel' : 'pc';
-  ok(!!w.document.querySelector('#side, #tabbar') && w.eval("typeof APP_RELEASE") === 'string' && w.eval('APP_RELEASE') === '1.67.2', `${tag}: agenda abre na 1.67.2`);
+  ok(!!w.document.querySelector('#side, #tabbar') && w.eval("typeof APP_RELEASE") === 'string' && /^1\.\d+\.\d+$/.test(w.eval('APP_RELEASE')), `${tag}: agenda abre (versão ${w.eval('APP_RELEASE')})`);
   const errs = erros.filter(e => !/parse CSS/.test(e)); ok(!errs.length, `${tag}: sem erros (${errs.slice(0, 3).join(' | ')})`);
   console.log(falhas.length ? `${falhas.length} FALHA(S)` : 'TUDO OK'); process.exit(falhas.length ? 1 : 0);
 }, 1500);

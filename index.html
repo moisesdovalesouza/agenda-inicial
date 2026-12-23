@@ -207,6 +207,10 @@ label.chk input{accent-color:var(--accent)}
 .cal .it.tf{color:var(--muted)}
 html.cel .evgrid{grid-template-columns:1fr;gap:4px}
 html.cel .evgrid .evl{line-height:20px;margin-top:12px}
+/* 1.67.3: no celular, Quando em linhas fixas: data; início "até" término; data de término. Antes o "até" ficava solto no fim da linha. */
+html.cel .evq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+html.cel .evq>#ev-data,html.cel .evq>#ev-dfim,html.cel .evq>[data-act="ev-dfim"]{grid-column:1/-1}
+html.cel .evq>.inp{width:100%;min-width:0}
 html.cel .evpage .evtit{font-size:24px;margin-bottom:12px}
 .sincl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:6px 8px 6px 0;border-top:1px solid var(--border)}
 .sincl:first-of-type{border-top:0}
@@ -678,7 +682,11 @@ html.cel .tabbar .nb{position:absolute;top:7px;left:calc(50% + 4px);min-width:16
 /* página Menu: a barra lateral em linhas grandes */
 html.cel .mmenu .brand{padding:0 0 16px}
 html.cel .mmenu .ambsel{width:100%;margin:0 0 16px;height:48px;font-size:14px}
+html.cel .mmenu .sbusca{width:100%;margin:0 0 16px;height:48px;font-size:14px}
 html.cel .mmenu nav,html.cel .mmenu .nav{display:flex;flex-direction:column}
+/* 1.67.3: no Menu do celular, seletor de agenda, Buscar, linhas e títulos dos grupos na mesma margem de 16 px da página. */
+html.cel .mmenu .nav{padding:0}
+html.cel .mmenu .nav .grp{padding:0 4px 6px}
 html.cel .mmenu a[data-act]{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;min-height:48px;padding:0 4px;border-bottom:1px solid var(--border);border-radius:0;font-size:16px;color:var(--text)}
 html.cel .mmenu a[data-act] svg{width:20px;height:20px;color:var(--muted)}
 html.cel .mmenu a[data-v="hoje"],html.cel .mmenu a[data-v="cal"]{display:none}
@@ -1742,7 +1750,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.67.2';    // versão do programa
+const APP_RELEASE = '1.67.3';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3004,7 +3012,8 @@ function chipsEvento(e){
     if (e.local) h += `<span class="fchip local" title="Lugar"><span>${esc(e.local)}</span></span>`;
     if ((e.convidados || []).length) h += `<span class="fchip" title="${esc(e.convidados.join(', '))}">${I.user}<span>${e.convidados.length}</span></span>`;
   }
-  for (const id of e.eventos || []){ const v = byId(id); if (v) h += `<a class="fchip" href="#" data-act="ev-abrir" data-id="${id}" title="Evento vinculado">${bulletSvg({ type: 'event', status: 'open' })}<span>${esc(semFmt(v.text))}</span></a>`; }
+  // Na página do próprio evento, o chip dele não se repete nos registros vinculados (1.67.3).
+  for (const id of e.eventos || []){ const v = byId(id); if (v && !(ui.view === 'evento' && ui.evento === id)) h += `<a class="fchip" href="#" data-act="ev-abrir" data-id="${id}" title="Evento vinculado">${bulletSvg({ type: 'event', status: 'open' })}<span>${esc(semFmt(v.text))}</span></a>`; }
   return h;
 }
 /* Ações do registro (1.62.0, decisão do Moisés em 17/12): até 5 botões principais à vista e o ⋯ com o resto, em seções.
@@ -3790,7 +3799,7 @@ VIEWS.ponto = () => {
     <p class="sub">Lembrete automático no 1º dia útil de cada mês, considerando fins de semana e feriados nacionais${S.settings.cityHolidays ? ', do Ceará e de Fortaleza' : ''}.</p>
     ${p.pending ? `<div class="banner"><div><b>Ponto pendente desde ${brDate(p.fbd)}</b><span class="muted">Referência: ${monthName(p.refOf(p.mk))}</span></div><div class="tools">${p.linked ? `<button class="btn primary" data-act="ponto-open">${I.open}Abrir o ponto</button>` : ''}<button class="btn" data-act="ponto-done" data-k="${p.mk}">${I.check}Marcar como feito</button></div></div>` : ''}
     <div class="grid3 sec" style="margin-top:var(--s3)">
-      <div class="card stat"><b>${shortDate(p.next)}</b><span>${p.pending ? 'Prazo vencido em' : 'Próximo preenchimento'} · ${WD[parse(p.next).getDay()]}</span></div>
+      <div class="card stat"><b>${shortDate(p.next)}</b><span>${p.pending ? 'Prazo vencido' : 'Próximo preenchimento'}: ${WD[parse(p.next).getDay()]}</span></div>
       <div class="card stat"><b>${p.pending ? 'Pendente' : 'Em dia'}</b><span>Situação de ${MES[parse(t).getMonth()]}</span></div>
       <div class="card stat"><b>${p.linked ? (P.kind === 'url' ? 'Endereço' : 'Arquivo') : '—'}</b><span>${p.linked ? 'Vinculado' : 'Nada vinculado ainda'}</span></div>
     </div>
@@ -3809,7 +3818,7 @@ VIEWS.ponto = () => {
             ${P.file ? `<button class="btn" data-act="ponto-view">${I.eye}Visualizar</button><button class="btn primary" data-act="ponto-open">${I.open}Abrir</button>` : ''}
           </div>
           <span class="muted">Cópia mensal</span>
-          <label class="chk"><input type="checkbox" id="ponto-copy" ${P.monthlyCopy ? 'checked' : ''}>Usar o arquivo como modelo e criar uma cópia por mês (ex.: <i>Ponto - 2026-11.xlsx</i>)</label>`
+          <label class="chk"><input type="checkbox" id="ponto-copy" ${P.monthlyCopy ? 'checked' : ''}><span>Usar o arquivo como modelo e criar uma cópia por mês (ex.: <i>Ponto - 2026-11.xlsx</i>)</span></label>`
         : `
           <span class="muted">Endereço</span>
           <div style="display:flex;gap:var(--s2)"><input class="inp" id="ponto-url" style="flex:1" placeholder="https://…" value="${esc(P.url)}"><button class="btn primary" data-act="ponto-open" ${P.url ? '' : 'disabled'}>${I.open}Abrir</button></div>`}

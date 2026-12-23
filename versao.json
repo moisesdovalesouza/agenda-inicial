@@ -1,10 +1,23 @@
 {
- "version": "1.67.2",
- "date": "2026-12-22",
+ "version": "1.67.3",
+ "date": "2026-12-23",
  "notes": [
-  "Barras de rolagem discretas no computador: finas, sem setas, no cinza do layout e seguindo o tema claro ou escuro. No menu lateral, a barra só aparece com o mouse sobre ele; no menu recolhido ela some, e a rodinha do mouse continua rolando"
+  "Página do evento no celular: o Quando fica em linhas fixas, com a data numa linha e o início até o término na outra, sem o até solto no fim da linha",
+  "Página do evento: os registros vinculados não repetem o chip do próprio evento",
+  "Menu do celular: o Buscar fica do mesmo tamanho e na mesma margem do seletor de agenda e das linhas do menu",
+  "Ponto: o prazo aparece como Prazo vencido: terça-feira, e o exemplo da cópia mensal não tem mais o espaço solto antes do parêntese"
  ],
  "historico": [
+  {
+   "version": "1.67.3",
+   "date": "2026-12-23",
+   "notes": [
+    "Página do evento no celular: o Quando fica em linhas fixas, com a data numa linha e o início até o término na outra, sem o até solto no fim da linha",
+    "Página do evento: os registros vinculados não repetem o chip do próprio evento",
+    "Menu do celular: o Buscar fica do mesmo tamanho e na mesma margem do seletor de agenda e das linhas do menu",
+    "Ponto: o prazo aparece como Prazo vencido: terça-feira, e o exemplo da cópia mensal não tem mais o espaço solto antes do parêntese"
+   ]
+  },
   {
    "version": "1.67.2",
    "date": "2026-12-22",
