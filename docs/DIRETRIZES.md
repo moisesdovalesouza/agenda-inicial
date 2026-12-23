@@ -425,3 +425,10 @@ Valem para o app inteiro.
 - **Texto que mistura palavras e elementos dentro de `label.chk`** vai num `<span>`, para os pedaços (itálico, parêntese) não virarem itens separados com espaço entre eles.
 - Rótulo com valor: "Prazo vencido: terça-feira" (dois-pontos), não "em · terça-feira".
 - Teste `testes/teste_revisao_evento.py` (1440 e 390 px, claro e escuro).
+
+## Escolhas do Moisés de 23/12 (aprovadas: "Pode seguir todas"; a implementar)
+As quatro perguntas pendentes do relatório da 1.67.3 foram respondidas com sim. Não dependem mais de escolha dele:
+- **Data de término com rótulo:** na página do evento, a data de término leva o rótulo "Termina em" antes dela.
+- **Faixa do projeto também no PDF do mês e na página do dia**, com o mesmo desenho do Calendário.
+- **Eventos de vários dias com o nome inteiro:** o nome vai por cima dos dias seguintes do trecho na semana, como a faixa do projeto (1.66.2), e o que não cabe termina em reticências.
+- **Registro futuro, no mês atual, só de amanhã em diante:** o que é de hoje ou de dias anteriores fica no Hoje e em Pendências.
