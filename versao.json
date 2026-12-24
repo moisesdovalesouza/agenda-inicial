@@ -1,13 +1,19 @@
 {
- "version": "1.67.3",
- "date": "2026-12-23",
+ "version": "1.68.0",
+ "date": "2026-12-24",
  "notes": [
-  "Página do evento no celular: o Quando fica em linhas fixas, com a data numa linha e o início até o término na outra, sem o até solto no fim da linha",
-  "Página do evento: os registros vinculados não repetem o chip do próprio evento",
-  "Menu do celular: o Buscar fica do mesmo tamanho e na mesma margem do seletor de agenda e das linhas do menu",
-  "Ponto: o prazo aparece como Prazo vencido: terça-feira, e o exemplo da cópia mensal não tem mais o espaço solto antes do parêntese"
+  "Agenda Estudos: quem tem um plano no Concurso Inicial vê o cronograma do dia como uma agenda, com o horário e as horas de cada bloco e os assuntos como subregistros",
+  "Marcar o bloco na Agenda fecha o bloco no Concurso Inicial, e fechar as horas no Concurso marca o item como feito aqui; marcar um assunto deixa ele como visto"
  ],
  "historico": [
+  {
+   "version": "1.68.0",
+   "date": "2026-12-24",
+   "notes": [
+    "Agenda Estudos: quem tem um plano no Concurso Inicial vê o cronograma do dia como uma agenda, com o horário e as horas de cada bloco e os assuntos como subregistros",
+    "Marcar o bloco na Agenda fecha o bloco no Concurso Inicial, e fechar as horas no Concurso marca o item como feito aqui; marcar um assunto deixa ele como visto"
+   ]
+  },
   {
    "version": "1.67.3",
    "date": "2026-12-23",
