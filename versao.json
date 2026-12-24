@@ -1,10 +1,19 @@
 {
- "version": "1.68.1",
+ "version": "1.68.2",
  "date": "2026-12-24",
  "notes": [
-  "Agenda Estudos opcional: ela só aparece quando você liga, no plano do Concurso Inicial, a opção de mostrar o cronograma na Agenda; a Agenda continua funcionando sem o Concurso"
+  "Página do evento: a data de término agora tem o rótulo Termina em antes dela; no celular, rótulo e data ficam juntos numa linha própria",
+  "Registro futuro: no mês atual aparecem só os registros sem dia ou de amanhã em diante; os de hoje ficam no Hoje e os atrasados em Pendências, sem empurrar o resto para Ver todos"
  ],
  "historico": [
+  {
+   "version": "1.68.2",
+   "date": "2026-12-24",
+   "notes": [
+    "Página do evento: a data de término agora tem o rótulo Termina em antes dela; no celular, rótulo e data ficam juntos numa linha própria",
+    "Registro futuro: no mês atual aparecem só os registros sem dia ou de amanhã em diante; os de hoje ficam no Hoje e os atrasados em Pendências, sem empurrar o resto para Ver todos"
+   ]
+  },
   {
    "version": "1.68.1",
    "date": "2026-12-24",

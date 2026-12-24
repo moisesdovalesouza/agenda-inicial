@@ -209,7 +209,9 @@ html.cel .evgrid{grid-template-columns:1fr;gap:4px}
 html.cel .evgrid .evl{line-height:20px;margin-top:12px}
 /* 1.67.3: no celular, Quando em linhas fixas: data; início "até" término; data de término. Antes o "até" ficava solto no fim da linha. */
 html.cel .evq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
-html.cel .evq>#ev-data,html.cel .evq>#ev-dfim,html.cel .evq>[data-act="ev-dfim"]{grid-column:1/-1}
+html.cel .evq>#ev-data,html.cel .evq>.evdfim,html.cel .evq>[data-act="ev-dfim"]{grid-column:1/-1}
+.evdfim{display:flex;align-items:center;gap:8px;white-space:nowrap}
+html.cel .evdfim>.inp{flex:1;min-width:0}
 html.cel .evq>.inp{width:100%;min-width:0}
 html.cel .evpage .evtit{font-size:24px;margin-bottom:12px}
 .sincl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:6px 8px 6px 0;border-top:1px solid var(--border)}
@@ -1750,7 +1752,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.68.1';    // versão do programa
+const APP_RELEASE = '1.68.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3387,7 +3389,7 @@ VIEWS.evento = () => {
     <input class="evtit" id="ev-tit" value="${esc(e.text)}" placeholder="Título do evento" autocomplete="off">
     <div class="evgrid">
       <span class="evl">Quando</span>
-      <div class="evq"><input type="date" class="inp" id="ev-data" value="${e.date || ''}"><input type="time" class="inp" id="ev-ini" value="${e.time || ''}"><span class="muted">até</span><input type="time" class="inp" id="ev-fim" value="${e.end || ''}" ${e.time ? '' : 'disabled title="Informe o início"'}>${e.dataFim || ui.evDfim ? `<input type="date" class="inp" id="ev-dfim" value="${e.dataFim || ''}" title="Data de término">` : '<a href="#" class="small" data-act="ev-dfim">+ outra data de término</a>'}</div>
+      <div class="evq"><input type="date" class="inp" id="ev-data" value="${e.date || ''}"><input type="time" class="inp" id="ev-ini" value="${e.time || ''}"><span class="muted">até</span><input type="time" class="inp" id="ev-fim" value="${e.end || ''}" ${e.time ? '' : 'disabled title="Informe o início"'}>${e.dataFim || ui.evDfim ? `<span class="evdfim"><label class="muted" for="ev-dfim">Termina em</label><input type="date" class="inp" id="ev-dfim" value="${e.dataFim || ''}"></span>` : '<a href="#" class="small" data-act="ev-dfim">+ outra data de término</a>'}</div>
       <span class="evl">Lugar</span><input class="inp" id="ev-local" value="${esc(e.local || '')}" placeholder="Sala, endereço ou on-line" autocomplete="off">
       <span class="evl">Reunião virtual</span><div class="evlink"><input class="inp" id="ev-link" type="url" value="${esc(e.link || '')}" placeholder="Link do Meet, Teams ou Zoom" autocomplete="off">${linkOk(e.link) ? `<a class="btn primary" href="${esc(e.link)}" target="_blank" rel="noopener">${I.open}Entrar</a>` : ''}</div>
       <span class="evl">Convidados</span><div class="evconv">${conv.map((c, i) => `<span class="tag">${esc(c)}<button data-act="ev-conv-x" data-i="${i}" title="Tirar" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}<input class="inp" id="ev-conv" placeholder="Nome ou e-mail e Enter" autocomplete="off" inputmode="email" list="ev-conv-dl"><datalist id="ev-conv-dl"></datalist>${gOn() && conv.length ? `<label class="chk evconvite"><input type="checkbox" data-act="ev-convite" ${e.enviarConvite ? 'checked' : ''}><span>Enviar convite por e-mail pelo Google Agenda</span></label>` : ''}</div>
@@ -3479,11 +3481,13 @@ VIEWS.cal = () => {
 };
 
 /* Registro futuro: cada mês mostra no máximo FUT_MAX itens; o restante abre num popup com a lista completa,
-   que continua funcional (concluir, editar, migrar) e se atualiza a cada mudança. */
+   que continua funcional (concluir, editar, migrar) e se atualiza a cada mudança.
+   Com dia marcado, só entra o que é de amanhã em diante (decisão do Moisés, 23/12): o de hoje
+   e o de dias anteriores já estão no Hoje e em Pendências. */
 const FUT_MAX = 5;
 function futItens(mk){
   const t = today();
-  return S.entries.filter(e => e.month === mk && !e.parent && e.status !== 'migrated' && e.status !== 'scheduled' && (e.date ? (e.date >= t && (e.type !== 'note')) : true))
+  return S.entries.filter(e => e.month === mk && !e.parent && e.status !== 'migrated' && e.status !== 'scheduled' && (e.date ? (e.date > t && (e.type !== 'note')) : true))
     .sort((a,b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || '') || a.createdAt - b.createdAt);
 }
 const futRow = e => entryRow(e, { prefix: e.date ? `<span class="d">${pad(parse(e.date).getDate())}</span>` : '' });
@@ -10974,6 +10978,7 @@ document.addEventListener('keydown', ev => {
     const day = $(`[data-fday="${mk}"]`).value; const q = parseQuick(raw);
     const date = day ? `${mk}-${pad(+day)}` : null;
     addEntry({ type: q.type || (date ? 'event' : 'task'), text: q.text, date, month: mk, time: q.time, prio: q.prio });
+    if (date && date <= today()) toast(date === today() ? 'Registrado no Hoje.' : `Registrado no dia ${shortDate(date)}.`);
     save(); setTimeout(() => { const n = $(`[data-fadd="${mk}"]`); n && n.focus(); }, 0);
   }
   if (t.id === 'subtext'){
