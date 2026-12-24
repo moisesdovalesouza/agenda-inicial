@@ -3050,7 +3050,7 @@ function entryRow(e, opt = {}){
   const depth = opt.depth || 0;
   const lista = TIPOS_LISTA.includes(e.type);
   const cls = ['entry', e.type, e.status, depth ? 'child' : '', lista ? 'lista' : '', e.type === 'caixa' && e.check ? 'marcado' : ''].join(' ');
-  if (e.termo) return termoRow(e, opt, cls, depth);
+  if (e.termo) return e.termo.estudo ? estudoRow(e, opt, cls, depth) : termoRow(e, opt, cls, depth);
   if (e.type === 'projeto') return projetoRow(e, opt, cls, depth);
   const acts = acoesRegistro(e, depth);
   const meta = [];
@@ -3195,7 +3195,7 @@ function topbar(crumb, tools = ''){ return `<div class="topbar"><button class="b
 function render(withG = true){
   ui._tamVer = (ui._tamVer || 0) + 1;
   if (TODAS.on && TODAS.dirty) todasRecompor();
-  if (ESC.lista.length){ escInjetar(); if (escAgendasNaTela().length && CLOUD.user) setTimeout(escBuscarAgendas, 0); }
+  if (escListaTodas().length){ escInjetar(); if (escAgendasNaTela().length && CLOUD.user) setTimeout(escBuscarAgendas, 0); }
   if (DRAG.ativo){ DRAG.pend = DRAG.pend || withG ? true : false; DRAG.pendR = true; return; }
   applyTheme(); renderSide();
   const v = VIEWS[ui.view] || VIEWS.hoje;
@@ -4668,10 +4668,11 @@ function ambMenu(btn){
   const it = (act, extra, ic, t, sub, on) => `<div class="it${on ? ' on' : ''}" data-act="${act}" ${extra}><span class="ic">${ic}</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span><span class="kb">${on ? I.check : ''}</span></div>`;
   let h = '<div class="h">Ambientes de trabalho</div>';
   if (!CLOUD.user) h += `<div class="it" data-act="go" data-v="config"><span class="ic">${I.user}</span><span>Entre com o Google<small>Para criar ambientes e convidar colegas</small></span><span></span></div>`;
-  if (AMB.lista.length || ESC.lista.length) h += it('todas-on', '', I.layers, 'Todas as agendas', 'Todas as telas juntam tudo, com o selo da agenda', TODAS.on);
+  if (AMB.lista.length || escListaTodas().length) h += it('todas-on', '', I.layers, 'Todas as agendas', 'Todas as telas juntam tudo, com o selo da agenda', TODAS.on);
   h += it('amb-ir', 'data-id=""', I.user, 'Agenda pessoal', 'Só sua, fora de qualquer empresa', !AMB_ATUAL && !TODAS.on);
   for (const a of AMB.lista) h += it('amb-ir', `data-id="${a.id}"`, I.team, esc(a.nome), esc([FUNCOES[a.funcao], setorNome(a, a.setor_id)].filter(Boolean).join(' · ')), a.id === AMB_ATUAL && !TODAS.on);
   if (ESC.lista.length) h += '<div class="sep"></div><div class="h">Escritórios · Termo Inicial</div>' + ESC.lista.map(x => it('esc-ir', `data-id="${x.id}"`, I.escritorio, esc(x.nome), x.gestor ? 'Tudo do escritório, do Termo' : 'O que é seu e os compromissos, do Termo', AMB_ATUAL === escAgenda(x.id) && !TODAS.on)).join('');
+  if (EST.plano) h += '<div class="sep"></div><div class="h">Estudos: Concurso Inicial</div>' + it('esc-ir', `data-id="${EST_ID}"`, I.check, esc('Estudos: ' + EST.plano.nome), 'O cronograma do dia, com os assuntos', AMB_ATUAL === escAgenda(EST_ID) && !TODAS.on);
   if (AMB.convites.length) h += '<div class="sep"></div><div class="h">Convites para você</div>' + AMB.convites.map(c => it('conv-abrir', `data-id="${c.id}"`, I.mail, esc(c.ambiente), esc(`${FUNCOES[c.funcao]}${c.setor ? ' · ' + c.setor : ''} · de ${c.por ? c.por.nome : ''}`))).join('');
   if (CLOUD.user) h += '<div class="sep"></div>' + it('amb-criar', '', I.plus, 'Criar ambiente…', 'Uma empresa ou equipe, com setores e convites');
   el.innerHTML = h;
@@ -5329,7 +5330,7 @@ VIEWS.pendencias = () => {
 function agendasLocais(){
   const out = [{ id: '', nome: 'Pessoal', dados: AMB_ATUAL === '' ? S : null }];
   for (const a of AMB.lista) out.push({ id: a.id, nome: a.nome, dados: a.id === AMB_ATUAL ? S : null });
-  for (const x of ESC.lista) out.push({ id: escAgenda(x.id), nome: x.nome, dados: escAgenda(x.id) === AMB_ATUAL ? S : null, escritorio: true });
+  for (const x of escListaTodas()) out.push({ id: escAgenda(x.id), nome: x.nome, dados: escAgenda(x.id) === AMB_ATUAL ? S : null, escritorio: true });
   for (const g of out) if (!g.dados){ try { g.dados = JSON.parse(localStorage.getItem(lsKey(g.id)) || 'null'); } catch(e){} }
   for (const g of out) if (!g.dados){ const p = previaLer(g.id); if (p){ g.dados = p; g.previa = true; } }
   return out;
@@ -5481,6 +5482,92 @@ function todasAbrirNaAgenda(o){
   return true;
 }
 const seloAgenda = o => TODAS.on && agDe(o) !== undefined ? `<span class="agselo" title="Agenda ${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}">${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}</span>` : '';
+/* ---------------- Estudos: o cronograma do Concurso Inicial como agenda (24/12/2026) ----------------
+   Quem tem um plano ativo no Concurso Inicial ganha a agenda "Estudos", que entra como um escritório a mais
+   (id esc_estudos). Os blocos do dia vêm de concurso_plano_bloco (mesmo banco, mesma conta) e os assuntos entram
+   como subregistros. Como os itens do Termo, ficam só na memória (e.termo, com estudo: true) e nunca vão para
+   agendainicial_itens. Marcar aqui grava no Concurso: o bloco fica concluído; o assunto fica visto. */
+var EST_ID = 'estudos';
+var EST = { plano: null, carregado: false };
+var CONCURSO_URL = 'https://moisesdovalesouza.github.io/concurso-inicial/';
+function escListaTodas(){ return (typeof EST !== 'undefined' && EST && EST.plano) ? ESC.lista.concat([{ id: EST_ID, nome: 'Estudos: ' + EST.plano.nome, estudos: true, gestor: true }]) : ESC.lista; }
+const ehEstAg = a => a === ESC_PREF + EST_ID;
+const estHm = m => { m = Math.round(m || 0); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : r + ' min'; };
+async function estPuxar(){
+  if (!CLOUD.user || CLOUD.via === 'ponte' || EST.carregado) return;
+  try {
+    const sb = await cloudClient();
+    const { data, error } = await sb.from('concurso_plano').select('id, trilha_id, nome, hora, ativo').eq('ativo', true).limit(1);
+    if (error) throw error;
+    EST.carregado = true; EST.plano = (data && data[0]) || null;
+    if (!EST.plano && ehEstAg(AMB_ATUAL)) { toast('O plano de estudos do Concurso Inicial não está mais ativo. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); }
+    renderSide(); if (EST.plano && (TODAS.on || ehEstAg(AMB_ATUAL))) escBuscarAgendas(true);
+  } catch(e){ EST.carregado = true; console.warn('Estudos do Concurso Inicial', e); }
+}
+/* Lê os blocos de 15 dias atrás a 6 meses à frente e monta os itens no formato dos itens do Termo. */
+async function estBuscar(){
+  const sb = await cloudClient(), t = today();
+  const bl = await sb.from('concurso_plano_bloco').select('id, plano_id, data, ordem, tipo, disciplina_id, minutos_previstos, minutos_feitos, hora, concluido_em').eq('plano_id', EST.plano.id).gte('data', addDays(t, -15)).lte('data', addDays(t, 185));
+  if (bl.error) throw bl.error;
+  const blocos = bl.data || [], ids = blocos.map(b => b.id);
+  let ass = [];
+  if (ids.length){ const r = await sb.from('concurso_plano_bloco_assunto').select('bloco_id, assunto_id, ordem, visto').in('bloco_id', ids); if (r.error) throw r.error; ass = r.data || []; }
+  const dIds = [...new Set(blocos.map(b => b.disciplina_id))], aIds = [...new Set(ass.map(a => a.assunto_id))];
+  const [ds, as] = await Promise.all([dIds.length ? sb.from('concurso_disciplina').select('id, nome').in('id', dIds) : { data: [] }, aIds.length ? sb.from('concurso_assunto').select('id, nome').in('id', aIds) : { data: [] }]);
+  if (ds.error) throw ds.error; if (as.error) throw as.error;
+  const nd = new Map((ds.data || []).map(x => [x.id, x.nome])), na = new Map((as.data || []).map(x => [x.id, x.nome]));
+  const itens = [];
+  for (const b of blocos){
+    const feito = !!b.concluido_em, min = feito ? Math.max(b.minutos_feitos, b.minutos_previstos) : b.minutos_feitos;
+    const prefixo = b.tipo === 'revisao' ? 'Revisão: ' : b.tipo === 'questoes' ? 'Questões: ' : 'Estudar ';
+    itens.push({ chave: 'b' + b.id, tipo: 'Estudo', rotulo: 'Estudo', texto: prefixo + (nd.get(b.disciplina_id) || 'disciplina'), data: b.data, hora: b.hora ? b.hora.slice(0, 5) : '', feito,
+      estudo: { bloco: b.id, prev: b.minutos_previstos, min }, acao: { tipo: 'tarefa', id: b.id }, href: CONCURSO_URL });
+    for (const a of ass.filter(x => x.bloco_id === b.id).sort((x, y) => x.ordem - y.ordem))
+      itens.push({ chave: 'a' + b.id + '_' + a.assunto_id, pai: 'b' + b.id, tipo: 'Assunto', rotulo: 'Assunto', texto: na.get(a.assunto_id) || 'Assunto', data: b.data, hora: '', feito: !!a.visto,
+        estudo: { bloco: b.id, assunto: a.assunto_id }, acao: { tipo: 'tarefa', id: a.assunto_id }, href: CONCURSO_URL });
+  }
+  ESC.dados[escChave(EST_ID, 'padrao')] = { itens, membros: [], em: Date.now() };
+}
+/* Clique no marcador: bloco fecha ou reabre no Concurso; assunto fica visto ou não. A tela muda na hora e relê depois. */
+async function estBullet(e){
+  if (CLOUD.via === 'ponte') return toast('Nesta rede o Concurso Inicial não abre: os estudos ficam para fora dela.');
+  const i = e.termo.item, x = i.estudo, marcar = e.status !== 'done';
+  e.status = marcar ? 'done' : 'open'; i.feito = marcar; render(false);
+  try {
+    const sb = await cloudClient();
+    const r = x.assunto
+      ? await sb.from('concurso_plano_bloco_assunto').update({ visto: marcar }).eq('bloco_id', x.bloco).eq('assunto_id', x.assunto)
+      : await sb.from('concurso_plano_bloco').update(marcar ? { concluido_em: new Date().toISOString() } : { concluido_em: null }).eq('id', x.bloco);
+    if (r.error) throw r.error;
+    toast(x.assunto ? (marcar ? 'Assunto marcado como visto no Concurso.' : 'Assunto desmarcado no Concurso.') : (marcar ? 'Bloco fechado no Concurso Inicial.' : 'Bloco reaberto no Concurso Inicial.'));
+  } catch(err){ toast('Não consegui gravar no Concurso Inicial: ' + (err.message || err), 5000); }
+  finally { await escBuscarAgendas(true); }
+}
+function estInfo(e){
+  const i = e.termo.item, x = i.estudo, bloco = !x.assunto;
+  const linhas = [['Data', longDate(i.data) + (i.hora ? ', ' + i.hora : '')], ...(bloco ? [['Horas', estHm(x.min) + ' de ' + estHm(x.prev)]] : []), ['Situação', i.feito ? (bloco ? 'Fechado' : 'Visto') : 'Aberto']];
+  modal(`<div class="kicker">${esc(escNome(e.termo.ag))}: ${esc(i.rotulo)}</div><h3>${esc(i.texto)}</h3>
+    <dl class="kv esckv">${linhas.map(([r, v]) => `<dt>${esc(r)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="tools"><button class="btn" data-act="m-close">Fechar</button><a class="btn primary" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Concurso Inicial</a></div>`);
+}
+/* Linha do estudo: o bloco mostra as horas; o assunto é um subregistro com caixa. */
+function estudoRow(e, opt, cls, depth){
+  const i = e.termo.item, x = i.estudo, nk = kids(e.id).length, bloco = !x.assunto;
+  const dica = bloco ? (i.feito ? 'Fechado no Concurso Inicial: clique para reabrir' : 'Bloco do Concurso Inicial: clique para fechar') : (i.feito ? 'Visto: clique para desmarcar' : 'Assunto do bloco: clique para marcar como visto');
+  const meta = [];
+  if ((opt.showDate || (depth && e.parent && (byId(e.parent) || {}).date !== e.date)) && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
+  if (bloco) meta.push(`<span class="tag${i.feito ? '' : ' acc'}" title="Horas do bloco">${estHm(x.min)} de ${estHm(x.prev)}</span>`);
+  if (TODAS.on && !depth) meta.push(seloAgenda(e)); else if (!depth) meta.push('<span class="agselo" title="Do Concurso Inicial">Estudos</span>');
+  if (nk && e.collapsed){ const n = subtree(e).length; meta.unshift(`<span class="tag fold" data-act="e-fold">+${n} ${n === 1 ? 'item' : 'itens'}</span>`); }
+  const acts = [['e-sub', 'Adicionar um subregistro seu dentro (fica só na sua agenda)', I.subtask], ['tm-info', 'Detalhes do estudo', I.open], ['tm-abrir', 'Abrir no Concurso Inicial', I.right]];
+  return `<li class="${cls} termo estudo" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
+    <span class="sig"></span>
+    <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}<span class="t">${bloco ? `<b>${esc(e.text)}</b>` : esc(e.text)}</span></span>
+    <span class="meta">${meta.join('')}</span>
+    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
+  </li>`;
+}
 /* ---------------- Escritório como agenda própria (etapa 2 da integração com o Termo Inicial) ----------------
    Cada escritório do Termo vira uma agenda (id "esc_<id do escritório>"), escolhida no seletor como a pessoal e os
    ambientes. As suas notas, listas e cadernos do escritório ficam nela (sincronizados como num ambiente). Os itens do
@@ -5491,13 +5578,13 @@ const ESC_PREF = 'esc_';
 const ehEscAg = a => typeof a === 'string' && a.startsWith(ESC_PREF);
 const escDeAg = a => ehEscAg(a) ? a.slice(ESC_PREF.length) : null;
 const escAgenda = id => ESC_PREF + id;
-const escNome = a => ((ESC.lista.find(x => x.id === escDeAg(a)) || {}).nome) || 'Escritório';
+const escNome = a => ((escListaTodas().find(x => x.id === escDeAg(a)) || {}).nome) || (escDeAg(a) === EST_ID ? 'Estudos' : 'Escritório');
 /* Agendas de escritório que a tela mostra agora: a aberta, ou todas no modo "Todas as agendas". */
-function escAgendasNaTela(){ return TODAS.on ? ESC.lista.map(x => escAgenda(x.id)) : ehEscAg(AMB_ATUAL) ? [AMB_ATUAL] : []; }
+function escAgendasNaTela(){ return TODAS.on ? escListaTodas().map(x => escAgenda(x.id)) : ehEscAg(AMB_ATUAL) ? [AMB_ATUAL] : []; }
 /* Título padronizado: o tipo à frente e, discretos depois do texto, o número do processo e o cliente. */
 function escNumero(i){ const d = (i.demanda || '').split(' · ')[0]; return /\d/.test(d) ? d : (i.demanda || '').split(' · ')[0] || ''; }
 function escRegistro(a, i){
-  return { id: 'tm_' + escDeAg(a) + '_' + i.chave, termo: { ag: a, item: i }, type: ESC_TIPO_REG(i.tipo), text: i.texto, date: i.data, month: i.data.slice(0, 7),
+  return { id: 'tm_' + escDeAg(a) + '_' + i.chave, termo: { ag: a, item: i, estudo: !!i.estudo }, type: i.estudo ? 'task' : ESC_TIPO_REG(i.tipo), text: i.texto, date: i.data, month: i.data.slice(0, 7),
     time: i.hora || '', status: i.feito ? 'done' : 'open', prio: !i.feito && !!(i.alerta && (i.tipo === 'Prazo')), parent: '', gId: '', createdAt: 0 };
 }
 /* Põe os itens do Termo na agenda em memória (S). Só refaz quando muda a leitura do Termo ou a agenda montada. */
@@ -5527,6 +5614,12 @@ async function escBuscarAgendas(forcar){
   let mudou = false;
   for (const a of escAgendasNaTela()){
     const id = escDeAg(a), k = escChave(id, 'padrao'), d = ESC.dados[k];
+    if (id === EST_ID){
+      if (!EST.plano || (!forcar && d && d.em > Date.now() - 5 * 60e3) || ESC.busca[k] === 'buscando') continue;
+      ESC.busca[k] = 'buscando';
+      try { await estBuscar(); ESC.busca[k] = 'ok'; escGuardar(); ESC.ver++; } catch(e){ ESC.busca[k] = { erro: e.message || String(e) }; }
+      mudou = true; continue;
+    }
     if (!forcar && d && d.em > Date.now() - 5 * 60e3) continue;
     if (ESC.busca[k] === 'buscando') continue;
     ESC.busca[k] = 'buscando';
@@ -5550,6 +5643,7 @@ async function escAgir(e, acao, extra = {}){
   finally { await escBuscarAgendas(true); }
 }
 function escBullet(e){
+  if (e.termo.estudo) return estBullet(e);
   const i = e.termo.item, a = i.acao;
   if (CLOUD.via === 'ponte') return toast('Nesta rede o Termo Inicial não abre: as ações do escritório ficam para fora dela.');
   // O que já foi feito no Termo vem marcado (concluído, cumprido, realizado); a tarefa concluída pode ser reaberta daqui.
@@ -5567,6 +5661,7 @@ function escNotaModal(e){
   setTimeout(() => $('#tm-nota') && $('#tm-nota').focus(), 30);
 }
 function escInfo(e){
+  if (e.termo.estudo) return estInfo(e);
   const i = e.termo.item;
   const linhas = [['Data', longDate(i.data) + (i.hora ? ', ' + i.hora : '')], ...(i.info || []).filter(([r]) => r !== 'Quando' || !i.hora), ['Demanda', i.demanda], ['Clientes', i.clientes]].filter(x => x[1]);
   modal(`<div class="kicker">${esc(escNome(e.termo.ag))} · ${esc(i.rotulo || i.tipo)}</div><h3>${esc(i.texto)}</h3>
@@ -5579,6 +5674,7 @@ function escInfo(e){
    pauta. Audiência: data, hora, local, link. Prazo: responsável (as datas são calculadas no Termo). */
 const ESC_PRIO = [['normal', 'Normal'], ['prioridade', 'Prioridade'], ['urgente', 'Urgente'], ['urgentissimo', 'Urgentíssimo']];
 function escEditavel(e){
+  if (e.termo.estudo) return null;
   const i = e.termo.item, a = i.acao;
   if (i.feito) return null; // já feito no Termo: lá não se edita mais
   if (a && a.tipo === 'tarefa') return { item: 'tarefa', id: a.id, titulo: true };
@@ -5775,9 +5871,9 @@ async function escPuxar(){
   try {
     const j = await escPedir({}); ESC.carregado = true;
     const ids = new Set(j.escritorios.map(e => e.id));
-    for (const k of Object.keys(ESC.dados)) if (!ids.has(k.split('|')[0])) delete ESC.dados[k];
+    for (const k of Object.keys(ESC.dados)) if (k.split('|')[0] !== EST_ID && !ids.has(k.split('|')[0])) delete ESC.dados[k];
     ESC.lista = j.escritorios; escGuardar(); renderSide();
-    if (ehEscAg(AMB_ATUAL) && !ESC.lista.some(x => escAgenda(x.id) === AMB_ATUAL)){ toast('Você não faz mais parte desse escritório. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); }
+    if (ehEscAg(AMB_ATUAL) && !ehEstAg(AMB_ATUAL) && !ESC.lista.some(x => escAgenda(x.id) === AMB_ATUAL)){ toast('Você não faz mais parte desse escritório. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); }
     if (ui.view === 'escritorio') renderBg();
   } catch(e){ console.warn('Escritórios do Termo', e); }
 }
@@ -6540,7 +6636,7 @@ async function cloudSync(full){
       for (const r of chunk){ SYNC.sent[r._k] = r._h; if (SYNC.apagados) delete SYNC.apagados[r._k]; }
     }
     SYNC.done = true; saveSync();
-    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); compReenviar(); partilhasPuxar(); chatIniciar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
+    grupoPuxar(); ambPuxar(); notifPuxar(); escPuxar(); estPuxar(); filaEnviar(); pessoasPuxar(); partilhasEnviar(); compReenviar(); partilhasPuxar(); chatIniciar(); if (NUV.conectadas === null) nuvemConectadas(); googleVolta();
     clearTimeout(TUT.espera); setTimeout(talvezTutorial, 300); setTimeout(talvezConexoes, 2000);
     ambSeguirMudanca();
     CLOUD.state = 'ok'; CLOUD.last = Date.now(); CLOUD.error = '';
