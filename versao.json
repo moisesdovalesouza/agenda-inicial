@@ -1,11 +1,17 @@
 {
- "version": "1.68.0",
+ "version": "1.68.1",
  "date": "2026-12-24",
  "notes": [
-  "Agenda Estudos: quem tem um plano no Concurso Inicial vê o cronograma do dia como uma agenda, com o horário e as horas de cada bloco e os assuntos como subregistros",
-  "Marcar o bloco na Agenda fecha o bloco no Concurso Inicial, e fechar as horas no Concurso marca o item como feito aqui; marcar um assunto deixa ele como visto"
+  "Agenda Estudos opcional: ela só aparece quando você liga, no plano do Concurso Inicial, a opção de mostrar o cronograma na Agenda; a Agenda continua funcionando sem o Concurso"
  ],
  "historico": [
+  {
+   "version": "1.68.1",
+   "date": "2026-12-24",
+   "notes": [
+    "Agenda Estudos opcional: ela só aparece quando você liga, no plano do Concurso Inicial, a opção de mostrar o cronograma na Agenda; a Agenda continua funcionando sem o Concurso"
+   ]
+  },
   {
    "version": "1.68.0",
    "date": "2026-12-24",

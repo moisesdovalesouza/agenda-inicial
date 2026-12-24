@@ -14,7 +14,7 @@ const z = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(async () => {
   const w = dom.window, hoje = w.eval('today()');
   const T = {
-    concurso_plano: [{ id: 7, trilha_id: 2, nome: 'Advogado Cagece', hora: '19:30:00', ativo: true }],
+    concurso_plano: [{ id: 7, trilha_id: 2, nome: 'Advogado Cagece', hora: '19:30:00', ativo: true, na_agenda: false }],
     concurso_plano_bloco: [{ id: 11, plano_id: 7, data: hoje, ordem: 0, tipo: 'estudo', disciplina_id: 5, minutos_previstos: 120, minutos_feitos: 70, hora: '19:30:00', concluido_em: null },
       { id: 12, plano_id: 7, data: w.eval(`addDays('${hoje}', 1)`), ordem: 0, tipo: 'estudo', disciplina_id: 6, minutos_previstos: 120, minutos_feitos: 0, hora: '19:30:00', concluido_em: null }],
     concurso_plano_bloco_assunto: [{ bloco_id: 11, assunto_id: 101, ordem: 0, visto: true }, { bloco_id: 11, assunto_id: 102, ordem: 1, visto: false }, { bloco_id: 12, assunto_id: 103, ordem: 0, visto: false }],
@@ -35,6 +35,9 @@ setTimeout(async () => {
     return q; };
   const fake = { from: consulta, rpc: async () => ({ data: null, error: { message: 'sem rpc no teste' } }), auth: { getSession: async () => ({ data: { session: { access_token: 'x', user: { id: 'eu' } } } }), onAuthStateChange(){}, signOut: async () => ({}) }, channel(){ return { on(){ return this; }, subscribe(){ return this; } }; }, removeChannel(){} };
   w.eval('CLOUD').sb = fake; w.eval('CLOUD').user = { id: 'eu', email: 'teste@exemplo.com' }; w.eval('CLOUD').via = 'direto';
+  await w.eval('estPuxar()');
+  ok(!w.eval('EST.plano') && !w.eval('escListaTodas().some(x => x.id === "estudos")'), 'com a opção desligada no Concurso, a Agenda não mostra Estudos');
+  T.concurso_plano[0].na_agenda = true; w.eval('EST.carregado = false');
   await w.eval('estPuxar()');
   ok(w.eval('EST.plano && EST.plano.id') === 7, 'lê o plano ativo do Concurso');
   ok(w.eval('escListaTodas().some(x => x.id === "estudos")'), 'a agenda Estudos entra na lista de agendas');

@@ -1750,7 +1750,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.68.0';    // versão do programa
+const APP_RELEASE = '1.68.1';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -5484,7 +5484,7 @@ function todasAbrirNaAgenda(o){
 const seloAgenda = o => TODAS.on && agDe(o) !== undefined ? `<span class="agselo" title="Agenda ${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}">${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}</span>` : '';
 /* ---------------- Estudos: o cronograma do Concurso Inicial como agenda (24/12/2026) ----------------
    Quem tem um plano ativo no Concurso Inicial ganha a agenda "Estudos", que entra como um escritório a mais
-   (id esc_estudos). Os blocos do dia vêm de concurso_plano_bloco (mesmo banco, mesma conta) e os assuntos entram
+   (id esc_estudos), só quando liga no plano a opção de mostrar o cronograma na Agenda. Os blocos do dia vêm de concurso_plano_bloco (mesmo banco, mesma conta) e os assuntos entram
    como subregistros. Como os itens do Termo, ficam só na memória (e.termo, com estudo: true) e nunca vão para
    agendainicial_itens. Marcar aqui grava no Concurso: o bloco fica concluído; o assunto fica visto. */
 var EST_ID = 'estudos';
@@ -5497,7 +5497,7 @@ async function estPuxar(){
   if (!CLOUD.user || CLOUD.via === 'ponte' || EST.carregado) return;
   try {
     const sb = await cloudClient();
-    const { data, error } = await sb.from('concurso_plano').select('id, trilha_id, nome, hora, ativo').eq('ativo', true).limit(1);
+    const { data, error } = await sb.from('concurso_plano').select('id, trilha_id, nome, hora, ativo, na_agenda').eq('ativo', true).eq('na_agenda', true).limit(1);
     if (error) throw error;
     EST.carregado = true; EST.plano = (data && data[0]) || null;
     if (!EST.plano && ehEstAg(AMB_ATUAL)) { toast('O plano de estudos do Concurso Inicial não está mais ativo. Voltando para a agenda pessoal.', 6000); trocarAmbiente(''); }
