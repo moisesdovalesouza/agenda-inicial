@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vitrine: Novo registro no celular</title>
+<!-- Vitrine do registro rápido na folha Novo registro do celular, em várias larguras de tela, claro e escuro.
+     Força o layout celular e mostra a caixa Google. Uso: abrir este arquivo pelo mesmo endereço do index.html. -->
+<style>body{margin:0;padding:12px;font:13px system-ui;background:#777}.lin{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+figure{margin:0}figcaption{color:#fff;margin:0 0 4px}iframe{border:0;height:560px;display:block;background:#fff}</style>
+<script>try{localStorage.setItem('agendaInicial.layout','celular');localStorage.setItem('agendaInicial.conta','teste');}catch(e){}</script>
+<div id="v"></div>
+<script>
+const LARG = [320, 360, 390, 412];
+const v = document.getElementById('v');
+for (const tema of ['dark', 'light']) {
+  const lin = document.createElement('div'); lin.className = 'lin'; v.append(lin);
+  for (const w of LARG) {
+    const f = document.createElement('figure');
+    f.innerHTML = `<figcaption>${w} px ${tema === 'dark' ? 'escuro' : 'claro'}</figcaption><iframe style="width:${w}px" src="../index.html?vitrine=${tema}"></iframe>`;
+    lin.append(f);
+    const fr = f.querySelector('iframe');
+    fr.addEventListener('load', () => setTimeout(() => {
+      const W = fr.contentWindow;
+      try {
+        W.eval(`gOn = () => true; S.settings.theme = '${tema}'; applyTheme(); go('hoje'); ACT['m-novo']();`);
+        setTimeout(() => {
+          const q = W.document.querySelector('.folha .qlog'); if (!q) return;
+          const r = q.getBoundingClientRect(), fora = [...q.children, ...q.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > r.right + 0.5);
+          f.querySelector('figcaption').textContent += fora.length ? ' FORA DA CAIXA: ' + fora.length : ' ok';
+          window.resultado = (window.resultado || []).concat([{ w, tema, fora: fora.length, larg: Math.round(r.width) }]);
+        }, 600);
+      } catch (e) { f.querySelector('figcaption').textContent += ' erro: ' + e.message; }
+    }, 1200));
+  }
+}
+</script>
