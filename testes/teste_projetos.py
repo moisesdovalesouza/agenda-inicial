@@ -37,7 +37,7 @@ async def caso(b, largura, tema):
     await pg.screenshot(path=SH + f'projeto-{tag}.png', full_page=True)
     # Hoje: faixa + passo com projeto por cima
     await pg.evaluate("go('hoje')"); await pg.wait_for_timeout(400)
-    ok(await pg.locator('.pjfaixa .pjchip', has_text='Mudança do escritório').count() == 1, f'{tag}: faixa de projetos no Hoje')
+    ok(await pg.locator('.pjfaixa .pjchip, .pjdias .pjdia', has_text='Mudança do escritório').count() == 1, f'{tag}: faixa de projetos no Hoje')
     ok(await pg.locator('.entry.contexto', has_text='Mudança do escritório').count() == 1 and await pg.locator('.entry[data-id]', has_text='Contratar transportadora').count() == 1, f'{tag}: passo de hoje com o projeto por cima')
     await pg.screenshot(path=SH + f'projeto-hoje-{tag}.png', full_page=True)
     # Dia D: o projeto aparece no dia

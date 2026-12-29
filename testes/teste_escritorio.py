@@ -81,7 +81,7 @@ async def caso(b, largura, tema):
     comp = [t for t in tps if t['tipo'] == 'comp']; dem = [t for t in tps if t['tipo'] == 'dem']
     ok(len(comp) == 1 and comp[0]['inicio'] == dia(-1) and comp[0]['date'] == dia(0), f'{tag}: audiência com tarefa ligada vira projeto ({comp})')
     ok(len(dem) == 1 and dem[0]['date'] is None, f'{tag}: demanda aberta vira projeto em curso ({dem})')
-    ok(await pg.locator('.pjfaixa [data-act="tproj-abrir"]').count() == 1, f'{tag}: faixa de projetos no Hoje mostra a audiência')
+    ok(await pg.locator('.pjfaixa [data-act="tproj-abrir"], .pjdias [data-act="tproj-abrir"]').count() == 1, f'{tag}: faixa de projetos no Hoje mostra a audiência')
     await pg.evaluate("go('projetos')"); await pg.wait_for_timeout(300)
     ok(await pg.locator('.pjcard[data-act="tproj-abrir"]').count() == 2, f'{tag}: seção Do Termo Inicial em Projetos')
     await pg.locator('.pjcard[data-act="tproj-abrir"]').first.click(); await pg.wait_for_timeout(300)

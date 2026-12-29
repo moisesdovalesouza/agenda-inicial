@@ -1,11 +1,23 @@
 {
- "version": "1.68.2",
- "date": "2026-12-24",
+ "version": "1.69.0",
+ "date": "2026-12-29",
  "notes": [
-  "Página do evento: a data de término agora tem o rótulo Termina em antes dela; no celular, rótulo e data ficam juntos numa linha própria",
-  "Registro futuro: no mês atual aparecem só os registros sem dia ou de amanhã em diante; os de hoje ficam no Hoje e os atrasados em Pendências, sem empurrar o resto para Ver todos"
+  "Eventos de vários dias com o nome inteiro: no Calendário, o nome vai por cima dos dias seguintes da semana, numa faixa que fica na mesma altura em todos os dias do evento",
+  "Faixa do projeto na página do dia: em qualquer dia do projeto aparece a faixa com quanto falta, em que dia do projeto você está e, no último dia, Prazo final",
+  "Projetos no PDF do mês: uma grade com a faixa de cada projeto, do início ao prazo final; no PDF do dia, a lista dos projetos daquele dia",
+  "Calendário no celular: a linha do projeto não mostra mais o símbolo por cima"
  ],
  "historico": [
+  {
+   "version": "1.69.0",
+   "date": "2026-12-29",
+   "notes": [
+    "Eventos de vários dias com o nome inteiro: no Calendário, o nome vai por cima dos dias seguintes da semana, numa faixa que fica na mesma altura em todos os dias do evento",
+    "Faixa do projeto na página do dia: em qualquer dia do projeto aparece a faixa com quanto falta, em que dia do projeto você está e, no último dia, Prazo final",
+    "Projetos no PDF do mês: uma grade com a faixa de cada projeto, do início ao prazo final; no PDF do dia, a lista dos projetos daquele dia",
+    "Calendário no celular: a linha do projeto não mostra mais o símbolo por cima"
+   ]
+  },
   {
    "version": "1.68.2",
    "date": "2026-12-24",

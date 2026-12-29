@@ -316,6 +316,14 @@ html.arejado .entries > .entry:not(.child) ~ .addfim{margin-top:12px}
 .cal .it.pjb.done{opacity:.55}
 .cal .it.pjb:hover{background:color-mix(in srgb, var(--muted) 24%, transparent)}
 .cal .it.pjb.vz,.cal .it.pjb.vz:hover{background:none;cursor:inherit}
+.cal .it.ev.evb{display:flex;align-items:center;height:18px;flex:none;margin:0 -6px;padding:0 6px;border-left:0;border-radius:0;overflow:visible}
+.cal .it.ev.evb.ini{margin-left:0;padding-left:3px;border-left:2px solid var(--accent);border-radius:2px 0 0 2px}
+.cal .it.ev.evb.fim{margin-right:0;border-radius:0 2px 2px 0}
+.cal .it.ev.evb.ini.fim{border-radius:2px}
+.cal .it.ev.evb .b{flex:none}
+.cal .it.ev.evb .evn{flex:none;min-width:0;max-width:calc(var(--n, 1) * 100cqw / 7 - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;z-index:1}
+.cal .it.ev.evb.done{background:color-mix(in srgb, var(--muted) 10%, transparent)}
+.cal .it.evb.vz{height:18px;flex:none}
 .legend i.lpj{display:inline-block;width:16px;height:8px;margin-right:6px;vertical-align:0;border-left:2px solid var(--muted);background:color-mix(in srgb, var(--muted) 15%, transparent)}
 .legend b svg{width:14px;height:14px;vertical-align:-3px}.legend b.lp svg{width:8px;height:8px;vertical-align:1px}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s3);font-size:12px;color:var(--muted);margin-top:var(--s2)}
@@ -868,6 +876,18 @@ html.cel .pjcard .pjt>b{line-height:24px;white-space:normal}html.cel .pjcard .pj
 html.cel .pjcard .pjm{grid-column:2;flex-wrap:wrap}html.cel .pjcard .pjm:empty{display:none}
 html.cel .pjadd{grid-template-columns:auto minmax(0,1fr);}html.cel .pjadd #pj-data{grid-column:1/-1}
 .pjfim{margin-top:var(--s5);display:flex;gap:var(--s2)}
+.pjdias{display:flex;flex-direction:column;gap:4px;margin:0 0 var(--s3)}
+.pjdia{display:flex;align-items:center;gap:8px;height:24px;padding:0 8px 0 6px;border-left:2px solid var(--muted);border-radius:2px;background:linear-gradient(to right, color-mix(in srgb, var(--muted) 24%, transparent) var(--p), color-mix(in srgb, var(--muted) 12%, transparent) var(--p));color:var(--text);text-decoration:none;font-size:13px;min-width:0;transition:background-color 120ms var(--ease)}
+.pjdia:hover{background:color-mix(in srgb, var(--muted) 24%, transparent)}
+.pjdia .b{display:inline-flex;flex:none;color:var(--muted)}.pjdia .b svg{width:14px;height:14px}
+.pjdia .pjn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.pjdia .pjm{margin-left:auto;flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+.pjdia .pjd{flex:none;font-size:11px;font-weight:600;color:var(--accent-strong)}
+.pjdia.dd{box-shadow:inset -2px 0 0 var(--accent)}
+.pjdia.aberto{background:linear-gradient(to right, color-mix(in srgb, var(--muted) 20%, transparent), transparent)}
+.pjdia.done{opacity:.55}
+html.cel .pjdia{height:32px}
+html.cel .pjdia .pjr{display:none}
 .pjfaixa{display:flex;flex-wrap:wrap;gap:6px var(--s2);align-items:center;margin:0 0 var(--s3)}
 .codbox{display:grid;gap:var(--s1);margin:var(--s1) 0 var(--s2)}.codbox .cod{font-family:var(--mono);font-size:28px;letter-spacing:.12em;line-height:40px}
 .aplista{display:grid;gap:var(--s1)}.apl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--s2);min-height:32px;border-top:1px solid var(--border);padding-top:var(--s1)}.apl .apn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1238,6 +1258,24 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
 .rp .sign{margin:56px auto 0;width:60%;text-align:center;border-top:1px solid #111;padding-top:4px;font-size:9pt;break-inside:avoid}
 .rp .foot{margin-top:20px;font-size:7.5pt;color:#888;border-top:1px solid #ddd;padding-top:4px}
 .rp .vazio{color:#888;font-style:italic}
+.rp table.pjg{table-layout:fixed;font-size:7pt;margin-bottom:2px}
+.rp table.pjg col.pjc{width:34%}
+.rp table.pjg th,.rp table.pjg td{padding:0;border-bottom:1px solid #e4e4e4;text-align:center;height:16px}
+.rp table.pjg th{font-weight:600;color:#777;font-size:6.5pt}
+.rp table.pjg .pjnome{text-align:left;padding:2px 6px 2px 0;font-size:8.5pt;line-height:1.25}
+.rp table.pjg .pjnome b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp table.pjg .pjnome small{display:block;color:#777;font-size:7pt}
+.rp table.pjg .fds{background:#f4f4f4}
+.rp table.pjg td.on{background:linear-gradient(#fff 0 30%, #cfcfcf 30% 70%, #fff 70%)}
+.rp table.pjg td.on.ini{box-shadow:inset 2px 0 0 #777}
+.rp table.pjg td.on.dd{background:linear-gradient(#fff 0 30%, #c9962b 30% 70%, #fff 70%)}
+.rp table.pjg td.on.aberto{background:linear-gradient(#fff 0 30%, transparent 30% 70%, #fff 70%),linear-gradient(to right, #cfcfcf, #fff)}
+.rp table.pjg tr.done{color:#888}.rp table.pjg tr.done td.on{opacity:.55}
+.rp table.pjg,.rp .pjleg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .pjleg{font-size:7.5pt;color:#777;margin:2px 0 0}
+.rp .pjleg i{display:inline-block;width:14px;height:6px;margin:0 4px 0 10px;vertical-align:1px}.rp .pjleg i:first-child{margin-left:0}
+.rp .pjleg i.on{background:#cfcfcf}.rp .pjleg i.dd{background:#c9962b}
+.rp .pjdd{color:#87630f}
 @page{size:A4;margin:16mm 15mm 18mm;@bottom-right{content:"Página " counter(page) " de " counter(pages);font-size:8pt;color:#777}}
 @media print{body.printing .app,body.printing .toast,body.printing #dp{display:none!important}body.printing #print{display:block}body.printing{background:#fff;color:#111}body.printing,body.printing html{height:auto}}
 @media (max-width:1180px){table.t .c-size,table.t .c-date{display:none}}
@@ -1288,7 +1326,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .cal .it.ponto{background:var(--accent);padding:0;border-radius:50%}
   .cal .more{font-size:10px;line-height:6px;white-space:nowrap}.cal .more .mi{display:none}
   .cal .it.pjb{flex:0 0 calc(100% + 8px);width:auto;height:3px;margin:0 -4px;padding:0;border-radius:0;font-size:0;line-height:0;background:var(--muted);gap:0}
-  .cal .it.pjb>span{display:none}
+  .cal .it.pjb>span,.cal .it.pjb .b{display:none}
   .cal .it.pjb{pointer-events:none}
   .cal .it.pjb.ini{margin-left:0;border-left:0;padding:0;border-radius:2px 0 0 2px}
   .cal .it.pjb.fim{margin-right:0;flex-basis:calc(100% + 4px);border-radius:0 2px 2px 0}
@@ -1298,6 +1336,8 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .cal .it.pjb.aberto{margin-right:0;flex-basis:calc(100% + 4px);background:linear-gradient(to right, var(--muted), transparent)}
   .cal .it.pjb.ini.aberto{flex-basis:100%}
   .cal .it.pjb.vz{background:none}
+  .cal .it.evb.vz{display:none}
+  .cal .it.ev.evb,.cal .it.ev.evb.ini,.cal .it.ev.evb.fim{height:6px;margin:0;padding:0;border:0;border-radius:50%}
   /* registro futuro: meses sem altura fixa */
   .fcell{min-height:0;padding:var(--s2) var(--s2) var(--s3)}
   /* tabelas de arquivos viram cartões: nome inteiro em cima, vínculos e ações embaixo */
@@ -1752,7 +1792,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.68.2';    // versão do programa
+const APP_RELEASE = '1.69.0';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -2719,13 +2759,38 @@ function projPasso(){
   setTimeout(() => $('#pj-passo') && $('#pj-passo').focus(), 0);
 }
 /* Faixa discreta no Hoje: prazo final nos próximos 7 dias (ou atrasado) e projetos em curso com passo para o dia. */
+/* Faixa do projeto na página do dia (1.69.0, escolha do Moisés de 23/12): o mesmo desenho do Calendário — faixa cinza
+   discreta com o ◇ e o nome, a parte já andada um pouco mais escura, "Prazo final" em amarelo no último dia. Aparece em
+   qualquer dia coberto pelo projeto (do início ao prazo final; em curso, do início até hoje). */
+function faixasProjetoDia(d){
+  let l = [];
+  try { l = calProjetos(d, d); } catch { return { html: '', ids: new Set() }; }
+  const ids = new Set(l.map(x => x.id));
+  if (!l.length) return { html: '', ids };
+  const dias = (a, b) => Math.round((parse(b) - parse(a)) / 864e5) + 1;
+  const rows = l.sort((x, y) => (y.prio - x.prio) || (x.dd || '9999').localeCompare(y.dd || '9999') || x.a.localeCompare(y.a)).map(x => {
+    const n = dias(x.a, x.b), k = dias(x.a, d), dd = d === x.dd;
+    const pc = x.aberto ? 100 : Math.round(k / n * 100);
+    const falta = x.dd ? Math.round((parse(x.dd) - parse(d)) / 864e5) : null;
+    // Texto curto (vale no celular): quanto falta; no computador, também em que dia do projeto e as datas.
+    const curto = x.done ? 'concluído' : x.aberto ? 'em curso' : dd ? '' : falta === 1 ? 'prazo final amanhã' : `faltam ${falta} dias`;
+    const longo = x.aberto ? `dia ${k}, desde ${shortDate(x.a)}` : `dia ${k} de ${n}, ${shortDate(x.a)} a ${shortDate(x.b)}`;
+    const tit = `Projeto: ${x.titulo} - ${[curto, longo].filter(Boolean).join(' - ')}`;
+    return `<a href="#" class="pjdia${d === x.a ? ' ini' : ''}${dd ? ' dd' : ''}${x.aberto ? ' aberto' : ''}${x.done ? ' done' : ''}" style="--p:${pc}%" data-act="${x.act}" data-id="${esc(x.id)}" title="${esc(tit)}"><span class="b">${bulletSvg({ type: 'projeto', status: x.done ? 'done' : 'open' })}</span><span class="pjn">${esc(x.titulo)}</span><span class="pjm">${esc(curto)}<span class="pjr">${esc((curto ? ' - ' : '') + longo)}</span></span>${dd ? '<span class="pjd">Prazo final</span>' : ''}</a>`;
+  });
+  return { html: `<div class="pjdias">${rows.join('')}</div>`, ids };
+}
 function faixaProjetos(d){
-  if (d !== today()) return '';
+  const fx = faixasProjetoDia(d);
+  if (d !== today()) return fx.html;
   const ate = addDays(d, 7);
-  const ps = projetos().filter(p => p.status !== 'done' && ((p.date && p.date <= ate) || (!p.date && subtree(p).some(x => x.date === d && x.status === 'open'))));
+  const ps = projetos().filter(p => !fx.ids.has(p.id) && p.status !== 'done' && ((p.date && p.date <= ate) || (!p.date && subtree(p).some(x => x.date === d && x.status === 'open'))));
   // Do Termo: audiências e reuniões com tarefas ligadas e prazo final nos próximos 7 dias.
-  const tps = termoProjetos().filter(tp => tp.tipo === 'comp' && tp.date >= d && tp.date <= ate);
-  if (!ps.length && !tps.length) return '';
+  const tps = termoProjetos().filter(tp => !fx.ids.has(tp.id) && tp.tipo === 'comp' && tp.date >= d && tp.date <= ate);
+  if (!ps.length && !tps.length) return fx.html;
+  return fx.html + faixaChips(ps, tps);
+}
+function faixaChips(ps, tps){
   return `<div class="pjfaixa"><span class="muted small">Projetos</span>${ps.sort((a, b) => cmpPrio(a, b) || (a.date || '9999').localeCompare(b.date || '9999')).map(p => `<a href="#" class="pjchip${p.prio ? ' prio' : ''}" data-act="proj-abrir" data-id="${p.id}">${bulletSvg(p)}<span>${esc(semFmt(p.text))}</span><small>${esc(projFalta(p))}</small></a>`).join('')}${tps.sort((a, b) => a.date.localeCompare(b.date)).map(tp => `<a href="#" class="pjchip" data-act="tproj-abrir" data-id="${esc(tp.id)}">${bulletSvg(tp.raiz)}<span>${esc(semFmt(tp.titulo))}</span><small>${esc(tpFalta(tp))}</small></a>`).join('')}</div>`;
 }
 function renderTree(e, opt = {}, depth = 0){
@@ -3436,29 +3501,51 @@ function calFaixa(x, s, col){
   const tit = `Projeto: ${x.titulo} · ${shortDate(x.a)}${x.dd ? ' até o prazo final, ' + shortDate(x.dd) : x.done ? ' a ' + shortDate(x.b) : ', em curso'}`;
   return `<div class="${cls}" data-act="${x.act}" data-id="${esc(x.id)}" title="${esc(tit)}">${rot ? `<span class="b">${bulletSvg({ type: 'projeto', status: x.done ? 'done' : 'open' })}</span><span class="pjn"${sty}>${esc(x.titulo)}</span>` : ''}${dd ? '<span class="pjd">Prazo final</span>' : ''}</div>`;
 }
+/* Eventos de vários dias (1.69.0, escolha do Moisés de 23/12): como a faixa do projeto, cada um fica numa pista fixa
+   da semana, e o nome vai por cima dos dias seguintes do trecho (--n dias); o que não cabe termina em reticências.
+   Até CAL_PISTAS_EV pistas por semana; os que passam disso voltam a aparecer como itens soltos (→ nos dias seguintes). */
+const CAL_PISTAS_EV = 2;
+function calEventosMulti(ini, fim){
+  const vis = S.entries.filter(e => e.type === 'event' && e.date && e.dataFim && e.dataFim > e.date && e.date <= fim && e.dataFim >= ini && !['migrated', 'scheduled', 'cancelled'].includes(e.status))
+    .map(e => ({ e, id: e.id, a: e.date, b: e.dataFim, titulo: semFmt(e.text) }))
+    .sort((x, y) => x.a.localeCompare(y.a) || y.b.localeCompare(x.b) || (x.e.time || '99').localeCompare(y.e.time || '99') || x.titulo.localeCompare(y.titulo));
+  const fins = [];
+  for (const x of vis){ let k = fins.findIndex(f => f < x.a); if (k < 0){ k = fins.length; fins.push(x.b); } else fins[k] = x.b; x.pista = k; }
+  return vis;
+}
+function calFaixaEv(x, s, col){
+  const e = x.e, ini = s === x.a, fim = s === x.b, rot = ini || col === 0;
+  const n = rot ? Math.max(1, Math.min(7 - col, Math.round((parse(x.b) - parse(s)) / 864e5) + 1)) : 1;
+  const cls = `it ev evb${ini ? ' ini' : ''}${fim ? ' fim' : ''}${e.status === 'done' ? ' done' : ''}`;
+  const tit = `${x.titulo} · ${shortDate(x.a)}${e.time ? ' ' + e.time : ''} a ${shortDate(x.b)}${e.local ? ' · ' + e.local : ''}`;
+  return `<div class="${cls}" data-act="ev-abrir" data-id="${esc(x.id)}" title="${esc(tit)}">${rot ? `<span class="b">${ini ? bulletOf(e) : '→'}</span><span class="evn" style="--n:${n}">${ini && e.time ? e.time + ' ' : ''}${esc(x.titulo)}</span>` : ''}</div>`;
+}
 VIEWS.cal = () => {
   const mk = ui.month, start = calStart(mk), t = today();
   const cells = [];
   const pjs = calProjetos(start, addDays(start, 41));
-  let pistasSem = 0;
+  const evm = calEventosMulti(start, addDays(start, 41)), evmIds = new Set(evm.filter(x => x.pista < CAL_PISTAS_EV).map(x => x.id));
+  let pistasSem = 0, pistasEv = 0;
   for (let i = 0; i < 42; i++){
     const s = addDays(start, i), dd = parse(s), out = s.slice(0,7) !== mk, w = dd.getDay();
     if (i >= 35 && out && s > mk + '-31') break;
-    if (i % 7 === 0){ const fs = addDays(s, 6); pistasSem = Math.min(CAL_PISTAS, pjs.filter(x => x.b >= s && x.a <= fs).reduce((m, x) => Math.max(m, x.pista + 1), 0)); }
+    if (i % 7 === 0){ const fs = addDays(s, 6); pistasSem = Math.min(CAL_PISTAS, pjs.filter(x => x.b >= s && x.a <= fs).reduce((m, x) => Math.max(m, x.pista + 1), 0)); pistasEv = Math.min(CAL_PISTAS_EV, evm.filter(x => x.b >= s && x.a <= fs).reduce((m, x) => Math.max(m, x.pista + 1), 0)); }
     const doDia = pjs.filter(x => x.a <= s && x.b >= s);
     const faixas = [];
     for (let k = 0; k < pistasSem; k++){ const x = doDia.find(y => y.pista === k); faixas.push(x ? calFaixa(x, s, i % 7) : '<div class="it pjb vz"></div>'); }
     const pjFora = doDia.filter(x => x.pista >= CAL_PISTAS).length;
+    const evDia = evm.filter(x => x.a <= s && x.b >= s);
+    for (let k = 0; k < pistasEv; k++){ const x = evDia.find(y => y.pista === k); faixas.push(x ? calFaixaEv(x, s, i % 7) : '<div class="it evb vz"></div>'); }
     const es = entriesOn(s).filter(e => e.status !== 'migrated' && e.status !== 'scheduled' && e.type !== 'projeto');
     const gs = gEvents(s); const hol = holidayName(s);
     const items = [];
     if (s === firstBusinessDay(s.slice(0,7))) items.push(`<div class="it ponto">${S.ponto.done[s.slice(0,7)] ? '✓ ' : ''}Ponto</div>`);
     const fe = e => e.status === 'done' || e.status === 'cancelled' ? ' done' : '';
-    for (const e of continuando(s)) items.push(`<div class="it ev cont" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))} · até ${shortDate(e.dataFim)}"><span class="b">→</span>${esc(semFmt(e.text))}</div>`);
-    for (const e of es.filter(x => x.type === 'event').sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))) items.push(`<div class="it ev${e.dataFim ? ' multi' : ''}${fe(e)}" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))}${e.local ? ' · ' + esc(e.local) : ''}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}</div>`);
+    for (const e of continuando(s).filter(x => !evmIds.has(x.id))) items.push(`<div class="it ev cont" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))} · até ${shortDate(e.dataFim)}"><span class="b">→</span>${esc(semFmt(e.text))}</div>`);
+    for (const e of es.filter(x => x.type === 'event' && !evmIds.has(x.id)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))) items.push(`<div class="it ev${e.dataFim ? ' multi' : ''}${fe(e)}" data-act="ev-abrir" data-id="${e.id}" title="${esc(semFmt(e.text))}${e.local ? ' · ' + esc(e.local) : ''}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}</div>`);
     if (!S.settings.calSoEventos) for (const e of es.filter(x => x.type !== 'event')) items.push(`<div class="it tf${fe(e)}"><span class="b">${bulletOf(e)}</span>${e.time ? e.time + ' ' : ''}${esc(semFmt(e.text))}${(p => p ? ` <span class="faint">${p.done}/${p.total}</span>` : '')(progressOf(e))}</div>`);
     for (const g of gs) items.push(`<div class="it ev g"><span class="b">○</span>${g.start ? g.start + ' ' : ''}${esc(g.title)}</div>`);
-    const max = CEL ? 4 : 4 - pistasSem, more = items.length + pjFora - max;
+    const max = CEL ? 4 : Math.max(1, 4 - pistasSem - pistasEv), more = items.length + pjFora - max;
     cells.push(`<div class="cell ${out ? 'out' : ''} ${s === t ? 'today' : ''} ${(w === 0 || w === 6) && !out ? 'wkend' : ''}" data-act="cal-day" data-d="${s}">
       <div class="hd"><span class="n">${dd.getDate()}</span>${hol ? `<span class="hol" title="${esc(hol)}">${esc(hol)}</span>` : ''}</div>
       ${faixas.join('')}${items.slice(0, more > 0 ? max - 1 : max).join('')}${more > 0 ? `<div class="more">+${more + 1}<span class="mi"> itens</span></div>` : ''}
@@ -3700,6 +3787,26 @@ function rpStats(a, b){
   for (let d = a; d <= b; d = addDays(d, 1)) ev += gEvents(d).length;
   return `<div class="sum"><div><b>${t.length}</b>tarefas e subtarefas</div><div><b>${dn}</b>concluídas</div><div><b>${op}</b>em aberto</div><div><b>${ev}</b>compromissos</div></div>`;
 }
+/* Faixa do projeto no PDF (1.69.0): períodos de até 42 dias (o mês) ganham uma grade com um dia por coluna e a faixa de
+   cada projeto do início ao prazo final, como no Calendário; o último dia em amarelo. Períodos maiores: só as datas. */
+function rpProjetos(a, b){
+  let l = [];
+  try { l = calProjetos(a, b); } catch { return ''; }
+  if (!l.length) return '';
+  l.sort((x, y) => x.a.localeCompare(y.a) || (x.dd || '9999').localeCompare(y.dd || '9999'));
+  const quando = x => x.dd ? `${brDate(x.a)} a ${brDate(x.dd)} (prazo final)` : x.done ? `${brDate(x.a)} a ${brDate(x.b)} (concluído)` : `desde ${brDate(x.a)} (em curso)`;
+  const n = Math.round((parse(b) - parse(a)) / 864e5) + 1;
+  if (n === 1) return `<h2>Projetos</h2><ul>${l.map(x => `<li class="${x.done ? 'done' : ''}"><span class="b">◇</span><span class="x">${esc(x.titulo)}</span><span class="m">${b === x.dd ? '<b class="pjdd">Prazo final</b>' : esc(quando(x))}</span></li>`).join('')}</ul>`;
+  if (n > 42) return `<h2>Projetos no período</h2><ul>${l.map(x => `<li class="${x.done ? 'done' : ''}"><span class="b">◇</span><span class="x">${esc(x.titulo)}</span><span class="m">${esc(quando(x))}</span></li>`).join('')}</ul>`;
+  const dias = []; for (let d = a; d <= b; d = addDays(d, 1)) dias.push(d);
+  const fds = d => { const w = parse(d).getDay(); return w === 0 || w === 6 || holidayName(d); };
+  const cab = dias.map(d => `<th class="${fds(d) ? 'fds' : ''}">${parse(d).getDate()}</th>`).join('');
+  const lin = l.map(x => `<tr class="${x.done ? 'done' : ''}"><td class="pjnome"><b>◇ ${esc(x.titulo)}</b><small>${esc(quando(x))}</small></td>${dias.map(d => {
+    const den = d >= x.a && d <= x.b, c = [fds(d) ? 'fds' : '', den ? 'on' : '', den && d === x.a ? 'ini' : '', den && d === x.dd ? 'dd' : '', den && x.aberto && d === x.b ? 'aberto' : ''].filter(Boolean).join(' ');
+    return `<td${c ? ` class="${c}"` : ''}></td>`;
+  }).join('')}</tr>`).join('');
+  return `<h2>Projetos no período</h2><table class="pjg"><colgroup><col class="pjc">${dias.map(() => '<col>').join('')}</colgroup><thead><tr><th class="pjnome">Projeto</th>${cab}</tr></thead><tbody>${lin}</tbody></table><p class="pjleg"><i class="on"></i>do início ao prazo final <i class="dd"></i>prazo final</p>`;
+}
 function rpBullets(){ return '<p style="font-size:8pt;color:#777;margin:10px 0 0">• tarefa · × concluída · ○ compromisso · – nota · &gt; migrada · &lt; agendada · * prioridade</p>'; }
 function doPrint(html, name){
   const pr = $('#print'); pr.innerHTML = `<div class="rp">${html}</div>`;
@@ -3713,7 +3820,7 @@ async function exportDay(d){
   if (gOn()) await gLoad(d, d);
   const hol = holidayName(d), notes = S.days[d] && S.days[d].notes, files = arquivos().filter(f => f.link === d);
   const items = rpItems(d);
-  doPrint(rpHeader('Registro do dia', `${longDate(d)} de ${d.slice(0,4)}${hol ? ' · ' + esc(hol) : ''}`) + rpStats(d, d)
+  doPrint(rpHeader('Registro do dia', `${longDate(d)} de ${d.slice(0,4)}${hol ? ' · ' + esc(hol) : ''}`) + rpStats(d, d) + rpProjetos(d, d)
     + `<h2>Tarefas, compromissos e notas</h2>${items || '<p class="vazio">Nada registrado neste dia.</p>'}`
     + (notes ? `<h2>Anotações</h2><div class="notes">${esc(notes)}</div>` : '')
     + (files.length ? `<h2>Anexos</h2><table><thead><tr><th>Arquivo</th><th>Local</th></tr></thead><tbody>${files.map(f => `<tr><td>${esc(f.name)}</td><td>${esc(f.path)}</td></tr>`).join('')}</tbody></table>` : '')
@@ -3729,7 +3836,7 @@ async function exportPeriod(a, b, withNotes){
     n++; const hol = holidayName(d);
     body += `<h3>${longDate(d)}${hol ? ` <span style="font-weight:400;color:#777">· ${esc(hol)}</span>` : ''}</h3>${items}${notes ? `<div class="notes">${esc(notes)}</div>` : ''}`;
   }
-  doPrint(rpHeader('Agenda do período', `${brDate(a)} a ${brDate(b)}`) + rpStats(a, b) + `<h2>Dia a dia</h2>` + (body || '<p class="vazio">Nenhum registro no período.</p>') + rpBullets() + rpFoot(), `Agenda ${a} a ${b}${fileBase()}`);
+  doPrint(rpHeader('Agenda do período', `${brDate(a)} a ${brDate(b)}`) + rpStats(a, b) + rpProjetos(a, b) + `<h2>Dia a dia</h2>` + (body || '<p class="vazio">Nenhum registro no período.</p>') + rpBullets() + rpFoot(), `Agenda ${a} a ${b}${fileBase()}`);
 }
 function exportList(l){
   const done = l.items.filter(i => i.done).length;
