@@ -1304,13 +1304,17 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   .kv dd{margin-bottom:var(--s1)}
   .seg{max-width:100%;flex-wrap:wrap}
   .grid2,.grid3{gap:var(--s2)}
-  /* registro rápido em duas linhas: tipo e horário em cima, texto e botão embaixo */
-  .qlog{grid-template-columns:auto 1fr auto auto;row-gap:var(--s1);padding:var(--s1)}
+  /* registro rápido no celular (1.69.1): duas colunas, a da direita com largura fixa.
+     Linha 1: tipos e horário; linha 2: texto e Adicionar (horário e Adicionar com a mesma largura, um sobre o outro);
+     linha 3, só com o Google ligado: a caixa Google. Nada depende do tamanho da letra, então nada sai da caixa. */
+  .qlog{grid-template-columns:auto minmax(0,1fr) 112px;row-gap:var(--s1);padding:var(--s1)}
   .qlog .typebtns{grid-area:1/1}
-  .qlog>.qx{grid-area:1/3}
-  .qlog .time{grid-area:1/4}
-  .qlog .typebtns~.txt{grid-area:2/1/3/4;height:36px;padding:0 var(--s1);border-top:1px solid var(--border)}
-  .qlog .typebtns~.btn.primary{grid-area:2/4;align-self:end}
+  .qlog .time{grid-area:1/3;width:100%;min-width:0}
+  .qlog .typebtns~.txt{grid-area:2/1/3/3;height:36px;padding:0 var(--s1);border-top:1px solid var(--border)}
+  .qlog .typebtns~.btn.primary{grid-area:2/3;width:100%;min-width:0;justify-content:center}
+  .qlog>.qx{grid-area:3/1/4/-1;padding:0 var(--s1)}
+  .qlog>.qx:empty{display:none}
+  .qlog>.qx .chk{color:var(--muted)}
   .qlog+.hint{display:none}
   /* calendário: dia com marcadores em vez de texto cortado */
   .cal .wd{padding:4px 0;text-align:center;font-size:10px;letter-spacing:.04em}
