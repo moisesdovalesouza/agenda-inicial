@@ -1,13 +1,19 @@
 {
- "version": "1.69.0",
+ "version": "1.69.1",
  "date": "2026-12-29",
  "notes": [
-  "Eventos de vários dias com o nome inteiro: no Calendário, o nome vai por cima dos dias seguintes da semana, numa faixa que fica na mesma altura em todos os dias do evento",
-  "Faixa do projeto na página do dia: em qualquer dia do projeto aparece a faixa com quanto falta, em que dia do projeto você está e, no último dia, Prazo final",
-  "Projetos no PDF do mês: uma grade com a faixa de cada projeto, do início ao prazo final; no PDF do dia, a lista dos projetos daquele dia",
-  "Calendário no celular: a linha do projeto não mostra mais o símbolo por cima"
+  "Novo registro no celular: o horário e o Adicionar ficam numa coluna própria, com a mesma largura, dentro da caixa em qualquer tamanho de tela; a caixa Google vai para uma linha própria embaixo",
+  "Ícone do app no Android: o ícone de preencher o formato da tela inicial ganhou endereço novo e tamanho de 192, para o Chrome refazer o ícone do app instalado no mesmo padrão do Termo e do Concurso"
  ],
  "historico": [
+  {
+   "version": "1.69.1",
+   "date": "2026-12-29",
+   "notes": [
+    "Novo registro no celular: o horário e o Adicionar ficam numa coluna própria, com a mesma largura, dentro da caixa em qualquer tamanho de tela; a caixa Google vai para uma linha própria embaixo",
+    "Ícone do app no Android: o ícone de preencher o formato da tela inicial ganhou endereço novo e tamanho de 192, para o Chrome refazer o ícone do app instalado no mesmo padrão do Termo e do Concurso"
+   ]
+  },
   {
    "version": "1.69.0",
    "date": "2026-12-29",
