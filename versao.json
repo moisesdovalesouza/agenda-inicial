@@ -1,11 +1,23 @@
 {
- "version": "1.69.1",
- "date": "2026-12-29",
+ "version": "1.69.2",
+ "date": "2026-12-30",
  "notes": [
-  "Novo registro no celular: o horário e o Adicionar ficam numa coluna própria, com a mesma largura, dentro da caixa em qualquer tamanho de tela; a caixa Google vai para uma linha própria embaixo",
-  "Ícone do app no Android: o ícone de preencher o formato da tela inicial ganhou endereço novo e tamanho de 192, para o Chrome refazer o ícone do app instalado no mesmo padrão do Termo e do Concurso"
+  "Botões da barra do celular: Novo projeto, Editar e Criar projeto ficam menores e na mesma margem do título, sem encostar na borda da tela.",
+  "Nada espremido no celular: registros e itens de lista com dois selos ou mais (prazo, progresso, tags) levam os selos para a linha de baixo, e o texto usa a largura toda.",
+  "Título da lista inteiro: nomes longos quebram a linha em vez de sumir à direita; Enter no título vai direto para o item novo.",
+  "Cadernos no celular: o texto diz onde o caderno fica de verdade (neste aparelho e na nuvem), sem falar da pasta, e os botões de Bloco de Notas e pasta não aparecem mais lá."
  ],
  "historico": [
+  {
+   "version": "1.69.2",
+   "date": "2026-12-30",
+   "notes": [
+    "Botões da barra do celular: Novo projeto, Editar e Criar projeto ficam menores e na mesma margem do título, sem encostar na borda da tela.",
+    "Nada espremido no celular: registros e itens de lista com dois selos ou mais (prazo, progresso, tags) levam os selos para a linha de baixo, e o texto usa a largura toda.",
+    "Título da lista inteiro: nomes longos quebram a linha em vez de sumir à direita; Enter no título vai direto para o item novo.",
+    "Cadernos no celular: o texto diz onde o caderno fica de verdade (neste aparelho e na nuvem), sem falar da pasta, e os botões de Bloco de Notas e pasta não aparecem mais lá."
+   ]
+  },
   {
    "version": "1.69.1",
    "date": "2026-12-29",

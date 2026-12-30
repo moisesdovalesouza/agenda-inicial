@@ -445,3 +445,12 @@ As quatro perguntas pendentes do relatório da 1.67.3 foram respondidas com sim.
 
 - **Registro rápido no celular em duas colunas:** a da direita tem largura fixa (112 px) e leva o horário em cima e o Adicionar embaixo, com a mesma largura; a da esquerda leva os tipos e o texto. A caixa Google, quando ligada, fica numa linha própria embaixo. Antes, tipos, Google e horário dividiam a primeira linha e, com letra maior ou tela estreita, o horário e o Adicionar saíam da caixa. Vitrine em `testes/vitrine_qlog.html` (320, 360, 390 e 412 px, claro e escuro).
 - **Ícone adaptável:** o manifesto tem o ícone de preencher o formato (`purpose: maskable`, fundo cheio) em 192 e 512 (`assets/icone-adaptavel-*.png`). O nome mudou na 1.69.1 para o Chrome refazer o ícone do app instalado. Se o celular ainda mostrar o ícone numa moldura clara, o app foi instalado como atalho: remover e instalar de novo pelo menu do Chrome, Instalar app.
+
+## Revisão de Projetos, Lista, Cadernos e Registro futuro (1.69.2, tarefa diária de 30/12)
+- **Botões com texto na barra de cima do celular** (com borda ou preenchidos: Novo projeto, Novo caderno, Editar, Criar projeto) têm 32 px de altura e terminam a 16 px da borda direita, na mesma margem do título à esquerda. Os botões só de ícone (`ghost`) continuam com 40 px, bons para o dedo.
+- **Selos não espremem o texto no celular:** registro (`.entry`) ou item de lista (`.check`) com dois selos ou mais (prazo, progresso, data, tags) leva os selos para a linha de baixo, na coluna do texto; com um selo só, ele fica à direita. É a mesma ideia dos cartões de Projetos (1.49.1).
+- **Títulos editáveis quebram a linha:** o nome da lista é um `textarea` de uma linha que cresce com o texto (`tituloAltura`), como o do caderno; a quebra de linha digitada vira espaço e o Enter leva ao campo de item novo.
+- **Cadernos dizem onde ficam de verdade** (`nbOnde`): no computador, o caminho na pasta; no celular (sem pasta), "Neste aparelho" (e "na sua conta na nuvem", com a conta). Sem a pasta, a barra do caderno não mostra Bloco de Notas, Mostrar na pasta e Compartilhar o arquivo. No celular, o cartão "Novo caderno" tem 48 px.
+- **Caminho da barra de cima** (Tags / #tag) sem sublinhado; sublinha só ao passar o mouse.
+- **Botão sem borda que abre uma linha** ("Limpar concluídos") começa na margem do texto da página (o recuo do botão é compensado).
+- Teste `testes/teste_revisao_listas.py` (1440 e 390 px, claro e escuro).

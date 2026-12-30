@@ -94,6 +94,7 @@ a{color:inherit}
 .crumbs b{color:var(--text);font-weight:500}
 a.btn{text-decoration:none}
 .crumbs{min-width:0}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
 .tools{display:flex;gap:var(--s1);align-items:center}
 .page{max-width:calc(var(--content) + 2 * var(--page-x));margin:0 auto;padding:var(--s5) var(--page-x) 120px}
 .page.wide{}
@@ -435,6 +436,9 @@ html.cel .check input{width:18px;height:18px;margin:3px 0 0}
 html.cel .check .tog{top:11px}
 html.cel .check .lmob{display:grid;place-items:center;align-self:start;width:36px;height:24px;margin-right:-8px;border:0;background:none;color:var(--faint);-webkit-tap-highlight-color:transparent}
 html.cel .check .lmob svg{width:18px;height:18px}
+/* 1.69.2: item de lista com dois selos ou mais: selos na linha de baixo, como nos registros. */
+html.cel .check .lmob{grid-column:4;grid-row:1}
+html.cel .check .meta:has(>:nth-child(2)){grid-column:2 / 4;grid-row:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 html.cel .check.segurando{background:var(--hover)}
 html.cel .check .txt[contenteditable="false"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 textarea.title-edit{display:block;resize:none;overflow:hidden;color:inherit}
@@ -677,6 +681,12 @@ html.cel .topbar .mob-menu,html.cel .topbar .cr-pre,html.cel .topbar .sino{displ
 html.cel .topbar .crumbs b{font-size:16px;font-weight:600}
 html.cel .topbar .tools{gap:0}
 html.cel .topbar .tools .btn{height:40px;min-width:40px}
+/* 1.69.2: botão com borda ou preenchido na barra do celular (Novo projeto, Editar, Criar projeto) com 32 px e a 16 px da borda direita, como o título à esquerda; os de ícone continuam com 40 px para o dedo. */
+html.cel .topbar .tools .btn:not(.ghost){height:32px;padding:0 10px}
+html.cel .topbar .tools:has(>.btn:not(.ghost)){padding-right:12px}
+/* 1.69.2: no celular, registro com dois selos ou mais (prazo, progresso, data, tags) leva os selos para a linha de baixo, em vez de espremer o texto numa coluna estreita. */
+html.cel .entry .meta:has(>:nth-child(2)){grid-column:3 / 5;grid-row:2;flex-wrap:wrap;padding-left:4px;white-space:normal}
+html.cel .nb-card.new{min-height:48px;padding:0 16px}
 html.cel .page{padding:16px 16px 32px}
 html.cel h1.title{font-size:28px;line-height:1.2;margin-top:4px}
 html.cel .kicker{margin-top:8px}
@@ -1796,7 +1806,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.69.1';    // versão do programa
+const APP_RELEASE = '1.69.2';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3284,6 +3294,7 @@ function render(withG = true){
   if (ui.subFor && $('#subtext') && ui.focusSub){ ui.focusSub = false; $('#subtext').focus(); }
   $$('textarea.autosize', main).forEach(autosize);
   if (ui.view === 'caderno') nbMount();
+  if (ui.view === 'lista') tituloAltura($('#ltitle'));
   flipDepois(antes);
   if (chaveAnt && chaveAnt !== chavePag && !semMovimento()){
     const [v0, d0, m0] = chaveAnt.split('|'), lado = v0 !== ui.view ? 0 : (ui.date || '') !== d0 ? ((ui.date || '') > d0 ? 1 : -1) : (ui.month || '') !== m0 ? ((ui.month || '') > m0 ? 1 : -1) : 0;
@@ -3696,12 +3707,12 @@ VIEWS.lista = () => {
   return topbar(esc(l.title || 'Lista'), CEL ? `<button class="btn icon ghost" data-act="list-folha" aria-label="Ações da lista">${I.dots}</button>` : `<button class="btn icon ghost" data-act="li-hide" title="${ui.hideDone ? 'Mostrar concluídos' : 'Ocultar concluídos'}">${ui.hideDone ? I.eye : I.eyeoff}</button><button class="btn icon ghost" data-act="li-todays" title="Levar os itens em aberto, com a hierarquia, para o registro de hoje">${I.migrate}</button><button class="btn icon ghost" data-act="comp-modal" data-tipo="lista" title="Compartilhar com colegas (só leitura)">${I.team}</button><button class="btn ghost" data-act="pdf-list" title="Exportar a lista em PDF">${I.pdf}PDF</button><button class="btn icon ghost danger" data-act="list-del" title="Excluir lista">${I.trash}</button>`) + `
   <div class="page">
     <div class="kicker">Lista</div>
-    <input class="title-edit" id="ltitle" value="${esc(l.title)}" placeholder="Sem título">
+    <textarea class="title-edit" id="ltitle" rows="1" placeholder="Sem título">${esc(l.title)}</textarea>
     <p class="sub">${open} em aberto · ${done} concluído${done === 1 ? '' : 's'}${compCom('lista', l) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="lista" title="Com quem está compartilhada">${I.team}${esc(compCom('lista', l))}</a>` : ''}</p>
     <div class="tagline" data-tk="lista" data-tid="${l.id}" style="margin:calc(-1 * var(--s3)) 0 var(--s4)">${tagLine('lista', l.id, l)}${tagsTexto(textoDe('lista', l)).filter(t => !(l.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div>
     <div class="qlog" style="grid-template-columns:1fr auto"><input class="txt" id="litext" placeholder="Novo item… (Enter)"><button class="btn primary" data-act="li-add">Adicionar</button></div>
     <div class="sec">${rows || '<div class="empty">Lista vazia.</div>'}<div class="addfim lfim" data-act="li-add-fim">${I.plus}<span>Novo item</span></div></div>
-    ${done ? `<div style="margin-top:var(--s2)"><button class="btn ghost" data-act="li-clear">Limpar concluídos</button></div>` : ''}
+    ${done ? `<div style="margin-top:var(--s2)"><button class="btn ghost" data-act="li-clear" style="margin-left:-11px">Limpar concluídos</button></div>` : ''}
     <div class="sec"><div class="sec-h"><h2>Notas</h2></div><textarea class="notes autosize dotgrid" id="lnotes" placeholder="Anotações desta lista…">${esc(l.notes)}</textarea></div>
   </div>`;
 };
@@ -8596,7 +8607,7 @@ async function nbCreate(title, linkEntryId){
 /* Título do caderno em textarea: cresce com o texto (títulos longos quebram a linha em vez de sumir à direita). */
 function tituloAltura(t){ if (!t) return; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
 document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'nb-title') tituloAltura(ev.target); });
-window.addEventListener('resize', () => tituloAltura($('#nb-title')));
+window.addEventListener('resize', () => { tituloAltura($('#nb-title')); tituloAltura($('#ltitle')); });
 function nbOpen(id){ { const f = nbById(id); if (f && todasAbrirNaAgenda(f)) return; } ui.nbId = id; ui.nbHtml = null; ui.view = 'caderno'; render(); $('#main').scrollTop = 0; nbLoad(id); }
 async function nbLoad(id){
   const f = nbById(id); if (!f) return;
@@ -8709,7 +8720,7 @@ async function nbRename(newTitle){
   } else if (path !== f.path){ f.path = path; f.name = name; }
   f.title = t; f.updatedAt = Date.now(); save(false); renderSide();
   const crumb = $('.crumbs b'); if (crumb) crumb.textContent = t;
-  const sub = $('#nb-path'); if (sub) sub.textContent = 'Documentos › Agenda Inicial › ' + f.path.replace('/', ' › ');
+  const sub = $('#nb-path'); if (sub) sub.textContent = nbOnde(f);
 }
 function nbExec(cmd, val){ const d = $('#nbdoc'); if (!d) return; d.focus(); document.execCommand(cmd, false, val); nbChanged(); nbToolbarState(); }
 function nbBlock(tag){
@@ -9757,11 +9768,13 @@ VIEWS.cadernos = () => {
   <div class="page">
     <div class="kicker">Biblioteca de notas</div>
     <h1 class="title">Cadernos</h1>
-    <p class="sub">Cada caderno é um arquivo do Bloco de Notas (.md) na pasta <b>Agenda Inicial › cadernos</b>. Você pode abrir e editar pelo Bloco de Notas também.</p>
+    <p class="sub">${fsSupported ? 'Cada caderno é um arquivo do Bloco de Notas (.md) na pasta <b>Agenda Inicial › cadernos</b>. Você pode abrir e editar pelo Bloco de Notas também.' : `Cada caderno é um texto com formatação, guardado neste aparelho${CLOUD.user ? ' e na sua conta na nuvem' : ''}. No computador com a pasta <b>Agenda Inicial</b> autorizada, ele também vira um arquivo do Bloco de Notas (.md).`}</p>
     ${FS.state !== 'granted' && FS.state !== 'unsupported' && !CLOUD.user ? `<div class="banner"><div><b>Autorize a pasta para usar os cadernos</b><span class="muted">Os cadernos são gravados como arquivos na pasta ${esc(FOLDER_NAME)}.</span></div><div class="tools"><button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}Autorizar</button></div></div>` : ''}
     <div class="nb-grid">${list.map(card).join('')}<div class="nb-card new" data-act="nb-new">${I.plus}<span>Novo caderno</span></div></div>
   </div>`;
 };
+/* 1.69.2: onde o caderno fica, de verdade: no computador, o caminho na pasta; no celular (sem pasta), o aparelho e a nuvem. */
+const nbOnde = f => fsSupported ? 'Documentos › Agenda Inicial › ' + f.path.replace('/', ' › ') : 'Neste aparelho' + (CLOUD.user ? ' e na sua conta na nuvem' : '');
 const nbCard = f => `<div class="nb-card" data-act="nb-open" data-id="${f.id}"><h3>${I.notebook}<span>${esc(f.title)}</span></h3><p>${comTags(esc(f.preview || 'Caderno vazio.'))}</p>${tagsDe('caderno', f).length ? `<div class="tagline">${tagsDe('caderno', f).map(t => tagChip(t)).join('')}</div>` : ''}<div class="meta"><span>${brDate(ymd(new Date(f.updatedAt || f.addedAt)))}${f.compart && (f.compart.para || []).length ? ` · <span class="compsel" title="Compartilhado com ${esc(compCom('caderno', f))}">${I.team}</span>` : ''}</span><span>${(f.entries || []).length ? (f.entries.length + ' vínculo' + (f.entries.length > 1 ? 's' : '')) : ''}</span></div></div>`;
 VIEWS.caderno = () => {
   const f = nbById(ui.nbId);
@@ -9771,7 +9784,7 @@ VIEWS.caderno = () => {
   <div class="page">
     <div class="kicker"><a href="#" data-act="go" data-v="cadernos" style="color:inherit;text-decoration:none">Cadernos</a></div>
     <textarea class="title-edit" id="nb-title" rows="1" placeholder="Caderno sem título">${esc(f.title)}</textarea>
-    <p class="sub" style="margin-bottom:var(--s3)"><span id="nb-path">Documentos › Agenda Inicial › ${esc(f.path.replace('/', ' › '))}</span>${compCom('caderno', f) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="caderno" title="Com quem está compartilhado">${I.team}${esc(compCom('caderno', f))}</a>` : ''}</p>
+    <p class="sub" style="margin-bottom:var(--s3)"><span id="nb-path">${esc(nbOnde(f))}</span>${compCom('caderno', f) ? ` · <a href="#" class="compcom" data-act="comp-modal" data-tipo="caderno" title="Com quem está compartilhado">${I.team}${esc(compCom('caderno', f))}</a>` : ''}</p>
     <div data-fid="${f.id}" style="display:flex;align-items:center;gap:var(--s2)"><span class="muted small" style="min-width:56px">Vínculos</span>${linkTags(f)}</div>
     <div id="nb-anexos">${nbAnexosHtml(f)}</div>
     <div class="nb-bar" id="nbbar">
@@ -9793,7 +9806,8 @@ VIEWS.caderno = () => {
     <div class="nb-doc${nbQuemEdita(f) ? ' ro' : ''}" id="nbdoc" contenteditable="${nbQuemEdita(f) ? 'false' : 'true'}" spellcheck="true" data-ph="Comece a escrever… Use “# ” para título, #palavra para tag, - para lista e @ para citar arquivos, cadernos e eventos."></div>
   </div>`;
 };
-function officeBtnNb(f){ return `<button class="btn icon ghost" data-act="o-open" data-p="${esc(f.path)}" title="Abrir no Bloco de Notas (programa padrão para .md)">${I.notepad}</button>${fileActs(f.path)}`; }
+/* 1.69.2: sem a pasta (celular), não há Bloco de Notas, pasta nem arquivo para compartilhar: os três botões somem. */
+function officeBtnNb(f){ if (!fsSupported) return ''; return `<button class="btn icon ghost" data-act="o-open" data-p="${esc(f.path)}" title="Abrir no Bloco de Notas (programa padrão para .md)">${I.notepad}</button>${fileActs(f.path)}`; }
 
 /* ---------------- Seletor de data ---------------- */
 function pickDate(cb, initial, ev){
@@ -11072,6 +11086,7 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (t.id === 'nb-title' && ev.key === 'Enter'){ ev.preventDefault(); $('#nbdoc').focus(); return; }
+  if (t.id === 'ltitle' && ev.key === 'Enter'){ ev.preventDefault(); $('#litext') && $('#litext').focus(); return; }
   if (!$('#viewer').hidden){
     if (ev.key === 'Escape'){ ev.preventDefault(); if (V.pais && V.pais.length) vVoltar(); else closeViewer(); return; }
     if (ev.key === 'ArrowLeft' && V.list.length > 1 && t.tagName !== 'INPUT'){ ev.preventDefault(); ACT['v-prev'](); return; }
@@ -11128,7 +11143,7 @@ document.addEventListener('input', ev => {
   if (t.id === 'att-q'){ clearTimeout(ui.attT); ui.attT = setTimeout(() => attachPicker(t.dataset.e, t.value), 200); return; }
   if (t.id === 'daynotes'){ autosize(t); (S.days[ui.date] = S.days[ui.date] || {}).notes = t.value; if (!t.value) delete S.days[ui.date]; save(false); }
   if (t.id === 'lnotes'){ autosize(t); S.lists.find(x => x.id === ui.listId).notes = t.value; save(false); }
-  if (t.id === 'ltitle'){ S.lists.find(x => x.id === ui.listId).title = t.value; save(false); renderSide(); }
+  if (t.id === 'ltitle'){ if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); tituloAltura(t); S.lists.find(x => x.id === ui.listId).title = t.value; save(false); renderSide(); }
   if (t.dataset && t.dataset.prof){ S.profile[t.dataset.prof] = t.value; save(false); renderSide(); refreshProfilePreview(); if (t.dataset.prof === 'name' || t.dataset.prof === 'registro') grupoAgendar(); }
   if (t.id === 'fq'){ ui.fq = t.value; clearTimeout(ui.fqT); ui.fqT = setTimeout(() => { const pos = t.selectionStart; render(false); const n = $('#fq'); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }, 220); }
   if (t.id === 'win-path'){ S.settings.winPath = t.value.trim(); save(false); }
