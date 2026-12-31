@@ -1,13 +1,21 @@
 {
- "version": "1.69.2",
- "date": "2026-12-30",
+ "version": "1.69.3",
+ "date": "2026-12-31",
  "notes": [
-  "Botões da barra do celular: Novo projeto, Editar e Criar projeto ficam menores e na mesma margem do título, sem encostar na borda da tela.",
-  "Nada espremido no celular: registros e itens de lista com dois selos ou mais (prazo, progresso, tags) levam os selos para a linha de baixo, e o texto usa a largura toda.",
-  "Título da lista inteiro: nomes longos quebram a linha em vez de sumir à direita; Enter no título vai direto para o item novo.",
-  "Cadernos no celular: o texto diz onde o caderno fica de verdade (neste aparelho e na nuvem), sem falar da pasta, e os botões de Bloco de Notas e pasta não aparecem mais lá."
+  "Todas as agendas: as Pendências e o evento que continua de um dia para o outro mostram de qual agenda são, e as listas do menu levam o nome da agenda ao lado (antes, duas Lista geral iguais)",
+  "Registro futuro no computador: o nome de um projeto não fica mais com uma palavra por linha; o prazo e os outros selos descem para a linha de baixo",
+  "Arquivos no celular: o texto fala da nuvem (Google Drive ou OneDrive), e não mais da pasta do computador"
  ],
  "historico": [
+  {
+   "version": "1.69.3",
+   "date": "2026-12-31",
+   "notes": [
+    "Todas as agendas: as Pendências e o evento que continua de um dia para o outro mostram de qual agenda são, e as listas do menu levam o nome da agenda ao lado (antes, duas Lista geral iguais)",
+    "Registro futuro no computador: o nome de um projeto não fica mais com uma palavra por linha; o prazo e os outros selos descem para a linha de baixo",
+    "Arquivos no celular: o texto fala da nuvem (Google Drive ou OneDrive), e não mais da pasta do computador"
+   ]
+  },
   {
    "version": "1.69.2",
    "date": "2026-12-30",

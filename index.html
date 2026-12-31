@@ -440,6 +440,10 @@ html.cel .check .lmob svg{width:18px;height:18px}
 html.cel .check .lmob{grid-column:4;grid-row:1}
 html.cel .check .meta:has(>:nth-child(2)){grid-column:2 / 4;grid-row:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 html.cel .check.segurando{background:var(--hover)}
+/* 31/12: Registro futuro (colunas estreitas também no computador): dois selos ou mais vão para a linha de baixo, como no celular. */
+.fcell .entry .meta:has(>:nth-child(2)),.futpop .entry .meta:has(>:nth-child(2)){grid-column:3 / 5;grid-row:2;flex-wrap:wrap;padding-left:4px;white-space:normal}
+/* 31/12: nome da agenda (modo Todas as agendas) ao lado do nome das listas do menu. */
+.nav a .lag,.listamenu .lag{font-size:11px;color:var(--faint);margin-left:4px}
 html.cel .check .txt[contenteditable="false"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 textarea.title-edit{display:block;resize:none;overflow:hidden;color:inherit}
 .title-edit{outline:none;border:0;background:transparent;font-family:var(--serif);font-size:40px;line-height:1.2;font-weight:600;letter-spacing:-.015em;width:100%;padding:0;margin:0}
@@ -1806,7 +1810,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.69.2';    // versão do programa
+const APP_RELEASE = '1.69.3';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3260,7 +3264,7 @@ function renderSideDesk(){
       ${nav('tags','hash','Tags', (n => n ? `<span class="cnt">${n}</span>` : '')(todasTags().length))}
       ${(AMB_ATUAL && !ehEscAg(AMB_ATUAL)) || AMB.lista.length ? nav('equipe','team','Equipe', (a => a ? `<span class="cnt">${a.membros.length}</span>` : '')(ambAtual())) : ''}
       <div class="grp">Listas</div>
-      ${mini ? `<a data-act="side-listas" class="${ui.view === 'lista' ? 'on' : ''}" title="Listas: ${S.lists.length}">${I.list}<span>Listas</span></a>` : S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}">${I.list}<span>${esc(l.title || 'Sem título')}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
+      ${mini ? `<a data-act="side-listas" class="${ui.view === 'lista' ? 'on' : ''}" title="Listas: ${S.lists.length}">${I.list}<span>Listas</span></a>` : S.lists.map(l => `<a class="${ui.view === 'lista' && ui.listId === l.id ? 'on' : ''}" data-act="go-list" data-id="${l.id}" title="${esc(l.title || 'Sem título')}${listaAg(l) ? ' - ' + esc(listaAg(l)) : ''}">${I.list}<span>${esc(l.title || 'Sem título')}${listaAg(l) ? ` <small class="lag">${esc(listaAg(l))}</small>` : ''}</span><span class="cnt">${l.items.filter(i => !i.done).length || ''}</span></a>`).join('')}
       ${mini ? '' : `<a data-act="list-new">${I.plus}<span class="muted">Nova lista</span></a>`}
       <div class="grp">Sistema</div>
       ${nav('perfil','user','Perfil e PDFs')}
@@ -3441,7 +3445,7 @@ VIEWS.hoje = () => {
     <div class="sec">
       ${faixaProjetos(ui.date)}
       <div class="sec-h"><h2>Registro do dia</h2><div class="tools">${(ps => ps.length ? `<button class="btn icon ghost" data-act="fold-all" title="${ps.some(x => !x.collapsed) ? 'Recolher todos os itens dentro' : 'Expandir tudo'}">${ps.some(x => !x.collapsed) ? I.foldall : I.unfoldall}</button>` : '')(S.entries.filter(x => x.date === d && kids(x.id).length))}${gOn() ? `<button class="btn ghost" data-act="g-refresh" title="Atualizar do Google">${I.sync}Atualizar</button>` : ''}</div></div>
-      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta"></span></li>`).join('')}${(corte => list.slice(0, corte).map(e => renderTree(e)).join('') + contextosDoDia(ui.date, true) + list.slice(corte).map(e => renderTree(e)).join(''))((i => i < 0 ? list.length : i)(list.findIndex(e => !(e.prio && e.status === 'open'))))}${contextosDoDia(ui.date, false)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
+      <ul class="entries">${continuando(ui.date).map(e => `<li class="entry event cont" data-act="ev-abrir" data-id="${e.id}" title="Abrir o evento"><span class="sig"></span><span class="bul">${bulletSvg({ type: 'event', status: 'open' })}</span><span class="txt"><span class="t">${esc(semFmt(e.text))}</span> <span class="muted small">continua até ${shortDate(e.dataFim)}</span></span><span class="meta">${seloAgenda(e)}</span></li>`).join('')}${(corte => list.slice(0, corte).map(e => renderTree(e)).join('') + contextosDoDia(ui.date, true) + list.slice(corte).map(e => renderTree(e)).join(''))((i => i < 0 ? list.length : i)(list.findIndex(e => !(e.prio && e.status === 'open'))))}${contextosDoDia(ui.date, false)}${gl.map(ev => gRow(ev)).join('')}<li class="addfim" data-act="add-fim"><span class="sig"></span><span class="bul">${I.plus}</span><span class="txt">Novo registro</span></li></ul>
       ${!list.length && !gl.length && !contextosDoDia(ui.date) ? '<div class="empty">Nada registrado neste dia.</div>' : ''}
     </div>
 
@@ -3898,9 +3902,9 @@ VIEWS.arquivos = () => {
   <div class="page">
     <div class="kicker">Biblioteca</div>
     <h1 class="title">Arquivos</h1>
-    <p class="sub">Tudo o que você envia é gravado em <b>arquivos/AAAA-MM/</b>, dentro da pasta Agenda Inicial.</p>
+    <p class="sub">${FS.state === 'unsupported' ? `Os arquivos que você envia ficam na sua nuvem (${nuvemAtiva() ? NUV_NOME[nuvemProv()] : 'Google Drive ou OneDrive'}), em <b>Agenda Inicial/arquivos/AAAA-MM/</b>, e abrem no leitor da agenda.` : 'Tudo o que você envia é gravado em <b>arquivos/AAAA-MM/</b>, dentro da pasta Agenda Inicial.'}</p>
     ${FS.state !== 'granted' && nuvemAtiva() ? (FS.state === 'unsupported' || CEL ? '' : `<div class="banner info"><div><b>Arquivos pela nuvem</b><span class="muted">Sem a pasta neste computador, os arquivos abrem e são pesquisados pelo ${NUV_NOME[nuvemProv()]}. Conecte a pasta para guardar uma cópia aqui.</span></div><div class="tools"><button class="btn" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button></div></div>`)
-    : FS.state !== 'granted' ? `<div class="banner info"><div><b>A pasta do sistema não está conectada</b><span class="muted">${FS.state === 'unsupported' ? (IS_MOBILE ? 'No celular, os arquivos abrem pela nuvem: ligue a conta Google ou Microsoft em Configurações › Conexões.' : 'Abra a agenda no Chrome ou no Edge para enviar arquivos.') : 'Conecte para poder enviar e abrir arquivos.'}</span></div><div class="tools">${FS.state !== 'unsupported' ? `<button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button>` : ''}</div></div>` : ''}
+    : FS.state !== 'granted' ? `<div class="banner info"><div><b>${FS.state === 'unsupported' && IS_MOBILE ? 'Ligue a nuvem para ver os arquivos' : 'A pasta do sistema não está conectada'}</b><span class="muted">${FS.state === 'unsupported' ? (IS_MOBILE ? 'No celular, os arquivos abrem pela nuvem: ligue a conta Google ou Microsoft em Configurações › Conexões.' : 'Abra a agenda no Chrome ou no Edge para enviar arquivos.') : 'Conecte para poder enviar e abrir arquivos.'}</span></div><div class="tools">${FS.state !== 'unsupported' ? `<button class="btn primary" data-act="${FS.state === 'prompt' ? 'fs-reconnect' : 'fs-connect'}">${I.folder}${FS.state === 'prompt' ? 'Reativar' : 'Conectar pasta'}</button>` : ''}</div></div>` : ''}
     ${FS.state === 'unsupported' && !nuvemAtiva() ? '' : `<div class="drop" id="drop">${CEL ? '<a href="#" data-act="f-up">Escolha um arquivo</a> para enviar.' : 'Arraste arquivos para cá ou <a href="#" data-act="f-up">escolha no computador</a>.'}</div>`}
     <div class="sec"><div class="sec-h arqh"><h2>${(n => `${n} arquivo${n === 1 ? '' : 's'}`)(arquivos().length)}</h2><div class="tools"><input class="inp busca" id="fq" type="search" placeholder="Pesquisar nome, informações e conteúdo" value="${esc(ui.fq || '')}" autocomplete="off"></div></div>
     ${q ? `<div class="fbusca-st" id="fst"></div><div id="fres"></div>` : files.length ? fileTable(files) : '<div class="empty">Nenhum arquivo.</div>'}</div>
@@ -5328,7 +5332,7 @@ function jnRow(e, g, opt = {}){
   const bt = (k, txt) => `<button class="btn" data-act="jn" data-k="${k}">${txt}</button>`;
   return `<div class="jrow${r.forte ? (g === 'atras' ? ' atras' : ' ult') : ''}" data-jid="${e.id}">
     <span class="tb">${bulletSvg(e)}</span>
-    <span class="tt">${pai ? `<small class="pctx">${esc(semFmt(pai.text))}:</small> ` : ''}${e.prio ? '<b class="lp">*</b> ' : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}</span>
+    <span class="tt">${pai ? `<small class="pctx">${esc(semFmt(pai.text))}:</small> ` : ''}${e.prio ? '<b class="lp">*</b> ' : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${seloAgenda(e) ? ' ' + seloAgenda(e) : ''}</span>
     <span class="jr">${esc(r.txt)}</span>
     <span class="jacts">${CEL ? '' : bt('hoje', 'Hoje') + bt('data', 'Data') + bt('feito', 'Concluir')}${CEL || !opt.semMais ? `<button class="btn icon ghost" data-act="jn" data-k="mais" title="${CEL ? 'Agendar, concluir e mais' : 'Mudar o período, cancelar ou excluir'}" aria-label="Mais ações">${I.dots}</button>` : ''}</span>
   </div>`;
@@ -5433,7 +5437,7 @@ VIEWS.pendencias = () => {
     const h = e.date !== dAnt ? `<div class="tdia">${longDate(e.date)}</div>` : ''; dAnt = e.date;
     return h + `<div class="prow" data-id="${e.id}">
       <span class="tb">${bulletSvg(e)}</span>
-      <span class="tt">${e.parent && byId(e.parent) ? `<small class="pctx">${esc(semFmt(byId(e.parent).text))} ›</small> ` : ''}${e.prio ? '<b class="lp">*</b> ' : ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${n ? ` <small class="muted">· ${n} ${n === 1 ? 'item dentro' : 'itens dentro'}</small>` : ''}</span>
+      <span class="tt">${e.parent && byId(e.parent) ? `<small class="pctx">${esc(semFmt(byId(e.parent).text))} ›</small> ` : ''}${e.prio ? '<b class="lp">*</b> ' : ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${comTags(fmtTexto(esc(semFmt(e.text))))}${n ? ` <small class="muted">· ${n} ${n === 1 ? 'item dentro' : 'itens dentro'}</small>` : ''}${seloAgenda(e) ? ' ' + seloAgenda(e) : ''}</span>
       <span class="pacts">${bt('hoje', I.migrate, 'Hoje', 'Migrar para hoje (fica o > no dia de origem)')}${bt('util', I.right, '', 'Migrar para o próximo dia útil (' + shortDate(amanha) + ')', shortDate(amanha))}${bt('data', I.sched, '', 'Agendar para outra data', 'Data')}${bt('feito', I.check, '', 'Marcar como concluída', 'Concluir')}${bt('cancelar', I.strike, '', 'Cancelar (fica riscada)', 'Cancelar')}${bt('excluir', I.trash, '', 'Excluir', 'Excluir')}${bt('ver', I.open, '', 'Ver no dia', 'Ver')}</span>
     </div>`;
   }).join('');
@@ -5607,6 +5611,9 @@ function todasAbrirNaAgenda(o){
   toast('Aberto na agenda ' + nomeAgenda(a) + '.');
   return true;
 }
+/* 31/12: no modo Todas as agendas, a lista na barra lateral (e no Menu do celular) leva o nome da agenda, discreto:
+   duas "Lista geral" (a pessoal e a do ambiente) ficavam iguais. */
+const listaAg = l => TODAS.on && agDe(l) !== undefined ? (TODAS.nomes[agDe(l)] || nomeAgenda(agDe(l))) : '';
 const seloAgenda = o => TODAS.on && agDe(o) !== undefined ? `<span class="agselo" title="Agenda ${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}">${esc(TODAS.nomes[agDe(o)] || nomeAgenda(agDe(o)))}</span>` : '';
 /* ---------------- Estudos: o cronograma do Concurso Inicial como agenda (24/12/2026) ----------------
    Quem tem um plano ativo no Concurso Inicial ganha a agenda "Estudos", que entra como um escritório a mais
@@ -10581,7 +10588,7 @@ function alternarMini(){
 function listasMenu(btn){
   closeMenu();
   const el = document.createElement('div'); el.id = 'fmenu'; el.className = 'mpop menu emenu listamenu'; document.body.appendChild(el);
-  el.innerHTML = '<div class="h">Listas</div>' + S.lists.map(l => `<div class="it${ui.view === 'lista' && ui.listId === l.id ? ' on' : ''}" data-act="lista-ir" data-id="${l.id}"><span class="ic">${I.list}</span><span>${esc(l.title || 'Sem título')}</span><span class="kb">${l.items.filter(i => !i.done).length || ''}</span></div>`).join('')
+  el.innerHTML = '<div class="h">Listas</div>' + S.lists.map(l => `<div class="it${ui.view === 'lista' && ui.listId === l.id ? ' on' : ''}" data-act="lista-ir" data-id="${l.id}"><span class="ic">${I.list}</span><span>${esc(l.title || 'Sem título')}${listaAg(l) ? ` <small class="lag">${esc(listaAg(l))}</small>` : ''}</span><span class="kb">${l.items.filter(i => !i.done).length || ''}</span></div>`).join('')
     + `<div class="sep"></div><div class="it" data-act="lista-nova"><span class="ic">${I.plus}</span><span>Nova lista</span><span></span></div>`;
   const r = btn.getBoundingClientRect();
   const sd = $('#side'); el.style.left = Math.max(r.right, sd ? sd.getBoundingClientRect().right : 0) + 6 + 'px';

@@ -454,3 +454,10 @@ As quatro perguntas pendentes do relatório da 1.67.3 foram respondidas com sim.
 - **Caminho da barra de cima** (Tags / #tag) sem sublinhado; sublinha só ao passar o mouse.
 - **Botão sem borda que abre uma linha** ("Limpar concluídos") começa na margem do texto da página (o recuo do botão é compensado).
 - Teste `testes/teste_revisao_listas.py` (1440 e 390 px, claro e escuro).
+
+## Revisão do modo Todas as agendas, do Registro futuro e de Arquivos no celular (1.69.3, tarefa diária de 31/12)
+- **Selo da agenda em toda linha de registro do modo Todas as agendas,** também fora da lista do dia: nas linhas de Pendências (dias que passaram, `.prow`, e períodos, `.jrow`, inclusive a faixa "Neste período" do Hoje), o selo vem depois do texto, separado por um espaço (quebra junto com o texto, sem recuo); no evento de vários dias que continua ("continua até"), o selo fica na coluna de selos, como nos outros registros.
+- **Listas do menu no modo Todas as agendas** (barra lateral, Menu do celular e menu das listas com o menu recolhido): o nome da agenda vai ao lado do nome da lista, pequeno e apagado (`listaAg`, `.lag`), e também no título ao passar o mouse. Sem isso, a "Lista geral" pessoal e a do ambiente ficavam iguais.
+- **Registro futuro também no computador:** a coluna de cada mês é estreita, então o registro com dois selos ou mais leva os selos para a linha de baixo (`.fcell`, `.futpop`), como no celular (1.69.2). Antes, o nome de um projeto com prazo, progresso e selo da agenda ficava com uma palavra por linha.
+- **Arquivos no celular falam da nuvem, não da pasta:** o subtítulo diz que os arquivos ficam no Google Drive ou no OneDrive (o nome da nuvem ligada), em Agenda Inicial/arquivos/AAAA-MM; sem a nuvem, o aviso se chama "Ligue a nuvem para ver os arquivos" (antes, "A pasta do sistema não está conectada", que no celular nunca se conecta).
+- Teste `testes/teste_revisao_todas.py` (1440 e 390 px, claro e escuro).

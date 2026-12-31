@@ -10,7 +10,7 @@ const mover = corte('function moverData(e, d){', '\n');
 const ctx = {
   HOJE: '2026-12-17', console,
   S: { entries: [], settings: {} }, ui: {}, CEL: false, I: new Proxy({}, { get: () => '' }), TODAS: { on: false },
-  esc: s => String(s ?? ''), semFmt: s => s, comTags: s => s, fmtTexto: s => s, bulletSvg: () => '', toast: () => {},
+  esc: s => String(s ?? ''), seloAgenda: () => '', semFmt: s => s, comTags: s => s, fmtTexto: s => s, bulletSvg: () => '', toast: () => {},
   moveFiles: () => {}, completeEntry: e => { e.status = 'done'; e.doneAt = ctx.HOJE; },
 };
 vm.createContext(ctx);
