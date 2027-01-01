@@ -1,12 +1,23 @@
 {
- "version": "1.69.3",
- "date": "2026-12-31",
+ "version": "1.69.4",
+ "date": "2027-01-01",
  "notes": [
-  "Todas as agendas: as Pendências e o evento que continua de um dia para o outro mostram de qual agenda são, e as listas do menu levam o nome da agenda ao lado (antes, duas Lista geral iguais)",
-  "Registro futuro no computador: o nome de um projeto não fica mais com uma palavra por linha; o prazo e os outros selos descem para a linha de baixo",
-  "Arquivos no celular: o texto fala da nuvem (Google Drive ou OneDrive), e não mais da pasta do computador"
+  "Arquivos no celular mais limpos: cada arquivo mostra só os botões que funcionam no celular (os de abrir no programa e mostrar na pasta são do computador), um pouco maiores para o dedo. Anexos do dia diz que os arquivos ficam na nuvem.",
+  "Ficha do documento mais arrumada: linhas do mesmo tamanho, botões Fechar e Abrir afastados do texto e, no celular, o aviso de quando o arquivo ainda não subiu para a nuvem.",
+  "Página Avisos: Marcar todas como lidas fica à direita, na linha do primeiro grupo, e a lista na margem da página.",
+  "Semana do ano certa: em 1º de janeiro de 2027 aparece Semana 53 de 2026 (a semana começou em 2026)."
  ],
  "historico": [
+  {
+   "version": "1.69.4",
+   "date": "2027-01-01",
+   "notes": [
+    "Arquivos no celular mais limpos: cada arquivo mostra só os botões que funcionam no celular (os de abrir no programa e mostrar na pasta são do computador), um pouco maiores para o dedo. Anexos do dia diz que os arquivos ficam na nuvem.",
+    "Ficha do documento mais arrumada: linhas do mesmo tamanho, botões Fechar e Abrir afastados do texto e, no celular, o aviso de quando o arquivo ainda não subiu para a nuvem.",
+    "Página Avisos: Marcar todas como lidas fica à direita, na linha do primeiro grupo, e a lista na margem da página.",
+    "Semana do ano certa: em 1º de janeiro de 2027 aparece Semana 53 de 2026 (a semana começou em 2026)."
+   ]
+  },
   {
    "version": "1.69.3",
    "date": "2026-12-31",

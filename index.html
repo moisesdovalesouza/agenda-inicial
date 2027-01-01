@@ -751,9 +751,9 @@ html.cel .modal{align-items:flex-end;padding:0}
 html.cel .modal .box{width:100%;max-width:none;max-height:90dvh;overflow:auto;margin:0;border-radius:12px 12px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
 /* avisos em página */
 .npop.pagina{position:static;width:auto;max-width:none;max-height:none;border:0;box-shadow:none;background:transparent}
-.npop.pagina .ntopo{padding:0;border:0;height:auto;margin-bottom:8px}.npop.pagina .ntopo b{display:none}
+.npop.pagina{position:relative;left:0!important;right:0!important;margin-top:var(--s5)}html.cel .npop.pagina{margin-top:var(--s4)}.npop.pagina .ntopo{position:absolute;top:0;right:0;padding:0;border:0;height:24px;margin:0;z-index:1}.npop.pagina .ntopo b{display:none}
 .npop.pagina .ni{padding:10px 4px 10px 16px;border-bottom:1px solid var(--border)}
-.npop.pagina .nh{padding-left:0}
+.npop.pagina .nh{padding-left:0}.npop.pagina .nlista>.nh:first-child{padding-top:0;line-height:24px;padding-bottom:0}
 html.cel .ambmenu{left:8px!important;right:8px;width:auto!important}
 
 /* ---------- Formatação, registro no fim, anotações formatadas ---------- */
@@ -1055,6 +1055,10 @@ ol.passos{padding-left:20px;line-height:1.6}ol.passos li{margin-bottom:10px}ol.p
 .vbar .mkinfo{padding:0 8px;gap:4px}.vbar .mkinfo small{font:12px var(--mono);color:var(--muted)}.vbar .mkinfo small:empty{display:none}
 /* Ficha do documento */
 .ficha dl.kv{margin:0}
+.ficha h3{line-height:28px}
+@media (min-width:641px){.ficha .kv{grid-template-columns:144px 1fr}}
+.ficha dd .btn.icon{width:20px;height:20px;vertical-align:top}
+.ficha>.tools{margin-top:var(--s4)}
 .ficha .refs{display:flex;flex-direction:column;gap:4px;margin:0}
 .ficha .refs a{color:var(--text)}
 .ficha .mlist{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto}
@@ -1367,6 +1371,7 @@ body.arrastando,body.arrastando *{cursor:grabbing!important;user-select:none}
   table.ftable td.c-date,table.ftable td.c-size{display:none}
   table.ftable .fname a{white-space:normal;overflow:visible;word-break:break-word;line-height:20px}
   table.ftable tr:hover td{background:transparent}
+  html.cel table.ftable td.acts{display:flex;flex-wrap:wrap;justify-content:flex-end}html.cel table.ftable td.acts .btn.icon{width:32px;height:32px}
   /* tabela do ponto: sem a coluna de referência, datas inteiras */
   table.ptable{table-layout:auto}
   table.ptable th:nth-child(3),table.ptable td:nth-child(3){display:none}
@@ -1810,7 +1815,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.69.3';    // versão do programa
+const APP_RELEASE = '1.69.4';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -1843,6 +1848,8 @@ const longDate = s => { const d = parse(s); return `${cap(WD[d.getDay()])}, ${d.
 const shortDate = s => { const d = parse(s); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`; };
 const brDate = s => { const d = parse(s); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`; };
 const monthName = k => { const d = parse(k + '-01'); return `${cap(MES[d.getMonth()])} ${d.getFullYear()}`; };
+/* Ano da semana ISO (a do dia 1º de janeiro de 2027 é a 53 de 2026). */
+const weekAno = s => { const d = parse(s); d.setDate(d.getDate() + 4 - (d.getDay() || 7)); return d.getFullYear(); };
 const weekNo = s => { const d = parse(s); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); };
 const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1).replace('.', ',') + ' MB';
 const extOf = n => (n.split('.').pop() || '').toLowerCase().slice(0, 5);
@@ -3431,7 +3438,7 @@ VIEWS.hoje = () => {
   <div class="page">
     <div class="kicker">${isToday ? 'Registro de hoje' : 'Registro diário'}</div>
     <h1 class="title">${longDate(d)}</h1>
-    <p class="sub">${parse(d).getFullYear()} · Semana ${weekNo(d)}${hol ? ` · <span class="tag acc">${esc(hol)}</span>` : (wd === 0 || wd === 6) ? ' · Fim de semana' : ' · Dia útil'}${isFbd ? ' · <span class="tag acc">1º dia útil — ponto</span>' : ''}</p>
+    <p class="sub">${parse(d).getFullYear()} · Semana ${weekNo(d)}${weekAno(d) !== parse(d).getFullYear() ? ' de ' + weekAno(d) : ''}${hol ? ` · <span class="tag acc">${esc(hol)}</span>` : (wd === 0 || wd === 6) ? ' · Fim de semana' : ' · Dia útil'}${isFbd ? ' · <span class="tag acc">1º dia útil: ponto</span>' : ''}</p>
     ${convitesBanner()}
     ${FS.state === 'none' ? `<div class="banner"><div><b>Autorize a pasta Documentos (só uma vez)</b><span class="muted">A janela abre em Documentos: clique em <b>Selecionar pasta</b> e depois em <b>Permitir</b>. A agenda cria sozinha a pasta <b>${esc(FOLDER_NAME)}</b> e guarda lá seus dados e anexos.</span></div><div class="tools"><button class="btn primary" data-act="fs-connect">${I.folder}Autorizar</button></div></div>` : ''}
     ${isToday && p.pending ? `<div class="banner"><div><b>Registrar o ponto de ${MES[parse(p.refOf(p.mk)+'-01').getMonth()]}</b><span class="muted">Hoje ${p.fbd === d ? 'é' : 'já passou'} o 1º dia útil de ${MES[parse(d).getMonth()]} (${shortDate(p.fbd)}).${p.linked ? '' : ' Nenhum arquivo vinculado ainda.'}</span></div><div class="tools">${p.linked ? `<button class="btn primary" data-act="ponto-open">${I.open}Abrir o ponto</button>` : `<button class="btn primary" data-act="go" data-v="ponto">Vincular arquivo</button>`}<button class="btn" data-act="ponto-done" data-k="${p.mk}">${I.check}Feito</button></div></div>` : ''}
@@ -3456,7 +3463,7 @@ VIEWS.hoje = () => {
 
     <div class="sec">
       <div class="sec-h"><h2>Anexos do dia</h2><div class="tools"><button class="btn icon ghost" data-act="attach-day" title="Anexar arquivo ao dia">${I.clip}</button></div></div>
-      ${files.length ? fileTable(files, true) : '<div class="empty">Nenhum arquivo vinculado a este dia. Para anexar direto numa tarefa, use o botão de clipe dela. Os arquivos ficam na pasta <i>arquivos</i> do sistema.</div>'}
+      ${files.length ? fileTable(files, true) : `<div class="empty">Nenhum arquivo vinculado a este dia. Para anexar direto numa tarefa, use o botão de clipe dela. ${FS.state === 'unsupported' ? `Os arquivos ficam na sua nuvem (${nuvemAtiva() ? NUV_NOME[nuvemProv()] : 'Google Drive ou OneDrive'}).` : 'Os arquivos ficam na pasta <i>arquivos</i> do sistema.'}</div>`}
     </div>
     ${upcoming}
   </div>`;
@@ -3876,7 +3883,7 @@ function fileTable(files, compact){
       <td>${linkTags(f)}</td>
       ${compact ? '' : `<td class="num c-date">${f.link ? `<a href="#" data-act="f-goday" data-d="${f.link}">${shortDate(f.link)}</a>` : '—'}</td>`}
       <td class="num c-size">${fmtSize(f.size || 0)}</td>
-      <td class="acts"><button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${temLocal() || !f.nuvem ? `${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}${f.nuvem && CLOUD.user ? `<button class="btn icon ghost${compCom('arquivo', f) ? ' on' : ''}" data-act="comp-modal" data-tipo="arquivo" title="${compCom('arquivo', f) ? 'Compartilhado com ' + esc(compCom('arquivo', f)) : 'Compartilhar com colegas'}">${I.team}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
+      <td class="acts"><button class="btn icon ghost" data-act="f-view" title="Visualizar aqui">${I.eye}</button>${temLocal() || (!f.nuvem && FS.state !== 'unsupported') ? `${officeBtn(f.path)}${fileActs(f.path)}` : ''}${f.nuvem ? `<button class="btn icon ghost" data-act="f-nuvem" title="Abrir no ${NUV_NOME[f.nuvem.prov]}">${I.cloud}</button>` : ''}${f.nuvem && CLOUD.user ? `<button class="btn icon ghost${compCom('arquivo', f) ? ' on' : ''}" data-act="comp-modal" data-tipo="arquivo" title="${compCom('arquivo', f) ? 'Compartilhado com ' + esc(compCom('arquivo', f)) : 'Compartilhar com colegas'}">${I.team}</button>` : ''}<button class="btn icon ghost" data-act="f-info" title="Informações do documento">${I.info}</button>${compact ? '' : `<button class="btn icon ghost" data-act="f-link" title="Mudar o dia do anexo">${I.sched}</button>`}<button class="btn icon ghost" data-act="f-del" title="Remover">${I.trash}</button></td></tr>`).join('');
   /* A coluna de ações tem a largura do maior conjunto de botões da tabela (26 px cada), para nenhum ícone ser cortado. */
   const nb = Math.max(1, ...[...linhas.matchAll(/<td class="acts">([\s\S]*?)<\/td>/g)].map(m => (m[1].match(/<button/g) || []).length));
   const wa = nb * 26 + 8;
@@ -4656,7 +4663,7 @@ async function fichaDoc(f){
       <dt>Data do arquivo</dt><dd>${dt(f.modificado || (disco && disco.lastModified))}</dd>
       <dt>Anexado em</dt><dd>${dt(f.addedAt)}</dd>
       <dt>Alterado na agenda</dt><dd>${dt(f.updatedAt || f.addedAt)}</dd>
-      <dt>Onde está</dt><dd>Documentos › Agenda Inicial › ${esc(f.path.split('/').join(' › '))}${f.nuvem ? ` · <a href="#" data-act="f-nuvem">abrir no ${NUV_NOME[f.nuvem.prov]}</a>` : ''}</dd>
+      <dt>Onde está</dt><dd>${FS.state === 'unsupported' && f.kind !== 'caderno' ? (f.nuvem ? `${NUV_NOME[f.nuvem.prov]} › ` : '') : ''}Documentos › Agenda Inicial › ${esc(f.path.split('/').join(' › '))}${FS.state === 'unsupported' && f.kind !== 'caderno' && !f.nuvem ? '<span class="muted small"> - ainda não subiu para a nuvem; abra a agenda no computador onde ele foi anexado</span>' : ''}${f.nuvem ? ` - <a href="#" data-act="f-nuvem">abrir no ${NUV_NOME[f.nuvem.prov]}</a>` : ''}</dd>
       ${f.kind !== 'caderno' && CLOUD.user ? `<dt>Compartilhado</dt><dd>${compCom('arquivo', f) ? esc(compCom('arquivo', f)) + ' · ' : ''}<a href="#" data-act="comp-modal" data-tipo="arquivo" data-id="${f.id}">${compCom('arquivo', f) ? 'mudar' : 'compartilhar com colegas'}</a></dd>` : ''}
       <dt>Tags</dt><dd><div class="tagline" data-tk="${tk}" data-tid="${f.id}">${tagLine(tk, f.id, f)}${tagsTexto(textoDe(tk, f)).filter(t => !(f.tags || []).some(x => tagKey(x) === tagKey(t))).map(t => tagChip(t)).join('')}</div></dd>
       <dt>Registros</dt><dd>${registros.length ? `<div class="refs">${registros.map(e => `<a href="#" data-act="fl-go" data-e="${e.id}">${bulletOf(e)} ${esc(semFmt(e.text))} <span class="muted small">· ${e.date ? shortDate(e.date) : ''}</span></a>`).join('')}</div>` : '<span class="muted">—</span>'}</dd>

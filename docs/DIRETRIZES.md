@@ -461,3 +461,12 @@ As quatro perguntas pendentes do relatório da 1.67.3 foram respondidas com sim.
 - **Registro futuro também no computador:** a coluna de cada mês é estreita, então o registro com dois selos ou mais leva os selos para a linha de baixo (`.fcell`, `.futpop`), como no celular (1.69.2). Antes, o nome de um projeto com prazo, progresso e selo da agenda ficava com uma palavra por linha.
 - **Arquivos no celular falam da nuvem, não da pasta:** o subtítulo diz que os arquivos ficam no Google Drive ou no OneDrive (o nome da nuvem ligada), em Agenda Inicial/arquivos/AAAA-MM; sem a nuvem, o aviso se chama "Ligue a nuvem para ver os arquivos" (antes, "A pasta do sistema não está conectada", que no celular nunca se conecta).
 - Teste `testes/teste_revisao_todas.py` (1440 e 390 px, claro e escuro).
+
+## Revisão de Arquivos, ficha do documento, outros dias e Avisos (1.69.4, tarefa diária de 01/01/2027)
+- **Botões do computador só no computador:** na linha do arquivo (Arquivos e Anexos do dia), abrir no programa, mostrar na pasta e compartilhar pelo Windows (`officeBtn`, `fileActs`) não aparecem no celular (`FS.state === 'unsupported'`), nem com o arquivo na nuvem sem a pasta. No celular, os botões que ficam têm 32 px e quebram a linha à direita, dentro da margem.
+- **Textos sobre onde ficam os arquivos seguem o aparelho** (como na 1.66.2 e na 1.69.3): Anexos do dia vazio, no celular, fala da nuvem; na ficha do documento, no celular, "Onde está" começa pelo nome da nuvem ou avisa que o arquivo ainda não subiu (abrir a agenda no computador onde foi anexado).
+- **Ficha do documento:** botões pequenos dentro do texto (lápis) com 20 px e `vertical-align: top`, para não aumentar a linha de 20 px; título da janela em linhas de 28 px; coluna dos rótulos com 144 px no computador; Fechar e Abrir a 24 px do último campo.
+- **Ação da página inteira na linha do primeiro grupo:** na página Avisos, "Marcar todas como lidas" fica à direita, na mesma linha do primeiro título de grupo, e a lista começa 32 px abaixo do título (24 px no celular), na margem da página. Elemento `position: relative` dentro do celular não pode herdar o `left`/`right` do menu flutuante (o `.npop` do sininho).
+- **Semana do ano é a ISO, com o ano dela** (`weekNo`, `weekAno`): quando o ano da semana não é o do dia, o subtítulo diz "2027 · Semana 53 de 2026".
+- Separador "1º dia útil: ponto" (dois-pontos, não travessão).
+- Teste `testes/teste_revisao_arquivos.py` (1440 e 390 px, claro e escuro).
