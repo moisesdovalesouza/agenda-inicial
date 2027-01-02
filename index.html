@@ -739,7 +739,7 @@ html.cel .emob svg{width:18px;height:18px}
 .folha .fgrade svg{width:18px;height:18px;color:var(--muted)}
 .folha .flista{display:flex;flex-direction:column}
 .folha .fi{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font-size:15px;text-align:left}
-.folha .fi svg{width:18px;height:18px;color:var(--muted)}
+.folha .fi svg{width:18px;height:18px;color:var(--muted)}.folha a.fi{text-decoration:none}.inp.tmetit{resize:none;overflow:hidden;min-height:0;line-height:20px;padding-top:3px;padding-bottom:3px}html.cel .inp.tmetit{line-height:22px;padding-top:6px;padding-bottom:6px}
 .folha .fi:disabled{opacity:.4}
 .folha .fi.danger,.folha .fi.danger svg{color:var(--danger)}
 .folha .fh{padding:16px 4px 4px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
@@ -952,7 +952,7 @@ html.cel .check.ler{grid-template-columns:24px minmax(0,1fr)}
 .entry.contexto{opacity:.55;cursor:pointer}.entry.contexto:hover{opacity:.8}.entry.contexto .t{font-style:normal}
 .pctx{color:var(--faint);font-size:12px}
 .entry.termo .tmtp{font-weight:600;margin-right:2px}.entry.termo .tmref{color:var(--faint);font-size:12px}
-.entry.termo .tmref .sep{font-style:normal}html.cel .entry.termo .tmref{display:block;line-height:24px}html.cel .entry.termo .tmref .sep{display:none}
+.entry.termo .tmref .sep{font-style:normal}.entry.termo .tmref .tmp{display:inline-block;max-width:100%}html.cel .entry.termo .tmref{display:block;line-height:24px}html.cel .entry.termo .tmref .sep{display:none}
 .agselo{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--faint);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 .recup{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r);margin:var(--s2) 0 var(--s3)}
 label.recrow{display:grid;grid-template-columns:20px 20px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:6px var(--s2);border-bottom:1px solid var(--border);margin:0}
@@ -1815,7 +1815,7 @@ html:not(.cel) .side .nav:hover::-webkit-scrollbar-thumb{background:var(--border
    ===================================================================== */
 
 const APP_VERSION = 1;          // versão do formato dos dados
-const APP_RELEASE = '1.69.4';    // versão do programa
+const APP_RELEASE = '1.69.5';    // versão do programa
 const EASE = 'cubic-bezier(.2,0,0,1)';   // transições: ver docs/DIRETRIZES.md
 function semMovimento(){ try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } }
 const LS_KEY = 'agendaInicial.v1';
@@ -3173,7 +3173,7 @@ function entryRow(e, opt = {}){
 /* Item do Termo como registro: o tipo à frente, o número do processo e o cliente discretos; ações do Termo. */
 function termoRow(e, opt, cls, depth){
   const i = e.termo.item, a = i.acao, nk = kids(e.id).length;
-  const ref = [escNumero(i), i.clientes].filter(Boolean).join(' · ');
+  const ref = [escNumero(i), i.clientes].filter(Boolean).map(x => `<span class="tmp">${esc(x)}</span>`).join(' · ');   // 1.69.5: quebra entre as partes, não no meio do nome
   const dica = i.feito ? (a && a.tipo === 'tarefa' ? 'Concluída no Termo: clique para reabrir' : 'Já feito no Termo: clique para ver os detalhes') : a && a.tipo === 'tarefa' ? 'Tarefa do Termo: clique para concluir' : a && a.tipo === 'prazo' ? 'Prazo do Termo: clique para cumprir' : a && a.tipo === 'revisao' ? 'Revisão do Termo: clique para registrar' : 'Item do Termo: clique para ver os detalhes';
   const meta = [];
   if ((opt.showDate || (depth && e.parent && (byId(e.parent) || {}).date !== e.date)) && e.date) meta.push(`<span>${shortDate(e.date)}</span>`);
@@ -3184,9 +3184,9 @@ function termoRow(e, opt, cls, depth){
   return `<li class="${cls} termo" data-id="${e.id}" style="--d:${depth}">${nk ? `<button class="tog ${e.collapsed ? '' : 'open'}" data-act="e-fold" aria-expanded="${!e.collapsed}">${I.chev}</button>` : ''}
     <span class="sig">${e.prio ? PRIO_SVG : ''}</span>
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
-    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}<span class="t">${esc(e.text)}</span>${ref ? ` <span class="tmref"><i class="sep">· </i>${esc(ref)}</span>` : ''}</span>
+    <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}${normTxt(e.text).startsWith(normTxt(i.rotulo || i.tipo)) ? '' : `<b class="tmtp">${esc(i.rotulo || i.tipo)}</b> `}<span class="t">${esc(e.text)}</span>${ref ? ` <span class="tmref"><i class="sep">· </i>${ref}</span>` : ''}</span>
     <span class="meta">${meta.join('')}</span>
-    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
+    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do item">${I.dots}</button>` : ''}
   </li>`;
 }
 function gRow(ev, showDate){
@@ -5705,7 +5705,7 @@ function estudoRow(e, opt, cls, depth){
     <span class="bul" data-act="e-bullet" title="${dica}">${marcador(e)}</span>
     <span class="txt" data-act="e-txt">${opt.prefix || ''}${e.time ? `<span class="time">${e.time}</span>` : ''}<span class="t">${bloco ? `<b>${esc(e.text)}</b>` : esc(e.text)}</span></span>
     <span class="meta">${meta.join('')}</span>
-    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Detalhes">${I.dots}</button>` : ''}
+    <span class="acts">${acts.map(([k, t, ic]) => `<button data-act="${k}" title="${t}">${ic}</button>`).join('')}</span>${CEL ? `<button class="emob" data-act="e-folha" aria-label="Ações do item">${I.dots}</button>` : ''}
   </li>`;
 }
 /* ---------------- Escritório como agenda própria (etapa 2 da integração com o Termo Inicial) ----------------
@@ -5842,14 +5842,14 @@ function escEditarModal(e){
   let corpo = '';
   if (ed.item === 'tarefa'){
     const pr = (ESC_PRIO.find(([, n]) => n === escInfoDe(i, 'Prioridade')) || ESC_PRIO[0])[0];
-    corpo = `<label>Título<input class="inp" id="tme-titulo" value="${esc(i.texto)}" maxlength="160"></label>
+    corpo = `<label>Título<textarea class="inp tmetit" id="tme-titulo" rows="1" maxlength="160">${esc(i.texto)}</textarea></label>
       <div class="dupla"><label>Data<input class="inp" type="date" id="tme-data" value="${i.data}"></label><label>Prioridade<select class="inp" id="tme-prio">${ESC_PRIO.map(([k, n]) => `<option value="${k}" ${k === pr ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
       ${selResp}<label>Descrição<textarea class="inp" id="tme-desc" rows="3">${esc(escInfoDe(i, 'Descrição'))}</textarea></label>`;
   } else if (ed.item === 'prazo'){
     corpo = `<p class="muted small">As datas do prazo são calculadas no Termo. Aqui dá para trocar o responsável.</p>${selResp}`;
   } else {
     const reuniao = ed.item === 'reuniao';
-    corpo = `${reuniao ? `<label>Assunto<input class="inp" id="tme-titulo" value="${esc(i.texto)}" maxlength="160"></label>` : ''}
+    corpo = `${reuniao ? `<label>Assunto<textarea class="inp tmetit" id="tme-titulo" rows="1" maxlength="160">${esc(i.texto)}</textarea></label>` : ''}
       <div class="dupla"><label>Data<input class="inp" type="date" id="tme-data" value="${i.data}"></label><label>Hora<input class="inp" type="time" id="tme-hora" value="${i.hora || ''}"></label></div>
       <label>Local<input class="inp" id="tme-local" value="${esc(escInfoDe(i, 'Local'))}"></label>
       <label>Link da sala<input class="inp" id="tme-link" value="${esc(i.link || '')}" placeholder="https://"></label>
@@ -5859,7 +5859,10 @@ function escEditarModal(e){
     <div class="mform">${corpo}</div>
     <p class="hint">Salva direto no Termo Inicial. O que você cria dentro do item (notas, passos, arquivos) fica só na sua agenda.</p>
     <div class="tools"><a class="btn" href="${esc(i.href)}" target="_blank" rel="noopener">Abrir no Termo</a><span style="flex:1"></span><button class="btn" data-act="m-close">Cancelar</button><button class="btn primary" data-act="tme-ok">Salvar no Termo</button></div></div>`);
+  const tt = $('#tme-titulo'); if (tt) tmeAltura(tt);
 }
+/* 1.69.5: o título longo aparece inteiro (cresce com o texto), sem virar várias linhas: Enter não quebra a linha. */
+function tmeAltura(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px'; }
 async function escEditarSalvar(){
   const box = $('.tme'); if (!box) return;
   const e = byId(box.dataset.id); if (!e || !e.termo) return closeModal();
@@ -10373,7 +10376,18 @@ const ACT = {
   'e-folha': (a, ev) => {
     ev.stopPropagation();
     const li = a.closest('.entry'), e = byId(li.dataset.id); if (!e) return;
-    if (e.termo) return escEditavel(e) ? escEditarModal(e) : escInfo(e);
+    if (e.termo){
+      // 1.69.5: item do Termo (ou do Concurso) no celular: as mesmas ações do computador numa folha, não só a janela de editar
+      const i = e.termo.item, ac = i.acao, est = !!e.termo.estudo, blocoEst = est && i.estudo && !i.estudo.assunto;
+      const bulNome = est ? (blocoEst ? (i.feito ? 'Reabrir o bloco' : 'Fechar o bloco') : (i.feito ? 'Desmarcar como visto' : 'Marcar como visto'))
+        : i.feito ? (ac && ac.tipo === 'tarefa' ? 'Reabrir no Termo' : '') : ac && ac.tipo === 'tarefa' ? 'Concluir no Termo' : ac && ac.tipo === 'prazo' ? 'Cumprir o prazo' : ac && ac.tipo === 'revisao' ? 'Registrar a revisão' : '';
+      const nomes = { 'e-sub': 'Adicionar subregistro', 'tm-editar': 'Editar no Termo', 'tm-info': 'Detalhes' };
+      const fi = (alvo, ic, nome) => `<button class="fi" data-act="folha-run" data-alvo="${alvo}" data-id="${e.id}">${ic}<span>${nome}</span></button>`;
+      const lis = [...(bulNome ? [fi('e-bullet', marcador(e), bulNome)] : []),
+        ...[...li.querySelectorAll('.acts [data-act]')].filter(b => nomes[b.dataset.act]).map(b => fi(b.dataset.act, b.innerHTML, nomes[b.dataset.act])),
+        ...(i.href ? [`<a class="fi" href="${esc(i.href)}" target="_blank" rel="noopener" data-act="folha-fechar">${I.right}<span>${est ? 'Abrir no Concurso' : 'Abrir no Termo'}</span></a>`] : [])];
+      return folha(`<div class="ftit"><span class="fbul">${bulletSvg(e)}</span>${esc(semFmt(e.text))}</div><div class="flista">${lis.join('')}</div>`, 'facoes');
+    }
     const it = b => `<button class="fi${b.dataset.act === 'e-del' ? ' danger' : ''}" data-act="folha-run" data-alvo="${b.dataset.act}" data-id="${e.id}">${b.innerHTML}<span>${esc(b.dataset.act === 'e-mais' ? 'Tipo, posição e nível' : b.dataset.c || b.title)}</span></button>`;
     // 1.62.0: as mesmas seções do ⋯ do computador. "Tipo, posição e nível" só para registros com data.
     const bs = [...li.querySelectorAll('.acts [data-act]')];
@@ -11155,6 +11169,7 @@ document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.id === 'nbdoc'){ nbChanged(); return; }
   if (t.id === 'att-q'){ clearTimeout(ui.attT); ui.attT = setTimeout(() => attachPicker(t.dataset.e, t.value), 200); return; }
+  if (t.id === 'tme-titulo'){ if (t.value.includes('\n')) t.value = t.value.replace(/\s*\n\s*/g, ' '); tmeAltura(t); }
   if (t.id === 'daynotes'){ autosize(t); (S.days[ui.date] = S.days[ui.date] || {}).notes = t.value; if (!t.value) delete S.days[ui.date]; save(false); }
   if (t.id === 'lnotes'){ autosize(t); S.lists.find(x => x.id === ui.listId).notes = t.value; save(false); }
   if (t.id === 'ltitle'){ if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); tituloAltura(t); S.lists.find(x => x.id === ui.listId).title = t.value; save(false); renderSide(); }
@@ -11230,6 +11245,7 @@ document.addEventListener('dragleave', ev => { const d = ev.target.closest && ev
 document.addEventListener('drop', ev => { const d = ev.target.closest && ev.target.closest('#drop'); if (d){ ev.preventDefault(); d.classList.remove('over'); uploadFiles(ev.dataTransfer.files); } });
 $('#main').addEventListener('scroll', () => { const tb = $('.topbar'); tb && tb.classList.toggle('scrolled', $('#main').scrollTop > 4); });
 window.addEventListener('beforeunload', () => { if (NB.dirty) nbSave(); });
+document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'tme-titulo' && ev.key === 'Enter' && !ev.isComposing) ev.preventDefault(); });
 document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'pj-passo' && ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); projPasso(); } });
 document.addEventListener('keydown', ev => { if (ev.target && ev.target.id === 'pj-plan' && ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); projPlanejar(); } });
 document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'pj-fim'){ const b = $('[data-act="pj-sem-prazo"]'); if (b) b.hidden = !ev.target.value; } });

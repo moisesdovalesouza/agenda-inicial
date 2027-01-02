@@ -470,3 +470,11 @@ As quatro perguntas pendentes do relatório da 1.67.3 foram respondidas com sim.
 - **Semana do ano é a ISO, com o ano dela** (`weekNo`, `weekAno`): quando o ano da semana não é o do dia, o subtítulo diz "2027 · Semana 53 de 2026".
 - Separador "1º dia útil: ponto" (dois-pontos, não travessão).
 - Teste `testes/teste_revisao_arquivos.py` (1440 e 390 px, claro e escuro).
+
+## Revisão dos itens do Termo na agenda do escritório (1.69.5, tarefa diária de 02/01/2027)
+- **Linha do processo e do cliente quebra entre as partes:** cada parte (`.tmp`: número do processo, clientes) é um bloco em linha (`inline-block`, `max-width: 100%`); se não cabe, desce inteira para a linha de baixo, em vez de partir o nome ("Maria / Silva"). Só um nome maior que a linha quebra por dentro.
+- **⋯ no celular abre a folha das ações, nunca uma janela direto:** vale também para os itens do Termo e do Concurso. A folha traz as mesmas ações do computador, com nomes curtos e linhas de 48 px: a ação do símbolo (Concluir no Termo, Reabrir no Termo, Cumprir o prazo, Registrar a revisão; no Concurso, Fechar o bloco ou Marcar como visto), Adicionar subregistro, Editar no Termo (quando dá para editar), Detalhes e Abrir no Termo/Concurso.
+- **Ação que abre outro site, dentro de folha ou menu, é um link de verdade** (`<a href target="_blank">`), não um clique repassado depois: o Safari do iPhone bloqueia a janela aberta fora do toque.
+- **Título em janela de edição aparece inteiro:** campo de título que pode ser longo é um `textarea` de uma linha que cresce com o texto (`tmeAltura`), com Enter desligado e quebras de linha trocadas por espaço. Curto, fica na altura dos outros campos (28 px no computador, 36 px no celular). Na janela Editar no Termo (título da tarefa e assunto da reunião).
+- A página antiga `VIEWS.escritorio` não é mais alcançável (o escritório virou agenda na 1.41); ficou fora da revisão.
+- Teste `testes/teste_revisao_termo.py` (1440 e 390 px, claro e escuro; o Termo é simulado).

@@ -1,13 +1,21 @@
 {
- "version": "1.69.4",
- "date": "2027-01-01",
+ "version": "1.69.5",
+ "date": "2027-01-02",
  "notes": [
-  "Arquivos no celular mais limpos: cada arquivo mostra só os botões que funcionam no celular (os de abrir no programa e mostrar na pasta são do computador), um pouco maiores para o dedo. Anexos do dia diz que os arquivos ficam na nuvem.",
-  "Ficha do documento mais arrumada: linhas do mesmo tamanho, botões Fechar e Abrir afastados do texto e, no celular, o aviso de quando o arquivo ainda não subiu para a nuvem.",
-  "Página Avisos: Marcar todas como lidas fica à direita, na linha do primeiro grupo, e a lista na margem da página.",
-  "Semana do ano certa: em 1º de janeiro de 2027 aparece Semana 53 de 2026 (a semana começou em 2026)."
+  "Itens do Termo no celular: o ⋯ agora abre uma folha com todas as ações (concluir ou cumprir, adicionar um subregistro seu, editar no Termo, ver os detalhes e abrir no Termo)",
+  "Processo e cliente: a linha de baixo do item do Termo não parte mais o nome do cliente ao meio",
+  "Editar no Termo: o título longo aparece inteiro na janela"
  ],
  "historico": [
+  {
+   "version": "1.69.5",
+   "date": "2027-01-02",
+   "notes": [
+    "Itens do Termo no celular: o ⋯ agora abre uma folha com todas as ações (concluir ou cumprir, adicionar um subregistro seu, editar no Termo, ver os detalhes e abrir no Termo)",
+    "Processo e cliente: a linha de baixo do item do Termo não parte mais o nome do cliente ao meio",
+    "Editar no Termo: o título longo aparece inteiro na janela"
+   ]
+  },
   {
    "version": "1.69.4",
    "date": "2027-01-01",
